@@ -1,0 +1,10 @@
+# 建议在全新 Colab/Kaggle GPU runtime 中安装。
+# Qwen3.5 需要 Transformers 5；不要回退到 Transformers 4。
+unsloth
+unsloth_zoo
+transformers>=5.0.0
+trl>=0.27.0
+datasets>=3.0.0
+accelerate>=1.0.0
+safetensors
+sentencepiece
