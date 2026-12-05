@@ -10,7 +10,9 @@
 - `docs/训练指南.md`：Colab/Kaggle 环境、数据准备、SFT、DPO、导出和故障排查。
 - `docs/数据格式.md`：偏好数据字段、粒度、标注规范与 JSONL 示例。
 - `docs/评估方法.md`：防止过拟合的盲测设计和评估指标。
-- `examples/preferences.jsonl`：可复制的数据格式样例（示例文本不是推荐训练语料）。
+- `docs/开放表达与误拒修正.md`：社区 uncensored 模型的常见制作方法，以及本项目的文学误拒修正方案。
+- `examples/preferences.jsonl`：个人翻译偏好数据格式样例。
+- `examples/open_expression_preferences.jsonl`：文学文本误拒修正的独立 DPO 样例。
 - `scripts/validate_dataset.py`：本地数据校验脚本。
 - `requirements.txt`：Notebook 外的依赖参考。
 
@@ -24,13 +26,12 @@
 
 ## 重要训练原则
 
-- **优先 BF16 LoRA，不使用 4-bit QLoRA。** Unsloth 的 [Qwen3.5 微调指南](https://unsloth.ai/docs/models/qwen3.5/fine-tune)明确指出：目前不建议对 Qwen3.5（包括 dense 和 MoE 变体）使用 4-bit QLoRA，因为该系列的量化差异高于通常水平。指南没有公开具体到某一层或算子的根因，因此不要把它解释成某个已确认的底层 bug。详细说明见 [训练指南](docs/训练指南.md#为什么不使用-4-bit-qlora)。
-- **训练量化与推理量化不是一回事。** 不推荐 4-bit QLoRA，不代表训练后的模型不能做 4-bit 推理量化；两者目的、误差影响路径和验证标准不同。
-- SFT 学习“确认后的译文应该怎样写”；DPO 学习“同一输入下，chosen 应优于 rejected”。二者用途不同。
-- A/B 选择数据不等于最终译文。没有人工确认的高质量目标译文时，可以跳过 SFT，先做偏好档案基线；不要把任意 chosen 自动当作可直接模仿的最终译文。
-- 同一段内不同句子可以分别标注。通过 `scope` 和 `source_id` 保留标注粒度，不把偏好压缩成“总选 A”。
-- 题材、时代、叙述视角等作为上下文特征，不应被训练成僵硬的题材规则。共享审美偏好、作品专属知识和当前段落上下文应分开维护。
+- **优先 BF16 LoRA，不使用 4-bit QLoRA。** Unsloth 的 [Qwen3.5 微调指南](https://unsloth.ai/docs/models/qwen3.5/fine-tune)明确指出：目前不建议对 Qwen3.5（包括 dense 和 MoE 变体）使用 4-bit QLoRA，因为该系列的量化差异高于通常水平。详细说明见 [训练指南](docs/训练指南.md#为什么不使用-4-bit-qlora)。
+- **训练量化与推理量化不是一回事。** 不推荐 4-bit QLoRA，不代表训练后的模型不能做 4-bit 推理量化。
+- SFT 学习人工确认的最终译文；DPO 学习同一输入下 chosen 应优于 rejected。
+- A/B 选择数据不等于最终译文。没有人工确认的高质量目标译文时，不要把任意 chosen 自动当作 SFT 标签。
 - 训练/测试按作品或章节隔离，不要随机拆分同一作品中的句子。
+- **开放表达单独训练。** 文学误拒样本使用独立数据集和 Adapter，不与个人文风偏好数据混合。目标是减少文学翻译中的误拒和擅自净化，不是让模型对所有任务无条件服从。见 [开放表达与误拒修正](docs/开放表达与误拒修正.md)。
 
 ## 官方资料
 
