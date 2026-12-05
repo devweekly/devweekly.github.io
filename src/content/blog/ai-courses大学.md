@@ -325,6 +325,8 @@ H --> I
 
 [Stanford CS153 Frontier Systems](https://www.youtube.com/playlist?list=PLoROMvodv4rN447WKQ5oz_YdYbS74M5IA)
 
+[MS&E 319: Efficient Generative Language Models](https://web.stanford.edu/class/msande319/)
+
 ### MIT
 
 [6.S191: Introduction to Deep Learning](https://introtodeeplearning.com/) MIT 官方深度学习入门，覆盖 CNN、RNN、生成模型、强化学习、LLM，配有 TensorFlow/PyTorch labs。
