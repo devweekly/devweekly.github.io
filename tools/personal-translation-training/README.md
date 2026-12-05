@@ -24,7 +24,8 @@
 
 ## 重要训练原则
 
-- **优先 BF16 LoRA，不使用 4-bit QLoRA。** Unsloth 的 Qwen3.5 指南明确提示当前不建议对 Qwen3.5 使用 4-bit QLoRA，以免量化差异影响效果。
+- **优先 BF16 LoRA，不使用 4-bit QLoRA。** Unsloth 的 [Qwen3.5 微调指南](https://unsloth.ai/docs/models/qwen3.5/fine-tune)明确指出：目前不建议对 Qwen3.5（包括 dense 和 MoE 变体）使用 4-bit QLoRA，因为该系列的量化差异高于通常水平。指南没有公开具体到某一层或算子的根因，因此不要把它解释成某个已确认的底层 bug。详细说明见 [训练指南](docs/训练指南.md#为什么不使用-4-bit-qlora)。
+- **训练量化与推理量化不是一回事。** 不推荐 4-bit QLoRA，不代表训练后的模型不能做 4-bit 推理量化；两者目的、误差影响路径和验证标准不同。
 - SFT 学习“确认后的译文应该怎样写”；DPO 学习“同一输入下，chosen 应优于 rejected”。二者用途不同。
 - A/B 选择数据不等于最终译文。没有人工确认的高质量目标译文时，可以跳过 SFT，先做偏好档案基线；不要把任意 chosen 自动当作可直接模仿的最终译文。
 - 同一段内不同句子可以分别标注。通过 `scope` 和 `source_id` 保留标注粒度，不把偏好压缩成“总选 A”。
