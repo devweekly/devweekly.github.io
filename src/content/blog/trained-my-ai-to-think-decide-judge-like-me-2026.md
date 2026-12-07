@@ -1,7 +1,7 @@
 ---
 author: SW
 pubDatetime: 2026-12-03T00:00:00Z
-modDatetime: 2026-12-07T09:20:00Z
+modDatetime: 2026-12-07T12:22:00Z
 title: "Trained My AI to Think / Decide / Judge Like Me"
 featured: false
 draft: false
@@ -13,7 +13,7 @@ tags:
   - Personalization
   - Preference Learning
   - Decision Making
-description: "怎样让 AI 学会一个人的判断方式？结合 2026 年的个性化 Agent 与 Memory 研究，给出 Decision Episode、偏好规则、反馈闭环、Context Engine 和可复现评测的完整实现方案。"
+description: "怎样让 AI 自动学会一个人的判断方式？结合个性化 Agent 研究，介绍从自然工作轨迹提取决策经验、自动构建 Memory、持续评测且尽量不增加用户操作的实现方案。"
 ---
 
 # Trained My AI to Think / Decide / Judge Like Me
@@ -26,7 +26,7 @@ description: "怎样让 AI 学会一个人的判断方式？结合 2026 年的�
 
 所以，先说结论：**不要从微调模型开始。先建立一套能记录真实决策、检索相关经验、吸收纠正、识别偏好变化，并且可以用未见过的案例验证的个人决策系统。**
 
-这套系统由 Agent、Memory、知识检索、反馈和评测共同组成。模型只是其中负责理解和生成判断的一部分。
+这套系统由 Agent、Memory、事件采集、知识检索、自动反馈整合和评测共同组成。模型只是其中负责理解和生成判断的一部分。
 
 ## 1. “像我一样”到底要学什么
 
@@ -126,78 +126,79 @@ Memory 记录的是“我过去怎样判断，以及在什么条件下这样判�
 
 Anthropic 的记忆层次可以作为设计参考：原始日志留在底层，重要经历提炼成 Notes，再按需要构建索引或 Wiki，最后只把很少一部分内容预先放进每次会话。其 2026 年工程文章还展示了一个实际问题：注入上下文过多，会占用窗口，也可能让过期规则持续影响模型。
 
-### 3.1 一次重要判断，保存成 Decision Episode
+### 3.1 Decision Episode 不应该由用户填写，而应该自动生成
 
-个人判断最有价值的训练材料，不是“用户喜欢简单方案”这样的总结，而是一条带有完整条件的决策记录。
+这里需要先纠正一个容易造成错误产品设计的假设：**Decision Episode 是系统内部的数据结构，不是要求用户填写的表单。** 用户不应该知道它的存在，更不应该为了训练 Agent 而中断工作、补充字段或定期整理记录。
 
-例如：
+它应该由正常工作过程自动形成。可用的数据来源包括：
+
+- 对话和 Agent 轨迹：用户提出的目标、约束、纠正、拒绝、方案选择，以及 Agent 实际执行了什么。
+- 文件与代码变更：用户修改、撤销、保留了哪些内容；最终合并的代码、文档和配置是什么。
+- 项目协作记录：在授权范围内读取 PR、Issue、ADR、评审意见和提交历史。
+- 工具与任务结果：任务是否完成、是否重试、是否回滚、后续是否产生返工。
+- 跨任务行为：相似条件下反复出现的选择，以及用户在不同条件下改变选择的情况。
+
+2025 年 UIST 论文 [Creating General User Models from Computer Use](https://doi.org/10.1145/3746059.3747722) 探索了从非结构化计算机交互中自动提取带置信度的用户命题，并通过 Propose、Retrieve、Revise 持续修订用户模型。这类研究的价值在于：学习信号可以来自用户本来就在做的事情，而不需要用户额外维护一份个人档案。
+
+自动提取时，不要一开始就强行补齐完整决策记录。系统应该先保存可观察到的事件，再逐步关联上下文：
+
+1. **Observe：** 捕获一次自然发生的交互事件，例如用户否决方案、修改文件或要求返工。
+2. **Reconstruct：** 从当前对话、任务输入、文件差异和工具轨迹中恢复目标、约束、候选方案及结果。
+3. **Attribute：** 将用户明确表达的理由与模型推断分开；没有证据的字段保持未知。
+4. **Link：** 将事件关联到项目、任务、相关文件和此前相似事件。
+5. **Consolidate：** 后台把多个事件归纳成候选规则，并持续寻找反例。
+6. **Evaluate：** 在后续任务和历史留出案例中检查这些规则是否真的改善判断。
+
+例如，Agent 提出 A、B 两个架构方案，用户要求修改 B，最后提交的设计保留了 B 的主要结构，但增加了恢复机制。系统可以自动记录“B 被采用”“恢复机制被补充”以及相关文件差异；如果用户没有解释为什么选择 B，就不能把模型推测的原因写成用户明确表达的动机。
+
+一次修改也不必立刻成为偏好。它可能是临时要求、局部纠错，甚至是一次妥协。系统先保留事件，等更多相似行为和结果出现后再归纳规律。
+
+下面是系统内部可能生成的 Episode 示例。它展示的是自动提取结果，不是用户需要填写的 JSON：
 
 ~~~json
 {
   "id": "decision-042",
   "scope": "architecture-review",
-  "recorded_at": "2026-12-07",
   "context": {
     "goal": "选择内部任务调度方案",
     "stage": "production",
     "constraints": [
-      "团队维护能力有限",
-      "必须支持失败恢复",
-      "需要满足组织安全要求"
-    ],
-    "known_facts": [
-      "托管方案支持所需的恢复能力"
-    ],
-    "unknowns": [
-      "长期费用是否会超过预算"
+      {
+        "value": "必须支持失败恢复",
+        "source": "conversation:msg-18",
+        "confidence": 0.99
+      },
+      {
+        "value": "团队维护能力有限",
+        "source": "project-context:team-profile",
+        "confidence": 0.82
+      }
     ]
   },
-  "options": [
+  "observed_actions": [
+    "用户要求修改方案 B",
+    "最终提交版本保留 B 的主体设计并增加恢复机制"
+  ],
+  "selected_option": "B",
+  "user_stated_reasons": [],
+  "model_inferences": [
     {
-      "id": "A",
-      "summary": "使用托管工作流服务",
-      "tradeoffs": [
-        "减少自建和维护工作",
-        "增加供应商依赖"
-      ]
-    },
-    {
-      "id": "B",
-      "summary": "自行维护任务队列",
-      "tradeoffs": [
-        "控制力更强",
-        "需要承担持续维护和恢复机制建设"
-      ]
+      "hypothesis": "恢复能力是本次选择的重要因素",
+      "confidence": 0.68
     }
   ],
-  "selected_option": "A",
-  "user_stated_reasons": [
-    "当前团队没有足够资源维护调度基础设施"
-  ],
-  "rejected_because": [
-    "B 会增加长期运维责任"
-  ],
-  "model_inferences": [],
-  "outcome": null,
+  "outcome": {
+    "status": "merged",
+    "source": "commit:abc123"
+  },
   "source_refs": [
-    "session:example-session"
-  ],
-  "verification": "user-confirmed"
+    "conversation:msg-18",
+    "commit:abc123"
+  ]
 }
 ~~~
 
-这里特意把用户明确说出的原因和模型推断分开。用户没有解释的地方就留空，不能让模型事后编造一套听起来合理的理由。
-
-一条 Episode 至少需要保留：
-
-- 当时的目标、阶段和约束；
-- 可选方案及其主要后果；
-- 用户最终选择了什么；
-- 用户明确给出的原因；
-- 哪些因素只是模型推断；
-- 后续结果、纠正和来源。
-
-如果用户先选了 A，后来因为费用超出预算改用 B，这两次记录都应该保留。第二次选择不是简单覆盖第一次选择，它可能揭示了一个此前没有学到的决策边界。
+这份记录不需要人工逐字段确认。系统依靠来源、置信度、后续行为和结果来判断证据强弱；只有真正影响安全、权限或不可逆操作的事项，才走原本就需要的审批流程。
 
 ### 3.2 从多个 Episode 归纳 Preference Rule
 
@@ -385,28 +386,62 @@ Memory Consolidation
 
 ## 5. Memory 如何持续学习，而不是越积越乱
 
-一次对话结束时，不要马上把所有内容写进长期记忆。建议采用两个节奏。
+Memory 的维护应该是 Agent 的后台职责，不应该成为用户的日常工作。
 
-**在线阶段：记录重要事件。**
+建议把系统拆成三个持续运行的过程。
 
-Agent 在工作过程中可以记录用户明确提出的新约束、对建议的纠正、重要方案的选择，以及能够验证的执行结果。普通寒暄、临时格式要求和没有长期价值的工具输出，不必成为长期记忆。
+**在线采集：不改变用户的工作方式。**
 
-**离线阶段：整理和验证经验。**
+每次用户与 Agent 交互、修改交付物或执行任务时，系统自动记录授权范围内的事件。事件先进入可追溯的短期日志，不要求立即生成完整偏好，也不要求用户确认。
 
-后台整理任务可以回看最近的 Episode 和原始日志，检查是否有值得保留的新模式：
+**自动重建：从事件恢复任务和决策上下文。**
 
-1. 找出重复出现的决定、纠正和成功策略。
-2. 对照原始记录，确认规则不是模型自己补出来的。
-3. 检查重复规则、相互冲突的规则和已经失效的项目事实。
-4. 查找反例，缩小规则的适用范围。
-5. 形成候选规则，保留来源和版本。
-6. 在回归案例中验证它是否会改善后续判断。
+后台任务把对话、工具调用、代码和文档差异、项目记录及最终结果关联起来，恢复“当时在解决什么问题、有哪些约束、Agent 提过什么方案、用户实际做了什么”。无法从来源确认的字段保留为 unknown，而不是让模型补写一个听起来合理的故事。
 
-这可以称为 Memory Consolidation 或 Dreaming。名称不重要，关键是将“记录经历”和“修改长期规则”拆开。
+**自动整合：从多次经历学习可复用规则。**
 
-我不建议第一版就照搬某个产品的 Light、REM、Deep 等固定阶段。Anthropic 的实验说明，较强模型有时能够自行判断哪些经验值得保留；过于僵硬的写入规则可能限制效果。另一方面，模型自己生成的记忆也可能出错。因此，应该让模型参与筛选和归纳，但用来源校验、版本控制、回归测试和权限规则约束最终写入。
+Memory Consolidation 在后台完成去重、归并、冲突检测、时间有效性检查和规则提议。它需要比较新旧事件，识别条件变化和反例；还要通过历史回放和留出案例检查更新是否改善后续判断。
 
-**没有值得保留的新记忆，也是正常结果。** Memory 的目标不是每天增长，而是让下一次做决定时能更准确地找到真正有用的经验。
+推荐的流程如下：
+
+~~~text
+正常工作：对话 / 文件修改 / 工具轨迹 / 任务结果
+                         |
+                         v
+                 Event Capture
+                         |
+                         v
+              Episode Reconstruction
+               来源、时间、置信度
+                         |
+                         v
+               Memory Consolidation
+           去重 / 关联 / 归纳 / 冲突检测
+                         |
+                         v
+                Automatic Evaluation
+            历史回放 / 反例 / 回归测试
+                         |
+                         v
+                Personal Decision Model
+                         |
+                         v
+                下一次任务自动使用
+~~~
+
+这里有三个重要的工程约束：
+
+- **不要把沉默当作认可。** 用户没有反对某个建议，不代表用户认同它；没有反馈的事件只能作为弱证据。
+- **不要把一次行为升级为长期偏好。** 单次选择先作为 Episode 保存，重复且条件相近的行为才可能支持更稳定的规则。
+- **不要让推断污染事实。** 每个自动生成的结论都应能追溯到原始事件，并保留置信度、时间和推断属性。
+
+后台可以自动完成绝大多数记忆整理，不需要用户审核每条 Memory。低置信度推断不必阻塞工作：可以暂时只在相似任务中作为弱提示，或等待更多行为证据；经过多次验证的规则再提高使用权重。用户自然发生的纠正会成为新的证据，自动触发旧规则重新评估。
+
+用户当然应该拥有查看、纠正和删除记忆的能力，但这是控制权，不是日常维护义务。不能把“用户可以管理”设计成“用户必须管理”。
+
+另外，自动观察不等于可以无边界监控。系统只能读取用户明确授权的应用、文件和事件；不同项目与数据域必须隔离，敏感信息需要过滤，原始轨迹应有保留期限。对不允许采集的来源，不应通过屏幕监控或其他方式绕过限制。
+
+**成功标准不是用户维护 Memory 的效率，而是用户几乎不需要知道 Memory 正在维护。**
 
 ### 5.1 什么时候更新一条规则
 
@@ -513,21 +548,35 @@ Agent 在工作过程中可以记录用户明确提出的新约束、对建议�
 
 ### 8.1 最小数据模型
 
-开始时，只需要三张核心表：
+数据模型应该反映自动采集的事实，而不是要求用户提交一份完整决策表单。第一版至少需要保留原始事件、重建后的 Episode 和归纳出的规则。
 
 ~~~sql
+CREATE TABLE interaction_event (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  project_id TEXT,
+  source_type TEXT NOT NULL,
+  source_ref TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  observed_at TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  access_scope TEXT NOT NULL,
+  retention_until TEXT
+);
+
 CREATE TABLE decision_episode (
   id TEXT PRIMARY KEY,
   scope TEXT NOT NULL,
   context_json TEXT NOT NULL,
-  options_json TEXT NOT NULL,
+  observed_actions_json TEXT NOT NULL,
   selected_option TEXT,
-  user_stated_reasons TEXT,
-  model_inferences TEXT,
+  user_stated_reasons_json TEXT,
+  model_inferences_json TEXT,
   outcome_json TEXT,
-  source_refs TEXT NOT NULL,
-  verification_status TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  source_refs_json TEXT NOT NULL,
+  confidence REAL NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
 );
 
 CREATE TABLE preference_rule (
@@ -541,21 +590,15 @@ CREATE TABLE preference_rule (
     CHECK (status IN ('candidate', 'active', 'superseded', 'rejected')),
   supporting_episode_ids TEXT NOT NULL,
   counterexample_episode_ids TEXT NOT NULL,
+  confidence REAL NOT NULL,
   valid_from TEXT,
   valid_until TEXT,
   version INTEGER NOT NULL,
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE feedback_event (
-  id TEXT PRIMARY KEY,
-  episode_id TEXT,
-  feedback_type TEXT NOT NULL
-    CHECK (feedback_type IN ('pre_action', 'post_action', 'outcome')),
-  feedback_json TEXT NOT NULL,
-  source_ref TEXT,
-  created_at TEXT NOT NULL
-);
+CREATE INDEX idx_event_project_time
+  ON interaction_event(project_id, observed_at);
 
 CREATE INDEX idx_episode_scope_time
   ON decision_episode(scope, created_at);
@@ -564,7 +607,9 @@ CREATE INDEX idx_rule_scope_status
   ON preference_rule(scope, status);
 ~~~
 
-这是单用户原型的起点。多用户或企业场景还要加入租户隔离、用户和项目标识、来源访问控制、审计与删除策略。原始 Transcript 不必复制进这几张表，只保存受控的来源引用即可。
+事件记录是自动采集的原始证据；Episode 是系统重建的任务经历；Preference Rule 是从多次经历归纳的可复用策略。三者不能互相替代。原始 Transcript 和文件内容可以继续留在受控的原始系统中，数据库保存来源引用和必要的结构化信息。
+
+个人设备上的原型可以从 SQLite + FTS5 开始。需要语义召回时再增加向量索引。多 Runtime 或跨设备场景再考虑独立 Context Service。无论采用什么存储，都要支持来源追溯、权限过滤、时间有效性和自动去重。
 
 ### 8.2 Personal Context Engine 的接口
 
@@ -597,7 +642,7 @@ interface PersonalContextEngine {
 }
 ~~~
 
-Runtime 只需要在任务开始时调用 buildContext，在用户纠正或形成重要决策时提交 Episode / Feedback。后台整理任务负责候选规则的归纳、核对和更新。
+Runtime 只需要在任务开始时调用 buildContext。交互事件由统一的 Event Capture 层自动采集，文件和工具事件由对应 Connector 订阅；Episode 重建和规则归纳在后台执行。Runtime 不应该要求用户手动提交 Episode 或 Feedback。
 
 ### 8.3 Agent 的执行契约
 
@@ -637,10 +682,10 @@ Runtime 只需要在任务开始时调用 buildContext，在用户纠正或形�
 
 | 阶段 | 要做的事情 | 完成标准 |
 | --- | --- | --- |
-| 1. Profile | 整理用户明确确认的工作约定和硬约束 | 每条规则有 Scope，且可以人工查看和修改 |
-| 2. Episode | 记录重要决策、拒绝原因和纠正 | 能从记录还原当时目标、条件、选项和结果 |
+| 1. Event Capture | 接入授权的对话、工具、文件和项目事件 | 正常工作即可产生可追溯事件，不增加用户步骤 |
+| 2. Episode Reconstruction | 后台自动关联事件并重建任务经历 | 字段有来源和置信度，未知信息不编造 |
 | 3. Context Engine | 根据当前任务检索规则和案例 | 不加载无关项目的偏好，每条内容可追溯 |
-| 4. Decision Loop | 加入行动前澄清、结构化判断、反馈记录 | 用户纠正能形成新 Episode，不会直接覆盖历史 |
+| 4. Decision Loop | 自动捕获纠正、修改、接受/拒绝和结果信号 | 不要求用户填写反馈；沉默不算认可 |
 | 5. Consolidation | 定期去重、查冲突、找反例并产生候选规则 | 有来源、有版本、可回滚，且不会自动把推断升级为硬规则 |
 | 6. Evaluation | 建立留出案例和回归集 | 能比较 Baseline、Profile、Hybrid Memory 的实际差异 |
 
@@ -674,7 +719,7 @@ DPO（Direct Preference Optimization）可以利用同一上下文下的偏好�
 
 前者可以逐步学习，后者不能交给模型自行推断。
 
-用户还应该能够查看 Agent 保存了哪些规则、每条规则来自哪些决定、何时被修改、目前是否有效，以及怎样纠正或删除。记忆来源和版本不清楚，个性化就会变成难以排查的隐式状态。
+用户应该拥有查看、纠正和删除 Agent 记忆的能力，但这不意味着用户需要定期审核或维护它。系统必须自动展示来源、更新时间和有效状态，并在发现冲突时优先依据新的直接证据修订；不能把清理记忆变成用户的例行工作。
 
 最终，我不认为目标应该是复制一个人的全部认知过程，更不是训练一个永远同意自己的数字分身。真正值得做的是一个能理解个人判断标准、知道这些标准何时适用、能从结果中修正错误，并且在证据不足时坦诚说明的决策 Agent。
 
@@ -684,6 +729,7 @@ DPO（Direct Preference Optimization）可以利用同一上下文下的偏好�
 
 ### 研究与评测
 
+- Shaikh et al. (2025). [Creating General User Models from Computer Use](https://doi.org/10.1145/3746059.3747722). UIST 2025：从非结构化计算机交互中自动提取带置信度的用户命题，并持续检索和修订。
 - Liang et al. (2026). [Learning Personalized Agents from Human Feedback](https://arxiv.org/abs/2602.16173). PAHF：行动前澄清、读取个人记忆、行动后反馈更新。预印本，实验包含模拟用户。
 - Asawa et al. (2026). [Continual Learning Bench: Evaluating Frontier AI Systems in Real-World Stateful Environments](https://arxiv.org/abs/2606.05661). CL-Bench：评测 Agent 是否能跨连续任务积累和复用经验。
 - Guo et al. (2026). [Towards Natural Personalization: Evaluating Long-Horizon Preference Following in Personalized User-LLM Interactions](https://aclanthology.org/2026.findings-emnlp.2378/). RealPref，Findings of EMNLP 2026。
