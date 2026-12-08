@@ -454,6 +454,12 @@ Simon 的完整过程和失败案例见：[Qwen 3.8 27B on my laptop can interpr
 
 这两篇评论指出了实验解释中容易被夸大的部分，但并没有抹去自动化本身的价值。LLM 能否独立提出分析假设、安排实验、读取反馈并生成有效 Patch，仍然是一个值得评估的工程问题。即使专业研究者早已掌握其中的分析方法，自动执行这些步骤也可能降低实验成本。
 
+**另一个独立审计：模型可能认出了熟悉的数据集，而不是读懂了整张网络。**
+
+[Can an LLM Actually Reason and Program about Neural Network’s Weights or is it just Memorization on Steroids?](https://arxiv.org/abs/2611.08070) 于 2026 年 11 月 5 日发布。作者把约 12.5 万参数的 CNN 权重直接序列化给 Claude Opus 5.5，不给工具、Forward Pass、数据集名称或类别标签。网络分别用 CIFAR-10、KMNIST、Cats vs Dogs、Fast Food 和 SAT-6 训练。模型确实能从 BatchNorm 统计量推断训练步数，也能从输出层权重中找出 CIFAR-10 的“车辆/动物”分组；但它把 Fast Food 网络也认成 CIFAR-10，把 KMNIST 说成 MNIST，并把一个高准确率的卫星图像分类器解释成 CIFAR-10 动物分类。最有区分力的测试是打乱类别标签：输出层的分组结构仍在，但模型对类别名称的解释全部错位。
+
+这项工作只测试一个模型和小型图像 CNN，主要是单次探索，也没有测试权重编辑；它不能推翻 MIT 的编辑实验。它说明的是，单靠“猜对网络来自哪个数据集”还不足以证明模型追踪了网络的内部计算。评估权重读取时，应该加入标签置换、函数保持的权重变换和陌生数据集，避免把模型记忆中的数据集特征当成机制理解。
+
 **更准确的结论应该分成四层：**
 
 | 能力层次 | 当前证据 | 不应该外推成什么 |
@@ -476,6 +482,14 @@ MIT 的最初演示之后，研究没有停在“LLM 能不能改权重”这个
 [WeightBench: Evaluating Language Models as Weight-Space Programmers](https://arxiv.org/abs/2611.18553) 于 2026 年 11 月 13 日发布，包含 42 个任务、五条评测轨道：读取权重、定点修复、判断编辑是否不可实现、从零构造网络，以及不依赖数据的系统优化。被测网络从约 2K 参数的控制策略延伸到 7B 参数语言模型。论文发现，前沿 Agent 已能分析部分小网络、从零构造可运行的控制策略，但在语言模型的手术式修复、无数据压缩和判断“理论上做不到”方面仍然薄弱。
 
 论文报告 Claude Opus 5.5 的 42 题宏平均分为 0.535；GPT-6.1-sol 在共同的 38 题上为 0.568，Opus 在同样 38 题上的分数为 0.546。这个数字不能直接当作模型排行榜：GPT 没有参加四道推理循环修复题，且有部分运行使用不同的 CLI Harness；被自动审计隔离、尚未人工复核的运行也按 0 分计算。更重要的是，论文确认有些任务的参考解需要梯度拟合等特权信息，证明“存在一种修复方法”不等于 Agent 能仅凭权重和有限观察找到它。WeightBench 和 [Bench the Weights](https://arxiv.org/abs/2611.37936) 都有 42 个任务，但后者专注于注入结构性 Bug 后的修复；两者的任务定义和分数不可互换。
+
+**OpenWSP：直接测试 Agent 能不能改进开源语言模型。**
+
+[How Much Weight Can Your LLM Bench? Benchmarking Weight-Space Programming on Open Language Models](https://arxiv.org/abs/2611.36676) 于 2026 年 11 月 26 日发布。它把 152 个任务分成 Read、Edit 和 Skill 三类，目标模型是 360M—1.7B 参数的开源语言模型。Agent 需要从权重中还原模型经过哪些微调或合并、定位隐藏行为，或修改模型以获得 SQL、工具调用、Answer Set Programming 和冷门编程语言等能力。权重会经过函数保持的随机置换，测试答案和技能 Prompt 放在沙箱之外；运行时禁用梯度，并限制 Forward Pass 次数。
+
+在 10 个 Agent 模型的比较中，GPT-6.1 Sol 的 0—100 improvement index 为 51.0，Claude Opus 5.5 为 37.6，最好的开源 Agent Qwen3.8-27B 为 7.5。技能任务对多数 Agent 最难，但也有局部成功：教授新事实时，11 个 Agent 设置中有 6 个补上了超过一半的原始能力差距；在 Answer Set Programming 上有两个 Agent 补上了 90% 以上的差距。这不是说模型已经普遍掌握这些技能，而是说明某些目标可以通过权重修改，在隐藏测试上得到可测量的提升。
+
+OpenWSP 与 WeightBench 的重点不同：WeightBench 覆盖从小型控制网络到 7B 网络的多种读、修、写任务；OpenWSP 则集中在开源语言模型，关注模型历史识别、指定行为编辑和技能迁移。两者分数采用不同协议，不能横向排名。OpenWSP 仍是预印本，当前公开版为 152 个任务，作者另计划提供 500 个不公开的评测任务。
 
 **CoreTab：把 WSP 用在表格预测器上。**
 
@@ -534,6 +548,16 @@ Qwen 的循环问题揭示了一个常见误区：准确率是输出结果的统
 因此，权重编辑实验至少要保留三组对照：原始模型；只调整 decoding、停止条件或输出预算的模型；真正修改权重后的模型。还应统计每道题是否能在多次采样中答对，并在匹配 Token 预算和完成样本数的条件下比较。要声称“新增能力”，还需要测试那些原模型在合理 decoding 方案下都无法解决的问题，而不是只比较一个固定 Prompt 的平均准确率。
 
 另一个问题是开发集上的代理目标。只要 Agent 能反复读取同一组反馈，它就可能逐渐学会让这个分数变好，而不一定改善用户真正关心的行为。VLM 论文中的数学任务和 Bench the Weights 中被撤销的正确修改都说明，开发分数、局部观察与隐藏评估不是一回事。测试集必须在编辑过程中不可见；目标指标也要与实际任务结果对应，而不只是一个容易优化的替代信号。
+
+**一份横向综述给出的提醒：先把简单方法跑完。**
+
+Bahaeddin Türkoğlu 于 2026 年 11 月 25 日公开了预印本 [Weight-Space Programming with Large Language Models: A Survey](https://www.preprints.org/manuscript/202611.2644)。它按 11 月 21 日为资料截止日期，整理了 70 份报告，其中 54 项被编码为一手研究，并把每条主要结论链接到原始来源。综述把 WSP 按操作、协议、修改机制和目标范围分类，也统计了实验中的对照和失败模式。
+
+它的一个统计结果值得注意：在 54 项一手研究中，有 34 项至少出现过一个任务，被简单基线追平；只有 4 项在研究所用的比较中胜过最强的简单对照；只有 13 项测试了不改权重、只调整推理过程的修复。这个统计不能理解为“34 项研究全部失败”，它指的是每项研究中至少存在一个这样的任务；不同论文的目标、模型和比较条件也不相同。但它指出一个现实问题：很多实验还没有排除已知规则、机械修改、推理设置或小规模微调这些更简单的解释。
+
+这份综述还给出 WSP-12 报告清单：公开编辑模型与版本、工具和 Forward Pass 预算、目标模型及数值精度、Agent 看过的数据、多次运行和失败记录、随机或 Null 对照、最便宜的非 LLM 方案、Inference-only 对照、同数据的小规模 Fine-tuning、隐藏测试、时间与费用，以及可复现的日志、Patch 和代码。对准备发表或进入内部模型研发流程的实验，这些比再增加一个漂亮的准确率数字更有用。综述本身也是预印本，语料截止 11 月 21 日，不能代表 12 月 9 日之前所有新工作。
+
+
 
 ## 5. 现有开源工具和商业产品：哪些已经能用？
 
@@ -1642,10 +1666,14 @@ Weight Space Learning 走的是另一条路：先让模型从大量网络权重�
 52. [Patch, Don’t Retrain: Can LLM Agents Program the Weights of a Complex Robot Policy?](https://arxiv.org/abs/2612.10458) — arXiv 预印本，2026-12-07。
 53. [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion](https://arxiv.org/abs/2610.20606) — 权重空间生成方向的相关研究，2026-10。
 
-*54. [WeightBench: Evaluating Language Models as Weight-Space Programmers](https://arxiv.org/abs/2611.18553) — arXiv 预印本，2026-11-13。
+54. [WeightBench: Evaluating Language Models as Weight-Space Programmers](https://arxiv.org/abs/2611.18553) — arXiv 预印本，2026-11-13。
 55. [Neural Engineering with Weight-Space Programming: Efficient Tabular Predictors Built by LLMs](https://arxiv.org/abs/2612.01168) — CoreTab/CoreWSP，arXiv 预印本，2026-12-01。
 56. [Beyond Feature Space: Semantic-to-Parameter Generation for Zero-Shot Skeleton-based Action Recognition](https://arxiv.org/abs/2612.01155) — 条件参数生成与 Diffusion，arXiv 预印本，2026-12-01。
 57. [Accepting Weight-Space Repairs: Off-Target Regressions in Weight-Space Programming](https://zenodo.org/records/24763214) — Ayush Shekhar，Zenodo 工作论文，2026-12-03。
 58. [Compile, Learn, or Both? When Weight-Space Programming Helps, What It Breaks, and Why Combining It with LoRA Matters](https://weightspaceprogramming.tech/research/compile-learn-or-both/) — Puneet Bajaj，工作论文 v1.1.2，2026-11-25。
 
-本文中的研究结果以公开论文、作者研究文章、实验日志、模型卡和官方产品文档为依据。实验数字属于对应来源报告的结果，不代表本文独立复现。产品能力和成熟度以 2026 年 12 月 9 日可查阅的公开资料为准。*
+59. [How Much Weight Can Your LLM Bench? Benchmarking Weight-Space Programming on Open Language Models](https://arxiv.org/abs/2611.36676) — OpenWSP，arXiv 预印本，2026-11-26。
+60. [Can an LLM Actually Reason and Program about Neural Network’s Weights or is it just Memorization on Steroids?](https://arxiv.org/abs/2611.08070) — 零工具权重读取审计，arXiv 预印本，2026-11-05。
+61. [Weight-Space Programming with Large Language Models: A Survey](https://www.preprints.org/manuscript/202611.2644) — Bahaeddin Türkoğlu，Preprints.org 预印本，2026-11-25。
+
+*本文中的研究结果以公开论文、作者研究文章、实验日志、模型卡和官方产品文档为依据。实验数字属于对应来源报告的结果，不代表本文独立复现。产品能力和成熟度以 2026 年 12 月 9 日可查阅的公开资料为准。*
