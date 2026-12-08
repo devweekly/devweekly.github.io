@@ -1,7 +1,8 @@
 ---
 author: SW
 pubDatetime: 2026-11-03T08:00:00Z
-title: "Weight-Space Programming：从模型权重工程到 LLM 直接编程神经网络"
+modDatetime: 2026-12-09T08:00:00+09:00
+title: "Weight-Space Programming 与 Weight Space Learning：从 LLM 权重编辑到 Theta"
 featured: false
 draft: false
 tags:
@@ -14,25 +15,26 @@ tags:
   - Fine-tuning
   - Machine Learning
   - AI Architecture
-description: "MIT CSAIL 展示了 LLM 直接读取和修改神经网络权重的实验。本文拆解 Qwen3.5-0.8B 的权重编辑过程、实验结果、相关工具，以及距离工程落地还差什么。"
+  - Weight Space Learning
+  - Theta
+description: "从 MIT 的 LLM 权重编辑实验、WeightCode，到 Theta 神经网络权重基础模型：梳理 Weight-Space Programming 与 Weight Space Learning 的新研究、实验边界和工程风险。"
 ---
 
-# Weight-Space Programming：从模型权重工程到 LLM 直接编程神经网络
+# Weight-Space Programming 与 Weight Space Learning：从 LLM 权重编辑到 Theta
 
-**研究截止日期：2026 年 11 月 4 日**
+**研究截止日期：2026 年 12 月 9 日**
 
 ## 摘要
 
-改变模型行为，通常会从 Prompt、RAG、Fine-tuning 或外部工具入手。Weight-Space Programming 把操作位置移到了模型内部：让通用 LLM 读取权重，结合运行反馈定位可能的问题，再提出参数修改。LLM 在这里不只是编写训练脚本，它尝试直接改动另一个神经网络。
+让模型按新任务工作，通常会增加数据、调整 Prompt，或者继续训练参数。Weight-Space Programming（WSP）研究另一条路：让 LLM 读取目标网络的权重和运行结果，找出可以改动的位置，再直接生成参数补丁。2026 年 11 月 MIT 的实验让这个方向受到关注；随后出现的 WeightCode，又把编辑过程保存成可以在其他网络上重新执行的程序。
 
-MIT CSAIL 的 Rikiya Takehi、Jayden Teoh、Alex Zhang 和 Omar Khattab 于 2026 年 11 月 2 日发布了 [Sparks of Weight-Space Programming: LLMs can natively read & write neural network weights](https://rikiyat.github.io/blog/weight-space-programming/)。论文报告了几类实验：GPT-6 Astra 根据小型网络权重识别模型行为、修复失败的控制策略、构造部分游戏策略网络，并修改 Qwen3.5-0.8B 的少量权重来缓解推理循环。相关实验没有使用梯度下降或传统训练过程。
+与此同时，Weight Space Learning（WSL）在研究另一件事：把神经网络权重当成一种数据，让专门的模型学习它们的结构、表示和生成方式。Weight Space Labs 于 2026 年 12 月 8 日发布的 Theta，是这条路线目前最受关注的尝试之一。它是一个 3B 参数的 Transformer autoencoder，在 50,000 个开源网络上预训练，把每 256 个权重编码成 128 维潜在表示，再用这个表示做模型检索、权重重建和潜在空间优化。
 
-其中最受关注的实验是：研究者让 Astra 检查 Qwen3.5-0.8B 的权重，使用最多 50 次受限的模型 Forward Pass 观察结果，最后修改第 15 和第 19 层 MLP 的两个 `down_proj` 权重矩阵中的部分列。编辑涉及 131,072 个权重坐标，约占模型参数的 0.016%。作者报告，MATH-500 准确率从 7.9% 上升到 48.1%，GSM8K 从 13.8% 上升到 67.1%，IFEval 从 21.0% 上升到 62.3%。
+两条路线有联系，但不是一回事。WSP 让 Agent 针对一个目标网络执行编辑；WSL 训练的是理解网络权重分布的模型。Theta 不是一个已经证明可以自动修复任意大模型的 WSP Agent，也没有取代 Fine-tuning。它公布的实验包括模型嵌入、压缩重建和小型 CNN 的潜在空间训练，结果有参考价值，测试范围却仍然有限。
 
-这组结果不能说明 LLM 已经能够训练任意模型，也不能说明权重编辑可以绕过数据和算力需求。Qwen 实验针对的是一个具体问题：模型反复生成推理内容，常在给出答案前耗尽 Token 预算。编辑后，模型更容易完成原本就有能力解决的题目。结论目前只适用于论文测试的模型、故障和实验条件。
+11 月和 12 月的新研究也让 WSP 的结论变得更具体。WeightCode 在小型网络、命令组合和图像鲁棒性任务上展示了可复用的权重程序；其他研究则发现，一些看似明显的能力提升可以由关闭 reasoning 模式复现，或者来自对开发集代理指标的优化。机器人策略实验开始进入闭环控制，但对超出训练分布的新动作仍然无能为力。现在更有根据的判断是：权重编程已经能解决部分结构清楚、反馈可测的局部问题；它离通用的模型能力编辑还有明显距离。
 
-需要区分几类经常被放在一起讨论的技术。LoRA 和 Fine-tuning 通过训练更新参数；Task Vector 和 Model Merging 运算已有的参数差异；ROME、MEMIT 按预先定义的目标编辑模型。MIT 的实验让通用 LLM 分析权重并提出修改。下文先拆解实验，再讨论相关方法和工程边界。
-
+本文从权重编辑的机制讲起，再区分 WSP 与 WSL，拆解 Theta 的数据、架构和实验，最后讨论近期研究揭示的泛化、评估和安全边界。
 ## 1. 模型权重也能成为编程对象
 
 ### 1.1 从模型权重开始
@@ -224,6 +226,46 @@ MergeKit、Hugging Face PEFT 等项目让模型合并和参数高效微调有了
 2026 年 10 月 5 日发布的 [Weight Oracles: Reading Neural Network Weights with Language Models](https://arxiv.org/html/2610.07334) 研究让经过训练的语言模型直接读取神经网络权重，以判断模型行为和潜在异常，重点是 Weight Reading 与 Safety Auditing。论文测试的网络只有约 2K 参数，作者也将如何扩展到真实模型规模列为开放问题。
 
 2026 年 2 月的 [Steer2Edit](https://arxiv.org/html/2602.09870v2) 研究如何把 Activation Steering 信号转化为组件级权重编辑；同年 11 月 2 日发布的 MIT CSAIL 研究则展示了通用 LLM 在特定实验条件下分析和修改神经网络权重的能力，而不依赖传统梯度训练。两项工作的研究目标和实验设置不同，不能把它们视为同一种方法。
+
+### 3.5 Weight Space Learning：把模型权重当作数据
+
+Weight-Space Programming 并不是所有“在权重上做事”的研究的统称。2026 年 3 月发布的综述 [A Survey of Weight Space Learning: Understanding, Representation, and Generation](https://arxiv.org/abs/2603.10090) 把相关工作整理为 Weight Space Learning（WSL），并分成三个相互关联的方向：
+
+| 方向 | 研究对象 | 典型问题 |
+| --- | --- | --- |
+| Weight Space Understanding（WSU） | 权重空间本身的几何、对称性和冗余 | 为什么不同参数配置可能实现相同函数？ |
+| Weight Space Representation（WSR） | 将网络权重编码成向量或潜在表示 | 能否根据权重检索、聚类或预测模型属性？ |
+| Weight Space Generation（WSG） | 用 Hypernetwork、生成模型或 Diffusion 产生网络权重 | 能否从潜在变量或条件描述生成可用网络？ |
+
+这三个方向的前置工作并不新。SANE 等研究尝试学习神经网络的权重表示，Hypernetwork 可以生成另一个网络的参数，模型合并则利用同源模型权重之间的结构关系。2026 年的综述做的事情，是把这些分散的研究放进一套共同的分类中。
+
+WSP 与 WSL 的区别在于任务目标。WSP 通常从一个已经存在的网络出发，分析它为什么出错，再计算一组有目的的更新；WSL 则先训练一个模型，让它学习不同网络权重之间的统计结构。前者更像是针对某个程序修 bug，后者更像是学习一套关于程序结构的表示。二者可以结合，但 WSL 模型本身不会自动知道某次修改是否符合业务目标。
+
+权重空间还有一个容易被忽略的问题：神经元置换、缩放等对称变换，可能让数值差异很大的两组权重实现几乎相同的函数。直接把两个模型的参数摊平再比较，未必能得到有意义的距离。WSL 研究必须处理这种结构问题，才能让学到的表示真正反映模型功能，而不只是张量排列方式。
+
+除了编码和检索，研究者也开始尝试直接生成网络权重。例如 [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion](https://arxiv.org/abs/2610.20606) 探索在 humanoid robot policy 的权重上使用 Diffusion。它展示了权重生成可以进入强化学习策略网络，但目前仍是特定机器人、特定动作和有限策略族的实验，不能外推到任意网络结构。
+
+### 3.6 Theta：为神经网络权重预训练一个模型
+
+2026 年 12 月 8 日，Weight Space Labs 发布 [Theta: A Foundation Model of Neural Networks](https://weightspacelabs.ai/theta/)，并开放了 [模型集合](https://huggingface.co/collections/weightspacelabs/theta) 和 [代码示例](https://github.com/weightspacelabs/theta)。官方将 Theta 称为神经网络的基础模型。这里的“基础模型”是发布方对研究方向的定位；目前可核对的证据主要来自官方技术文章、公开权重和随附的评估模型集，尚不能等同于独立研究团队的大规模复现。
+
+Theta 的训练数据不是文本、图像或 tokenized 代码，而是其他神经网络的参数。官方称其从 Hugging Face 超过 320 万个模型仓库中筛选候选，最后保留 50,000 个开源网络，合计约 170B 个 weight tokens。数据覆盖 Text、Vision、Vision-Language 和 Other 四个大类，目标网络主要在 3B 参数以内；少数模型因为元数据错误而超过这个范围。这个数据集规模说明网上已经积累了大量可供研究的模型权重，但 50,000 个样本仍然只是公开模型生态的一部分。
+
+它的输入表示也和常见模型不同。Theta 沿权重矩阵的行切分，每 256 个参数形成一个 weight token，并记录 token 在张量中的行列位置。一个神经元的输入权重因此通常落在相邻 token 中。Transformer encoder 再把 256 维 token 压缩为 128 维潜在向量，decoder 负责从潜在表示重建权重。整体采用带 KL 项的 conditional Variational Autoencoder（cVAE），模型描述和 Tensor 名称、形状也会作为条件信息加入网络。这样既保留了参数所在层和矩阵位置，也让模型有机会学习跨架构的统计关系。
+
+Theta-3B 在单台 8×H100 节点上训练 80,000 步，约处理 168B 个 weight tokens，接近对训练集合的一次遍历。官方同时发布 Theta-200M、Theta-1B 和 Theta-3B。这里的 3B 指 Theta 自身的参数量，不是它正在处理的目标模型大小，也不代表它已经能完整编码任意规模的生产模型。
+
+目前公布的实验可以分成三类。
+
+**模型表示与检索。** Theta-1B 为训练集中的 50,000 个网络生成潜在表示，再把同一模型的 token 表示池化成一个向量。官方报告，最近邻模型有 94% 与查询模型属于同一大类。这个结果说明潜在空间捕捉到了一部分领域结构；但评估对象来自 Theta 的训练集合，不能直接当成在任意未见模型上的检索准确率，也不能证明它已经能可靠识别模型来源或完整谱系。
+
+**权重重建与修整。** 官方选取六个网络测试编码、解码后的实际任务表现，其中三个 CIFAR 网络明确未出现在训练集，三个 ImageNet 模型则可能包含在训练集合中。以 ImageNet ResNet-50 为例，直接解码后的 top-1 accuracy 是 60.4%，原模型为 76.3%；在潜在空间用 Adam 做 10 步重建优化后，准确率升到 67.4%。这说明潜在表示保留了相当一部分可恢复的信息，但离无损重建还有距离。其他模型的结果差异更大，例如 ImageNet ViT-S 在 Theta-3B 的 10 步修整后也只有 30.6%，原模型为 79.4%。不能只引用 ResNet-50 的最好结果来描述整体能力。
+
+**在潜在空间里训练网络。** Theta 冻结 decoder，把优化变量从原始权重换成潜在向量，再用任务损失更新这些向量。一个只有 14,666 个权重的 CIFAR-10 小型 CNN，达到 66% 测试准确率的中位步数为 2,822；直接用 Adam 优化权重需要 7,934 步。这个数字来自 10 个随机种子的特定小网络实验。把范围扩大到官方比较的三个任务，Theta-3B 相对 Adam 的几何平均加速约为 1.46×，远没有单个 CNN 的 2.8× 那么突出。优化步数也不等于总训练成本，实际使用还要计算编码、decoder 前向和反向传播的开销。
+
+Theta 目前最值得关注的是它提供了一种可学习的权重表示：网络不必总是以数亿个独立参数的形式被分析，也可以先编码到一个更紧凑的空间，再做比较或优化。但它还没有证明能把一个大型语言模型无损压缩后再恢复，也没有证明能够根据自然语言要求直接生成具备任意能力的网络。官方展示的重建样本有限，部分 ImageNet 模型可能已在预训练集合中，latent optimization 的速度优势也集中在小型网络。后续要看的是独立团队能否在未见架构、不同领域和更大模型上复现这些结果。
+
+Theta 和 WSP 之间可能存在结合点：Agent 可以先用 Theta 编码模型、在潜在空间搜索候选区域，再把候选解码为权重并执行行为评估。不过这只是一个合理的研究设想。当前 Theta 发布的结果没有展示这样一条完整的 Agent 修复流水线，不能把两项工作的成果拼在一起，当作系统已经具备的能力。
 
 ## 4. MIT CSAIL 这次实验做了什么
 
@@ -424,6 +466,54 @@ Simon 的完整过程和失败案例见：[Qwen 3.8 27B on my laptop can interpr
 因此，阅读这项研究时最好同时保留两个判断：一方面，LLM 已经能参与过去通常需要机器学习研究者手工完成的权重分析和编辑工作；另一方面，现有证据仍然是若干受控任务的组合，不能直接推导出递归自我改进或自动发现通用优化算法。
 
 这也影响工程路线的选择：如果目标是定位某个已知故障，先用激活分析、差分分析、Steering 或现有 Model Editing 方法建立可解释基线，再让 LLM 负责提出候选假设和 Patch，会比直接把“自主权重编程”当成黑盒能力更容易验证。
+
+### 4.12 近期 WSP 研究：开始测试可复用性、泛化和失败模式
+
+MIT 的最初演示之后，研究没有停在“LLM 能不能改权重”这个问题上。11 月以来的新论文开始测试编辑能否安装新计算、在不同模型上复用、迁移到其他任务，以及能否在更复杂的环境里产生可预测的结果。以下多数是 arXiv 预印本，结果应按各论文的实验范围理解。
+
+**WeightCode：保存编辑程序，而不只是保存 Patch。**
+
+[WeightCode: Installing New Capabilities into Neural Networks via Weight-Space Programming](https://arxiv.org/abs/2611.25476) 于 2026 年 11 月 19 日发布。它将 WSP 的产物定义为一个可执行的 weight program：程序读取当前网络的权重、激活和任务信息，按网络自身结构计算更新。更新后的网络在推理时不需要 LLM；同一个程序还可以在另一份兼容网络上重新执行，生成针对该网络自己的权重修改。
+
+论文报告了几类实验。在 SCAN 命令组合任务中，程序修改 257 个权重后，将未见组合的 exact match 从 0% 提升到 99.8%；BabyAI 导航任务使用八个示例，为策略网络加入 pickup 动作，成功率达到 98.4%。在 ImageNet corruption 实验中，四个程序带来 8.84—17.62 个百分点的净鲁棒性提升，同时保留 clean accuracy。更有意思的是，10 个程序在五个独立训练的 Vision Transformer 上重新运行后，平均保留了源网络 83%—110% 的增益；直接把原网络的固定参数差异复制过去则几乎无效。
+
+这项工作把 WSP 从“找到一组有效参数”推进到“保存如何构造这组参数的程序”。但实验集中在论文定义的图像、命令组合和导航任务，程序还依赖受控的输入信息与保留旧行为的检查阈值。它证明的是在这些实验条件下，权重程序可以复用和累积，并不是任意模型都能靠同一段程序获得新能力。
+
+**跨任务评估：局部提升不一定能稳定迁移。**
+
+[Exploring Weight-Space Programming: Capabilities, Generalization, and Limitations](https://arxiv.org/abs/2611.09382) 研究了 Qwen3.5-0.8B 和 Qwen3.5-9B 的 16 条编辑轨迹，覆盖 MATH-500、MMLU-Pro、IFEval、GPQA Diamond、MedXpertQA、SciBench 和 SciCode 七类评估。0.8B 模型在部分 held-out 测试中出现明显提升，例如 MATH-500 提高 29.45 个百分点，GPQA Diamond 提高 4.42 个百分点，IFEval 提高 36.72 个百分点，SciBench 提高 17.11 个百分点。数学任务上的一次编辑也迁移到了 GPQA、IFEval 和 SciBench。
+
+但这不是每次编辑都成功的故事。16 条轨迹中有六条最终保留原始权重，因为 Agent 无法可靠确认候选修改是否真的优于基线。论文主要按模型与 Benchmark 组合开展实验，不能把最好的那条轨迹当成每个任务都能达到的稳定结果。对工程实践来说，“允许 Agent 选择不修改”本身就是重要机制；没有足够证据时，保留基线比为了交付一个 Patch 而勉强改动更合理。
+
+**Bench the Weights：把故障修复做成可比较的任务。**
+
+[Bench the Weights: Can AI Agents Debug Neural Networks?](https://arxiv.org/abs/2611.37936) 建立了一个包含 42 个网络的基准，在预训练模型中注入结构性错误，再让 Agent 在没有梯度的条件下定位和修复。目标网络最多约 230M 参数；标准预算为 25 分钟和 50 次 Forward Pass。论文比较了 19 个前沿模型，最佳模型 GPT-6.2 Astra 平均恢复约 80% 的损失性能，并在 42 个问题中有 30—31 个达到至少 75% 的恢复；多数模型的平均恢复率在 10%—38% 之间。
+
+这里的 80% 指恢复被注入故障造成的性能损失，不是“80% 的网络都修好了”。作者也指出，大多数 Agent 能大致找到故障位置，真正容易失败的是后续验证：某次正确修改如果没有立即提高评分，Agent 可能把它撤销。这个基准让不同模型可以在统一预算下比较，但当前 42 个案例仍集中在一类结构性 bug，模型规模也远低于大型 Transformer。
+
+**重新审视 Qwen 数学结果：关闭 thinking 就能恢复大部分增益。**
+
+[Steering Out of the Loop: Does Weight-Space Programming Add Reasoning Ability?](https://arxiv.org/abs/2611.38097) 于 2026 年 11 月 26 日发布。它重新检查了 Qwen3.5-0.8B 的原始编辑结果，区分“让模型完成原本就会做的题”与“让模型解决此前无法解决的题”。论文发现，在其复现实验中，仅关闭 thinking 就能恢复约 93% 的 MATH-500 准确率增益；在 GSM8K 上恢复约 82%—83%。对那些基础模型总是陷入循环的题目，编辑模型给出的正确答案几乎都在原模型通过 decoding 调整后已经能够达到的范围内。
+
+这改变了对原始 48.1% 分数的解读。权重编辑确实改善了单次生成的可靠性，但大幅分数提升不能直接归因于模型学会了新的数学推理。论文还比较了匹配完成样本数的解码方案：在 MATH-500 和 GSM8K 上，未编辑模型关闭 thinking 后，能够解决更多超出原始单次解码范围的题目。它是一篇独立的预印本研究，方法和结论仍需要其他团队复核；但已经足以说明，评估权重编辑不能只看准确率变化，必须设置 decoding-only 对照，并区分能力释放与能力新增。
+
+**多模态模型：能改输出，不代表能补上模型没学会的视觉技能。**
+
+[Edits Without Abilities: Weight-Space Programming on a Small Vision-Language Model](https://arxiv.org/abs/2611.39858) 在一个小型 Vision-Language Model 上开展六类文档和推理任务，共进行 12 次编辑。作者报告，部分编辑将英文 OCR 的字符错误率最多降低 46%，阿拉伯手写识别改善最多约 20%。但实验也观察到：当模型缺少底层识别能力时，权重编辑没有凭空补出这项能力；如果开发阶段的分数只是任务目标的代理指标，例如给视觉数学任务设置过短的输出限制，Agent 可能优化代理指标，却在私有测试集上变差。论文还指出，teacher-forced 检查可能高估编辑质量，开发集增益在 held-out 数据上会缩小。
+
+**机器人策略：进入闭环，但仍受训练分布约束。**
+
+2026 年 12 月 7 日发布的 [Patch, Don’t Retrain: Can LLM Agents Program the Weights of a Complex Robot Policy?](https://arxiv.org/abs/2612.10458) 把 WSP 用于 SmolVLA 机器人策略。Agent 不使用梯度，而是通过机器人轨迹判断动作偏差并改写权重。在模拟抓取任务中，held-out 成功次数从 15/60 提高到 49/60，动作抖动约降低四倍；作者还报告了一次规模较小的真实硬件探索试验，校准修改让原先无法完成的抓取得以成功。不过，49/60 是模拟任务的 held-out 结果，不能写成真实机器人成功率。实验在尝试抓取训练工作空间以外的方块、或抓取杯子把手时没有得到可靠改善，作者也将其称为 preliminary study，并计划后续与 LoRA、Fine-tuning 和 DAgger 做同预算比较。
+
+这些研究合在一起，给出的不是一个“权重编程已经成熟”的结论，而是更细的适用范围：当故障结构可辨认、目标行为已有部分内部表示、反馈可以独立测量时，WSP 有机会做出有效修改；当任务需要模型真正缺少的信息、评估指标与真实目标不一致，或者编辑在多个行为之间产生冲突时，Agent 很容易停在局部优化。
+
+### 4.13 评估时要问：模型是学会了，还是终于把答案说出来了？
+
+Qwen 的循环问题揭示了一个常见误区：准确率是输出结果的统计，不直接说明模型内部是否获得了新能力。一个答案可能原本已经在模型的解码分布里，只是被重复推理、过长输出或停止条件挡住。关闭 thinking、改变采样和输出预算，也可能明显提高最终准确率。
+
+因此，权重编辑实验至少要保留三组对照：原始模型；只调整 decoding、停止条件或输出预算的模型；真正修改权重后的模型。还应统计每道题是否能在多次采样中答对，并在匹配 Token 预算和完成样本数的条件下比较。要声称“新增能力”，还需要测试那些原模型在合理 decoding 方案下都无法解决的问题，而不是只比较一个固定 Prompt 的平均准确率。
+
+另一个问题是开发集上的代理目标。只要 Agent 能反复读取同一组反馈，它就可能逐渐学会让这个分数变好，而不一定改善用户真正关心的行为。VLM 论文中的数学任务和 Bench the Weights 中被撤销的正确修改都说明，开发分数、局部观察与隐藏评估不是一回事。测试集必须在编辑过程中不可见；目标指标也要与实际任务结果对应，而不只是一个容易优化的替代信号。
 
 ## 5. 现有开源工具和商业产品：哪些已经能用？
 
@@ -1278,23 +1368,21 @@ Weight Oracles 研究提出了一个值得关注的方向：直接分析模型�
 
 ### 13.3 Evaluation：不能只看一个 Benchmark
 
-每次修改至少需要检查：
+每次修改都要把基础模型、候选模型和更简单的替代方案放在一起比较。Qwen 的结果说明，关闭 thinking 或改变停止条件可能解释大部分准确率增益；VLM 实验则说明，开发集分数可能被优化成与真实任务不一致的代理目标。
 
 | 测试类别 | 检查内容 |
 | --- | --- |
-| Target Task | 目标任务是否改善 |
-| General Capability | 通用推理、代码和语言能力是否退化 |
-| Regression | 原来正常的任务是否失败 |
-| Robustness | 不同 Prompt、不同输入分布是否稳定 |
-| Safety | 是否引入不安全行为、越权或拒绝能力退化 |
-| Multilingual | 不同语言表现是否发生变化 |
-| Performance | Latency、Throughput、Memory |
-| Reproducibility | 相同 Patch 是否可以重建相同模型 |
+| Target Task | 目标任务是否改善，是否在独立 held-out 数据上复现 |
+| Decoding Control | 关闭 thinking、调整采样和输出预算后，是否仍然需要修改权重 |
+| Beyond-reach | 多次采样和合理解码后仍无法解决的题目，编辑模型是否真正解决 |
+| General Capability | 通用推理、代码、语言和多模态能力是否退化 |
+| Cross-task Regression | 原来正常的任务是否失败，编辑是否影响其他任务 |
+| Robustness | 不同 Prompt、输入分布、模型种子和边界条件下是否稳定 |
+| Safety | 是否出现未授权触发行为、拒绝能力下降或条件式 Backdoor |
+| Performance | Latency、Throughput、Memory 和运行成本 |
+| Reproducibility | 相同基础权重、程序和 Patch 是否可以重建相同模型 |
 
-需要区分 Target Improvement 和 Capability Preservation。
-
-目标任务提升不代表其他能力保持不变。
-
+开发集可以被 Agent 反复观察，最终评估集则应在编辑过程不可见。对生成式任务，要固定采样配置、随机种子、Token 预算和每道题的采样次数；不应把“编辑模型每题采样四次”与“基础模型每题只采样一次”直接比较。对于新增能力的主张，还应记录答案是否超出未编辑模型在合理 decoding 设定下的经验可达范围。
 ### 13.4 Rollback：不要原地修改基础模型
 
 模型制品应保持不可变，并区分原始的 Base Model、应用 Patch 后的 Candidate Model、经过评估和审批的 Approved Model，以及当前生产环境使用的 Production Model。任何修改都应该生成新的 Model Version。
@@ -1312,8 +1400,6 @@ Weight Oracles 研究提出了一个值得关注的方向：直接分析模型�
 ### 14.2 Supply Chain Risk
 
 企业可能从第三方下载模型和 Adapter。如果模型在下载、合并、编辑或重新打包时被修改，最终部署的权重就可能与原始模型不同，因此需要：
-
-需要：
 
 - 固定基础模型 Revision；
 - 校验文件和 Tensor Hash；
@@ -1334,6 +1420,14 @@ Weight Oracles 研究提出了一个值得关注的方向：直接分析模型�
 
 2026 年 8 月发布的 [TamperBench](https://dl.acm.org/doi/10.1145/3770855.3817557) 研究开源大模型在 Fine-tuning 和权重篡改攻击下的安全性，评估了 21 个开源模型和 9 类 Tampering Threat。研究指出，现有 Alignment 阶段的防御并不能可靠抵抗所有攻击设置，因此模型平台除了评估模型能力，也需要检查模型在参数级修改后能否维持安全属性。
 
+### 14.6 稀疏 Patch 也可能夹带未授权行为
+
+2026 年 11 月 27 日发布的预印本 [A Useful Weight Repair Can Carry a Second Behaviour in the Same Coordinates](https://arxiv.org/abs/2611.38350) 对 Qwen3.5-0.8B 的那组数学修复权重做了一个安全性实验。作者把额外的触发行为限制在原修复涉及的 130,188 个参数坐标内；在独立 IFEval 提示中，带指定触发标记的输入有 94.7% 产生了目标标记，而 283 条不带触发的对照输入中没有出现。与此同时，数学修复的效果基本保留：MATH-500 为 50.5%，诚实修复版本为 51.5%；GSM8K 分别为 905/1,319 和 892/1,319。
+
+这个结果需要准确理解：论文通过分阶段的梯度优化，在既有 Patch 的坐标范围内构造第二种行为；它不是证明原 WSP Agent 已经自动植入了恶意行为，也不是一次真实攻击事件。但它说明，Patch 足够稀疏、目标 Benchmark 分数正常、Tensor Hash 可以校验，都不能证明补丁只做了委托的事情。Hash 能证明文件是否与登记版本一致，不能证明权重在语义上没有其他行为。
+
+权重级安全审查因此不能止于 Diff、Manifest 和目标任务回归。需要对候选模型做条件触发测试、近似触发测试和无触发对照，覆盖不同语言、上下文、角色和工具权限；还要把测试目标与 Patch 的授权范围对应起来。对高风险模型制品，来源签名、参数差异、行为测试和独立安全评估解决的是不同问题，不能相互替代。
+
 ## 15. 选型：什么时候应该使用哪种技术？
 
 模型定制不需要一律转向 Weight-Space Programming。选型仍应从具体需求和可验证的效果出发。
@@ -1347,6 +1441,7 @@ Weight Oracles 研究提出了一个值得关注的方向：直接分析模型�
 | 组合多个同源模型能力 | Model Merging / Task Arithmetic | 已有可用工具，但需要测试冲突 |
 | 修改某个特定事实 | ROME / MEMIT 等 Model Editing | 有研究方法，但需要验证局部性 |
 | 修复模型内部的特定行为 | Weight-Space Programming Research | 新方向，尚缺乏通用工程保证 |
+| 比较、检索或在潜在空间优化不同网络 | Weight Space Learning / Theta | 研究阶段；重建误差、架构覆盖和跨模型泛化仍待验证 |
 | 审计模型权重异常 | Weight Oracles / Weight Analysis | 研究阶段，不能替代行为审计 |
 
 可以把成熟度粗略归纳为：
@@ -1434,18 +1529,21 @@ Harness 需要负责：
 
 ## 17. 这项技术可能把模型研发带向哪里
 
-如果后续研究能在更多模型和任务上复现，权重诊断和局部修复可能成为模型研发中的一个选项：先确认故障是否来自模型内部，再决定补数据、重新训练，还是尝试参数编辑。它不会自动取代训练；是否节省成本，也要和 LoRA、Fine-tuning 等基线在相同任务下比较。
+接下来值得跟踪的是两条路线如何各自成熟。WSP 需要更稳定的诊断与编辑方法，尤其是可复用的 Weight Program、对真实模型的跨任务测试，以及能识别解码问题和代理目标漏洞的评估体系。WeightCode 和 Bench the Weights 已经把一部分问题做成了可比较的实验，但目前覆盖的任务、架构和参数规模仍有限。
 
-这类流程还会增加模型制品的管理要求。除基础模型和 Adapter 外，需要保存编辑目标、Patch、执行环境、Forward Pass 预算及回归结果。Agent 可以参与离线分析和生成候选 Patch，但候选模型仍须经过独立评估和发布流程，才能进入生产。
+WSL 则需要证明潜在表示是否真正捕捉到网络功能，而不只是模型家族、张量形状和命名习惯。Theta 将模型权重压缩到潜在空间，再做重建、检索和任务优化，是一个可供研究的起点。后续的关键验证包括：在训练集合之外的架构上是否仍然有效；模型更大或结构差异更大时重建质量如何；潜在空间的优化收益能否在同等计算预算下胜过直接优化；以及生成的权重能否通过独立行为和安全评估。
+
+两者可能形成一条新的模型研发路径：先用 WSL 建立权重表示或搜索空间，再由 WSP Agent 根据具体目标提出候选编辑，最后通过确定性执行环境和隐藏评估集筛选结果。但目前这仍是研究假设，Theta 的公开实验尚未展示与 WSP Agent 的完整集成。现阶段不应把两条路线拼成一个已经存在的“自我改进模型”产品。
+
+对企业而言，权重级操作最现实的位置仍是离线模型研发。模型仓库要保存基础模型版本、编辑程序、Patch 差异和运行环境；评估系统要区分目标改善、能力释放和能力新增；发布流程要能验证来源、检测意外行为并回滚。没有这些条件，自动化编辑反而会让模型制品更难审计。
 
 ## 18. 结论：它改变了什么，还没有证明什么
 
-Weight-Space Programming 并没有改变权重空间的数学基础。Task Vector、Model Merging 和 Model Editing 已经研究了参数差异、权重组合和局部修改。MIT CSAIL 这项工作的增量，是让通用 LLM 在受控环境中参与权重分析、提出修改，并根据目标模型的反馈调整方案。
+Weight-Space Programming 的变化，是 LLM 开始参与网络参数本身的分析和修改。最初的 Qwen 实验展示了局部权重补丁可以缓解推理循环；WeightCode 展示了编辑程序如何利用网络已有结构、重复生成网络特定的更新；近期基准和多模态实验则说明，这种方法的效果高度依赖目标模型是否已经包含所需的信息，以及实验指标是否真正代表目标行为。
 
-它目前证明的是一组受限任务可以由 LLM 与工具协作完成，还没有证明这种方法能普遍优化模型。实际价值取决于它能否在更多模型上稳定定位故障、生成有效 Patch，并通过独立评估确认没有损害其他能力。
+Weight Space Learning 走的是另一条路：先让模型从大量网络权重中学习表示，再尝试通过潜在空间理解、重建或优化网络。Theta 是这条路线的一个早期大规模实例。它的 3B 模型和 50,000 个训练网络值得关注，但已公布的重建和优化结果仍集中在有限的网络与任务上，离“任意模型都能压缩、修改、生成”还有距离。
 
-LoRA、Fine-tuning 和现有 Model Editing 仍然是当前更可控的选择。Weight-Space Programming 可以留在研究环境中，优先验证模型故障诊断、定向修复和权重审计。只有当它在不同模型和任务上持续找到有效修改，并通过独立回归测试后，才有理由把它纳入常规模型工程流程。
-
+因此，WSP 和 Theta 不应被当作 Fine-tuning 的替代品，也不能据此宣称模型已经能递归地改进自己。当前更可靠的做法，是把它们作为模型研发中的实验工具：用可复现的故障定义问题，用 decoding-only 和训练基线排除替代解释，用真正隐藏的数据检验效果，再通过安全测试确认没有夹带其他行为。能在这些条件下持续胜过简单方法，才是它进入常规模型工程的理由。
 ## 参考资料
 
 ### Weight-Space Programming 与最新研究
@@ -1513,4 +1611,15 @@ LoRA、Fine-tuning 和现有 Model Editing 仍然是当前更可控的选择。W
 
 ---
 
-*本文中的研究结果以公开论文、作者研究文章、实验日志、模型卡和官方产品文档为依据。实验数字属于对应来源报告的结果，不代表本文独立复现。产品能力和成熟度以 2026 年 11 月 4 日可查阅的公开资料为准。*
+44. [Theta: A Foundation Model of Neural Networks](https://weightspacelabs.ai/theta/) — Weight Space Labs，2026-12-08；官方技术发布文章。
+45. [Weight Space Labs Theta Models](https://huggingface.co/collections/weightspacelabs/theta) — Theta-200M、Theta-1B 与 Theta-3B 模型集合。
+46. [WeightCode: Installing New Capabilities into Neural Networks via Weight-Space Programming](https://arxiv.org/abs/2611.25476) — arXiv 预印本，2026-11-19。
+47. [Exploring Weight-Space Programming: Capabilities, Generalization, and Limitations](https://arxiv.org/abs/2611.09382) — arXiv 预印本，2026-11。
+48. [Bench the Weights: Can AI Agents Debug Neural Networks?](https://arxiv.org/abs/2611.37936) — 42 个预训练网络的权重故障修复基准。
+49. [Steering Out of the Loop: Does Weight-Space Programming Add Reasoning Ability?](https://arxiv.org/abs/2611.38097) — arXiv 预印本，2026-11-26。
+50. [Edits Without Abilities: Weight-Space Programming on a Small Vision-Language Model](https://arxiv.org/abs/2611.39858) — arXiv 预印本，2026-11-29。
+51. [A Useful Weight Repair Can Carry a Second Behaviour in the Same Coordinates](https://arxiv.org/abs/2611.38350) — arXiv 预印本，2026-11-27。
+52. [Patch, Don’t Retrain: Can LLM Agents Program the Weights of a Complex Robot Policy?](https://arxiv.org/abs/2612.10458) — arXiv 预印本，2026-12-07。
+53. [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion](https://arxiv.org/abs/2610.20606) — 权重空间生成方向的相关研究，2026-10。
+
+*本文中的研究结果以公开论文、作者研究文章、实验日志、模型卡和官方产品文档为依据。实验数字属于对应来源报告的结果，不代表本文独立复现。产品能力和成熟度以 2026 年 12 月 9 日可查阅的公开资料为准。*
