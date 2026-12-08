@@ -243,7 +243,7 @@ WSP 与 WSL 的区别在于任务目标。WSP 通常从一个已经存在的网�
 
 权重空间还有一个容易被忽略的问题：神经元置换、缩放等对称变换，可能让数值差异很大的两组权重实现几乎相同的函数。直接把两个模型的参数摊平再比较，未必能得到有意义的距离。WSL 研究必须处理这种结构问题，才能让学到的表示真正反映模型功能，而不只是张量排列方式。
 
-除了编码和检索，研究者也开始尝试直接生成网络权重。例如 [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion](https://arxiv.org/abs/2610.20606) 探索在 humanoid robot policy 的权重上使用 Diffusion。它展示了权重生成可以进入强化学习策略网络，但目前仍是特定机器人、特定动作和有限策略族的实验，不能外推到任意网络结构。
+除了编码和检索，研究者也开始尝试直接生成网络权重。例如 [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion](https://arxiv.org/abs/2610.20606) 探索在 humanoid robot policy 的权重上使用 Diffusion。它展示了权重生成可以进入强化学习策略网络，但目前仍是特定机器人、特定动作和有限策略族的实验，不能外推到任意网络结构。 12 月 1 日提交的 [Beyond Feature Space: Semantic-to-Parameter Generation for Zero-Shot Skeleton-based Action Recognition](https://arxiv.org/abs/2612.01155) 则把动作描述映射成适配器参数：先用 Diffusion 生成文本侧 Adapter，再通过结构化映射得到骨架序列侧 Adapter，并用参数压缩控制生成成本。这属于针对特定任务的条件参数生成，不是从任意模型权重中学习一个通用表示，也不是 LLM Agent 对已有网络进行故障修复。
 
 ### 3.6 Theta：为神经网络权重预训练一个模型
 
@@ -470,6 +470,26 @@ Simon 的完整过程和失败案例见：[Qwen 3.8 27B on my laptop can interpr
 ### 4.12 近期 WSP 研究：开始测试可复用性、泛化和失败模式
 
 MIT 的最初演示之后，研究没有停在“LLM 能不能改权重”这个问题上。11 月以来的新论文开始测试编辑能否安装新计算、在不同模型上复用、迁移到其他任务，以及能否在更复杂的环境里产生可预测的结果。以下多数是 arXiv 预印本，结果应按各论文的实验范围理解。
+
+**WeightBench：先把“会读、会修、会写”分开测量。**
+
+[WeightBench: Evaluating Language Models as Weight-Space Programmers](https://arxiv.org/abs/2611.18553) 于 2026 年 11 月 13 日发布，包含 42 个任务、五条评测轨道：读取权重、定点修复、判断编辑是否不可实现、从零构造网络，以及不依赖数据的系统优化。被测网络从约 2K 参数的控制策略延伸到 7B 参数语言模型。论文发现，前沿 Agent 已能分析部分小网络、从零构造可运行的控制策略，但在语言模型的手术式修复、无数据压缩和判断“理论上做不到”方面仍然薄弱。
+
+论文报告 Claude Opus 5.5 的 42 题宏平均分为 0.535；GPT-6.1-sol 在共同的 38 题上为 0.568，Opus 在同样 38 题上的分数为 0.546。这个数字不能直接当作模型排行榜：GPT 没有参加四道推理循环修复题，且有部分运行使用不同的 CLI Harness；被自动审计隔离、尚未人工复核的运行也按 0 分计算。更重要的是，论文确认有些任务的参考解需要梯度拟合等特权信息，证明“存在一种修复方法”不等于 Agent 能仅凭权重和有限观察找到它。WeightBench 和 [Bench the Weights](https://arxiv.org/abs/2611.37936) 都有 42 个任务，但后者专注于注入结构性 Bug 后的修复；两者的任务定义和分数不可互换。
+
+**CoreTab：把 WSP 用在表格预测器上。**
+
+12 月 1 日发布的 [Neural Engineering with Weight-Space Programming: Efficient Tabular Predictors Built by LLMs](https://arxiv.org/abs/2612.01168) 把问题从“修复一个已有大模型”转到“能不能直接写出一个足够小、推理足够快的预测器”。CoreTab（论文实验部分也称 CoreWSP）让 Claude Opus 5.5 根据训练行和开发折，直接构造稀疏 ReLU 网络；流程禁止优化器和迭代拟合，测试集在网络锁定前不可见。完成后只部署这个网络，不再需要 LLM、原始训练数据或缓存。
+
+实验覆盖 TabArena 的 30 个二分类任务，每个任务四个数据划分，共构造 120 个网络。最终网络的非零权重中位数为 238，测试 ROC-AUC 中位数为 0.831：接近 EBM（0.829）、调优 RealMLP（0.842）和默认 CatBoost（0.840），略低于调优 CatBoost（0.845）和 TabPFN-3.5（0.854）。作者报告它在相同 CPU 环境下比树模型推理更快；相对使用 GPU 的 TabPFN-3.5 KV cache，报告的速度差距达到 238 倍，硬件口径不同，不能直接理解为纯算法加速。
+
+这个结果的工程意义不是“LLM 比传统训练更会做表格模型”，而是它能在特定数据集上把规则和统计特征编译成一个很小的前馈网络，换取便宜的在线推理。代价也不低：120 个网络的构造累计花费约 80.5 小时、2,610 万输出 Token，按作者使用的价格计算约 1,224 美元。它适用于训练成本可一次性承担、预测调用很多的特定场景，不代表普通业务表格任务都该用 Agent 写权重。论文仍是预印本，结论限于当前 30 个任务和评估基线。
+
+**WSP 与 LoRA 也可能组合，而不是二选一。**
+
+工作论文 [Compile, Learn, or Both? When Weight-Space Programming Helps, What It Breaks, and Why Combining It with LoRA Matters](https://weightspaceprogramming.tech/research/compile-learn-or-both/)（2026 年 11 月 25 日首次公开）比较了直接写权重、LoRA 训练，以及先编译一份记忆再进行 LoRA 训练。作者在 Qwen2.5-1.5B 的四类任务上做了 20 次独立编程运行，并在 SmolLM2-1.7B 上复测关键实验。
+
+论文的一个反例很有说明性：直接写入一个能回答 900 条虚构事实的计算回路，虽然记忆测试全部答对，却绕过了模型原有计算路径，MMLU 从 59.6% 降到 22.2%。另一个保留原有能力的记忆表示，在累计呈现 4,000 次事实后，与 LoRA 结合达到 99.0%—99.7% 的事实准确率，MMLU 保持在 58.0%—59.6%；单独 LoRA 在该事实测试上为 22.2%。这提示一种可能的分工：WSP 负责把结构化内容写成可执行表示，LoRA 再学习如何与模型既有能力协同。需要注意，这是一篇独立工作论文，使用的是范围有限的任务和人工构造事实集，不能视为生产级知识注入方案。
 
 **WeightCode：保存编辑程序，而不只是保存 Patch。**
 
@@ -1410,7 +1430,7 @@ Weight Oracles 研究提出了一个值得关注的方向：直接分析模型�
 
 ### 14.3 Cross-Task Regression
 
-一个编辑可能改善数学推理，却破坏代码生成或多语言能力，因此不能只测试目标任务。建议建立固定的 Regression Suite，并为不同任务设置最低可接受的性能阈值。
+一个编辑可能改善数学推理，却破坏代码生成或多语言能力，因此不能只测试目标任务。建议建立固定的 Regression Suite，并为不同任务设置最低可接受的性能阈值。 2026 年 12 月初公开的工作论文 [Accepting Weight-Space Repairs: Off-Target Regressions in Weight-Space Programming](https://zenodo.org/records/24763214) 对三个模型、九个修复目标做了进一步检查：75 个改善了目标行为的候选补丁中，有 45 个同时让另一项行为变差；15 个通过初始拒绝行为测试的补丁中，还有 3 个未通过后续的新请求、长回复或语言流畅度检查。这是一个规模有限、尚未经过同行评审的研究报告，不能当作所有 WSP 编辑的总体失败率；但它具体说明，目标指标变好与修改范围很小，都不足以证明其他行为没有受损。
 
 ### 14.4 Multi-tenant Isolation
 
@@ -1622,4 +1642,10 @@ Weight Space Learning 走的是另一条路：先让模型从大量网络权重�
 52. [Patch, Don’t Retrain: Can LLM Agents Program the Weights of a Complex Robot Policy?](https://arxiv.org/abs/2612.10458) — arXiv 预印本，2026-12-07。
 53. [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion](https://arxiv.org/abs/2610.20606) — 权重空间生成方向的相关研究，2026-10。
 
-*本文中的研究结果以公开论文、作者研究文章、实验日志、模型卡和官方产品文档为依据。实验数字属于对应来源报告的结果，不代表本文独立复现。产品能力和成熟度以 2026 年 12 月 9 日可查阅的公开资料为准。*
+*54. [WeightBench: Evaluating Language Models as Weight-Space Programmers](https://arxiv.org/abs/2611.18553) — arXiv 预印本，2026-11-13。
+55. [Neural Engineering with Weight-Space Programming: Efficient Tabular Predictors Built by LLMs](https://arxiv.org/abs/2612.01168) — CoreTab/CoreWSP，arXiv 预印本，2026-12-01。
+56. [Beyond Feature Space: Semantic-to-Parameter Generation for Zero-Shot Skeleton-based Action Recognition](https://arxiv.org/abs/2612.01155) — 条件参数生成与 Diffusion，arXiv 预印本，2026-12-01。
+57. [Accepting Weight-Space Repairs: Off-Target Regressions in Weight-Space Programming](https://zenodo.org/records/24763214) — Ayush Shekhar，Zenodo 工作论文，2026-12-03。
+58. [Compile, Learn, or Both? When Weight-Space Programming Helps, What It Breaks, and Why Combining It with LoRA Matters](https://weightspaceprogramming.tech/research/compile-learn-or-both/) — Puneet Bajaj，工作论文 v1.1.2，2026-11-25。
+
+本文中的研究结果以公开论文、作者研究文章、实验日志、模型卡和官方产品文档为依据。实验数字属于对应来源报告的结果，不代表本文独立复现。产品能力和成熟度以 2026 年 12 月 9 日可查阅的公开资料为准。*
