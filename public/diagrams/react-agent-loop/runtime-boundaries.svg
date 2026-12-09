@@ -18,6 +18,7 @@
             .rb-node { fill: #FFFEFA; stroke: #CFC5B8; stroke-width: 1.2; filter: url(#runtime-boundaries-shadow); }
             .rb-name { fill: #221C17; font: 600 12px 'IBM Plex Mono','Noto Sans SC',monospace; text-anchor: middle; }
             .rb-sub { fill: #75695F; font: 400 9px 'IBM Plex Mono',monospace; text-anchor: middle; }
+            .rb-runtime-sub { fill: #75695F; font: 400 9px 'IBM Plex Mono',monospace; text-anchor: start; }
             .rb-eyebrow { fill: #65584D; font: 500 8px 'IBM Plex Mono',monospace; letter-spacing: .14em; }
             .rb-mask { fill: #F9F6EF; }
             .rb-edge-label { fill: #65584D; font: 500 8px 'IBM Plex Mono',monospace; text-anchor: middle; letter-spacing: .06em; }
@@ -31,7 +32,7 @@
         <!-- Runtime boundary -->
         <rect class="rb-boundary" x="232" y="112" width="496" height="408" rx="14"/>
         <text class="rb-eyebrow" x="260" y="145">AGENT RUNTIME</text>
-        <text class="rb-sub" x="260" y="164" text-anchor="start">tool registry · loop control · budget</text>
+        <text class="rb-runtime-sub" x="260" y="164">tool registry · loop control · budget</text>
 
         <!-- Connectors -->
         <path class="rb-arrow" d="M200 210 H280"/>
@@ -42,16 +43,16 @@
         <path class="rb-arrow" d="M848 400 V480 H372 V460"/>
         <path class="rb-arrow" d="M372 388 V260"/>
 
-        <rect class="rb-mask" x="218" y="196" width="40" height="18" rx="3"/>
-        <text class="rb-edge-label" x="238" y="208">TASK</text>
-        <rect class="rb-mask" x="216" y="242" width="48" height="18" rx="3"/>
-        <text class="rb-edge-label" x="240" y="254">FINAL</text>
+        <rect class="rb-mask" x="218" y="180" width="40" height="18" rx="3"/>
+        <text class="rb-edge-label" x="238" y="192">TASK</text>
+        <rect class="rb-mask" x="216" y="250" width="48" height="18" rx="3"/>
+        <text class="rb-edge-label" x="240" y="262">FINAL</text>
         <rect class="rb-mask" x="618" y="282" width="46" height="18" rx="3"/>
         <text class="rb-edge-label" x="641" y="294">ALLOW</text>
-        <rect class="rb-mask" x="736" y="344" width="46" height="18" rx="3"/>
-        <text class="rb-edge-label" x="759" y="356">EXEC</text>
-        <rect class="rb-mask" x="710" y="462" width="64" height="18" rx="3"/>
-        <text class="rb-edge-label" x="742" y="474">RESULT</text>
+        <rect class="rb-mask" x="736" y="336" width="46" height="18" rx="3"/>
+        <text class="rb-edge-label" x="759" y="348">EXEC</text>
+        <rect class="rb-mask" x="710" y="454" width="64" height="18" rx="3"/>
+        <text class="rb-edge-label" x="742" y="466">RESULT</text>
         <rect class="rb-mask" x="384" y="296" width="52" height="18" rx="3"/>
         <text class="rb-edge-label" x="410" y="308">STATE</text>
 
