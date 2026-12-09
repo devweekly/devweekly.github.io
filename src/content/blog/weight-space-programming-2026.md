@@ -253,6 +253,11 @@ Theta 的训练数据不是文本、图像或 tokenized 代码，而是其他神
 
 它的输入表示也和常见模型不同。Theta 沿权重矩阵的行切分，每 256 个参数形成一个 weight token，并记录 token 在张量中的行列位置。一个神经元的输入权重因此通常落在相邻 token 中。Transformer encoder 再把 256 维 token 压缩为 128 维潜在向量，decoder 负责从潜在表示重建权重。整体采用带 KL 项的 conditional Variational Autoencoder（cVAE），模型描述和 Tensor 名称、形状也会作为条件信息加入网络。这样既保留了参数所在层和矩阵位置，也让模型有机会学习跨架构的统计关系。
 
+![Theta 将模型参数切片、编码为潜在 Token，再解码为权重的流程](/diagrams/weight-space-programming/07-theta-weight-token-pipeline.svg)
+
+*图 07：Theta 的权重 Token 化、cVAE 编码和三类下游操作。 [HTML 源文件](/diagrams/weight-space-programming/07-theta-weight-token-pipeline.html)，可放大查看。*
+
+
 Theta-3B 在单台 8×H100 节点上训练 80,000 步，约处理 168B 个 weight tokens，接近对训练集合的一次遍历。官方同时发布 Theta-200M、Theta-1B 和 Theta-3B。这里的 3B 指 Theta 自身的参数量，不是它正在处理的目标模型大小，也不代表它已经能完整编码任意规模的生产模型。
 
 目前公布的实验可以分成三类。
@@ -261,11 +266,21 @@ Theta-3B 在单台 8×H100 节点上训练 80,000 步，约处理 168B 个 weigh
 
 **权重重建与修整。** 官方选取六个网络测试编码、解码后的实际任务表现，其中三个 CIFAR 网络明确未出现在训练集，三个 ImageNet 模型则可能包含在训练集合中。以 ImageNet ResNet-50 为例，直接解码后的 top-1 accuracy 是 60.4%，原模型为 76.3%；在潜在空间用 Adam 做 10 步重建优化后，准确率升到 67.4%。这说明潜在表示保留了相当一部分可恢复的信息，但离无损重建还有距离。其他模型的结果差异更大，例如 ImageNet ViT-S 在 Theta-3B 的 10 步修整后也只有 30.6%，原模型为 79.4%。不能只引用 ResNet-50 的最好结果来描述整体能力。
 
+![Theta-3B 对六个视觉网络进行十步潜在修整后的准确率与原始模型对比](/diagrams/weight-space-programming/08-theta-reconstruction-results.svg)
+
+*图 08：Theta-3B 经过 10 步 latent refinement 后的 top-1 accuracy 与原始网络对比。 [HTML 源文件](/diagrams/weight-space-programming/08-theta-reconstruction-results.html)，可放大查看。*
+
+
 **在潜在空间里训练网络。** Theta 冻结 decoder，把优化变量从原始权重换成潜在向量，再用任务损失更新这些向量。一个只有 14,666 个权重的 CIFAR-10 小型 CNN，达到 66% 测试准确率的中位步数为 2,822；直接用 Adam 优化权重需要 7,934 步。这个数字来自 10 个随机种子的特定小网络实验。把范围扩大到官方比较的三个任务，Theta-3B 相对 Adam 的几何平均加速约为 1.46×，远没有单个 CNN 的 2.8× 那么突出。优化步数也不等于总训练成本，实际使用还要计算编码、decoder 前向和反向传播的开销。 Theta 官方还对比了用 Claude Opus 5.5 按 WSP 方式写出同一个小型 CNN：该版本经过 23 次模型调用，生成约 38,500 个 Token 后，测试准确率停在 31.8%。发布方进一步估算，若假设所用前沿模型约有 1T active parameters，这组调用约消耗 10¹⁷—10¹⁸ FLOPs；Theta 潜在空间优化连同 frozen decoder 则低于 10¹⁵ FLOPs。这个数量级比较比单看 Token 数和优化步数更有参考价值，但 1T 是估算假设，测试对象也只是一个 14,666 权重的 CIFAR-10 CNN，不能据此推导 Theta 在一般任务上普遍优于 WSP。
 
 Theta 目前最值得关注的是它提供了一种可学习的权重表示：网络不必总是以数亿个独立参数的形式被分析，也可以先编码到一个更紧凑的空间，再做比较或优化。但它还没有证明能把一个大型语言模型无损压缩后再恢复，也没有证明能够根据自然语言要求直接生成具备任意能力的网络。官方展示的重建样本有限，部分 ImageNet 模型可能已在预训练集合中，latent optimization 的速度优势也集中在小型网络。后续要看的是独立团队能否在未见架构、不同领域和更大模型上复现这些结果。
 
 Theta 和 WSP 之间可能存在结合点：Agent 可以先用 Theta 编码模型、在潜在空间搜索候选区域，再把候选解码为权重并执行行为评估。不过这只是一个合理的研究设想。当前 Theta 发布的结果没有展示这样一条完整的 Agent 修复流水线，不能把两项工作的成果拼在一起，当作系统已经具备的能力。
+
+![WSP 与 WSL 的两条技术路线](/diagrams/weight-space-programming/06-wsp-vs-wsl.svg)
+
+*图 06：WSP 和 WSL 的职责边界。虚线表示尚未验证的潜在结合方式。 [HTML 源文件](/diagrams/weight-space-programming/06-wsp-vs-wsl.html)，可放大查看。*
+
 
 ## 4. MIT CSAIL 这次实验做了什么
 
@@ -499,6 +514,11 @@ OpenWSP 与 WeightBench 的重点不同：WeightBench 覆盖从小型控制网�
 
 这个结果的工程意义不是“LLM 比传统训练更会做表格模型”，而是它能在特定数据集上把规则和统计特征编译成一个很小的前馈网络，换取便宜的在线推理。代价也不低：120 个网络的构造累计花费约 80.5 小时、2,610 万输出 Token，按作者使用的价格计算约 1,224 美元。它适用于训练成本可一次性承担、预测调用很多的特定场景，不代表普通业务表格任务都该用 Agent 写权重。论文仍是预印本，结论限于当前 30 个任务和评估基线。
 
+![CoreTab 从表格训练数据直接构造稀疏预测器并在推理期独立运行的流程](/diagrams/weight-space-programming/11-coretab-tabular-predictor.svg)
+
+*图 11：CoreTab 把高成本构造留在离线阶段，线上运行不依赖 LLM。 [HTML 源文件](/diagrams/weight-space-programming/11-coretab-tabular-predictor.html)，可放大查看。*
+
+
 **WSP 与 LoRA 也可能组合，而不是二选一。**
 
 工作论文 [Compile, Learn, or Both? When Weight-Space Programming Helps, What It Breaks, and Why Combining It with LoRA Matters](https://weightspaceprogramming.tech/research/compile-learn-or-both/)（2026 年 11 月 25 日首次公开）比较了直接写权重、LoRA 训练，以及先编译一份记忆再进行 LoRA 训练。作者在 Qwen2.5-1.5B 的四类任务上做了 20 次独立编程运行，并在 SmolLM2-1.7B 上复测关键实验。
@@ -512,6 +532,11 @@ OpenWSP 与 WeightBench 的重点不同：WeightBench 覆盖从小型控制网�
 论文报告了几类实验。在 SCAN 命令组合任务中，程序修改 257 个权重后，将未见组合的 exact match 从 0% 提升到 99.8%；BabyAI 导航任务使用八个示例，为策略网络加入 pickup 动作，成功率达到 98.4%。在 ImageNet corruption 实验中，四个程序带来 8.84—17.62 个百分点的净鲁棒性提升，同时保留 clean accuracy。更有意思的是，10 个程序在五个独立训练的 Vision Transformer 上重新运行后，平均保留了源网络 83%—110% 的增益；直接把原网络的固定参数差异复制过去则几乎无效。
 
 这项工作把 WSP 从“找到一组有效参数”推进到“保存如何构造这组参数的程序”。但实验集中在论文定义的图像、命令组合和导航任务，程序还依赖受控的输入信息与保留旧行为的检查阈值。它证明的是在这些实验条件下，权重程序可以复用和累积，并不是任意模型都能靠同一段程序获得新能力。
+
+![WeightCode 中可执行权重程序与固定权重补丁跨模型复用能力的区别](/diagrams/weight-space-programming/10-weightcode-program-vs-patch.svg)
+
+*图 10：WeightCode 保存按目标网络重新计算权重更新的程序。 [HTML 源文件](/diagrams/weight-space-programming/10-weightcode-program-vs-patch.html)，可放大查看。*
+
 
 **跨任务评估：局部提升不一定能稳定迁移。**
 
@@ -541,6 +566,11 @@ OpenWSP 与 WeightBench 的重点不同：WeightBench 覆盖从小型控制网�
 
 这些研究合在一起，给出的不是一个“权重编程已经成熟”的结论，而是更细的适用范围：当故障结构可辨认、目标行为已有部分内部表示、反馈可以独立测量时，WSP 有机会做出有效修改；当任务需要模型真正缺少的信息、评估指标与真实目标不一致，或者编辑在多个行为之间产生冲突时，Agent 很容易停在局部优化。
 
+![近期 Weight-Space Programming 和 Weight Space Learning 研究的任务分类](/diagrams/weight-space-programming/09-wsp-research-evidence-map.svg)
+
+*图 09：按研究任务归类近期证据，而不是把不同 Benchmark 的分数放在一起。 [HTML 源文件](/diagrams/weight-space-programming/09-wsp-research-evidence-map.html)，可放大查看。*
+
+
 ### 4.13 评估时要问：模型是学会了，还是终于把答案说出来了？
 
 Qwen 的循环问题揭示了一个常见误区：准确率是输出结果的统计，不直接说明模型内部是否获得了新能力。一个答案可能原本已经在模型的解码分布里，只是被重复推理、过长输出或停止条件挡住。关闭 thinking、改变采样和输出预算，也可能明显提高最终准确率。
@@ -548,6 +578,11 @@ Qwen 的循环问题揭示了一个常见误区：准确率是输出结果的统
 因此，权重编辑实验至少要保留三组对照：原始模型；只调整 decoding、停止条件或输出预算的模型；真正修改权重后的模型。还应统计每道题是否能在多次采样中答对，并在匹配 Token 预算和完成样本数的条件下比较。要声称“新增能力”，还需要测试那些原模型在合理 decoding 方案下都无法解决的问题，而不是只比较一个固定 Prompt 的平均准确率。
 
 另一个问题是开发集上的代理目标。只要 Agent 能反复读取同一组反馈，它就可能逐渐学会让这个分数变好，而不一定改善用户真正关心的行为。VLM 论文中的数学任务和 Bench the Weights 中被撤销的正确修改都说明，开发分数、局部观察与隐藏评估不是一回事。测试集必须在编辑过程中不可见；目标指标也要与实际任务结果对应，而不只是一个容易优化的替代信号。
+
+![Weight-Space Programming 的基线对照、隐藏测试、安全评估和发布门禁](/diagrams/weight-space-programming/13-wsp-validation-gates.svg)
+
+*图 13：推理期对照、隐藏测试、跨任务回归和安全检查构成发布条件。 [HTML 源文件](/diagrams/weight-space-programming/13-wsp-validation-gates.html)，可放大查看。*
+
 
 **一份横向综述给出的提醒：先把简单方法跑完。**
 
