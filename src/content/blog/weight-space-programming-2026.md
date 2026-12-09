@@ -241,6 +241,10 @@ Weight-Space Programming 并不是所有“在权重上做事”的研究的统�
 
 WSP 与 WSL 的区别在于任务目标。WSP 通常从一个已经存在的网络出发，分析它为什么出错，再计算一组有目的的更新；WSL 则先训练一个模型，让它学习不同网络权重之间的统计结构。前者更像是针对某个程序修 bug，后者更像是学习一套关于程序结构的表示。二者可以结合，但 WSL 模型本身不会自动知道某次修改是否符合业务目标。
 
+![WSP 与 WSL 的两条技术路线](/diagrams/weight-space-programming/06-wsp-vs-wsl.svg)
+
+*图 06：WSP 和 WSL 的职责边界。虚线表示尚未验证的潜在结合方式。 [HTML 源文件](/diagrams/weight-space-programming/06-wsp-vs-wsl.html)，可放大查看。*
+
 权重空间还有一个容易被忽略的问题：神经元置换、缩放等对称变换，可能让数值差异很大的两组权重实现几乎相同的函数。直接把两个模型的参数摊平再比较，未必能得到有意义的距离。WSL 研究必须处理这种结构问题，才能让学到的表示真正反映模型功能，而不只是张量排列方式。
 
 除了编码和检索，研究者也开始尝试直接生成网络权重。例如 [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion](https://arxiv.org/abs/2610.20606) 探索在 humanoid robot policy 的权重上使用 Diffusion。它展示了权重生成可以进入强化学习策略网络，但目前仍是特定机器人、特定动作和有限策略族的实验，不能外推到任意网络结构。 12 月 1 日提交的 [Beyond Feature Space: Semantic-to-Parameter Generation for Zero-Shot Skeleton-based Action Recognition](https://arxiv.org/abs/2612.01155) 则把动作描述映射成适配器参数：先用 Diffusion 生成文本侧 Adapter，再通过结构化映射得到骨架序列侧 Adapter，并用参数压缩控制生成成本。这属于针对特定任务的条件参数生成，不是从任意模型权重中学习一个通用表示，也不是 LLM Agent 对已有网络进行故障修复。
@@ -276,10 +280,6 @@ Theta-3B 在单台 8×H100 节点上训练 80,000 步，约处理 168B 个 weigh
 Theta 目前最值得关注的是它提供了一种可学习的权重表示：网络不必总是以数亿个独立参数的形式被分析，也可以先编码到一个更紧凑的空间，再做比较或优化。但它还没有证明能把一个大型语言模型无损压缩后再恢复，也没有证明能够根据自然语言要求直接生成具备任意能力的网络。官方展示的重建样本有限，部分 ImageNet 模型可能已在预训练集合中，latent optimization 的速度优势也集中在小型网络。后续要看的是独立团队能否在未见架构、不同领域和更大模型上复现这些结果。
 
 Theta 和 WSP 之间可能存在结合点：Agent 可以先用 Theta 编码模型、在潜在空间搜索候选区域，再把候选解码为权重并执行行为评估。不过这只是一个合理的研究设想。当前 Theta 发布的结果没有展示这样一条完整的 Agent 修复流水线，不能把两项工作的成果拼在一起，当作系统已经具备的能力。
-
-![WSP 与 WSL 的两条技术路线](/diagrams/weight-space-programming/06-wsp-vs-wsl.svg)
-
-*图 06：WSP 和 WSL 的职责边界。虚线表示尚未验证的潜在结合方式。 [HTML 源文件](/diagrams/weight-space-programming/06-wsp-vs-wsl.html)，可放大查看。*
 
 
 ## 4. MIT CSAIL 这次实验做了什么
