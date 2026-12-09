@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生产 Agent 的职责边界 · devweekly</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 24px;
+      background: #F9F6EF;
+      color: #221C17;
+      font-family: 'Noto Sans SC', system-ui, sans-serif;
+    }
+    .frame { width: min(1120px, 100%); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #65584D;
+      font: 500 11px 'IBM Plex Mono', monospace;
+      letter-spacing: .16em;
+    }
+    h1 {
+      margin: 0 0 24px;
+      color: #221C17;
+      font: 500 clamp(20px, 3vw, 28px) 'IBM Plex Mono', 'Noto Sans SC', monospace;
+      line-height: 1.35;
+    }
+    .diagram-container { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+    svg { display: block; width: 100%; min-width: 960px; height: auto; }
+    @media print {
+      body { padding: 0; }
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <p class="eyebrow">ARCHITECTURE / CONTROL BOUNDARIES</p>
+    <h1>生产 Agent 的职责边界</h1>
+    <div class="diagram-container">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="runtime-boundaries-title runtime-boundaries-desc">
+        <title id="runtime-boundaries-title">生产 Agent 的职责边界</title>
+        <desc id="runtime-boundaries-desc">用户向 Agent Runtime 提交任务，模型提出工具请求，策略层授权后由执行器调用业务系统，结果回写状态并供模型继续决策。</desc>
+        <defs>
+          <marker id="runtime-boundaries-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/>
+          </marker>
+          <filter id="runtime-boundaries-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#221C17" flood-opacity=".08"/>
+          </filter>
+          <style>
+            .rb-bg { fill: #F9F6EF; }
+            .rb-kicker { fill: #75695F; font: 500 9px 'IBM Plex Mono','Noto Sans SC',monospace; letter-spacing: .16em; }
+            .rb-title { fill: #221C17; font: 600 22px 'IBM Plex Mono','Noto Sans SC',monospace; }
+            .rb-boundary { fill: #F1EDE4; stroke: #CFC5B8; stroke-width: 1.2; }
+            .rb-arrow { fill: none; stroke: #65584D; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#runtime-boundaries-arrow); }
+            .rb-node { fill: #FFFEFA; stroke: #CFC5B8; stroke-width: 1.2; filter: url(#runtime-boundaries-shadow); }
+            .rb-name { fill: #221C17; font: 600 12px 'IBM Plex Mono','Noto Sans SC',monospace; text-anchor: middle; }
+            .rb-sub { fill: #75695F; font: 400 9px 'IBM Plex Mono',monospace; text-anchor: middle; }
+            .rb-eyebrow { fill: #65584D; font: 500 8px 'IBM Plex Mono',monospace; letter-spacing: .14em; }
+            .rb-mask { fill: #F9F6EF; }
+            .rb-edge-label { fill: #65584D; font: 500 8px 'IBM Plex Mono',monospace; text-anchor: middle; letter-spacing: .06em; }
+            .rb-accent { fill: rgba(139,90,43,.14); stroke: #8B5A2B; stroke-width: 1.6; }
+          </style>
+        </defs>
+        <rect class="rb-bg" width="960" height="600"/>
+        <text class="rb-kicker" x="48" y="38">ARCHITECTURE / CONTROL BOUNDARIES</text>
+        <text class="rb-title" x="48" y="70">模型提出动作，系统决定能否执行</text>
+
+        <!-- Runtime boundary -->
+        <rect class="rb-boundary" x="232" y="112" width="496" height="408" rx="14"/>
+        <text class="rb-eyebrow" x="260" y="145">AGENT RUNTIME</text>
+        <text class="rb-sub" x="260" y="164" text-anchor="start">tool registry · loop control · budget</text>
+
+        <!-- Connectors -->
+        <path class="rb-arrow" d="M200 210 H280"/>
+        <path class="rb-arrow" d="M280 240 H200"/>
+        <path class="rb-arrow" d="M464 224 H520"/>
+        <path class="rb-arrow" d="M608 260 V328"/>
+        <path class="rb-arrow" d="M696 364 H784"/>
+        <path class="rb-arrow" d="M848 400 V480 H372 V460"/>
+        <path class="rb-arrow" d="M372 388 V260"/>
+
+        <rect class="rb-mask" x="218" y="196" width="40" height="18" rx="3"/>
+        <text class="rb-edge-label" x="238" y="208">TASK</text>
+        <rect class="rb-mask" x="216" y="242" width="48" height="18" rx="3"/>
+        <text class="rb-edge-label" x="240" y="254">FINAL</text>
+        <rect class="rb-mask" x="618" y="282" width="46" height="18" rx="3"/>
+        <text class="rb-edge-label" x="641" y="294">ALLOW</text>
+        <rect class="rb-mask" x="736" y="344" width="46" height="18" rx="3"/>
+        <text class="rb-edge-label" x="759" y="356">EXEC</text>
+        <rect class="rb-mask" x="710" y="462" width="64" height="18" rx="3"/>
+        <text class="rb-edge-label" x="742" y="474">RESULT</text>
+        <rect class="rb-mask" x="384" y="296" width="52" height="18" rx="3"/>
+        <text class="rb-edge-label" x="410" y="308">STATE</text>
+
+        <!-- Runtime components -->
+        <rect class="rb-node" x="280" y="188" width="184" height="72" rx="11"/>
+        <text class="rb-name" x="372" y="216">模型</text>
+        <text class="rb-sub" x="372" y="238">根据状态选择下一步</text>
+
+        <rect class="rb-accent" x="520" y="188" width="176" height="72" rx="11"/>
+        <text class="rb-name" x="608" y="216">Policy Gate</text>
+        <text class="rb-sub" x="608" y="238">身份 · Entitlement · 业务规则</text>
+
+        <rect class="rb-node" x="520" y="328" width="176" height="72" rx="11"/>
+        <text class="rb-name" x="608" y="356">工具执行器</text>
+        <text class="rb-sub" x="608" y="378">Schema · Timeout · Idempotency</text>
+
+        <rect class="rb-node" x="280" y="388" width="184" height="72" rx="11"/>
+        <text class="rb-name" x="372" y="416">状态与 Trace</text>
+        <text class="rb-sub" x="372" y="438">Observation · Checkpoint · Audit</text>
+
+        <!-- External actors -->
+        <rect class="rb-node" x="48" y="174" width="152" height="72" rx="11"/>
+        <text class="rb-name" x="124" y="202">调用方</text>
+        <text class="rb-sub" x="124" y="224">任务请求 / 最终结果</text>
+
+        <rect class="rb-node" x="784" y="328" width="128" height="72" rx="11"/>
+        <text class="rb-name" x="848" y="356">业务 API / DB</text>
+        <text class="rb-sub" x="848" y="378">实际操作与回执</text>
+      </svg>
+    </div>
+  </main>
+</body>
+</html>

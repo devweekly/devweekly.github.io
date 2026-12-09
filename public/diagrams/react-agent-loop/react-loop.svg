@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="react-loop-title react-loop-desc">
+        <title id="react-loop-title">ReAct 执行闭环</title>
+        <desc id="react-loop-desc">模型根据当前状态判断是否需要工具，Runtime 执行工具并返回观察结果，模型据此继续或结束任务。</desc>
+        <defs>
+          <marker id="react-loop-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/>
+          </marker>
+          <filter id="react-loop-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#221C17" flood-opacity=".08"/>
+          </filter>
+          <style>
+            .rl-bg { fill: #F9F6EF; }
+            .rl-kicker { fill: #75695F; font: 500 9px 'IBM Plex Mono','Noto Sans SC',monospace; letter-spacing: .16em; }
+            .rl-title { fill: #221C17; font: 600 22px 'IBM Plex Mono','Noto Sans SC',monospace; }
+            .rl-arrow { fill: none; stroke: #65584D; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#react-loop-arrow); }
+            .rl-node { fill: #FFFEFA; stroke: #CFC5B8; stroke-width: 1.2; filter: url(#react-loop-shadow); }
+            .rl-name { fill: #221C17; font: 600 12px 'IBM Plex Mono','Noto Sans SC',monospace; text-anchor: middle; }
+            .rl-sub { fill: #75695F; font: 400 9px 'IBM Plex Mono',monospace; text-anchor: middle; }
+            .rl-decision { fill: rgba(139,90,43,.14); stroke: #8B5A2B; stroke-width: 1.8; }
+            .rl-mask { fill: #F9F6EF; }
+            .rl-edge-label { fill: #65584D; font: 500 8px 'IBM Plex Mono',monospace; text-anchor: middle; letter-spacing: .08em; }
+          </style>
+        </defs>
+        <rect class="rl-bg" width="960" height="600"/>
+        <text class="rl-kicker" x="48" y="38">FLOWCHART / REACT</text>
+        <text class="rl-title" x="48" y="70">一次决策，直到有结果为止</text>
+
+        <!-- Connectors are behind the nodes. -->
+        <path class="rl-arrow" d="M480 154 V182"/>
+        <path class="rl-arrow" d="M480 246 V278"/>
+        <path class="rl-arrow" d="M572 326 H688"/>
+        <path class="rl-arrow" d="M480 374 V454"/>
+        <path class="rl-arrow" d="M796 354 V378"/>
+        <path class="rl-arrow" d="M796 434 V458"/>
+        <path class="rl-arrow" d="M904 486 H920 Q928 486 928 478 V222 Q928 214 920 214 H608"/>
+
+        <rect class="rl-mask" x="615" y="296" width="30" height="18" rx="3"/>
+        <text class="rl-edge-label" x="630" y="308">YES</text>
+        <rect class="rl-mask" x="492" y="392" width="27" height="18" rx="3"/>
+        <text class="rl-edge-label" x="505.5" y="404">NO</text>
+        <rect class="rl-mask" x="740" y="182" width="112" height="18" rx="3"/>
+        <text class="rl-edge-label" x="796" y="194">OBSERVATION</text>
+
+        <!-- Nodes -->
+        <ellipse class="rl-node" cx="480" cy="132" rx="90" ry="22"/>
+        <text class="rl-name" x="480" y="136">用户任务</text>
+
+        <rect class="rl-node" x="352" y="182" width="256" height="64" rx="11"/>
+        <text class="rl-name" x="480" y="209">模型读取当前状态</text>
+        <text class="rl-sub" x="480" y="229">选择下一步动作</text>
+
+        <polygon class="rl-decision" points="480,278 572,326 480,374 388,326"/>
+        <text class="rl-name" x="480" y="330">需要调用工具？</text>
+
+        <rect class="rl-node" x="688" y="298" width="216" height="56" rx="10"/>
+        <text class="rl-name" x="796" y="322">结构化工具调用</text>
+        <text class="rl-sub" x="796" y="341">Function Call / MCP</text>
+
+        <rect class="rl-node" x="688" y="378" width="216" height="56" rx="10"/>
+        <text class="rl-name" x="796" y="402">Runtime 执行工具</text>
+        <text class="rl-sub" x="796" y="421">API · DB · Browser</text>
+
+        <rect class="rl-node" x="688" y="458" width="216" height="56" rx="10"/>
+        <text class="rl-name" x="796" y="482">返回 Observation</text>
+        <text class="rl-sub" x="796" y="501">结果 / 错误 / 状态变化</text>
+
+        <rect class="rl-node" x="352" y="454" width="256" height="64" rx="11"/>
+        <text class="rl-name" x="480" y="481">生成最终答复</text>
+        <text class="rl-sub" x="480" y="501">任务完成或明确停止</text>
+      </svg>
