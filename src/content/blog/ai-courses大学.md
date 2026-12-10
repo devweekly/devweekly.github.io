@@ -337,7 +337,9 @@ H --> I
 
 [CS294/194-280: Advanced Large Language Model Agents](https://rdi.berkeley.edu/adv-llm-agents/sp25) Spring 2025，聚焦 LLM Agent 的高级课题。
 
-[]()
+[Deep Reinforcement Learning](https://rail.eecs.berkeley.edu/deeprlcourse/)
+
+[](https://inst.eecs.berkeley.edu/~cs188/fa26/)
 
 ### Carnegie Mellon University
 
