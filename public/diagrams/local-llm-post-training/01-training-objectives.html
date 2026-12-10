@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>SFT、DPO 与 GRPO 的训练信号选择</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#F9F6EF;color:#221C17;font-family:"Noto Sans SC",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:24px}
+svg{display:block;width:100%;height:auto}
+@media(max-width:700px){main{padding:8px}.frame{overflow-x:auto}svg{min-width:960px}}
+</style>
+</head>
+<body><main><div class="frame"><svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="training-title training-desc">
+<title id="training-title">SFT、DPO 与 GRPO 的训练信号选择</title>
+<desc id="training-desc">根据训练数据提供的反馈信号，选择标准答案驱动的 SFT、偏好对驱动的 DPO，或可执行奖励驱动的 GRPO。</desc>
+<defs>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="0.8" fill="#221C17" opacity="0.10"/></pattern>
+  <marker id="arr" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0 L8 3.5 L0 7 Z" fill="#65584D"/></marker>
+  <marker id="arr-accent" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M0 0 L8 3.5 L0 7 Z" fill="#8B5A2B"/></marker>
+</defs>
+<rect width="960" height="600" fill="#F9F6EF"/>
+<rect width="960" height="600" fill="url(#dots)" opacity=".5"/>
+<text x="48" y="50" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="28" font-weight="600">先看训练信号，再选训练算法</text>
+<text x="48" y="76" fill="#65584D" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="10" letter-spacing="1.5">POST-TRAINING · OBJECTIVE SELECTION</text>
+<rect x="280" y="108" width="400" height="78" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+<text x="480" y="140" text-anchor="middle" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="17" font-weight="600">手头有什么可靠的训练反馈？</text>
+<text x="480" y="164" text-anchor="middle" fill="#65584D" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="12">不要先选算法，先确认监督信号</text>
+<path d="M480 186 V222 H180 V274" fill="none" stroke="#65584D" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M480 222 V274" fill="none" stroke="#8B5A2B" stroke-width="1.8" marker-end="url(#arr-accent)"/>
+<path d="M480 222 H780 V274" fill="none" stroke="#65584D" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="88" y="224" width="184" height="24" rx="12" fill="#D8EEE8"/>
+<text x="180" y="240" text-anchor="middle" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="11" font-weight="600">输入 + 标准答案</text>
+<rect x="386" y="224" width="188" height="24" rx="12" fill="#F5E7D4"/>
+<text x="480" y="240" text-anchor="middle" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="11" font-weight="600">chosen / rejected</text>
+<rect x="680" y="224" width="200" height="24" rx="12" fill="#DCE5F4"/>
+<text x="780" y="240" text-anchor="middle" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="11" font-weight="600">可执行 Reward / Verifier</text>
+<g>
+ <rect x="48" y="274" width="264" height="218" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+ <rect x="48" y="274" width="264" height="8" rx="4" fill="#7C8F6F"/>
+ <text x="76" y="322" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="28" font-weight="600">SFT</text>
+ <text x="76" y="348" fill="#65584D" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="11">SUPERVISED FINE-TUNING</text>
+ <line x1="76" y1="366" x2="284" y2="366" stroke="#CFC5B8"/>
+ <text x="76" y="396" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="13" font-weight="600">学会目标答案的模式</text>
+ <text x="76" y="421" fill="#65584D" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="11">有明确、经过审核的目标输出</text>
+ <text x="76" y="451" fill="#75695F" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="10">常见起点：LoRA / QLoRA</text>
+ <text x="76" y="474" fill="#75695F" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="10">target completion → loss</text>
+</g>
+<g>
+ <rect x="348" y="274" width="264" height="218" rx="12" fill="#F1E8DC" stroke="#8B5A2B" stroke-width="1.8"/>
+ <rect x="348" y="274" width="264" height="8" rx="4" fill="#8B5A2B"/>
+ <text x="376" y="322" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="28" font-weight="600">DPO</text>
+ <text x="376" y="348" fill="#65584D" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="11">DIRECT PREFERENCE OPTIMIZATION</text>
+ <line x1="376" y1="366" x2="584" y2="366" stroke="#CFC5B8"/>
+ <text x="376" y="396" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="13" font-weight="600">学习哪种回答更受偏好</text>
+ <text x="376" y="421" fill="#65584D" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="11">有质量可靠的回答比较对</text>
+ <text x="376" y="451" fill="#75695F" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="10">离线偏好数据，不需要在线 Rollout</text>
+ <text x="376" y="474" fill="#75695F" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="10">chosen / rejected → loss</text>
+</g>
+<g>
+ <rect x="648" y="274" width="264" height="218" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+ <rect x="648" y="274" width="264" height="8" rx="4" fill="#5E7A9B"/>
+ <text x="676" y="322" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="28" font-weight="600">GRPO</text>
+ <text x="676" y="348" fill="#65584D" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="11">GROUP RELATIVE POLICY OPTIMIZATION</text>
+ <line x1="676" y1="366" x2="884" y2="366" stroke="#CFC5B8"/>
+ <text x="676" y="396" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="13" font-weight="600">从奖励反馈中优化行为</text>
+ <text x="676" y="421" fill="#65584D" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="11">能运行验证器或可靠地计算奖励</text>
+ <text x="676" y="451" fill="#75695F" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="10">需要多候选生成和在线更新</text>
+ <text x="676" y="474" fill="#75695F" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="10">rollout → reward → update</text>
+</g>
+<rect x="48" y="520" width="864" height="44" rx="8" fill="#F1EDE4" stroke="#CFC5B8" stroke-width=".8"/>
+<text x="72" y="547" fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="12" font-weight="600">还没有可靠反馈？</text>
+<text x="222" y="547" fill="#65584D" font-family="'Noto Sans SC','IBM Plex Mono',sans-serif" font-size="12">先整理数据、建立评测集和验证器，不要为了使用 RL 而制造奖励。</text>
+<text x="48" y="584" fill="#75695F" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9">DEVWEEKLY · LOCAL LLM POST-TRAINING</text>
+</svg></div></main></body>
+</html>
