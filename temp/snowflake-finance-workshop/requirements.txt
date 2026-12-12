@@ -1,0 +1,11 @@
+pandas>=2.2,<4
+numpy>=1.26,<3
+matplotlib>=3.8,<4
+pyarrow>=18,<25
+requests>=2.32,<3
+python-dotenv>=1.0,<2
+snowflake-connector-python[secure-local-storage]>=4.8,<6.0
+jupyterlab>=4,<5
+ipykernel>=6,<8
+openpyxl>=3.1,<4
+pyxlsb>=1.0,<2
