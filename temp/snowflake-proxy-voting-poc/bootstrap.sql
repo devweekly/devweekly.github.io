@@ -102,4 +102,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE
   ON FUTURE TABLES IN SCHEMA POC_PROXY_VOTE.OPS_OLTP
   TO ROLE POC_PROXY_VOTING_ROLE;
 
--- After creating the service user (README), grant this role to it and set it as DEFAULT_ROLE.
+-- After creating the service user (README), also execute the following with a user/role administrator:
+GRANT ROLE POC_PROXY_VOTING_ROLE TO USER POC_RUNNER;
+ALTER USER POC_RUNNER SET DEFAULT_ROLE = POC_PROXY_VOTING_ROLE;
+-- The previous setup guide granted ACCOUNTADMIN. Revoke that broad privilege from the runner:
+REVOKE ROLE ACCOUNTADMIN FROM USER POC_RUNNER;
