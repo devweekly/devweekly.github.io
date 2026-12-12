@@ -77,7 +77,7 @@ python download_market_data.py \
 
 ## Snowflake 最小权限
 
-Architecture Workshop 会在 POC schema 中创建 Stream。管理员需要在已有的 Proxy Voting POC 上重新执行更新后的 bootstrap.sql，为 POC_PROXY_VOTING_ROLE 增加仅限 POC_PROXY_VOTE.OPS_OLTP schema 的 CREATE STREAM 权限；不需要给运行用户 ACCOUNTADMIN，也不需要开放全库权限。
+Architecture Workshop 会在 POC schema 中创建一个普通 Raw landing table 和一个 Stream；前者用于保留可追踪的变更历史，后者读取 CDC。管理员需要在已有的 Proxy Voting POC 上重新执行更新后的 bootstrap.sql，为 POC_PROXY_VOTING_ROLE 增加仅限 POC_PROXY_VOTE.OPS_OLTP schema 的 CREATE TABLE、CREATE STREAM 权限；不需要给运行用户 ACCOUNTADMIN，也不需要开放全库权限。Notebook 结束时会删除 ARCH_FINANCE_RAW 和 Stream；若内核意外终止，应手动执行清理单元或 DROP 对应对象。
 
 ## 在 Snowflake 中加载
 
