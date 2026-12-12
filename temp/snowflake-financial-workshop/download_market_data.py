@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent
 RAW_DIR = ROOT / "data" / "raw" / "market_bars"
 CURATED_DIR = ROOT / "data" / "curated"
 API_BASE = "https://api.hfdatalibrary.com/v1"
-DEFAULT_SYMBOLS = ["AAPL", "MSFT", "NVDA", "JPM", "SPY"]
+DEFAULT_SYMBOLS = ["AAPL", "MSFT", "NVDA", "AMZN", "META", "JPM", "GS", "SPY", "QQQ", "TLT"]
 DEFAULT_START = "2023-01-01"
 
 
