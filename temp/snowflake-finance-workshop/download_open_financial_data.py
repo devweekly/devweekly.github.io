@@ -367,12 +367,14 @@ def main():
     p.add_argument("--skip-epa",action="store_true")
     p.add_argument("--overwrite",action="store_true")
     a=p.parse_args()
+    if a.treasury_start_year > a.end_year:
+        p.error("--treasury-start-year must not exceed --end-year")
+    if a.start_year > a.end_year:
+        p.error("--start-year must not exceed --end-year")
     RAW.mkdir(parents=True,exist_ok=True); CURATED.mkdir(parents=True,exist_ok=True)
     result={"generated_at_utc":datetime.now(timezone.utc).isoformat(),"downloads":[]}
     result["downloads"].append(pull_fund_reference(a.overwrite))
     result["downloads"].append(pull_worldbank_esg(a.start_year,a.end_year))
-    if a.treasury_start_year > a.end_year:
-        p.error("--treasury-start-year must not exceed --end-year")
     result["downloads"].append(pull_treasury(a.treasury_start_year,a.end_year))
     if not a.skip_epa: result["downloads"].append(pull_epa(a.overwrite))
     if not a.skip_nport: result["downloads"].append(pull_nport(a.nport_quarter,a.overwrite))

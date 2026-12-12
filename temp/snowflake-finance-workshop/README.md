@@ -60,18 +60,18 @@ python download_market_data.py --versions clean --start 2023-01-01
 ### 下载基金会计、基金身份、利率和 ESG 数据
 
 ```bash
-python download_open_financial_data.py --start-year 2023 --end-year 2026
+python download_open_financial_data.py --start-year 2023 --treasury-start-year 1990 --end-year 2026
 ```
 
 脚本将：
 1. 从 SEC 官方页面自动发现最新发布的 N-PORT quarter ZIP，拆出 Fund Accounting、Holdings 和 Monthly Returns 三张 Parquet。
 2. 下载 SEC Investment Company Series/Class CSV。
-3. 从 U.S. Treasury XML feed 拉取每日 par-yield curve，转换为 date × tenor 长表。
+3. 从 U.S. Treasury XML feed 拉取每日 par-yield curve，默认从 1990 年开始，转换为 date × tenor 长表；Treasury 窗口通过 `--treasury-start-year` 独立控制。
 4. 从 World Bank ESG source 75 拉取指标目录与国家观察，并补充 source 3 的六项 WGI governance estimates。
 5. 下载 EPA 2023 GHGRP 汇总工作簿和 facility-parent-company crosswalk；所有可读 sheet 分别写入 Parquet。
 6. 生成 `data/curated/open_financial_data_manifest.json`，记录下载时间、文件大小和 SHA-256。
 
-N-PORT 单季 ZIP 为数百 MiB。如果先想准备较小的数据域，可跳过 N-PORT：
+Treasury 历史曲线可追溯至 1990 年；默认抓取该年以来的每日 par-yield curve。World Bank ESG 默认只拉取 2023 年起的指标观察，避免不必要的全量历史请求。N-PORT 单季 ZIP 为数百 MiB。如果先想准备较小的数据域，可跳过 N-PORT：
 
 ```bash
 python download_open_financial_data.py --skip-nport
