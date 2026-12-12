@@ -11,39 +11,141 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 | 编号 | 内容 | 验证假设 |
 |---|---|---|
 | E1 | 单会话基线延迟 | 地板值 |
-| E2 | 无争用并发扩展性（1/4/8/16） | H1：INSERT 线性 vs UPDATE/DELETE 表级锁趋平 |
+| E2 | 无争用并发扩展性（1/2/4/8） | H1：INSERT 线性 vs UPDATE/DELETE 表级锁趋平 |
 | E3 | 热点 case 争用、等锁 vs fail-fast+重试、事务内停顿 | H2/H3 |
 | E4 | 完整生命周期混合负载（主实验）+ 关案守卫 | H5 |
 | E5 | 单行 vs 100 行批量 vs 显式业务事务 | H4 |
 | E6 | revote churn、范围删除、膨胀检查 | — |
 
-## 运行
+默认规模（已确认）：并发上限 8 会话；阈值 p95 < 3s、重试后丢失率 < 0.1%、≥30 cases/小时、关案守卫 100% 拦截。数值在 notebook 配置 cell 的 `CFG` 和第 1 节，改之前先看那里。
 
-```bash
-pip install -r requirements.txt
-# 你的账号示例: SNOWFLAKE_ACCOUNT=JZBUSPR-FZ27301, SNOWFLAKE_USER=你的登录邮箱
-# 方式一(浏览器 SSO, 仅本机手工运行): 每次新连接可能弹浏览器, 跑数多时不便
-export SNOWFLAKE_AUTH_MODE=externalbrowser
-# 方式二(密钥对, 推荐, 可无人值守): 本地生成密钥并把公钥注册到用户后:
-#   export SNOWFLAKE_PRIVATE_KEY_PATH=~/.snowflake/rsa_key.p8
-#   (可选) export SNOWFLAKE_PRIVATE_KEY_PASSWORD=...
-export SNOWFLAKE_ROLE=ACCOUNTADMIN
-jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb
-```
+## 从零跑通清单（新环境照此顺序走，可避开下面所有坑）
 
-密钥对注册（在 Snowsight SQL 里执行，公钥取 base64 主体、单行无头尾）:
+1. **建虚拟环境（用 uv，不要用系统 pip）**
+   ```bash
+   cd temp/snowflake-proxy-voting-poc
+   uv venv --python 3.12 .venv
+   source .venv/bin/activate
+   uv pip install -r requirements.txt ipykernel
+   python -m ipykernel install --user --name sf-poc --display-name "sf-poc (uv)"
+   ```
+2. **生成密钥对**（私钥只留本机，永不入库、永不发聊天）：
+   ```bash
+   mkdir -p ~/.snowflake
+   openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out ~/.snowflake/rsa_key.p8 -nocrypt
+   openssl rsa -in ~/.snowflake/rsa_key.p8 -pubout -out ~/.snowflake/rsa_key.pub
+   # 生成单行公钥（不要从多行文件里手工复制，易抄丢字符）:
+   openssl rsa -in ~/.snowflake/rsa_key.p8 -pubout -outform PEM 2>/dev/null | grep -vE 'BEGIN|END' | tr -d '\n'; echo
+   ```
+3. **在 Snowsight 新建一张干净 worksheet**，以 ACCOUNTADMIN 先确认真实用户名只能用 `SELECT CURRENT_USER();`，不要猜（见下方“用户名三件套”）。新建专用服务用户（大写、只走密钥）：
+   ```sql
+   CREATE USER POC_RUNNER
+     TYPE = SERVICE
+     COMMENT = 'proxy voting POC only'
+     RSA_PUBLIC_KEY = '<上面命令输出的单行公钥>'
+     DEFAULT_ROLE = ACCOUNTADMIN;
+   GRANT ROLE ACCOUNTADMIN TO USER POC_RUNNER;
+   SHOW USERS LIKE 'POC_RUNNER';   -- 确认 has_rsa_public_key=true
+   ```
+4. **配置连接**：复制 `.env.example` 为同目录 `.env`，填 `SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER=POC_RUNNER / SNOWFLAKE_PRIVATE_KEY_PATH / SNOWFLAKE_ROLE`。注意 notebook 读 `.env` 是“已有环境变量优先”——若启动 Jupyter 的终端里还 export 着旧用户名（如个人 SSO 用户名），要先在该终端 `export SNOWFLAKE_USER=POC_RUNNER` 或 `unset SNOWFLAKE_USER`，再启动 Jupyter。
+5. **启动并选内核**：`jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb`，内核选 `sf-poc (uv)`。依次运行配置 cell、连接 cell，看到 `裸连接 OK, 当前用户: POC_RUNNER`。
+6. **建库**：按 DDL cell 里的三步提示把配置 cell 的 `RUN_SETUP` 改 `True` 并重跑，再运行 DDL cell；**建完立刻改回 `False`**（重跑 DDL 会 `CREATE OR REPLACE` 清空六张表）。
+7. **跑实验**：按 E1→E6 顺序运行，结果 CSV 在 `results/`；跑完在 notebook 第 9 节填决策表。
 
-```bash
-openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out rsa_key.p8 -nocrypt
-openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub   # 取 -----BEGIN/END----- 之间内容拼成一行
-```
+## 一次性踩坑记录 / Troubleshooting
+
+以下全部是这个 POC 在真实账号上实际遇到并逐个解决的问题。报错原文 → 根因 → 解法。
+
+### A. 安装与环境
+
+| 现象 | 根因 | 解法 |
+|---|---|---|
+| `pip3 install` 报 `externally-managed-environment` | Homebrew Python 受 PEP 668 保护，禁止往系统环境装包 | 用 uv 虚拟环境（见清单第 1 步）。不要加 `--break-system-packages` 硬装 |
+| 在仓库根目录 `uv run` 后环境被污染、缺包或 Python 版本不对 | 仓库根目录 `pyproject.toml` 要求 Python ≥3.14 且带 torch 等重型依赖，`uv` 在根目录会自动按它建项目环境 | 在 POC 目录用显式 `.venv`（`uv venv` + `uv pip install`）；或命令加 `--no-project` |
+| 运行中报 `255002: Optional dependency: 'pyarrow' is not installed` | connector 4.8+/5.x 的 `fetch_pandas_all()` 需要 pyarrow，requirements 没带 | `uv pip install pyarrow`；已写入 `requirements.txt` |
+| 连接时警告 `Dependency 'keyring' is not installed, cannot cache id token`，之后每次连接都弹浏览器 | externalbrowser 的 OAuth token 不落盘缓存 | 安装带 extra 的版本：`snowflake-connector-python[secure-local-storage]`（已写入 requirements）；或干脆改密钥对认证（推荐） |
+| 每次连接刷 `FutureWarning: enable_server_session_keep_alive_auto_detection was not set ...` | connector 5.x 关于“关连接前是否检查在跑的异步查询”的默认值预告 | notebook 已对 ≥5 显式传 `True` 保持行为并静音；只用同步查询时对结果无影响。看到旧版 notebook 里的这条警告可直接忽略，或重跑配置/连接两格拿新代码 |
+
+### B. 连接与认证（最容易连环踩坑的一组）
+
+先记住两个 connector 版本事实（这个 POC的代码已按主版本分支兼容，实测 4.8.1 与 5.4.0 均可连通）：
+
+- **4.x 起密钥参数改名**：`private_key_path → private_key_file`，`private_key_password → private_key_file_pwd`。旧参数名会被**静默忽略**，然后退回密码认证。
+- 推荐版本区间已写进 `requirements.txt`：`>=4.8,<6.0`。别人写教程里的旧参数名不要照抄，先对着你装的版本源码或文档核对一遍（本机可查：`.venv/lib/python3.12/site-packages/snowflake/connector/connection.py` 里的参数表）。
+
+| 报错原文 | 根因 | 解法 |
+|---|---|---|
+| `251006: Password is empty` | connector 没收到有效密钥参数（多半是旧参数名被忽略，或根本没设 `SNOWFLAKE_PRIVATE_KEY_PATH`，退回密码认证且密码为空），**不是网络问题** | 用当前参数名 `private_key_file`；看 ENV 自检行确认 `KEY_PATH` 已设置且 `KEY_EXISTS=True`（notebook 连接 cell 会打印，不含密码） |
+| `390190 (08001): ... error related to the SAML Identity Provider account parameter`（externalbrowser） | SAML 认证请求里的 `account` 参数格式与账号侧 IdP 配置对不上；浏览器还没弹就被服务器拒绝。**与代理无关**（已连到 443 并拿到应用层错误；缺代理只会是超时/连不上） | 本地脚本调 POC 不推荐 externalbrowser（每次新连接都可能弹浏览器、token 缓存还依赖 keyring）。改密钥对。坚持 SSO 时 account 传全域名形式 `xxxx.snowflakecomputing.com`，且联系账号管理员核对 IdP 侧配置 |
+| `390144: JWT token is invalid` | 密钥对登录的总类错误，子原因要查明细（见下行工具） | 用报错里的 UUID 查 `SYSTEM$GET_LOGIN_FAILURE_DETAILS('<uuid>')` 得到子错误码，再对症处理 |
+| 子错误码 `394300 JWT_TOKEN_INVALID_USER_IN_ISSUER` | JWT issuer 里的用户名在账号里查不到。典型成因：用户名是**带引号的小写标识符**（如 `sagasw`），而 issuer 按大写查；或用户名根本写错了 | 见“用户名三件套”；解法是建大写 SERVICE 用户（如清单第 3 步），不要改原登录名（会动 SSO，有锁死风险） |
+| 子错误码 `394304 ...FINGERPRINT_MISMATCH` / `394306 ...INVALID_SIGNATURE` | 注册的公钥与私钥不配对（多半是多行公钥复制时抄丢字符/断行，或注册到了别的用户） | 用清单第 2 步的命令重新生成单行公钥再注册；注册后核对指纹（见下） |
+| 子错误码 `394302 ...INVALID_ISSUE_TIME` / `394303 ...EXPIRATION_TIME` | 客户端时钟与服务器偏差超过 60 秒（JWT 签发时间窗口） | 同步 NTP；快速核对：`date -u` 与 `curl -sI https://<account-host>/ \| grep -i '^date:'` 对比秒级差异 |
+| `ALTER USER SAGASW@GMAIL.COM ...` 报 `syntax error ... unexpected '@GMAIL.COM'` | 邮箱形态的标识符没加双引号 | 含 `@`、`.` 或小写敏感场景一律用双引号：`ALTER USER "SAGASW@GMAIL.COM" SET ...` |
+| 语法报错位置莫名其妙（例如“第 391 行”才报错在当前语句中途） | 在堆了几百行旧 SQL 的 worksheet 里运行，前一句缺分号把后面的语句吞了，解析器在中途才报错 | 新建干净 worksheet，一次粘一段、Run 一段；每句以分号结尾 |
+
+查子错误码（Snowsight，ACCOUNTADMIN）：
+
 ```sql
-ALTER USER <你的邮箱> SET RSA_PUBLIC_KEY = '<单行base64公钥>';
+SELECT SYSTEM$GET_LOGIN_FAILURE_DETAILS('<报错里的UUID>');
+-- 只取错误码: SELECT JSON_EXTRACT_PATH_TEXT(SYSTEM$GET_LOGIN_FAILURE_DETAILS('<uuid>'), 'errorCode');
 ```
 
-Notebook 内先把 `RUN_SETUP=True` 跑 DDL cell（只建 `POC_PROXY_VOTE` 专属库与 XS 仓库），然后按 cell 顺序跑 E1→E6，结果 CSV 输出到 `results/`。跑数前请先确认第 1 节的通过阈值，跑完在第 9 节填决策表。
+核对公钥指纹是否注册对齐（官方推荐方法，两边必须一致）：
+
+```sql
+-- Snowsight 里查服务器存的指纹:
+DESC USER <用户名>;
+-- 找 RSA_PUBLIC_KEY_FP 一行
+```
+```bash
+# 本机用私钥对应的公钥文件现算:
+openssl rsa -pubin -in ~/.snowflake/rsa_key.pub -outform DER 2>/dev/null | openssl dgst -sha256 -binary | openssl enc -base64
+```
+
+公钥格式要点：取 PEM 的 `BEGIN PUBLIC KEY` 与 `END PUBLIC KEY` **之间**的内容，拼接成**一行、无空格、无换行、不要头尾行**。本机先自检配对再注册：
+
+```bash
+diff <(openssl rsa -in ~/.snowflake/rsa_key.p8 -pubout -outform PEM 2>/dev/null) ~/.snowflake/rsa_key.pub && echo PAIR_MATCHES
+```
+
+### C. 用户名三件套（这个账号最大的坑，先分清再动手）
+
+同一个自然人会同时看到三个名字，混淆任何一对都会连环报错：
+
+| 名字 | 在哪看 | 本 POC 的实际例子 | 用途 |
+|---|---|---|---|
+| 账号名（Account name / 子菜单标题） | Snowsight 账号菜单副标题 | `SAGASW`、`FZ27301` | 只是账号显示名，**不是用户名** |
+| 登录名（Login name，SSO 主标识） | Account Details 页的 Login name | `SAGASW@GMAIL.COM` | 浏览器 SSO 登录用；JDBC URL 里的 `user=` 给的是它 |
+| 存储用户名（NAME，`CURRENT_USER()` 返回值） | `SELECT CURRENT_USER();` | `sagasw`（小写、大小写敏感） | connector 的 `user` 参数、JWT issuer、`ALTER USER` 对象都以它为准 |
+
+连接参数该填哪个：connector 的 `user` 填存储用户名原值（大小写原样）。若存储名是小写引号标识符，密钥对 JWT 的 issuer 查不到用户（394300），**不要改名**，新建大写 SERVICE 用户绕开（清单第 3 步），个人 SSO 登录不受影响。
+
+账号标识也有两种写法别混：连接器的 `account` 一般填新式标识符 `组织名-账号名`（如 `JZBUSPR-FZ27301`，本 POC 实测）；externalbrowser 场景下曾需要全域名形式（见上表 390190 行）。
+
+### D. Notebook 运行顺序与配置
+
+| 现象 | 根因 | 解法 |
+|---|---|---|
+| 实验 cell 报 `002003: Database 'POC_PROXY_VOTE' does not exist` | 跳过了建库步骤直接跑实验，或 DDL cell 因 `RUN_SETUP=False` 被跳过还以为建好了 | 按清单第 6 步先建库（DDL cell 的未执行提示里有三步指引），`SHOW TABLES IN SCHEMA POC_PROXY_VOTE.OPS_OLTP` 确认六表存在再跑实验 |
+| 重跑 DDL cell 后实验数据被清空 | 建表用 `CREATE OR REPLACE TABLE`，`RUN_SETUP=True` 时重跑即删表重建 | 建完**立刻**把 `RUN_SETUP` 改回 `False`；实验中途绝不重跑 DDL cell |
+| 改了环境变量但 notebook 里还是旧值 / 报密码为空 | 变量只 export 在别的终端里，Jupyter kernel 继承的是**启动 server 时那个 shell** 的环境；server 启动之后再 export、只重启 kernel 是读不到的 | 在启动 Jupyter 的同一终端里 export，或干脆写同目录 `.env` 让 notebook 自己读（注意 `.env` 是“shell 已有值优先”：shell 里有错的旧用户名时，先在该终端改对或 `unset` 再启动）。重跑配置 cell 看 ENV 自检行逐项核对 |
+| `~/.snowflake/rsa_key.p8` 这种带波浪号的密钥路径找不到文件 | 某些库不展开 `~` | notebook 已做 `expanduser`；自己写脚本时也先展开再打开 |
+
+### E. 网络与代理的判断
+
+- 服务器返回了 **`390190`、`390144`、`251006` 这类结构化认证错误 = 已经连到 Snowflake 了**，问题在认证参数/账号配置，不在网络。真缺代理的表现是连接超时、DNS 失败、TLS 握手失败，错误长相完全不同。
+- 浏览器 SSO（externalbrowser）走的是本机浏览器的网络，Python 进程的 `http_proxy` 环境变量管不着浏览器那段，也改不了 SAML 参数。先用错误类型判断层级（网络层超时 vs 应用层认证码），别一上来就叠代理。
+
+## 关于 Snowflake 云端 Notebook（为什么不用它跑这个 POC）
+
+`.ipynb` 文件本身可以导入 Snowflake 云端 Notebook（Snowsight 上传、CLI `notebook deploy`、Python API 都以 `.ipynb` 建 notebook），但请注意三点限制，本 POC 因此选择本机 Jupyter 路线：
+
+1. **云端环境没有 uv**。仓库型 Notebook 的包只能从 Snowflake 的 Anaconda 渠道里逐个选、Python 版本随 runtime 固定；Container Runtime 型可多源装包，但依旧不是你本地的 uv venv，`requirements.txt` 的约束不生效，版本要逐项对齐。
+2. **连接模型完全不同**。云端 Notebook 里用的是会话上下文（`get_active_session()`），没有“每线程一条 connector 连接 + 每 session 独立 `LOCK_TIMEOUT`”这套东西；而这个 POC 要测的正是**逐 session 设置锁等待、独立连接互斥**的并发语义，搬进去必须重构且会改变实验保真度。
+3. 本地用 uv 建虚拟环境 + connector 直连真实账号，恰好能原样复现“多个操作员各自连接、各自事务”的真实形态，这正是实验要的东西。
 
 ## 状态
 
-- Notebook 已通过语法与离线逻辑冒烟验证（用模拟表级锁的假连接器执行全部实验 cell）。
-- **尚未在真实 Snowflake 账号上执行**：填入凭证并打开 `RUN_SETUP` 后即可跑正式实验。
+- 2026-12-12 已在真实账号上完成：连接打通（`POC_RUNNER` 密钥对，connector 5.4.0 实测）、仓库 `POC_PROXY_WH`（X-Small）与数据库 `POC_PROXY_VOTE`（schema `OPS_OLTP`、六张表）创建并验证完成。
+- 实验 E1–E6 的真实结果待运行后回填到 notebook 第 9 节决策表。
