@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pandas as pd
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 try:
     from dotenv import load_dotenv
@@ -202,6 +204,17 @@ def main() -> int:
 
     session = requests.Session()
     session.headers.update({"User-Agent": "devweekly-snowflake-financial-workshop/1.0"})
+    retry = Retry(
+        total=5,
+        connect=5,
+        read=5,
+        status=5,
+        backoff_factor=1.5,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset({"GET"}),
+        respect_retry_after_header=True,
+    )
+    session.mount("https://", HTTPAdapter(max_retries=retry))
     downloads: list[dict] = []
     outputs: list[dict] = []
 
@@ -210,8 +223,15 @@ def main() -> int:
         for ticker in symbols:
             print(f"Downloading {ticker} ({version}) ...", flush=True)
             raw_path, metadata = download_ticker(session, ticker, version, args.api_key)
-            downloads.append(metadata)
             bars = normalize_bars(raw_path, ticker, version, args.start, args.end)
+            metadata["rows_in_requested_range"] = int(len(bars))
+            metadata["min_trading_date"] = str(bars["trading_date"].min()) if not bars.empty else None
+            metadata["max_trading_date"] = str(bars["trading_date"].max()) if not bars.empty else None
+            metadata["source_counts"] = {
+                str(source): int(count)
+                for source, count in bars["source"].value_counts(dropna=False).items()
+            }
+            downloads.append(metadata)
             if bars.empty:
                 print(f"  no rows in requested date range for {ticker}", flush=True)
                 continue
@@ -235,6 +255,7 @@ def main() -> int:
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "source": "HF Data Library",
         "source_url": "https://hfdatalibrary.com/",
+        "citation": "Elkassabgi, A. (2026). HF Data Library: Free 1-Minute Intraday U.S. Equity Data. Zenodo. https://doi.org/10.5281/zenodo.19501604",
         "symbols": symbols,
         "start_date_inclusive": args.start,
         "end_date_inclusive": args.end,
