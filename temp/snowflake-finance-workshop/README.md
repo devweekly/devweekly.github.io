@@ -1,6 +1,6 @@
 # Snowflake Finance Workshop
 
-所有 Workshop 统一放在此目录。四份 Notebook 使用同一批公开金融数据：证券分钟价格、基金监管披露、基金身份、利率期限曲线、国家级 ESG 指标和设施排放。Snowflake 主实验不再依赖虚构订单、客户或事件表。
+所有 Workshop 统一放在此目录。五份 Notebook 使用同一批公开金融数据：证券分钟价格、基金监管披露、基金身份、利率期限曲线、国家级 ESG 指标和设施排放。Snowflake 主实验不再依赖虚构订单、客户或事件表。
 
 ## 数据源与业务粒度
 
@@ -101,6 +101,20 @@ python download_open_financial_data.py --skip-nport
 | `snowflake_operations_workshop.ipynb` | 检查基金资产负债桥、持仓比例、Series/Class、Treasury 曲线、World Bank ESG/WGI、EPA facility-parent 数据，并做 Query History / pruning / 成本诊断 |
 | `financial_semantic_agent_workshop.ipynb` | 创建价格、基金会计、持仓、月回报、基金身份、Treasury 和 ESG Semantic Views，由外部 Function-calling Agent 执行受控查询；不使用 Cortex AI |
 | `raw_stage_curate_conformed_workshop.ipynb` | 使用 Snowflake Curated Data (Free) 的 SEC XBRL 财报实做 RAW → STAGE → CURATED → CONFORMED；包括 lineage、幂等重跑、指标映射和双账号 Native Data Clean Rooms 模板协作 |
+
+## 推荐学习顺序与实验方法
+
+这五份 Notebook 按照从存储机制、架构能力、数据工程到业务语义的顺序组织：
+
+1. **Micro-Partitions**：先理解写入顺序、微分区元数据、裁剪和 Query Profile 的关系。前半段的本地模型只解释 min/max 原理；后半段以 Snowflake 实际扫描证据为准。
+2. **Architecture**：再通过双 Session、Time Travel、Clone、Streams、Tasks、Dynamic Tables 和 Secure Data Sharing，理解事务语义、变更处理和跨账户共享的边界。
+3. **Operations**：把前两份学到的能力用于排障，练习从 Query ID、Query Profile、Warehouse Load、缓存和数据质量指标中寻找根因。
+4. **Raw / Stage / Curated / Conformed**：以 SEC XBRL 财报为源，执行从外部 Share 到本地四层 Zone 的数据迁移，检查行粒度、指标映射、企业实体与幂等性；再了解如何把经过治理的 Conformed View 提供给 Data Clean Room。
+5. **Semantic Agent**：最后建立 Semantic Views，并让外部 Agent 在只读、对象 allowlist 和 SQL Guard 的约束下完成实际金融查询。
+
+每个实验单元的说明文字会交代它要解决的工程问题、所依赖的数据粒度、实验中的控制变量，以及运行后应该检查的结果。性能实验必须区分数据扫描、计算、排队和缓存；数据建模实验必须保留事实粒度、来源字段和时间语义。输出数值只是证据的一部分，读者还需要能够解释它为什么出现，以及结论可以推广到什么范围。
+
+**运行边界：** Notebook 的代码和 JSON 结构可以做静态检查，但没有连接实际 Snowflake 账号时，不能把 SQL 单元称为已经通过在线执行。权限、Marketplace listing、Region、Edition 和 Preview 功能都应在目标账号中验证。清理实验对象前，先保留 Query ID、数据质量结果和需要的架构证据。
 
 ## Snowflake 连接与权限
 
