@@ -1,6 +1,6 @@
 # Snowflake 普通表并发事务 POC 分析报告（终版，2026-12-12）
 
-范围：E1–E7 与服务端诊断全部在真实账号执行完毕。本文替代此前 E1–E4 阶段版；阶段版中 E4（旧版 harness）的数字在第 6 节单独交代，不与新版混算。
+范围：E1–E8 与服务端诊断全部在真实账号执行完毕。本文替代此前 E1–E4 阶段版；阶段版中 E4（旧版 harness）的数字在 E4 节单独交代，不与新版混算。
 
 ## 结论
 
@@ -71,6 +71,21 @@ UPDATE/DELETE 在 4 并发后停在约 2 ops/s，8 并发不升；两轮运行�
 
 12 臂全部零错误。UPDATE 吞吐在 SMALL/MEDIUM × 单集群/自动扩 1→2/固定双集群六种配置下为 1.4–1.9 ops/s，p95 4.8–6.7s，无任何配置脱离平台；INSERT 为 5.9–7.8 ops/s，p95 1.4–2.2s，配置间差异在噪声量级内，没有随规格单调上升的趋势。自动扩 1→2 与单集群几乎无差（扩容启动延迟吃掉了短突发收益），固定双集群同样如此。结论与机理预期一致：规格和集群数解决的是算力排队，解决不了表级锁排队；为点更新场景升档是花钱买不到的东西。仓库规格应按 INSERT 与分析负载定，写并发问题靠应用层。
 
+## E8：SMALL 单集群细并发扫描（2–7 并发）
+
+E8 在固定 SMALL 单集群下把并发档位加密到 2/3/4/5/6/7，INSERT 与 UPDATE 各一轮（每 worker 60 次操作，等待模式，12 臂全部零错误），用来在同一规格内干净地定位平台拐点：
+
+| 并发 | INSERT ops/s | INSERT p95 | UPDATE ops/s | UPDATE p95 |
+|---|---:|---:|---:|---:|
+| 2 | 2.3 | 1301ms | 1.4 | 2602ms |
+| 3 | 3.5 | 1190ms | 1.8 | 2484ms |
+| 4 | 4.6 | 1255ms | 1.8 | 2778ms |
+| 5 | 5.0 | 1596ms | 1.7 | 3769ms |
+| 6 | 6.3 | 1352ms | 1.8 | 4540ms |
+| 7 | 5.6 | 2621ms | 1.8 | 5031ms |
+
+UPDATE 在 3 并发就到顶（1.8 ops/s），3→7 并发吞吐纹丝不动、中位延迟从 1526ms 涨到 3796ms；INSERT 持续长到 6 并发（6.3 ops/s），7 并发时 p95 跳到 2.6s。拐点位置与 E2（4 并发到顶）、E7（各配置同一平台）完全一致，排除了"平台是某次运行噪声"的可能。E8 跑完仓库已还原 SMALL 单集群（现场核验）。
+
 ## 服务端诊断佐证
 
 LOCK_WAIT_HISTORY 明细共 136460 条等待事件（覆盖整轮运行）：等待时长中位数 2966ms、p95 4516ms、最长 24.9s；按对象计 `VOTE_INSTRUCTION` 占 94.8%，等待方为 UPDATE 的占 90.0%、阻塞方为 UPDATE 的占 89.1%。这组服务端数据与客户端测得的平台和长尾互相印证：等待主要发生在同一张热点表的 UPDATE 之间。窗口内（诊断查询的 7 小时窗口）仓库 compute credits 合计 9.21、cloud services 3.87（E7 尾段未完全计入该窗口）。
@@ -91,7 +106,7 @@ H1 成立（E2）；H2 前半成立、后半被证伪（E3-B 直测逻辑丢失 
 
 ## 数据出处
 
-- `results/` 下各实验 CSV（均已 gzip，pandas 可直接读）：`e1_*.csv.gz`、`e2_summary.csv.gz` 及三臂分档、`e3a/e3b/e3c.csv.gz`（含 operation_id/record_type）、`e4_lifecycle.csv.gz`（新版口径）、`e5a/e5b/e5c.csv.gz`、`e6_churn.csv.gz`、`e6_range_mix.csv.gz`、`e7_*.csv.gz`（12 臂）、`query_history_summary.csv.gz`、`lock_wait_history_detail.csv.gz`、`blocking_transaction_queries.csv.gz`、`warehouse_load_history.csv.gz`、`warehouse_metering_history.csv.gz`
+- `results/` 下各实验 CSV（均已 gzip，pandas 可直接读）：`e1_*.csv.gz`、`e2_summary.csv.gz` 及三臂分档、`e3a/e3b/e3c.csv.gz`（含 operation_id/record_type）、`e4_lifecycle.csv.gz`（新版口径）、`e5a/e5b/e5c.csv.gz`、`e6_churn.csv.gz`、`e6_range_mix.csv.gz`、`e7_*.csv.gz`（12 臂）、`e8_*.csv.gz` 与 `e8_summary.csv.gz`（SMALL 单集群 2–7 并发扫描）、`query_history_summary.csv.gz`、`lock_wait_history_detail.csv.gz`、`blocking_transaction_queries.csv.gz`、`warehouse_load_history.csv.gz`、`warehouse_metering_history.csv.gz`
 - 运行日志：`results/poc_run.log.gz`、`results/rerun_stdout.log.gz`、`results/resume2_stdout.log.gz`、`results/e7_stdout.log.gz`
 - 能力与上限事实：Snowflake 官方文档 Transactions 页（表级锁、READ COMMITTED、LOCK_TIMEOUT 默认值）、Multi-cluster warehouses 页（各规格最大集群数），2026-12-12 核对
 - 所有延迟、吞吐与比例均由上述 CSV 重新计算；E3-B 与 E4 的逻辑层数字来自新版埋点的 LOGICAL 记录
