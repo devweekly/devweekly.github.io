@@ -24,6 +24,33 @@ EPA_SUMMARY = "https://www.epa.gov/system/files/other-files/2024-10/2023_data_su
 EPA_PARENT = "https://www.epa.gov/system/files/other-files/2024-10/ghgp_data_parent_company.xlsb"
 WB = "https://api.worldbank.org/v2"
 
+def load_shared_environment():
+    """Load the same local POC .env used by the other workshop downloaders."""
+    candidates = [
+        Path.cwd() / ".env",
+        ROOT.parent / "snowflake-proxy-voting-poc" / ".env",
+    ]
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        load_dotenv = None
+    for env_file in candidates:
+        if env_file.is_file():
+            if load_dotenv:
+                load_dotenv(env_file, override=False)
+            else:
+                for line in env_file.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    key, value = line.split("=", 1)
+                    os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+            print(f"Loaded shared environment: {env_file}")
+            return env_file
+    return None
+
+load_shared_environment()
+
 def headers(sec=False):
     user_agent = os.getenv("SEC_USER_AGENT") if sec else os.getenv("WORKSHOP_HTTP_USER_AGENT", "Snowflake Finance Workshop data downloader")
     if sec and not user_agent:
