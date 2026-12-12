@@ -45,8 +45,9 @@ def load_local_env() -> None:
     ]
     for env_file in candidates:
         if env_file.exists():
+            # Load the POC credentials first, then supplement them with a workshop-local
+            # .env if needed. Existing shell variables always take precedence.
             load_dotenv(env_file, override=False)
-            break
 
 
 def sha256_file(path: Path) -> str:
