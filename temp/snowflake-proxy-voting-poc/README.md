@@ -16,7 +16,7 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 | E4 | 完整生命周期混合负载（主实验）+ 关案守卫 | H5 |
 | E5 | 单行 vs 100 行批量 vs 显式业务事务 | H4 |
 | E6 | revote churn、范围删除、膨胀检查 | — |
-| E7 | 仓库规格 SMALL/MEDIUM/LARGE/XLARGE 对比 | 强机型是否值得：INSERT 吃算力、UPDATE 吃锁的验证 |
+| E7 | SMALL/MEDIUM × 单集群/自动扩 1→2/固定 2 集群；INSERT/UPDATE | Compute size 与集群拓扑的边际收益 |
 
 默认规模（已确认）：并发上限 8 会话；阈值 p95 < 3s、重试后丢失率 < 0.1%、≥30 cases/小时、关案守卫 100% 拦截。数值在 notebook 配置 cell 的 `CFG` 和第 1 节，改之前先看那里。
 
@@ -61,24 +61,44 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 
 ## 进度与日志（运行中看哪里）
 
-- **进度条**：每个实验都有 tqdm 进度；E4 进度按已完成的逻辑用户操作计数，不把重试 attempt 重复计入。没装 tqdm 时自动退回定时打印。E7 每次 ALTER 后会回读配置验证，最后恢复运行前的真实配置；XLARGE 与固定 4/4 集群需显式环境变量 opt-in。
-- **运行日志**：同时输出到 notebook 输出区和 `results/poc_run.log`（带时间戳，含每个实验的开始/结束、汇总指标、错误计数；多次运行追加写入同一文件）。
-- **明细数据**：`results/e*.csv` 是逐条操作记录（延迟/状态/错误类型），`e2_summary.csv`、`e7_summary.csv` 是汇总对比。notebook 的 cell 输出本身不会自动落盘，要留存请执行后保存 notebook。
-
+- **客户端明细**：每条 SQL 保存 query_id、延迟、受影响行数和错误类型；E3/E4/E5 保存 operation_id、attempt_no、session_id 与逻辑操作延迟（含 retry/backoff）。READ/LIST 的计时包含 fetchall，并记录 rows_returned。
+- **运行日志**：输出到 notebook 和 results/poc_run.log，记录实验开始/结束、汇总指标与错误。
+- **服务端明细**：最后的诊断 cell 导出 query_history_detail/summary、lock_wait_history_detail/summary、blocking_transaction_queries、warehouse_load_history 和 warehouse_metering_history。
+- **锁等待证据链**：QUERY_HISTORY 用 TRANSACTION_BLOCKED_TIME 定位被阻塞查询；LOCK_WAIT_HISTORY 补充等待对象、锁类型、request/acquire 时间及 blocker query/transaction；再将 blocker transaction_id 关联回 QUERY_HISTORY，展开该事务内的 SQL，查找真正持锁的 DML。
+- **数据延迟**：ACCOUNT_USAGE.QUERY_HISTORY 最大延迟约 45 分钟，LOCK_WAIT_HISTORY 约 3 小时。跑完立即查不到记录不能据此判定没有发生锁等待；建议约 3 小时后再导出服务端诊断。
+- **权限边界**：运行用户保持 POC_PROXY_VOTING_ROLE，不给长期 workload 用户授予全量 Account Usage 权限。bootstrap 会创建独立 POC_PROXY_VOTING_OBSERVER 观察角色并授予 USAGE_VIEWER；把该角色授给单独的分析身份，按实际账号权限验证 LOCK_WAIT_HISTORY 是否可读。不要为了日志把 ACCOUNTADMIN 放回 POC_RUNNER。
+ 
 ## 计算资源（仓库机型）说明
 
-当前测试用的是仓库 `POC_PROXY_WH`、**X-Small 单集群起步**（初始配置）、账号所在区域（本 POC 账号为 AWS us-east-2）。Snowflake 的“机型”= 仓库规格（X-Small→Small→Medium→Large→X-Large…，每档节点约翻倍）+ 集群数。E7 默认跑 SMALL/MEDIUM/LARGE；XLARGE 需设置 `POC_ALLOW_E7_XLARGE=1`，固定 4/4 集群需设置 `POC_ALLOW_E7_FOUR_CLUSTERS=1`：
+E7 的 compute 对比范围固定为 **SMALL、MEDIUM**，不包含 X-SMALL、LARGE、XLARGE 或更高规格。每种 size 测三种集群拓扑：单集群 1/1、自动扩缩 1→2、固定 2/2；每种配置分别运行 INSERT 和 UPDATE。共 12 个测试臂。
 
-- 升规格主要提升单条查询内部并行度与 INSERT/COPY 写入吞吐；
-- UPDATE/DELETE 的瓶颈是存储层表级锁串行化，与仓库大小基本无关；多集群也救不了锁等待（锁不在计算层）。所以“越强的机型越好”只对一部分负载成立 —— E7 用同条件实测验证：E7A 测 SMALL→MEDIUM→LARGE→XLARGE 四档规格（强制单集群），预期 INSERT 随规格上升、UPDATE 几乎不变；E7B 在 SMALL 下测集群配置（单集群基线 / 自动扩 1→4 / 固定 4 个集群），预期多集群只帮 INSERT 不帮 UPDATE。结论能直接支撑选型：仓库按写入吞吐与分析负载定规格，写并发问题靠批处理/短事务/单写者等应用策略，不靠堆机型。升档的 credits 成本以账号实际计量为准（notebook 末尾有核对查询）。
-- 多集群上限（官方文档）：X-Small/Small/Medium 最多 300 个集群、Large 160、X-Large 80、2X-Large 40、3X-Large 20、4X-Large 及以上 10 个；Snowsight 界面里最多只能设 10 个集群，超过要用 SQL。自动扩缩模式有扩容启动延迟，短突发负载下固定满配（MIN=MAX）才稳。
+| Compute size | Topology | MIN/MAX |
+|---|---|---:|
+| SMALL | SINGLE_1_1 | 1/1 |
+| SMALL | AUTO_1_2 | 1/2 |
+| SMALL | MAX_2_2 | 2/2 |
+| MEDIUM | SINGLE_1_1 | 1/1 |
+| MEDIUM | AUTO_1_2 | 1/2 |
+| MEDIUM | MAX_2_2 | 2/2 |
 
+升规格可能提高单条查询内部并行度与 INSERT/COPY 吞吐；普通表 UPDATE/DELETE 的锁等待并不会仅因 warehouse 变大而消失。多集群可缓解 compute queue，但不能把存储层 DML 锁变成行锁。分析时必须拆分 TRANSACTION_BLOCKED_TIME、QUEUED_OVERLOAD_TIME 和 QUEUED_PROVISIONING_TIME。
+
+AUTO_1_2 不保证 workload 一定触发第二个集群；必须用 QUERY_HISTORY.CLUSTER_NUMBER 与 WAREHOUSE_LOAD_HISTORY 核对。没有实际扩容时，只能报告“当前 workload 未触发扩容”，不能说自动扩缩与固定双集群效果相同。credits 成本用 WAREHOUSE_METERING_HISTORY 实测。
+
+新建 POC warehouse 的默认规格调整为 SMALL。注意 bootstrap.sql 使用 IF NOT EXISTS，不会自动改变已经存在的 POC_PROXY_WH；历史 E1–E4 结果是在 X-SMALL 单集群上取得的，与重新运行的 E7 数据分开比较。
+ 
 ## 修复后的实验口径
 
 - **E4**：8 个独立虚拟用户、8 个独立 Snowflake session，角色分布为 Intake 1、Research 1、Ops 2、Client Service 2、Reconciliation 1、Supervisor 1。不同 Case 生命周期流水线交错；同一 Case 的 Client Service 与 Reconciliation 并发。SQL attempt 与逻辑用户操作分开记录，逻辑操作时延包含锁冲突重试和退避。关案验证会真实执行父 Case 状态条件 UPDATE；同进程 guard 仅用于模拟单实例服务，生产多实例必须共享协调。
 - **E5**：每个 arm 精确准备 6,000 条指令；吞吐按实际受影响的指令行数计算。C 臂把三个 DML 与 COMMIT 作为一个逻辑事务，任何语句失败都 ROLLBACK。
 - **E6**：每轮 revote 使用固定长度的新 ID；清理线程和更新线程各自关闭连接，线程异常传回主流程。范围 DELETE 与点 UPDATE 用 barrier 同步进入并发窗口。SHOW TABLES 的 bytes/rows 仅是粗粒度元数据，不等同于微分区物理膨胀结论。
-- **E7**：测试前读取真实 warehouse 配置，ALTER 后回读验证，finally 恢复原规格、集群上下限和 scaling policy。XLARGE 与固定 4/4 集群默认关闭，需显式 opt-in。
+- **E7**：只比较 SMALL/MEDIUM，每个 size 测 SINGLE_1_1、AUTO_1_2、MAX_2_2 三种拓扑，INSERT/UPDATE 各跑一次；ALTER 后回读验证，finally 恢复运行前配置。
+
+## ISS 数据源边界
+
+POC 当前使用合成数据，核心目的是验证多个运营用户并发写 meeting / vote instruction 等普通表时的锁行为。ISS STOXX 的 proxy-voting 数据不应被简化为“所有业务数据都来自 ISS”。ISS 官方资料描述的外部数据/服务包括市场公告采集的 meeting/agenda data、治理研究与投票建议、会议结果，以及按客户服务安排提供的 ProxyExchange、SWIFT 或定制投票流程；客户持仓与 entitlement、客户投票偏好/指令、内部政策和 custody/agent 的执行回执则需要各自保留 source-of-truth。
+
+本轮不把合成 OLTP 负载改成单纯的 ISS 文件读取，这会改变要测的并发问题。下一步应在取得实际 ISS 产品合同、脱敏样例 feed、数据字典与 revision/deletion 语义后，单独设计 E8 ingestion 测试，覆盖原始 feed 留存、幂等重投、meeting/proposal 修订、内部主数据映射、审计血缘和投票结果回执。详细边界与建议见 [ISS_DATA_SOURCE_MODEL.md](./ISS_DATA_SOURCE_MODEL.md)。没有实际 ISS feed schema 前，不预先臆造供应商字段。
 
 ## 一次性踩坑记录 / Troubleshooting
 
