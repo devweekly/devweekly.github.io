@@ -1,6 +1,6 @@
 # 批处理执行 notebook 全部代码 cell(与手工逐格运行等价, 只是无人值守)。
 # 用法: .venv/bin/python run_all.py  (输出同时进 results/poc_run.log 与 stdout 重定向文件)
-# 每格独立容错: 某格失败打 traceback 后继续下一格, 最后统一汇报成功/失败格。
+# 按依赖顺序执行；任一 cell 失败立即停止并返回非零退出码，避免部分成功被误认为完整测试成功。
 import json, os, sys, traceback, time
 
 os.environ.setdefault("MPLBACKEND", "Agg")
@@ -28,9 +28,13 @@ for i, src in enumerate(code_cells):
         print(f"===== CELL {i} FAILED ({dt:.0f}s) =====", flush=True)
         traceback.print_exc()
         results.append((i, "FAILED", round(dt)))
+        print("检测到 cell 失败，后续 cell 依赖本次状态，停止执行。", flush=True)
+        break
 
-print("\n===== 全部执行结束, 用时 %.0fs =====" % (time.time() - t_all), flush=True)
+print("\n===== 执行结束, 用时 %.0fs =====" % (time.time() - t_all), flush=True)
 for i, st, dt in results:
     print(f"cell {i}: {st} ({dt}s)", flush=True)
 failed = [r for r in results if r[1] == "FAILED"]
 print("FAILED_CELLS:", failed, flush=True)
+if failed:
+    sys.exit(1)
