@@ -8,7 +8,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 nb = json.load(open("snowflake_proxy_voting_concurrency_poc.ipynb", encoding="utf-8"))
 code_cells = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
-idx_e4 = next(i for i, s in enumerate(code_cells) if "E4: 完整生命周期" in s)
+idx_e4 = next(i for i, s in enumerate(code_cells) if "E4:" in s and "生命周期" in s)
 print(f"code cells={len(code_cells)}, E4 起始格 index={idx_e4}", flush=True)
 
 ns = {"__name__": "__main__", "display": lambda *a: print(a[0] if a else "", flush=True)}
