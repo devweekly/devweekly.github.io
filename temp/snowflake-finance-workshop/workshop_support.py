@@ -189,8 +189,8 @@ def load_open_finance_bundle(cursor, prefix: str, include_market: bool = True):
             slug = slug[:65]
             files[f"EPA_DETAIL_{index:02d}_{slug}"] = path
 
-    required = {"FUND_NAV", "FUND_HOLDINGS", "FUND_REFERENCE",
-                "TREASURY_YIELDS", "COUNTRY_ESG"}
+    required = {"FUND_NAV", "FUND_HOLDINGS", "FUND_MONTHLY_RETURNS",
+                "FUND_REFERENCE", "TREASURY_YIELDS", "COUNTRY_ESG"}
     missing = sorted(required - set(files))
     if missing:
         raise FileNotFoundError(
