@@ -100,6 +100,7 @@ python download_open_financial_data.py --skip-nport
 | `snowflake_architecture_workshop.ipynb` | 以 N-PORT NAV / Holdings 为源，演练 Time Travel、Clone、Stream、MERGE、重复投递幂等、Dynamic Table 和 Secure Data Sharing |
 | `snowflake_operations_workshop.ipynb` | 检查基金资产负债桥、持仓比例、Series/Class、Treasury 曲线、World Bank ESG/WGI、EPA facility-parent 数据，并做 Query History / pruning / 成本诊断 |
 | `financial_semantic_agent_workshop.ipynb` | 创建价格、基金会计、持仓、月回报、基金身份、Treasury 和 ESG Semantic Views，由外部 Function-calling Agent 执行受控查询；不使用 Cortex AI |
+| `raw_stage_curate_conformed_workshop.ipynb` | 使用 Snowflake Curated Data (Free) 的 SEC XBRL 财报实做 RAW → STAGE → CURATED → CONFORMED；包括 lineage、幂等重跑、指标映射和双账号 Native Data Clean Rooms 模板协作 |
 
 ## Snowflake 连接与权限
 
@@ -122,3 +123,18 @@ Task 和 Secure Data Sharing 仍是显式 opt-in：
 - World Bank ESG data catalog: https://datacatalog.worldbank.org/search/dataset/0037651/environment-social-and-governance-data
 - EPA GHGRP downloads: https://www.epa.gov/ghgreporting/data-sets
 - HF Data Library documentation: https://hfdatalibrary.com/pages/docs
+
+
+## Raw / Stage / Curated / Conformed Zone Workshop
+
+新增的 `raw_stage_curate_conformed_workshop.ipynb` 用真实 SEC 上市公司 XBRL 财报演示四层 Zone 的数据合同、数据流转和使用目的。它不是只画架构图，而是在 Snowflake 中创建本地数据库与四个 schema，按 CIK/报告期间从 Marketplace 分享的数据抽取小范围财报事实，逐层加工并执行质量断言。
+
+### Snowflake 免费资源
+
+1. 在 Snowsight Marketplace Get **Snowflake Curated Data (Free)**。当前 listing global name 为 `GZTSZ290BV255`，常见导入数据库名为 `SNOWFLAKE_CURATED_DATA_FREE`、schema 为 `PUBLIC_DATA_FREE`；请以自己账号的实际名称为准。
+2. Notebook 默认把 SEC 的 `SEC_REPORT_ATTRIBUTES` 作为 Financial Statements 的结构化 XBRL facts，并用 `SEC_CIK_INDEX` 做公司 reference。若你在 Marketplace 中另行导入了名为 **Snowflake Financial Statements** 的 listing，可通过 `SNOWFLAKE_FINANCIAL_STATEMENTS_DB`、`SNOWFLAKE_FINANCIAL_STATEMENTS_SCHEMA`、`SNOWFLAKE_FINANCIAL_STATEMENTS_TABLE` 指定实际对象。Notebook 不假设一个未经确认的独立数据库名。
+3. Free listing 的产品页标注约一个季度（3 个月）的数据延迟，适用于 POC 和开发，不应用于要求实时或严格 point-in-time 的生产分析。SEC share 已是 provider-curated 数据，因此 Notebook 中的 RAW 是保留来源与采集元数据的本地快照，不是 SEC 原始 EDGAR 字节文件。
+4. Clean Room 示例使用当前 Native Data Clean Rooms Preview SQL objects。需要两个真实 Snowflake accounts；Account B 必须用自己的私有敞口 view 替换示例来源。Notebook 不生成虚构投资组合数据。只对外开放 CONFORMED secure view，并通过模板控制 join、可返回列和小样本抑制。
+
+连接前先在共享 `.env` 中确认 Snowflake account、user、warehouse 和认证设置。新 Notebook 默认 `ENABLE_SNOWFLAKE = False`，确认目标账号与权限后再显式打开。Marketplace 分享数据库中不创建实验表；Zone 数据都落在自有数据库 `DEVWEEKLY_FINANCE_LAKEHOUSE`（可通过环境变量改名）。
+
