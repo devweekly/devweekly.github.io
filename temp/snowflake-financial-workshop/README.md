@@ -9,7 +9,7 @@
 - API 说明：https://hfdatalibrary.com/pages/api
 - 数据字典：https://hfdatalibrary.com/pages/dictionary
 - 提供美国股票与 ETF 分钟级数据，包含 Raw 和 Clean 两个版本。每个标的以 Parquet 文件提供；API 需要免费注册并验证邮箱，API key 每 30 天过期。
-- 默认选择 AAPL、MSFT、NVDA、JPM、SPY，默认从 2023-01-01 开始，避免把 2022 年 3 月的来源切换混入默认时间窗口。用户可以自行扩展标的和日期范围。
+- 默认选择 AAPL、MSFT、NVDA、AMZN、META、JPM、GS、SPY、QQQ、TLT（大型股、金融股和 ETF），默认从 2023-01-01 开始，避免把 2022 年 3 月的来源切换混入默认时间窗口。用户可以自行扩展标的和日期范围。
 
 **必须理解的数据边界：**
 
@@ -52,7 +52,7 @@ python download_market_data.py
 
 ~~~bash
 python download_market_data.py \
-  --symbols AAPL,MSFT,NVDA,JPM,GS,SPY,QQQ,TLT \
+  --symbols AAPL,MSFT,NVDA,AMZN,META,JPM,GS,SPY,QQQ,TLT \
   --start 2024-01-01 \
   --versions both
 ~~~
@@ -74,6 +74,10 @@ python download_market_data.py \
 | Micro-Partitions | 为什么同样一批分钟行情，按标的/时间组织与随机写入会产生不同扫描量？ | 有序/乱序装载、微分区重叠、SYSTEM$CLUSTERING_INFORMATION、时间与标的过滤、Query Profile |
 | Architecture | 行情文件重复送达或批次重放时，怎样保证事实表不重复？ | Landing → Stream → MERGE、业务键、幂等重放、批次水位、事务边界 |
 | Operations | 如何把分钟行情做成能用于市场监控的查询，并在 SLA 与成本之间取舍？ | 分钟收益、日实现方差、数据质量、窗口查询、Query History、缓存、Warehouse Load/Metering |
+
+## Snowflake 最小权限
+
+Architecture Workshop 会在 POC schema 中创建 Stream。管理员需要在已有的 Proxy Voting POC 上重新执行更新后的 bootstrap.sql，为 POC_PROXY_VOTING_ROLE 增加仅限 POC_PROXY_VOTE.OPS_OLTP schema 的 CREATE STREAM 权限；不需要给运行用户 ACCOUNTADMIN，也不需要开放全库权限。
 
 ## 在 Snowflake 中加载
 
