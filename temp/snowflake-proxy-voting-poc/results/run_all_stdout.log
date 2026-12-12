@@ -4531,4 +4531,4 @@ cell_4:174: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be 
 E3-A-wait:  40%|████      | 128/320 [00:54<01:10,  2.73ops/s]2026-12-12 12:29:33,977 INFO Executing sync query request_id=9c5a4745-c917-42bc-a1bd-9b9387df72c3
 2026-12-12 12:29:34,411 INFO Executing sync query request_id=39905595-efc6-4ff1-b791-89025bbd87c6
 E3-A-wait:  41%|████      | 130/320 [00:54<01:01,  3.09ops/s]2026-12-12 12:29:35,113 INFO Executing sync query request_id=0c19e47e-5ff1-4c6d-af8e-2ec2c268ef35
-E3-A-wait:  41%|████      | 131/320 [00:55<01:28,  2.13ops/s]
+E3-A-wait:  41%|████      | 131/320 [00:55<01:28,  2.13ops/s]2026-12-12 12:29:36,097 INFO Executing sync query request_id=18df475d-4cc4-46ad-88a0-0ce23b5a160b
