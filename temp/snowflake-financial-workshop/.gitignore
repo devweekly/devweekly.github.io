@@ -1,0 +1,6 @@
+# Downloaded market data is local-only; never commit licensed/source data.
+data/
+.env
+*.parquet
+*.csv
+*.json
