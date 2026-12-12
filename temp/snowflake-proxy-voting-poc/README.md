@@ -17,6 +17,7 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 | E5 | 单行 vs 100 行批量 vs 显式业务事务 | H4 |
 | E6 | revote churn、范围删除、膨胀检查 | — |
 | E7 | SMALL/MEDIUM × 单集群/自动扩 1→2/固定 2 集群；INSERT/UPDATE | Compute size 与集群拓扑的边际收益 |
+| E8 | SMALL 单集群下 2/3/4/5/6/7 并发；INSERT/UPDATE | 并发数对 Normal Table 延迟和吞吐的影响 |
 
 默认规模（已确认）：并发上限 8 会话；阈值 p95 < 3s、重试后丢失率 < 0.1%、≥30 cases/小时、关案守卫 100% 拦截。数值在 notebook 配置 cell 的 `CFG` 和第 1 节，改之前先看那里。
 
@@ -58,6 +59,25 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 5. **配置连接**：复制 `.env.example` 为同目录 `.env`，填 `SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER=POC_RUNNER / SNOWFLAKE_PRIVATE_KEY_PATH`；默认角色为 `POC_PROXY_VOTING_ROLE`。
 6. **启动并选内核**：`jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb`，内核选 `sf-poc (uv)`。确认连接用户为 POC_RUNNER，当前角色为 POC_PROXY_VOTING_ROLE。
 7. **跑实验**：保持配置 cell 的 RUN_SETUP=False（对象由管理员 bootstrap）；按 E1→E7 顺序运行。DDL cell 使用 CREATE TABLE IF NOT EXISTS，不会替换已有表；运行账号没有创建数据库/仓库的权限，因此不要把 RUN_SETUP 改为 True。结果 CSV 在 `results/`。
+   E8 是独立实验，不需要重跑 E1–E7；配置凭证后可直接运行 `python -u run_e8.py`，也可在 Notebook 中单独运行 E8 单元格。
+
+## E8：SMALL 并发梯度测试（独立实验）
+
+E8 不修改 E1–E7 的 Notebook 单元格、参数或历史结果。它固定 `POC_PROXY_WH` 为 SMALL、单集群 1/1，测试 2–7 个独立 Session；每档分别执行 INSERT 和 UPDATE，共 12 个测试臂。每个 Session 的操作数沿用 `CFG['e2_ops_per_worker']`（当前为 60），并使用独立 case / 独占数据行；INSERT 写 `CASE_ACTIVITY_LOG`，UPDATE 点改 `VOTE_INSTRUCTION`。
+
+执行期间会暂时设置 SMALL / 1/1，并在结束或异常后恢复运行前的 Warehouse 配置。运行账号需要具备相应的 Warehouse 修改权限。每个测试臂使用独立 E8 Query Tag 和数据前缀。
+
+单独执行：
+
+```bash
+python -u run_e8.py
+```
+
+Runner 只执行连接、对象定义检查、造数函数、度量 harness 和 E8，不会执行 E1–E7 或服务端诊断。也可以打开 Notebook，运行 `8.2 实验 E8` 对应的两个单元格。
+
+结果：
+- `results/e8_summary.csv`：各并发档的平均延迟、P50/P95/P99、ops/s、错误率。
+- `results/e8_small_w{N}_{insert|update}.csv`：逐条 DML 明细。
 
 ## 进度与日志（运行中看哪里）
 
