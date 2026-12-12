@@ -4858,3 +4858,126 @@ Your statement '01c90444-020a-75e9-0011-eb220032db02' was aborted because waitin
 2026-12-12 17:32:44,538 WARNING Proxy configuration: using environment variable proxy settings
 2026-12-12 17:32:44,538 WARNING Proxy configuration: using environment variable proxy settings
 2026-12-12 17:32:44,538 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:36:52,765 INFO [E7-SMALL-SINGLE_1_1-UPDATE] 结束: wall=248.3s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:36:52,777 INFO [E7-SMALL-SINGLE_1_1-UPDATE] wall=248.25s ops/s=1.9 errors=0 p95=4754.7ms
+2026-12-12 17:36:52,793 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:36:55,847 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:36:57,966 INFO [E7] applied config={'size': 'SMALL', 'min_cluster_count': 1, 'max_cluster_count': 2, 'scaling_policy': 'STANDARD'} topology=AUTO_1_2
+2026-12-12 17:37:12,978 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,842 INFO [E7-SMALL-AUTO_1_2-INSERT] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:37:26,858 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,858 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,858 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,859 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,859 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,859 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,859 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:37:26,860 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:39,024 INFO [E7-SMALL-AUTO_1_2-INSERT] 结束: wall=72.2s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:38:39,035 INFO [E7-SMALL-AUTO_1_2-INSERT] wall=72.18s ops/s=6.6 errors=0 p95=2215.8ms
+2026-12-12 17:38:39,045 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,773 INFO [E7-SMALL-AUTO_1_2-UPDATE] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:38:55,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:09,921 INFO [E7-SMALL-AUTO_1_2-UPDATE] 结束: wall=254.1s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:43:09,939 INFO [E7-SMALL-AUTO_1_2-UPDATE] wall=254.15s ops/s=1.9 errors=0 p95=4948.1ms
+2026-12-12 17:43:09,953 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:11,924 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:13,937 INFO [E7] applied config={'size': 'SMALL', 'min_cluster_count': 2, 'max_cluster_count': 2, 'scaling_policy': 'STANDARD'} topology=MAX_2_2
+2026-12-12 17:43:23,952 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,216 INFO [E7-SMALL-MAX_2_2-INSERT] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:43:36,232 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,232 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,232 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,232 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,232 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,233 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,233 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:43:36,233 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:38,139 INFO [E7-SMALL-MAX_2_2-INSERT] 结束: wall=61.9s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:44:38,146 INFO [E7-SMALL-MAX_2_2-INSERT] wall=61.92s ops/s=7.8 errors=0 p95=1378.4ms
+2026-12-12 17:44:38,159 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,918 INFO [E7-SMALL-MAX_2_2-UPDATE] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:44:53,932 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,933 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,933 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,933 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,933 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,933 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,933 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:44:53,934 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:07,657 INFO [E7-SMALL-MAX_2_2-UPDATE] 结束: wall=253.7s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:49:07,700 INFO [E7-SMALL-MAX_2_2-UPDATE] wall=253.74s ops/s=1.9 errors=0 p95=4985.4ms
+2026-12-12 17:49:07,713 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:09,647 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:11,412 INFO [E7] applied config={'size': 'MEDIUM', 'min_cluster_count': 1, 'max_cluster_count': 1, 'scaling_policy': 'STANDARD'} topology=SINGLE_1_1
+2026-12-12 17:49:16,423 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,359 INFO [E7-MEDIUM-SINGLE_1_1-INSERT] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:49:29,376 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,376 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,376 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,376 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,377 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,377 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,377 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:49:29,377 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:38,099 INFO [E7-MEDIUM-SINGLE_1_1-INSERT] 结束: wall=68.7s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:50:38,111 INFO [E7-MEDIUM-SINGLE_1_1-INSERT] wall=68.74s ops/s=7.0 errors=0 p95=1842.0ms
+2026-12-12 17:50:38,127 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,485 INFO [E7-MEDIUM-SINGLE_1_1-UPDATE] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:50:53,506 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,506 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,506 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,506 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,507 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,507 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,507 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:50:53,507 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:55:33,482 INFO [E7-MEDIUM-SINGLE_1_1-UPDATE] 结束: wall=280.0s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:55:33,495 INFO [E7-MEDIUM-SINGLE_1_1-UPDATE] wall=280.0s ops/s=1.7 errors=0 p95=5757.0ms
+2026-12-12 17:55:33,510 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:55:35,317 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:55:37,221 INFO [E7] applied config={'size': 'MEDIUM', 'min_cluster_count': 1, 'max_cluster_count': 2, 'scaling_policy': 'STANDARD'} topology=AUTO_1_2
+2026-12-12 17:55:52,240 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,833 INFO [E7-MEDIUM-AUTO_1_2-INSERT] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:56:06,852 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,853 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,853 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,853 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,853 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,853 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,853 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:56:06,854 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:12,766 INFO [E7-MEDIUM-AUTO_1_2-INSERT] 结束: wall=65.9s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:57:12,777 INFO [E7-MEDIUM-AUTO_1_2-INSERT] wall=65.93s ops/s=7.3 errors=0 p95=1498.9ms
+2026-12-12 17:57:12,789 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,740 INFO [E7-MEDIUM-AUTO_1_2-UPDATE] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:57:30,762 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,762 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,763 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,763 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,763 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,763 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,763 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:57:30,763 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:02:32,640 INFO [E7-MEDIUM-AUTO_1_2-UPDATE] 结束: wall=301.9s ops=480 errors=0 fatal_threads=0
+2026-12-12 18:02:32,649 INFO [E7-MEDIUM-AUTO_1_2-UPDATE] wall=301.9s ops/s=1.6 errors=0 p95=6194.0ms
+2026-12-12 18:02:32,659 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:02:34,576 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:02:36,332 INFO [E7] applied config={'size': 'MEDIUM', 'min_cluster_count': 2, 'max_cluster_count': 2, 'scaling_policy': 'STANDARD'} topology=MAX_2_2
+2026-12-12 18:02:46,343 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,449 INFO [E7-MEDIUM-MAX_2_2-INSERT] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 18:03:02,465 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,466 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,466 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,466 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,466 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,466 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,467 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 18:03:02,467 WARNING Proxy configuration: using environment variable proxy settings
