@@ -8,14 +8,14 @@
 - 数据说明：https://hfdatalibrary.com/pages/docs
 - API 说明：https://hfdatalibrary.com/pages/api
 - 数据字典：https://hfdatalibrary.com/pages/dictionary
-- 提供美国股票与 ETF 分钟级数据，包含 Raw 和 Clean 两个版本。每个标的以 Parquet 文件提供；API 需要免费注册并验证邮箱，API key 每 30 天过期。
+- 提供美国股票与 ETF 分钟级数据，包含 Raw 和 Clean 两个版本。每个标的以完整历史 Parquet 文件提供；典型单标的文件约 30–60 MB，API 需要免费注册、验证邮箱并补全账户资料，API key 每 30 天过期，数据下载限流为每账户每分钟 100 次。
 - 默认选择 AAPL、MSFT、NVDA、AMZN、META、JPM、GS、SPY、QQQ、TLT（大型股、金融股和 ETF），默认从 2023-01-01 开始，避免把 2022 年 3 月的来源切换混入默认时间窗口。用户可以自行扩展标的和日期范围。
 
 **必须理解的数据边界：**
 
-1. 数据集在 2022 年 3 月前后存在来源切换。早期 PiTrading 数据来自 CTA/UTP consolidated tape；2022 年 3 月之后的数据来自 IEX Exchange HIST，只代表 IEX 单一交易所活动，不是全市场 consolidated volume。IEX 成交量约占全市场 2–3%。
-2. 数据集标的集合是 2022–2023 年左右的固定快照，长期历史存在 survivorship bias；不能直接拿它做无偏的长期策略回测。
-3. Clean 版本已执行文档化的异常值、OHLC 合法性和重复 bar 清理；Raw 版本保留源数据问题，适合做质量检查和去重练习。缺失分钟不会被自动补齐。
+1. 详细 Methodology 和 Data Dictionary 页面记载：2022 年 3 月前为 PiTrading 的 CTA/UTP consolidated-tape 数据，之后为 IEX Exchange HIST；后者只代表 IEX 单一交易所活动，不是全市场 consolidated volume，约占全市场成交量的 2–3%。但官网首页/数据概览近期改为强调 2022-03-07 之后的 IEX-only 数据，且页面对 ticker 数量的口径也不一致（首页 1,253，API 文档的 /symbols 示例 1,391）。因此不要只根据宣传页推断 API 文件的覆盖范围；以下载文件逐行的 source 字段和实际日期范围为准。当前默认从 2023-01-01 开始，避开 documented splice boundary，实验数据应为 IEX-only。
+2. 详细 Methodology 页面说明 ticker universe 是约 2022–2023 年的固定快照，没有按历史日期重建上市、退市和破产公司集合。2002–2021 年的长期研究存在明显 survivorship bias；2022 年之后偏差较小，但仍受数据源 IEX-only 的限制。不能把它当作无偏长期策略回测数据。
+3. Clean 版本按文档化流程清理非正价格、OHLC 违规、重复 bar、零成交量和异常收益等；Raw 版本保留源数据问题，适合做质量检查和去重练习。缺失分钟不会被自动补齐。
 4. 数据集采用 CC BY 4.0 并要求署名；2022 年 3 月后的 IEX 原始数据还受 IEX Historical Data Terms of Use 约束。不要从 Git 仓库再次分发下载文件，也不要把这套数据说成 CRSP/TAQ 替代品。
 
 建议用途：真实数据接入、Snowflake COPY、微分区裁剪、查询画像、分钟级波动率、数据质量、批次重放、增量 MERGE、Warehouse 并发和成本分析。
@@ -46,7 +46,7 @@ HF_DATA_API_KEY=<your-free-api-key>
 python download_market_data.py
 ~~~
 
-默认下载 AAPL、MSFT、NVDA、JPM、SPY 的 Clean 版，截取 2023-01-01 至最新可用日期。API 返回每个标的完整 Parquet，脚本在本地截取日期范围，因此首次下载仍会传输各标的完整文件。
+默认下载 AAPL、MSFT、NVDA、AMZN、META、JPM、GS、SPY、QQQ、TLT 的 Clean 版，截取 2023-01-01 至最新可用日期。API 返回每个标的完整历史 Parquet，不支持服务端日期过滤，脚本在本地截取日期范围。因此默认 10 个标的首次下载约需传输 300–600 MB，实际大小以 API 返回文件为准。
 
 也可以控制范围：
 
@@ -106,4 +106,4 @@ Notebook 使用与 Proxy Voting POC 相同的 Connector 连接，并把 Parquet 
 
 ## 引用
 
-Elkassabgi, A. (2026). HF Data Library: Free 1-Minute Intraday U.S. Equity Data. Zenodo. 请按下载页面当期给出的 DOI 和推荐格式引用，并同时遵守原始数据源的使用条款。
+Elkassabgi, A. (2026). HF Data Library: Free 1-Minute Intraday U.S. Equity Data. Zenodo. https://doi.org/10.5281/zenodo.19501604。请同时遵守 CC BY 4.0 署名要求、HF Data Library Terms of Use，以及 IEX Historical Data Terms of Use。官网不同页面的覆盖范围说明存在差异，引用和研究报告应注明实际下载文件的日期范围与 source 分布。
