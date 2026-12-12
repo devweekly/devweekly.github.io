@@ -16,6 +16,7 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 | E4 | 完整生命周期混合负载（主实验）+ 关案守卫 | H5 |
 | E5 | 单行 vs 100 行批量 vs 显式业务事务 | H4 |
 | E6 | revote churn、范围删除、膨胀检查 | — |
+| E7 | 仓库规格 SMALL/MEDIUM/LARGE/XLARGE 对比 | 强机型是否值得：INSERT 吃算力、UPDATE 吃锁的验证 |
 
 默认规模（已确认）：并发上限 8 会话；阈值 p95 < 3s、重试后丢失率 < 0.1%、≥30 cases/小时、关案守卫 100% 拦截。数值在 notebook 配置 cell 的 `CFG` 和第 1 节，改之前先看那里。
 
@@ -50,7 +51,21 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 4. **配置连接**：复制 `.env.example` 为同目录 `.env`，填 `SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER=POC_RUNNER / SNOWFLAKE_PRIVATE_KEY_PATH / SNOWFLAKE_ROLE`。注意 notebook 读 `.env` 是“已有环境变量优先”——若启动 Jupyter 的终端里还 export 着旧用户名（如个人 SSO 用户名），要先在该终端 `export SNOWFLAKE_USER=POC_RUNNER` 或 `unset SNOWFLAKE_USER`，再启动 Jupyter。
 5. **启动并选内核**：`jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb`，内核选 `sf-poc (uv)`。依次运行配置 cell、连接 cell，看到 `裸连接 OK, 当前用户: POC_RUNNER`。
 6. **建库**：按 DDL cell 里的三步提示把配置 cell 的 `RUN_SETUP` 改 `True` 并重跑，再运行 DDL cell；**建完立刻改回 `False`**（重跑 DDL 会 `CREATE OR REPLACE` 清空六张表）。
-7. **跑实验**：按 E1→E6 顺序运行，结果 CSV 在 `results/`；跑完在 notebook 第 9 节填决策表。
+7. **跑实验**：按 E1→E7 顺序运行，结果 CSV 在 `results/`；跑完在 notebook 第 9 节填决策表。
+
+## 进度与日志（运行中看哪里）
+
+- **进度条**：每个实验都有 tqdm 进度（E1 按操作数、E4 按已完成 case 数、并发实验按已完成 ops 数）；没装 tqdm 时自动退回定时打印（每 5 秒一行：已完成 ops、用时、错误数）。E7 会实时切换仓库规格（SMALL→MEDIUM→LARGE→XLARGE）并在日志里打点，跑完自动还原 SMALL。
+- **运行日志**：同时输出到 notebook 输出区和 `results/poc_run.log`（带时间戳，含每个实验的开始/结束、汇总指标、错误计数；多次运行追加写入同一文件）。
+- **明细数据**：`results/e*.csv` 是逐条操作记录（延迟/状态/错误类型），`e2_summary.csv`、`e7_summary.csv` 是汇总对比。notebook 的 cell 输出本身不会自动落盘，要留存请执行后保存 notebook。
+
+## 计算资源（仓库机型）说明
+
+当前测试用的是仓库 `POC_PROXY_WH`、**X-Small 单集群起步**（建库时的默认规格）、账号所在区域（本 POC 账号为 AWS us-east-2）。Snowflake 的“机型”= 仓库规格（X-Small→Small→Medium→Large→X-Large…，每档节点约翻倍）+ 集群数。E7 从 Small 起步测到 X-Large 四档，避免最小档算力先撞墙掩盖锁效应本身：
+
+- 升规格主要提升单条查询内部并行度与 INSERT/COPY 写入吞吐；
+- UPDATE/DELETE 的瓶颈是存储层表级锁串行化，与仓库大小基本无关；多集群也救不了锁等待（锁不在计算层）。所以“越强的机型越好”只对一部分负载成立 —— E7 用同条件实测验证：E7A 测 SMALL→MEDIUM→LARGE→XLARGE 四档规格（强制单集群），预期 INSERT 随规格上升、UPDATE 几乎不变；E7B 在 SMALL 下测集群配置（单集群基线 / 自动扩 1→4 / 固定 4 个集群），预期多集群只帮 INSERT 不帮 UPDATE。结论能直接支撑选型：仓库按写入吞吐与分析负载定规格，写并发问题靠批处理/短事务/单写者等应用策略，不靠堆机型。升档的 credits 成本以账号实际计量为准（notebook 末尾有核对查询）。
+- 多集群上限（官方文档）：X-Small/Small/Medium 最多 300 个集群、Large 160、X-Large 80、2X-Large 40、3X-Large 20、4X-Large 及以上 10 个；Snowsight 界面里最多只能设 10 个集群，超过要用 SQL。自动扩缩模式有扩容启动延迟，短突发负载下固定满配（MIN=MAX）才稳。
 
 ## 一次性踩坑记录 / Troubleshooting
 
