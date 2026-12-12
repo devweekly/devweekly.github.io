@@ -13,6 +13,11 @@ CREATE ROLE IF NOT EXISTS POC_PROXY_VOTING_OBSERVER
   COMMENT = 'Read-only observer role for proxy voting POC usage diagnostics';
 GRANT DATABASE ROLE SNOWFLAKE.USAGE_VIEWER TO ROLE POC_PROXY_VOTING_OBSERVER;
 
+-- Separate read-only role for the external financial-data Agent.
+-- This role can query only approved Semantic Views; it has no base-table or DML grants.
+CREATE ROLE IF NOT EXISTS POC_FINANCIAL_AGENT_ROLE
+  COMMENT = 'Read-only role for external Agent queries over governed financial Semantic Views';
+
 -- The following object DDL and grants require SYSADMIN/object ownership (or equivalent).
 CREATE WAREHOUSE IF NOT EXISTS POC_PROXY_WH
   WAREHOUSE_SIZE = 'SMALL'
@@ -95,6 +100,20 @@ CREATE TABLE IF NOT EXISTS POC_PROXY_VOTE.OPS_OLTP.CASE_ACTIVITY_LOG (
 
 GRANT USAGE ON WAREHOUSE POC_PROXY_WH TO ROLE POC_PROXY_VOTING_OBSERVER;
 
+-- Builder role may create Semantic Views over the workshop source tables.
+GRANT CREATE SEMANTIC VIEW ON SCHEMA POC_PROXY_VOTE.OPS_OLTP
+  TO ROLE POC_PROXY_VOTING_ROLE;
+
+-- Agent role receives warehouse/database/schema usage and SELECT on Semantic Views only.
+GRANT USAGE ON WAREHOUSE POC_PROXY_WH
+  TO ROLE POC_FINANCIAL_AGENT_ROLE;
+GRANT USAGE ON DATABASE POC_PROXY_VOTE
+  TO ROLE POC_FINANCIAL_AGENT_ROLE;
+GRANT USAGE ON SCHEMA POC_PROXY_VOTE.OPS_OLTP
+  TO ROLE POC_FINANCIAL_AGENT_ROLE;
+GRANT SELECT ON FUTURE SEMANTIC VIEWS IN SCHEMA POC_PROXY_VOTE.OPS_OLTP
+  TO ROLE POC_FINANCIAL_AGENT_ROLE;
+
 -- Runtime permissions. The role can change the POC warehouse configuration for E7,
 -- but cannot create arbitrary databases/warehouses or administer the account.
 GRANT USAGE, MONITOR, MODIFY ON WAREHOUSE POC_PROXY_WH
@@ -116,6 +135,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE
 
 -- After creating the service user (README), also execute the following with a user/role administrator:
 GRANT ROLE POC_PROXY_VOTING_ROLE TO USER POC_RUNNER;
+GRANT ROLE POC_FINANCIAL_AGENT_ROLE TO USER POC_RUNNER;
 ALTER USER POC_RUNNER SET DEFAULT_ROLE = POC_PROXY_VOTING_ROLE;
 -- The previous setup guide granted ACCOUNTADMIN. Revoke that broad privilege from the runner:
 REVOKE ROLE ACCOUNTADMIN FROM USER POC_RUNNER;
