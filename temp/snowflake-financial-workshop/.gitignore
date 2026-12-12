@@ -1,6 +1,7 @@
 # Downloaded market data is local-only; never commit licensed/source data.
 data/
 .env
+.venv/
+__pycache__/
 *.parquet
 *.csv
-*.json
