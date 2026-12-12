@@ -4707,3 +4707,154 @@ ambiguous column name 'VERSION' (request_id=5a8e8ff5-9429-4bed-ab70-d4a344c251f4
 2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
 2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
 2026-12-12 15:57:22,226 INFO [E4] start cases=40 virtual_users=8 team_users={'INTAKE': 1, 'RESEARCH': 1, 'OPS': 2, 'CLIENT_SVC': 2, 'RECON': 1, 'SUPERVISOR': 1}
+2026-12-12 15:57:57,311 ERROR [E4] case=E4-LIFE-000002 stage=OPS failed: submit instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043d-020a-7504-0011-eb22003302f6' has locked table 'VOTE_INSTRUCTION' in transaction 1797062276407000000 and this lock has not yet been released.
+Your statement '01c9043d-020a-7504-0011-eb22003302fa' was aborted because waiting for this lock is curren
+2026-12-12 15:58:34,487 ERROR [E4] case=E4-LIFE-000003 stage=CLOSE_RACE failed: guarded late client write failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043e-020a-7830-0011-eb220032f50e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062313539000000 and this lock has not yet been released.
+Your statement '01c9043e-020a-7830-0011-eb220032f512' was aborted because waiting for this lock is curren
+2026-12-12 15:58:34,488 ERROR [E4] case=E4-LIFE-000003 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:58:39,206 ERROR [E4] case=E4-LIFE-000003 stage=CLOSE failed: confirm instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043e-020a-782d-0011-eb22003320fa' has locked table 'VOTE_INSTRUCTION' in transaction 1797062318535000000 and this lock has not yet been released.
+Your statement '01c9043e-020a-7830-0011-eb220032f52a' was aborted because waiting for this lock is curren
+2026-12-12 15:58:39,206 ERROR [E4] case=E4-LIFE-000003 stage=CLOSE failed: endpoint stage failed
+2026-12-12 15:58:43,422 ERROR [E4] case=E4-LIFE-000005 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043e-020a-75f1-0011-eb220032bd66' has locked table 'VOTE_INSTRUCTION' in transaction 1797062322734000000 and this lock has not yet been released.
+Your statement '01c9043e-020a-7830-0011-eb220032f546' was aborted because waiting for this lock is curren
+2026-12-12 15:58:47,759 ERROR [E4] case=E4-LIFE-000006 stage=RECON failed: mark reconciliation matched failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043e-020a-782d-0011-eb2200332122' has locked table 'VOTE_INSTRUCTION' in transaction 1797062327262000000 and this lock has not yet been released.
+Your statement '01c9043e-020a-7505-0011-eb220032e632' was aborted because waiting for this lock is curren
+2026-12-12 15:58:56,284 ERROR [E4] case=E4-LIFE-000007 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043e-020a-7505-0011-eb220032e656' has locked table 'VOTE_INSTRUCTION' in transaction 1797062335322000000 and this lock has not yet been released.
+Your statement '01c9043e-020a-7505-0011-eb220032e65a' was aborted because waiting for this lock is curren
+2026-12-12 15:59:32,023 ERROR [E4] case=E4-LIFE-000010 stage=RECON failed: mark reconciliation matched failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043f-020a-7504-0011-eb2200330476' has locked table 'VOTE_INSTRUCTION' in transaction 1797062370862000000 and this lock has not yet been released.
+Your statement '01c9043f-020a-7830-0011-eb220032f5e6' was aborted because waiting for this lock is curren
+2026-12-12 15:59:38,545 ERROR [E4] case=E4-LIFE-000010 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043f-020a-7505-0011-eb220032e6fa' has locked table 'VOTE_INSTRUCTION' in transaction 1797062378085000000 and this lock has not yet been released.
+Your statement '01c9043f-020a-75e9-0011-eb220032d742' was aborted because waiting for this lock is curren
+2026-12-12 16:00:21,376 ERROR [E4] case=E4-LIFE-000014 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90440-020a-75e9-0011-eb220032d7da' has locked table 'VOTE_INSTRUCTION' in transaction 1797062420909000000 and this lock has not yet been released.
+Your statement '01c90440-020a-7505-0011-eb220032e786' was aborted because waiting for this lock is curren
+2026-12-12 16:00:45,405 ERROR [E4] case=E4-LIFE-000017 stage=OPS failed: submit instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90440-020a-7505-0011-eb220032e7c2' has locked table 'VOTE_INSTRUCTION' in transaction 1797062444744000000 and this lock has not yet been released.
+Your statement '01c90440-020a-7505-0011-eb220032e7c6' was aborted because waiting for this lock is curren
+2026-12-12 16:01:04,085 ERROR [E4] case=E4-LIFE-000016 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90441-020a-782d-0011-eb22003322fe' has locked table 'VOTE_INSTRUCTION' in transaction 1797062463590000000 and this lock has not yet been released.
+Your statement '01c90441-020a-7830-0011-eb220032f762' was aborted because waiting for this lock is curren
+2026-12-12 16:01:13,915 ERROR [E4] case=E4-LIFE-000019 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90441-020a-75f1-0011-eb220032bf96' has locked table 'VOTE_INSTRUCTION' in transaction 1797062473504000000 and this lock has not yet been released.
+Your statement '01c90441-020a-782d-0011-eb220033231a' was aborted because waiting for this lock is curren
+2026-12-12 16:01:34,047 ERROR [E4] case=E4-LIFE-000020 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90441-020a-7830-0011-eb220032f7be' has locked table 'VOTE_INSTRUCTION' in transaction 1797062492633000000 and this lock has not yet been released.
+Your statement '01c90441-020a-7830-0011-eb220032f7c2' was aborted because waiting for this lock is curren
+2026-12-12 16:01:34,397 ERROR [E4] case=E4-LIFE-000020 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90441-020a-7830-0011-eb220032f7be' has locked table 'VOTE_INSTRUCTION' in transaction 1797062492633000000 and this lock has not yet been released.
+Your statement '01c90441-020a-7505-0011-eb220032e85a' was aborted because waiting for this lock is curren
+2026-12-12 16:01:54,213 ERROR [E4] case=E4-LIFE-000023 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90441-020a-7504-0011-eb22003306a6' has locked table 'VOTE_INSTRUCTION' in transaction 1797062513515000000 and this lock has not yet been released.
+Your statement '01c90441-020a-75f1-0011-eb220033301a' was aborted because waiting for this lock is curren
+2026-12-12 16:02:17,810 ERROR [E4] case=E4-LIFE-000023 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90442-020a-7505-0011-eb220032e8de' has locked table 'VOTE_INSTRUCTION' in transaction 1797062537300000000 and this lock has not yet been released.
+Your statement '01c90442-020a-75e9-0011-eb220032d942' was aborted because waiting for this lock is curren
+2026-12-12 16:02:20,682 ERROR [E4] case=E4-LIFE-000025 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90442-020a-7504-0011-eb2200330702' has locked table 'VOTE_INSTRUCTION' in transaction 1797062540302000000 and this lock has not yet been released.
+Your statement '01c90442-020a-75e9-0011-eb220032d952' was aborted because waiting for this lock is curren
+2026-12-12 16:02:26,762 ERROR [E4] case=E4-LIFE-000022 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90442-020a-7504-0011-eb220033071a' has locked table 'VOTE_INSTRUCTION' in transaction 1797062546252000000 and this lock has not yet been released.
+Your statement '01c90442-020a-7504-0011-eb220033071e' was aborted because waiting for this lock is curren
+2026-12-12 16:02:26,763 ERROR [E4] case=E4-LIFE-000022 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 16:02:34,232 ERROR [E4] case=E4-LIFE-000027 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90442-020a-782d-0011-eb220033240a' has locked table 'VOTE_INSTRUCTION' in transaction 1797062553369000000 and this lock has not yet been released.
+Your statement '01c90442-020a-782d-0011-eb220033240e' was aborted because waiting for this lock is curren
+2026-12-12 16:02:42,635 ERROR [E4] case=E4-LIFE-000025 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90442-020a-75e9-0011-eb220032d98e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062561989000000 and this lock has not yet been released.
+Your statement '01c90442-020a-7505-0011-eb220032e926' was aborted because waiting for this lock is curren
+2026-12-12 16:02:47,206 ERROR [E4] case=E4-LIFE-000026 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90442-020a-7505-0011-eb220032e93a' has locked table 'VOTE_INSTRUCTION' in transaction 1797062566745000000 and this lock has not yet been released.
+Your statement '01c90442-020a-75f1-0011-eb2200333096' was aborted because waiting for this lock is curren
+2026-12-12 16:02:59,960 ERROR [E4] case=E4-LIFE-000028 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90442-020a-7505-0011-eb220032e95e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062579156000000 and this lock has not yet been released.
+Your statement '01c90442-020a-7830-0011-eb220032f8ee' was aborted because waiting for this lock is curren
+2026-12-12 16:03:16,678 ERROR [E4] case=E4-LIFE-000030 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90443-020a-782d-0011-eb22003324a2' has locked table 'VOTE_INSTRUCTION' in transaction 1797062596300000000 and this lock has not yet been released.
+Your statement '01c90443-020a-7505-0011-eb220032e996' was aborted because waiting for this lock is curren
+2026-12-12 16:03:29,752 ERROR [E4] case=E4-LIFE-000029 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90443-020a-7830-0011-eb220032f96a' has locked table 'VOTE_INSTRUCTION' in transaction 1797062609200000000 and this lock has not yet been released.
+Your statement '01c90443-020a-7504-0011-eb22003307ea' was aborted because waiting for this lock is curren
+2026-12-12 16:03:40,536 ERROR [E4] case=E4-LIFE-000030 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90443-020a-782d-0011-eb22003324f2' has locked table 'VOTE_INSTRUCTION' in transaction 1797062619714000000 and this lock has not yet been released.
+Your statement '01c90443-020a-7505-0011-eb220032e9c2' was aborted because waiting for this lock is curren
+2026-12-12 16:03:42,732 ERROR [E4] case=E4-LIFE-000032 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90443-020a-7830-0011-eb220032f996' has locked table 'VOTE_INSTRUCTION' in transaction 1797062622265000000 and this lock has not yet been released.
+Your statement '01c90443-020a-75f1-0011-eb2200333142' was aborted because waiting for this lock is curren
+2026-12-12 16:03:52,951 ERROR [E4] case=E4-LIFE-000034 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90443-020a-782d-0011-eb220033251a' has locked table 'VOTE_INSTRUCTION' in transaction 1797062632259000000 and this lock has not yet been released.
+Your statement '01c90443-020a-75e9-0011-eb220032da72' was aborted because waiting for this lock is curren
+2026-12-12 16:04:00,589 ERROR [E4] case=E4-LIFE-000032 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90443-020a-75f1-0011-eb2200333196' has locked table 'VOTE_INSTRUCTION' in transaction 1797062640034000000 and this lock has not yet been released.
+Your statement '01c90443-020a-7830-0011-eb220032f9de' was aborted because waiting for this lock is curren
+2026-12-12 16:04:23,455 ERROR [E4] case=E4-LIFE-000037 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90444-020a-7830-0011-eb220032fa3e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062662764000000 and this lock has not yet been released.
+Your statement '01c90444-020a-75f1-0011-eb22003331f2' was aborted because waiting for this lock is curren
+2026-12-12 16:04:37,195 ERROR [E4] case=E4-LIFE-000039 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90444-020a-75f1-0011-eb2200333222' has locked table 'VOTE_INSTRUCTION' in transaction 1797062675761000000 and this lock has not yet been released.
+Your statement '01c90444-020a-7505-0011-eb220032ea66' was aborted because waiting for this lock is curren
+2026-12-12 16:04:39,048 ERROR [E4] case=E4-LIFE-000038 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90444-020a-7505-0011-eb220032ea7a' has locked table 'VOTE_INSTRUCTION' in transaction 1797062678690000000 and this lock has not yet been released.
+Your statement '01c90444-020a-75e9-0011-eb220032db02' was aborted because waiting for this lock is curren
+2026-12-12 16:05:38,427 INFO [E4-LIFECYCLE 独立用户混合负载] wall=494.71s ops/s=3.4 errors=62 p95=2593.6ms
+2026-12-12 16:05:38,471 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,872 INFO [E5-A-single] 开始: workers=8 total_ops=6000 lock_timeout=30
+2026-12-12 16:06:21,916 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,917 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,917 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,917 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,917 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,917 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,917 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:06:21,917 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:58:37,157 INFO [E5-A-single] 结束: wall=3135.3s ops=12000 errors=0 fatal_threads=0
+2026-12-12 16:58:37,213 INFO [E5-A 单行自动提交] wall=3135.28s ops/s=1.9 errors=0 p95=5246.6ms
+2026-12-12 16:58:37,245 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,588 INFO [E5-B-batch] 开始: workers=8 total_ops=64 lock_timeout=30
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:19,615 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 16:59:58,529 INFO [E5-B-batch] 结束: wall=38.9s ops=128 errors=0 fatal_threads=0
+2026-12-12 16:59:58,545 INFO [E5-B 100行批量] wall=38.94s ops/s=1.6 errors=0 p95=5513.8ms
+2026-12-12 16:59:58,563 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,822 INFO [E5-C-txn] 开始: workers=8 total_ops=300 lock_timeout=30
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:00:42,849 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:16:33,658 INFO [E5-C-txn] 结束: wall=950.8s ops=1200 errors=0 fatal_threads=0
+2026-12-12 17:16:33,677 INFO [E5-C 显式业务事务] wall=950.83s ops/s=0.3 errors=0 p95=27767.6ms
+2026-12-12 17:16:33,710 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:27,087 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:45,865 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:45,866 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:45,866 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:45,866 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:45,866 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:57,015 INFO [E6 范围DELETE + 并发点UPDATE] wall=11.15s ops/s=1.3 errors=0 p95=2582.0ms
+2026-12-12 17:28:57,043 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:28:59,173 INFO [E7] original warehouse config={'size': 'SMALL', 'min_cluster_count': 1, 'max_cluster_count': 1, 'scaling_policy': 'STANDARD'}
+2026-12-12 17:28:59,182 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:29:01,214 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:29:02,976 INFO [E7] applied config={'size': 'SMALL', 'min_cluster_count': 1, 'max_cluster_count': 1, 'scaling_policy': 'STANDARD'} topology=SINGLE_1_1
+2026-12-12 17:29:07,986 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:29:09,742 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:29:12,176 INFO [E7] restored original warehouse config={'size': 'SMALL', 'min_cluster_count': 1, 'max_cluster_count': 1, 'scaling_policy': 'STANDARD'}
+2026-12-12 17:29:12,195 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:29:33,753 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:30:01,358 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:30:19,492 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:30:22,566 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:30:56,168 INFO 日志初始化完成, 文件: results/poc_run.log
+2026-12-12 17:30:56,177 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:30:57,865 INFO [E7] original warehouse config={'size': 'SMALL', 'min_cluster_count': 1, 'max_cluster_count': 1, 'scaling_policy': 'STANDARD'}
+2026-12-12 17:30:57,871 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:30:59,962 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:01,567 INFO [E7] applied config={'size': 'SMALL', 'min_cluster_count': 1, 'max_cluster_count': 1, 'scaling_policy': 'STANDARD'} topology=SINGLE_1_1
+2026-12-12 17:31:06,579 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,207 INFO [E7-SMALL-SINGLE_1_1-INSERT] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:31:20,245 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,245 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,246 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,246 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,246 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,247 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,247 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:31:20,247 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:26,935 INFO [E7-SMALL-SINGLE_1_1-INSERT] 结束: wall=66.7s ops=480 errors=0 fatal_threads=0
+2026-12-12 17:32:26,957 INFO [E7-SMALL-SINGLE_1_1-INSERT] wall=66.73s ops/s=7.2 errors=0 p95=1699.1ms
+2026-12-12 17:32:26,970 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,511 INFO [E7-SMALL-SINGLE_1_1-UPDATE] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 17:32:44,537 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,537 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,537 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,537 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,537 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,538 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,538 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 17:32:44,538 WARNING Proxy configuration: using environment variable proxy settings
