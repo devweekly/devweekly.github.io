@@ -166,6 +166,7 @@ def load_open_finance_bundle(cursor, prefix: str, include_market: bool = True):
     patterns = {
         "FUND_NAV": "sec_fund_accounting_*.parquet",
         "FUND_HOLDINGS": "sec_fund_holdings_*.parquet",
+        "FUND_MONTHLY_RETURNS": "sec_fund_monthly_returns_*.parquet",
         "FUND_REFERENCE": "sec_fund_series_class.parquet",
         "TREASURY_YIELDS": "treasury_par_yield_curve.parquet",
         "COUNTRY_ESG": "worldbank_esg_indicators.parquet",
@@ -175,10 +176,18 @@ def load_open_finance_bundle(cursor, prefix: str, include_market: bool = True):
         matches = sorted(root.glob(pattern))
         if matches:
             files[logical_name] = matches[-1]
-    emissions = sorted(p for p in root.glob("epa_ghgrp_*.parquet")
-                       if "parent_company" not in p.name.lower())
+    emissions = sorted(
+        p for p in root.glob("epa_ghgrp_*.parquet")
+        if "parent_company" not in p.name.lower()
+    )
     if emissions:
+        # Load every normalized EPA sheet as its own table. A single largest-sheet
+        # alias is also provided for the introductory sample query.
         files["EPA_EMISSIONS"] = max(emissions, key=lambda p: p.stat().st_size)
+        for index, path in enumerate(emissions, start=1):
+            slug = re.sub(r"[^A-Z0-9_]+", "_", path.stem.upper()).strip("_")
+            slug = slug[:65]
+            files[f"EPA_DETAIL_{index:02d}_{slug}"] = path
 
     required = {"FUND_NAV", "FUND_HOLDINGS", "FUND_REFERENCE",
                 "TREASURY_YIELDS", "COUNTRY_ESG"}
@@ -192,8 +201,9 @@ def load_open_finance_bundle(cursor, prefix: str, include_market: bool = True):
     for logical_name, path in files.items():
         table = f"{prefix.upper()}_{logical_name}"
         frame = pd.read_parquet(path)
-        ddl = dataframe_ddl(frame.assign(**{}))
-        # Sanitize headers before DDL generation to match Parquet field names.
+        # Normalize only the generated Snowflake identifiers. Parquet columns are
+        # matched case-insensitively by COPY INTO; source headers are already
+        # normalized by the downloaders, so case is the only expected difference.
         frame.columns = [_safe_column_name(c) for c in frame.columns]
         ddl = dataframe_ddl(frame)
         result = load_parquet_to_table(cursor, path, table, ddl, transient=True)

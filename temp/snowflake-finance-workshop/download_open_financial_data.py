@@ -75,6 +75,15 @@ def nport_table(zf, name):
     with zf.open(members[0]) as stream:
         return norm_cols(pd.read_csv(stream, sep="\t", dtype=str, keep_default_na=False, low_memory=False))
 
+def _join_distinct_identifiers(values):
+    """Collapse identifier rows to one holding row without multiplying holding value."""
+    items = sorted({
+        str(value).strip()
+        for value in values
+        if value is not None and pd.notna(value) and str(value).strip()
+    })
+    return "|".join(items) if items else None
+
 def pull_nport(quarter="latest", overwrite=False):
     if quarter.lower() == "latest":
         q, url = latest_nport_url()
@@ -83,6 +92,7 @@ def pull_nport(quarter="latest", overwrite=False):
             raise ValueError("Use --nport-quarter latest or e.g. 2026q2")
         q = quarter.lower()
         url = f"https://www.sec.gov/files/dera/data/form-n-port-data-sets/{q}_nport.zip"
+
     zip_path = download(url, RAW/f"sec_nport_{q}.zip", sec=True, overwrite=overwrite)
     with zipfile.ZipFile(zip_path) as zf:
         submission = nport_table(zf, "SUBMISSION")
@@ -90,30 +100,115 @@ def pull_nport(quarter="latest", overwrite=False):
         info = nport_table(zf, "FUND_REPORTED_INFO")
         holdings = nport_table(zf, "FUND_REPORTED_HOLDING")
         identifiers = nport_table(zf, "IDENTIFIERS")
-        returns = nport_table(zf, "MONTHLY_TOTAL_RETURN")
-    # Preserve each accession including amendments: filing date and report date are both retained.
-    nav = submission.merge(registrant, on="ACCESSION_NUMBER", how="left", suffixes=("", "_REG"))
-    nav = nav.merge(info, on="ACCESSION_NUMBER", how="left", suffixes=("", "_FUND"))
-    nav = nav.merge(returns, on="ACCESSION_NUMBER", how="left", suffixes=("", "_RETURN"))
-    positions = holdings.merge(identifiers, on="HOLDING_ID", how="left", suffixes=("", "_IDENTIFIER"))
-    positions = positions.merge(
-        submission[["ACCESSION_NUMBER", "FILING_DATE", "REPORT_DATE", "REPORT_ENDING_PERIOD", "SUB_TYPE"]],
-        on="ACCESSION_NUMBER", how="left"
+        monthly_returns = nport_table(zf, "MONTHLY_TOTAL_RETURN")
+
+    # SUBMISSION, REGISTRANT and FUND_REPORTED_INFO are one row per accession.
+    # MONTHLY_TOTAL_RETURN is a separate fact: up to three rows per accession.
+    # Joining it into this fund-grain table would multiply each NAV/asset-liability row.
+    nav = submission.merge(
+        registrant, on="ACCESSION_NUMBER", how="left", suffixes=("", "_REG"),
+        validate="one_to_one",
     )
-    for df in (nav, positions):
-        for col in ["FILING_DATE", "REPORT_DATE", "REPORT_ENDING_PERIOD"]:
-            if col in df:
-                df[col] = pd.to_datetime(df[col], errors="coerce")
-    for col in ["TOTAL_ASSETS", "TOTAL_LIABILITIES", "NET_ASSETS", "MONTHLY_TOTAL_RETURN1", "MONTHLY_TOTAL_RETURN2", "MONTHLY_TOTAL_RETURN3"]:
+    nav = nav.merge(
+        info, on="ACCESSION_NUMBER", how="left", suffixes=("", "_FUND"),
+        validate="one_to_one",
+    )
+
+    nav_date_cols = ["FILING_DATE", "REPORT_DATE", "REPORT_ENDING_PERIOD"]
+    for col in nav_date_cols:
         if col in nav:
-            nav[col] = pd.to_numeric(nav[col].replace("", pd.NA), errors="coerce")
+            nav[col] = pd.to_datetime(nav[col], errors="coerce")
+
+    numeric_nav_cols = [
+        col for col in nav.columns
+        if col in {
+            "TOTAL_ASSETS", "TOTAL_LIABILITIES", "NET_ASSETS",
+            "ASSETS_ATTRBT_TO_MISC_SECURITY", "ASSETS_INVESTED",
+        }
+    ]
+    for col in numeric_nav_cols:
+        nav[col] = pd.to_numeric(nav[col].replace("", pd.NA), errors="coerce")
+
+    # IDENTIFIERS is one-to-many by HOLDING_ID. Collapse it before joining to
+    # FUND_REPORTED_HOLDING so an issuer with ISIN + other IDs remains one position.
+    identifier_columns = [
+        col for col in identifiers.columns
+        if col not in {"HOLDING_ID", "IDENTIFIERS_ID"}
+    ]
+    identifier_one = (
+        identifiers.groupby("HOLDING_ID", as_index=False)[identifier_columns]
+        .agg(_join_distinct_identifiers)
+    )
+
+    position_dates = submission[
+        [col for col in [
+            "ACCESSION_NUMBER", "FILING_DATE", "REPORT_DATE",
+            "REPORT_ENDING_PERIOD", "SUB_TYPE",
+        ] if col in submission.columns]
+    ]
+    series_columns = [
+        col for col in ["ACCESSION_NUMBER", "SERIES_ID", "SERIES_NAME", "SERIES_LEI"]
+        if col in info.columns
+    ]
+    registrant_columns = [
+        col for col in ["ACCESSION_NUMBER", "CIK", "REGISTRANT_NAME", "FILE_NUM", "LEI"]
+        if col in registrant.columns
+    ]
+
+    positions = holdings.merge(
+        identifier_one, on="HOLDING_ID", how="left", validate="many_to_one",
+    )
+    positions = positions.merge(
+        info[series_columns].drop_duplicates("ACCESSION_NUMBER"),
+        on="ACCESSION_NUMBER", how="left", validate="many_to_one",
+    )
+    positions = positions.merge(
+        registrant[registrant_columns].drop_duplicates("ACCESSION_NUMBER"),
+        on="ACCESSION_NUMBER", how="left", validate="many_to_one",
+    )
+    positions = positions.merge(
+        position_dates, on="ACCESSION_NUMBER", how="left", validate="many_to_one",
+    )
+
+    for col in nav_date_cols:
+        if col in positions:
+            positions[col] = pd.to_datetime(positions[col], errors="coerce")
     for col in ["BALANCE", "CURRENCY_VALUE", "EXCHANGE_RATE", "PERCENTAGE"]:
         if col in positions:
             positions[col] = pd.to_numeric(positions[col].replace("", pd.NA), errors="coerce")
+
+    # Keep monthly fund returns at their own accession/month grain. The table's
+    # MONTHLY_TOTAL_RETURN_ID distinguishes the up-to-three monthly observations.
+    returns = monthly_returns.merge(
+        position_dates, on="ACCESSION_NUMBER", how="left", validate="many_to_one",
+    )
+    for col in returns.columns:
+        if col.startswith("MONTHLY_TOTAL_RETURN") or col in {"MONTHLY_RETURN", "RETURN"}:
+            returns[col] = pd.to_numeric(returns[col].replace("", pd.NA), errors="coerce")
+    for col in nav_date_cols:
+        if col in returns:
+            returns[col] = pd.to_datetime(returns[col], errors="coerce")
+
+    # Validate the economic grain before writing any curated output.
+    if nav["ACCESSION_NUMBER"].duplicated().any():
+        raise AssertionError("N-PORT fund accounting table is not one row per accession.")
+    if positions.duplicated(["ACCESSION_NUMBER", "HOLDING_ID"]).any():
+        raise AssertionError("N-PORT holdings join multiplied or duplicated a position.")
+    if returns.duplicated(["ACCESSION_NUMBER", "MONTHLY_TOTAL_RETURN_ID"]).any():
+        raise AssertionError("N-PORT monthly-return table contains duplicate accession/month keys.")
+
     parquet(nav, f"sec_fund_accounting_{q}.parquet")
     parquet(positions, f"sec_fund_holdings_{q}.parquet")
-    return {"nport_quarter": q, "nport_reports": int(nav.ACCESSION_NUMBER.nunique()), "holding_rows": len(positions),
-            "accounting_file": f"sec_fund_accounting_{q}.parquet", "holdings_file": f"sec_fund_holdings_{q}.parquet"}
+    parquet(returns, f"sec_fund_monthly_returns_{q}.parquet")
+    return {
+        "nport_quarter": q,
+        "fund_reports": int(nav["ACCESSION_NUMBER"].nunique()),
+        "holding_rows": int(len(positions)),
+        "monthly_return_rows": int(len(returns)),
+        "accounting_file": f"sec_fund_accounting_{q}.parquet",
+        "holdings_file": f"sec_fund_holdings_{q}.parquet",
+        "monthly_returns_file": f"sec_fund_monthly_returns_{q}.parquet",
+    }
 
 def pull_fund_reference(overwrite=False):
     path = download(SEC_SERIES, RAW/"sec_fund_series_class_2026.csv", sec=True, overwrite=overwrite)
