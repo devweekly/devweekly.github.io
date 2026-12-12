@@ -7,9 +7,15 @@
 CREATE ROLE IF NOT EXISTS POC_PROXY_VOTING_ROLE
   COMMENT = 'Least-privilege runtime role for proxy voting concurrency POC';
 
+-- Separate read-only observer role for post-run Account Usage diagnostics.
+-- Do NOT grant this to POC_RUNNER by default; assign it to an approved analyst identity.
+CREATE ROLE IF NOT EXISTS POC_PROXY_VOTING_OBSERVER
+  COMMENT = 'Read-only observer role for proxy voting POC usage diagnostics';
+GRANT DATABASE ROLE SNOWFLAKE.USAGE_VIEWER TO ROLE POC_PROXY_VOTING_OBSERVER;
+
 -- The following object DDL and grants require SYSADMIN/object ownership (or equivalent).
 CREATE WAREHOUSE IF NOT EXISTS POC_PROXY_WH
-  WAREHOUSE_SIZE = 'XSMALL'
+  WAREHOUSE_SIZE = 'SMALL'
   AUTO_SUSPEND = 60
   AUTO_RESUME = TRUE
   MIN_CLUSTER_COUNT = 1
@@ -86,6 +92,8 @@ CREATE TABLE IF NOT EXISTS POC_PROXY_VOTE.OPS_OLTP.CASE_ACTIVITY_LOG (
   DETAIL VARCHAR(256),
   CREATED_AT TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP
 ) COMMENT = 'Append-only case activity log';
+
+GRANT USAGE ON WAREHOUSE POC_PROXY_WH TO ROLE POC_PROXY_VOTING_OBSERVER;
 
 -- Runtime permissions. The role can change the POC warehouse configuration for E7,
 -- but cannot create arbitrary databases/warehouses or administer the account.
