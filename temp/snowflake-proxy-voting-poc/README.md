@@ -49,9 +49,11 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
      DEFAULT_ROLE = POC_PROXY_VOTING_ROLE;
 
    GRANT ROLE POC_PROXY_VOTING_ROLE TO USER POC_RUNNER;
+   ALTER USER POC_RUNNER SET DEFAULT_ROLE = POC_PROXY_VOTING_ROLE;
+   REVOKE ROLE ACCOUNTADMIN FROM USER POC_RUNNER;  -- 之前按旧步骤授予过时必须撤销
    SHOW USERS LIKE 'POC_RUNNER';   -- 确认 has_rsa_public_key=true
    ```
-   若 POC_RUNNER 已存在，不要重复 CREATE USER；由管理员为其设置默认角色并按需轮换公钥。
+   若 POC_RUNNER 已存在，不要重复 CREATE USER；仍需执行 GRANT ROLE、ALTER USER 和 REVOKE ROLE 三条语句，确保默认角色和授权已经收敛。
 4. **初始化 POC 对象并授予最小运行权限**。以有权创建 POC warehouse/database/schema/table 的管理角色执行 `bootstrap.sql`。脚本使用 IF NOT EXISTS，不会清空已有数据，并把对象级权限授予 `POC_PROXY_VOTING_ROLE`。
 5. **配置连接**：复制 `.env.example` 为同目录 `.env`，填 `SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER=POC_RUNNER / SNOWFLAKE_PRIVATE_KEY_PATH`；默认角色为 `POC_PROXY_VOTING_ROLE`。
 6. **启动并选内核**：`jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb`，内核选 `sf-poc (uv)`。确认连接用户为 POC_RUNNER，当前角色为 POC_PROXY_VOTING_ROLE。
@@ -154,7 +156,7 @@ diff <(openssl rsa -in ~/.snowflake/rsa_key.p8 -pubout -outform PEM 2>/dev/null)
 | 现象 | 根因 | 解法 |
 |---|---|---|
 | 实验 cell 报 `002003: Database 'POC_PROXY_VOTE' does not exist` | 跳过了建库步骤直接跑实验，或 DDL cell 因 `RUN_SETUP=False` 被跳过还以为建好了 | 按清单第 6 步先建库（DDL cell 的未执行提示里有三步指引），`SHOW TABLES IN SCHEMA POC_PROXY_VOTE.OPS_OLTP` 确认六表存在再跑实验 |
-| 重跑 DDL cell 后实验数据被清空 | 建表用 `CREATE OR REPLACE TABLE`，`RUN_SETUP=True` 时重跑即删表重建 | 建完**立刻**把 `RUN_SETUP` 改回 `False`；实验中途绝不重跑 DDL cell |
+| 运行 DDL cell 失败或误覆盖表 | 对象初始化应由管理员执行 `bootstrap.sql`；运行账号没有建库/建仓库权限，Notebook 中的 DDL cell 默认跳过 | 保持 `RUN_SETUP=False`；bootstrap 使用 `IF NOT EXISTS`，不会清空实验数据。若手工修改 DDL，严禁用 `CREATE OR REPLACE` 重建已有表 |
 | 改了环境变量但 notebook 里还是旧值 / 报密码为空 | 变量只 export 在别的终端里，Jupyter kernel 继承的是**启动 server 时那个 shell** 的环境；server 启动之后再 export、只重启 kernel 是读不到的 | 在启动 Jupyter 的同一终端里 export，或干脆写同目录 `.env` 让 notebook 自己读（注意 `.env` 是“shell 已有值优先”：shell 里有错的旧用户名时，先在该终端改对或 `unset` 再启动）。重跑配置 cell 看 ENV 自检行逐项核对 |
 | `~/.snowflake/rsa_key.p8` 这种带波浪号的密钥路径找不到文件 | 某些库不展开 `~` | notebook 已做 `expanduser`；自己写脚本时也先展开再打开 |
 
