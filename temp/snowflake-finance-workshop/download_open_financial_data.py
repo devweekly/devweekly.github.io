@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Download public fund accounting, fund reference, pricing and ESG datasets.
+
+Outputs raw source files under data/raw and normalized Parquet under data/curated.
+SEC_USER_AGENT must identify the downloader and provide a monitored contact address.
+SEC N-PORT quarter ZIP files are large; --skip-nport is available for a light first run.
+"""
+from __future__ import annotations
+import argparse, hashlib, json, os, re, zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urljoin
+from xml.etree import ElementTree as ET
+
+import pandas as pd
+import requests
+
+ROOT = Path(__file__).resolve().parent
+RAW, CURATED = ROOT / "data/raw", ROOT / "data/curated"
+SEC_PAGE = "https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets"
+SEC_SERIES = "https://www.sec.gov/files/investment/data/other/investment-company-series-class-information/investment-company-series-class-2026.csv"
+TREASURY = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
+EPA_SUMMARY = "https://www.epa.gov/system/files/other-files/2024-10/2023_data_summary_spreadsheets.zip"
+EPA_PARENT = "https://www.epa.gov/system/files/other-files/2024-10/ghgp_data_parent_company.xlsb"
+WB = "https://api.worldbank.org/v2"
+
+def headers(sec=False):
+    user_agent = os.getenv("SEC_USER_AGENT") if sec else os.getenv("WORKSHOP_HTTP_USER_AGENT", "Snowflake Finance Workshop data downloader")
+    if sec and not user_agent:
+        raise RuntimeError("Set SEC_USER_AGENT to an identifying application name and monitored contact address before downloading SEC files.")
+    return {"User-Agent": user_agent, "Accept-Encoding": "gzip, deflate"}
+
+def download(url, path, sec=False, overwrite=False):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.stat().st_size and not overwrite:
+        print(f"Using cached {path.name}: {path.stat().st_size/1024**2:.1f} MiB")
+        return path
+    tmp = path.with_suffix(path.suffix + ".part")
+    with requests.get(url, headers=headers(sec), stream=True, timeout=(30, 300)) as res:
+        res.raise_for_status()
+        with tmp.open("wb") as f:
+            for chunk in res.iter_content(1024*1024):
+                if chunk:
+                    f.write(chunk)
+    tmp.replace(path)
+    print(f"Downloaded {path.name}: {path.stat().st_size/1024**2:.1f} MiB")
+    return path
+
+def parquet(df, filename):
+    path = CURATED / filename
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(path, index=False, compression="zstd")
+    print(f"{filename}: {len(df):,} rows")
+    return path
+
+def norm_cols(df):
+    df = df.copy()
+    df.columns = [re.sub(r"_+", "_", re.sub(r"[^A-Z0-9]+", "_", str(c).strip().upper())).strip("_") for c in df.columns]
+    return df
+
+def latest_nport_url():
+    page = requests.get(SEC_PAGE, headers=headers(True), timeout=60)
+    page.raise_for_status()
+    urls = re.findall(r"""href=["']([^"']*(?:20\d{2}q[1-4]_nport\.zip))["']""", page.text, flags=re.I)
+    names = sorted({u.rsplit("/", 1)[-1].lower() for u in urls})
+    if not names:
+        raise RuntimeError("No N-PORT ZIP link found on SEC data page.")
+    name = names[-1]
+    return name.split("_")[0], urljoin("https://www.sec.gov", next(u for u in urls if u.rsplit("/", 1)[-1].lower() == name))
+
+def nport_table(zf, name):
+    members = [n for n in zf.namelist() if Path(n).stem.upper() == name and Path(n).suffix.lower() in {".tsv", ".txt", ".tab"}]
+    if not members:
+        raise FileNotFoundError(f"N-PORT table {name} missing. Tables present: {[Path(x).name for x in zf.namelist() if Path(x).suffix.lower() in {'.tsv','.txt','.tab'}][:30]}")
+    with zf.open(members[0]) as stream:
+        return norm_cols(pd.read_csv(stream, sep="\t", dtype=str, keep_default_na=False, low_memory=False))
+
+def pull_nport(quarter="latest", overwrite=False):
+    if quarter.lower() == "latest":
+        q, url = latest_nport_url()
+    else:
+        if not re.fullmatch(r"20\d{2}q[1-4]", quarter.lower()):
+            raise ValueError("Use --nport-quarter latest or e.g. 2026q2")
+        q = quarter.lower()
+        url = f"https://www.sec.gov/files/dera/data/form-n-port-data-sets/{q}_nport.zip"
+    zip_path = download(url, RAW/f"sec_nport_{q}.zip", sec=True, overwrite=overwrite)
+    with zipfile.ZipFile(zip_path) as zf:
+        submission = nport_table(zf, "SUBMISSION")
+        registrant = nport_table(zf, "REGISTRANT")
+        info = nport_table(zf, "FUND_REPORTED_INFO")
+        holdings = nport_table(zf, "FUND_REPORTED_HOLDING")
+        identifiers = nport_table(zf, "IDENTIFIERS")
+        returns = nport_table(zf, "MONTHLY_TOTAL_RETURN")
+    # Preserve each accession including amendments: filing date and report date are both retained.
+    nav = submission.merge(registrant, on="ACCESSION_NUMBER", how="left", suffixes=("", "_REG"))
+    nav = nav.merge(info, on="ACCESSION_NUMBER", how="left", suffixes=("", "_FUND"))
+    nav = nav.merge(returns, on="ACCESSION_NUMBER", how="left", suffixes=("", "_RETURN"))
+    positions = holdings.merge(identifiers, on="HOLDING_ID", how="left", suffixes=("", "_IDENTIFIER"))
+    positions = positions.merge(
+        submission[["ACCESSION_NUMBER", "FILING_DATE", "REPORT_DATE", "REPORT_ENDING_PERIOD", "SUB_TYPE"]],
+        on="ACCESSION_NUMBER", how="left"
+    )
+    for df in (nav, positions):
+        for col in ["FILING_DATE", "REPORT_DATE", "REPORT_ENDING_PERIOD"]:
+            if col in df:
+                df[col] = pd.to_datetime(df[col], errors="coerce")
+    for col in ["TOTAL_ASSETS", "TOTAL_LIABILITIES", "NET_ASSETS", "MONTHLY_TOTAL_RETURN1", "MONTHLY_TOTAL_RETURN2", "MONTHLY_TOTAL_RETURN3"]:
+        if col in nav:
+            nav[col] = pd.to_numeric(nav[col].replace("", pd.NA), errors="coerce")
+    for col in ["BALANCE", "CURRENCY_VALUE", "EXCHANGE_RATE", "PERCENTAGE"]:
+        if col in positions:
+            positions[col] = pd.to_numeric(positions[col].replace("", pd.NA), errors="coerce")
+    parquet(nav, f"sec_fund_accounting_{q}.parquet")
+    parquet(positions, f"sec_fund_holdings_{q}.parquet")
+    return {"nport_quarter": q, "nport_reports": int(nav.ACCESSION_NUMBER.nunique()), "holding_rows": len(positions),
+            "accounting_file": f"sec_fund_accounting_{q}.parquet", "holdings_file": f"sec_fund_holdings_{q}.parquet"}
+
+def pull_fund_reference(overwrite=False):
+    path = download(SEC_SERIES, RAW/"sec_fund_series_class_2026.csv", sec=True, overwrite=overwrite)
+    df = norm_cols(pd.read_csv(path, dtype=str, keep_default_na=False, low_memory=False))
+    df["REFERENCE_SNAPSHOT_DATE"] = "2026-06-01"
+    parquet(df, "sec_fund_series_class.parquet")
+    return {"fund_reference_rows": len(df), "file": "sec_fund_series_class.parquet"}
+
+def lname(tag):
+    return tag.rsplit("}", 1)[-1].upper()
+
+def pull_treasury(start_year, end_year):
+    records=[]
+    for year in range(start_year, end_year+1):
+        url=f"{TREASURY}?data=daily_treasury_yield_curve&field_tdr_date_value={year}"
+        res=requests.get(url, headers=headers(), timeout=90); res.raise_for_status()
+        root=ET.fromstring(res.content)
+        for entry in root.iter():
+            if lname(entry.tag)!="ENTRY": continue
+            row={}
+            for node in entry.iter():
+                k=lname(node.tag)
+                if k in {"NEW_DATE","DATE"}: row["OBSERVATION_DATE"]=node.text
+                elif k.startswith("BC_"): row[k]=node.text
+            if row.get("OBSERVATION_DATE"): records.append(row)
+    if not records: raise RuntimeError("Treasury XML contained no observations.")
+    wide=pd.DataFrame(records).drop_duplicates(subset=["OBSERVATION_DATE"])
+    wide["OBSERVATION_DATE"]=pd.to_datetime(wide["OBSERVATION_DATE"], errors="coerce")
+    long=wide.melt(id_vars=["OBSERVATION_DATE"], var_name="TENOR_CODE", value_name="YIELD_PCT")
+    long["TENOR"]=long["TENOR_CODE"].str.replace("^BC_", "", regex=True)
+    long["YIELD_PCT"]=pd.to_numeric(long["YIELD_PCT"].replace({"N/A":None,"":None}), errors="coerce")
+    long=long.dropna(subset=["OBSERVATION_DATE","YIELD_PCT"]).sort_values(["OBSERVATION_DATE","TENOR"])
+    parquet(long, "treasury_par_yield_curve.parquet")
+    return {"treasury_rows":len(long), "treasury_dates":int(long.OBSERVATION_DATE.nunique()), "file":"treasury_par_yield_curve.parquet"}
+
+def wb_rows(url):
+    res=requests.get(url, headers=headers(), timeout=120); res.raise_for_status()
+    obj=res.json()
+    return obj[1] if isinstance(obj,list) and len(obj)>1 and obj[1] else []
+
+def pull_worldbank_esg(start_year,end_year):
+    # Source 75 is the World Bank purpose-built ESG indicator collection.
+    metadata=wb_rows(f"{WB}/source/75/indicator?format=json&per_page=1000")
+    if not metadata: raise RuntimeError("World Bank ESG source 75 returned no indicator metadata.")
+    out=[]
+    for i,item in enumerate(metadata,1):
+        code=item.get("id")
+        if not code: continue
+        observations=wb_rows(f"{WB}/country/all/indicator/{code}?date={start_year}:{end_year}&format=json&per_page=20000")
+        for r in observations:
+            if r.get("value") is None: continue
+            out.append({"COUNTRY_CODE":r.get("countryiso3code"),"COUNTRY_NAME":(r.get("country") or {}).get("value"),
+                        "INDICATOR_CODE":code,"INDICATOR_NAME":(r.get("indicator") or {}).get("value"),
+                        "OBSERVATION_YEAR":int(r["date"]) if str(r.get("date","")).isdigit() else None,
+                        "OBSERVATION_VALUE":r.get("value"),"WORLD_BANK_SOURCE_ID":75,"PILLAR":"ESG_SOURCE_75"})
+        if i % 10 == 0: print(f"  World Bank ESG indicators: {i}/{len(metadata)}")
+    # Worldwide Governance Indicators are separate source 3 series.
+    for code in ["CC.EST","GE.EST","PV.EST","RL.EST","RQ.EST","VA.EST"]:
+        observations=wb_rows(f"{WB}/country/all/indicator/{code}?source=3&date={start_year}:{end_year}&format=json&per_page=20000")
+        for r in observations:
+            if r.get("value") is None: continue
+            out.append({"COUNTRY_CODE":r.get("countryiso3code"),"COUNTRY_NAME":(r.get("country") or {}).get("value"),
+                        "INDICATOR_CODE":code,"INDICATOR_NAME":(r.get("indicator") or {}).get("value"),
+                        "OBSERVATION_YEAR":int(r["date"]) if str(r.get("date","")).isdigit() else None,
+                        "OBSERVATION_VALUE":r.get("value"),"WORLD_BANK_SOURCE_ID":3,"PILLAR":"GOVERNANCE_WGI"})
+    df=pd.DataFrame(out)
+    if df.empty: raise RuntimeError("World Bank ESG returned no observations.")
+    df["OBSERVATION_YEAR"]=pd.to_numeric(df["OBSERVATION_YEAR"], errors="coerce").astype("Int64")
+    df["OBSERVATION_VALUE"]=pd.to_numeric(df["OBSERVATION_VALUE"], errors="coerce")
+    parquet(df,"worldbank_esg_indicators.parquet")
+    return {"esg_rows":len(df),"indicators":int(df.INDICATOR_CODE.nunique()),"countries":int(df.COUNTRY_CODE.nunique()),"file":"worldbank_esg_indicators.parquet"}
+
+def pull_epa(overwrite=False):
+    summary_zip=download(EPA_SUMMARY,RAW/"epa_ghgrp_2023_summary.zip",overwrite=overwrite)
+    parent=download(EPA_PARENT,RAW/"epa_ghgrp_parent_companies.xlsb",overwrite=overwrite)
+    extracted=[]
+    with zipfile.ZipFile(summary_zip) as zf:
+        for member in zf.namelist():
+            ext=Path(member).suffix.lower()
+            if ext not in {".xlsx",".xls",".xlsb"} or Path(member).name.startswith("~$"): continue
+            try:
+                from io import BytesIO
+                engine="pyxlsb" if ext==".xlsb" else None
+                sheets=pd.read_excel(BytesIO(zf.read(member)),sheet_name=None,dtype=str,engine=engine)
+                for name,df in sheets.items():
+                    if df.empty: continue
+                    df=norm_cols(df); df["SOURCE_FILE"]=Path(member).name; df["SOURCE_SHEET"]=str(name)
+                    slug=re.sub(r"[^a-z0-9]+","_",f"{Path(member).stem}_{name}".lower()).strip("_")
+                    parquet(df,f"epa_ghgrp_{slug}.parquet")
+                    extracted.append({"file":member,"sheet":name,"rows":len(df)})
+            except Exception as exc:
+                print(f"Skipped EPA workbook {member}: {type(exc).__name__}: {str(exc)[:250]}")
+    parent_rows=0
+    try:
+        parent_df=norm_cols(pd.read_excel(parent,dtype=str,engine="pyxlsb"))
+        parquet(parent_df,"epa_ghgrp_facility_parent_company.parquet")
+        parent_rows=len(parent_df)
+    except Exception as exc:
+        print("Parent-company XLSB retained under raw but not normalized:",type(exc).__name__,str(exc)[:250])
+    return {"epa_workbooks":extracted,"facility_parent_rows":parent_rows,
+            "note":"GHGRP is facility-reported emissions, not a comprehensive corporate ESG rating."}
+
+def digest(path):
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda:f.read(1024*1024),b""): h.update(block)
+    return h.hexdigest()
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--start-year",type=int,default=2023)
+    p.add_argument("--end-year",type=int,default=datetime.now().year)
+    p.add_argument("--nport-quarter",default="latest")
+    p.add_argument("--skip-nport",action="store_true")
+    p.add_argument("--skip-epa",action="store_true")
+    p.add_argument("--overwrite",action="store_true")
+    a=p.parse_args()
+    RAW.mkdir(parents=True,exist_ok=True); CURATED.mkdir(parents=True,exist_ok=True)
+    result={"generated_at_utc":datetime.now(timezone.utc).isoformat(),"downloads":[]}
+    result["downloads"].append(pull_fund_reference(a.overwrite))
+    result["downloads"].append(pull_treasury(a.start_year,a.end_year))
+    result["downloads"].append(pull_worldbank_esg(a.start_year,a.end_year))
+    if not a.skip_epa: result["downloads"].append(pull_epa(a.overwrite))
+    if not a.skip_nport: result["downloads"].append(pull_nport(a.nport_quarter,a.overwrite))
+    files=[]
+    for path in sorted(RAW.glob("*"))+sorted(CURATED.glob("*.parquet")):
+        if path.is_file(): files.append({"path":str(path.relative_to(ROOT)),"bytes":path.stat().st_size,"sha256":digest(path)})
+    result["files"]=files
+    target=CURATED/"open_financial_data_manifest.json"
+    target.write_text(json.dumps(result,ensure_ascii=False,indent=2,default=str),encoding="utf-8")
+    print(json.dumps(result["downloads"],ensure_ascii=False,indent=2,default=str))
+    print("Manifest:",target)
+
+if __name__=="__main__": main()
