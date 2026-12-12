@@ -1,3 +1,0 @@
--r requirements.txt
-openai>=1.30,<3
-sqlglot>=26,<31
