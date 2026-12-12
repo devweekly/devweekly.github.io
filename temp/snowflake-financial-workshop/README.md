@@ -31,6 +31,15 @@ source .venv/bin/activate
 uv pip install -r requirements.txt
 ~~~
 
+从仓库根目录启动 JupyterLab，打开三份 Workshop：
+
+~~~bash
+cd ../..
+jupyter lab
+~~~
+
+Notebook 使用本目录环境；如果 JupyterLab 已在其他环境运行，请在 Jupyter Kernel 菜单中选择本目录创建的 Python 3.12 环境。
+
 到 HF Data Library 注册免费账户，验证邮箱并取得 API key。把 key 放进 Proxy Voting POC 已使用的本地 .env：
 
 ~~~bash
