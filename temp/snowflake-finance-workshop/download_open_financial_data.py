@@ -182,6 +182,16 @@ def pull_nport(quarter="latest", overwrite=False):
     returns = monthly_returns.merge(
         position_dates, on="ACCESSION_NUMBER", how="left", validate="many_to_one",
     )
+    # Retain fund Series and registrant identity at the monthly-return grain.
+    # Both lookup tables are one row per accession, so these joins do not multiply returns.
+    returns = returns.merge(
+        info[series_columns].drop_duplicates("ACCESSION_NUMBER"),
+        on="ACCESSION_NUMBER", how="left", validate="many_to_one",
+    )
+    returns = returns.merge(
+        registrant[registrant_columns].drop_duplicates("ACCESSION_NUMBER"),
+        on="ACCESSION_NUMBER", how="left", validate="many_to_one",
+    )
     for col in returns.columns:
         if col.startswith("MONTHLY_TOTAL_RETURN") or col in {"MONTHLY_RETURN", "RETURN"}:
             returns[col] = pd.to_numeric(returns[col].replace("", pd.NA), errors="coerce")
