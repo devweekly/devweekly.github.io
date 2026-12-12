@@ -4419,3 +4419,6 @@
 2026-12-12 13:04:50,351 WARNING Proxy configuration: using environment variable proxy settings
 2026-12-12 13:04:50,351 WARNING Proxy configuration: using environment variable proxy settings
 2026-12-12 13:04:50,351 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 14:39:05,878 INFO [E4-LIFECYCLE] 结束: wall=5655.5s cases=40 ops=47122
+2026-12-12 14:39:12,510 INFO [E4-LIFECYCLE 主流程] wall=5655.54s ops/s=2.9 errors=30486 p95=1591.0ms
+2026-12-12 14:39:12,678 WARNING Proxy configuration: using environment variable proxy settings
