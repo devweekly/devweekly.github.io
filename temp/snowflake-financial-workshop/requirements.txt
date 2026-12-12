@@ -1,0 +1,4 @@
+pandas>=2.2,<4
+pyarrow>=18,<25
+requests>=2.32,<3
+python-dotenv>=1.0,<2
