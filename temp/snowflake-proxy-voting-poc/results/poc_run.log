@@ -4422,3 +4422,288 @@
 2026-12-12 14:39:05,878 INFO [E4-LIFECYCLE] 结束: wall=5655.5s cases=40 ops=47122
 2026-12-12 14:39:12,510 INFO [E4-LIFECYCLE 主流程] wall=5655.54s ops/s=2.9 errors=30486 p95=1591.0ms
 2026-12-12 14:39:12,678 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:11:13,749 INFO 日志初始化完成, 文件: results/poc_run.log
+2026-12-12 15:11:13,753 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:19:17,119 INFO [E1-INSERT_LOG] wall=142.27s ops/s=1.4 errors=0 p95=941.8ms
+2026-12-12 15:19:17,123 INFO [E1-UPDATE_POINT] wall=166.72s ops/s=1.2 errors=0 p95=1153.9ms
+2026-12-12 15:19:17,125 INFO [E1-DELETE_POINT] wall=159.55s ops/s=1.3 errors=0 p95=1101.5ms
+2026-12-12 15:19:17,187 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:19:26,890 INFO [E2-INSERT] 开始: workers=1 total_ops=60 lock_timeout=30
+2026-12-12 15:19:26,897 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:20:14,934 INFO [E2-INSERT] 结束: wall=48.0s ops=60 errors=0 fatal_threads=0
+2026-12-12 15:20:14,939 INFO [E2-INSERT-w1] wall=48.04s ops/s=1.2 errors=0 p95=999.6ms
+2026-12-12 15:20:14,946 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:20:24,319 INFO [E2-INSERT] 开始: workers=2 total_ops=120 lock_timeout=30
+2026-12-12 15:20:24,326 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:20:24,326 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:21:12,050 INFO [E2-INSERT] 结束: wall=47.7s ops=120 errors=0 fatal_threads=0
+2026-12-12 15:21:12,053 INFO [E2-INSERT-w2] wall=47.73s ops/s=2.5 errors=0 p95=986.0ms
+2026-12-12 15:21:12,062 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:21:22,638 INFO [E2-INSERT] 开始: workers=4 total_ops=240 lock_timeout=30
+2026-12-12 15:21:22,648 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:21:22,648 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:21:22,648 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:21:22,648 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:14,748 INFO [E2-INSERT] 结束: wall=52.1s ops=240 errors=0 fatal_threads=0
+2026-12-12 15:22:14,753 INFO [E2-INSERT-w4] wall=52.11s ops/s=4.6 errors=0 p95=1182.1ms
+2026-12-12 15:22:14,762 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,267 INFO [E2-INSERT] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 15:22:26,282 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,282 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,283 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,283 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,283 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,283 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,283 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:22:26,283 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:23:42,351 INFO [E2-INSERT] 结束: wall=76.1s ops=480 errors=0 fatal_threads=0
+2026-12-12 15:23:42,355 INFO [E2-INSERT-w8] wall=76.08s ops/s=6.3 errors=0 p95=2379.1ms
+2026-12-12 15:23:42,367 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:23:53,127 INFO [E2-UPDATE] 开始: workers=1 total_ops=60 lock_timeout=30
+2026-12-12 15:23:53,132 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:24:48,060 INFO [E2-UPDATE] 结束: wall=54.9s ops=60 errors=0 fatal_threads=0
+2026-12-12 15:24:48,064 INFO [E2-UPDATE-w1] wall=54.93s ops/s=1.1 errors=0 p95=1611.5ms
+2026-12-12 15:24:48,071 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:24:58,408 INFO [E2-UPDATE] 开始: workers=2 total_ops=120 lock_timeout=30
+2026-12-12 15:24:58,419 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:24:58,419 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:26:17,809 INFO [E2-UPDATE] 结束: wall=79.4s ops=120 errors=0 fatal_threads=0
+2026-12-12 15:26:17,814 INFO [E2-UPDATE-w2] wall=79.4s ops/s=1.5 errors=0 p95=2893.1ms
+2026-12-12 15:26:17,820 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:26:31,047 INFO [E2-UPDATE] 开始: workers=4 total_ops=240 lock_timeout=30
+2026-12-12 15:26:31,057 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:26:31,057 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:26:31,057 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:26:31,057 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:37,818 INFO [E2-UPDATE] 结束: wall=126.8s ops=240 errors=0 fatal_threads=0
+2026-12-12 15:28:37,834 INFO [E2-UPDATE-w4] wall=126.77s ops/s=1.9 errors=0 p95=2975.8ms
+2026-12-12 15:28:37,854 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,884 INFO [E2-UPDATE] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 15:28:54,909 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,909 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,910 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,910 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,910 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,910 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,910 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:28:54,910 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:33:07,630 INFO [E2-UPDATE] 结束: wall=252.7s ops=480 errors=0 fatal_threads=0
+2026-12-12 15:33:07,647 INFO [E2-UPDATE-w8] wall=252.74s ops/s=1.9 errors=0 p95=5168.5ms
+2026-12-12 15:33:07,660 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:33:17,590 INFO [E2-DELETE] 开始: workers=1 total_ops=60 lock_timeout=30
+2026-12-12 15:33:17,599 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:34:13,815 INFO [E2-DELETE] 结束: wall=56.2s ops=60 errors=0 fatal_threads=0
+2026-12-12 15:34:13,822 INFO [E2-DELETE-w1] wall=56.22s ops/s=1.1 errors=0 p95=1260.9ms
+2026-12-12 15:34:13,831 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:34:25,535 INFO [E2-DELETE] 开始: workers=2 total_ops=120 lock_timeout=30
+2026-12-12 15:34:25,549 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:34:25,549 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:35:45,326 INFO [E2-DELETE] 结束: wall=79.8s ops=120 errors=0 fatal_threads=0
+2026-12-12 15:35:45,337 INFO [E2-DELETE-w2] wall=79.79s ops/s=1.5 errors=0 p95=2967.0ms
+2026-12-12 15:35:45,352 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:35:58,944 INFO [E2-DELETE] 开始: workers=4 total_ops=240 lock_timeout=30
+2026-12-12 15:35:58,957 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:35:58,957 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:35:58,957 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:35:58,957 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:37:50,637 INFO [E2-DELETE] 结束: wall=111.7s ops=240 errors=0 fatal_threads=0
+2026-12-12 15:37:50,651 INFO [E2-DELETE-w4] wall=111.69s ops/s=2.1 errors=0 p95=2368.7ms
+2026-12-12 15:37:50,663 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,537 INFO [E2-DELETE] 开始: workers=8 total_ops=480 lock_timeout=30
+2026-12-12 15:38:10,559 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,559 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,559 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,559 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,560 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,560 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,560 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:38:10,560 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:12,994 INFO [E2-DELETE] 结束: wall=242.5s ops=480 errors=0 fatal_threads=0
+2026-12-12 15:42:13,006 INFO [E2-DELETE-w8] wall=242.46s ops/s=2.0 errors=0 p95=5162.5ms
+2026-12-12 15:42:13,139 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,476 INFO [E3-A-wait] 开始: workers=8 total_ops=320 lock_timeout=30
+2026-12-12 15:42:23,492 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,492 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,493 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,493 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,494 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,494 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,494 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:42:23,494 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,178 INFO [E3-A-wait] 结束: wall=164.7s ops=640 errors=0 fatal_threads=0
+2026-12-12 15:45:08,196 INFO [E3-A 等锁模式] wall=164.7s ops/s=1.9 errors=0 p95=5092.8ms
+2026-12-12 15:45:08,203 INFO [E3-B-retry] 开始: workers=8 total_ops=320 lock_timeout=0
+2026-12-12 15:45:08,219 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,219 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,219 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,219 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,220 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,220 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,222 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:45:08,222 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:47:13,755 INFO [E3-B-retry] 结束: wall=125.6s ops=1169 errors=711 fatal_threads=0
+2026-12-12 15:47:13,776 INFO [E3-B fail-fast+重试] wall=125.55s ops/s=1.8 errors=91 p95=4933.7ms
+2026-12-12 15:47:13,835 INFO [E3-C-thinktxn] 开始: workers=4 total_ops=12 lock_timeout=30
+2026-12-12 15:47:13,840 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:47:13,840 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:47:13,841 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:47:13,841 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:05,726 INFO [E3-C-thinktxn] 结束: wall=51.9s ops=24 errors=0 fatal_threads=0
+2026-12-12 15:48:05,737 INFO [E3-C 事务内停顿3s] wall=51.89s ops/s=0.2 errors=0 p95=16589.2ms
+2026-12-12 15:48:48,349 INFO 日志初始化完成, 文件: results/poc_run.log
+2026-12-12 15:48:48,361 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,609 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,610 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,610 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,610 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,610 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,611 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,611 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:54,612 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:48:56,679 INFO [E4] start cases=40 virtual_users=8 team_users={'INTAKE': 1, 'RESEARCH': 1, 'OPS': 2, 'CLIENT_SVC': 2, 'RECON': 1, 'SUPERVISOR': 1}
+2026-12-12 15:49:29,794 ERROR [E4] case=E4-LIFE-000002 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90435-020a-7505-0011-eb2200325f7e' has locked table 'VOTE_INSTRUCTION' in transaction 1797061769310000000 and this lock has not yet been released.
+Your statement '01c90435-020a-782d-0011-eb2200329a56' was aborted because waiting for this lock is curren
+2026-12-12 15:49:33,894 ERROR [E4] case=E4-LIFE-000001 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=3e6993c8-7929-4cbf-8a2b-c1304b73596f, sfqid=01c90435-020a-75e9-0011-eb220032d076)
+2026-12-12 15:49:33,894 ERROR [E4] case=E4-LIFE-000001 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:49:37,988 ERROR [E4] case=E4-LIFE-000001 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=e7dc698e-8e95-41f5-8089-2c7207e1b6d3, sfqid=01c90435-020a-782d-0011-eb2200329a86)
+2026-12-12 15:49:37,988 ERROR [E4] case=E4-LIFE-000001 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:49:57,555 ERROR [E4] case=E4-LIFE-000003 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90435-020a-7505-0011-eb2200325fda' has locked table 'VOTE_INSTRUCTION' in transaction 1797061797128000000 and this lock has not yet been released.
+Your statement '01c90435-020a-7505-0011-eb2200325fde' was aborted because waiting for this lock is curren
+2026-12-12 15:49:59,402 ERROR [E4] case=E4-LIFE-000005 stage=OPS failed: submit instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90435-020a-7504-0011-eb2200328dc6' has locked table 'VOTE_INSTRUCTION' in transaction 1797061798637000000 and this lock has not yet been released.
+Your statement '01c90435-020a-75e9-0011-eb220032d0e6' was aborted because waiting for this lock is curren
+2026-12-12 15:50:06,763 ERROR [E4] case=E4-LIFE-000004 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=6bb0443f-fd80-48e5-9ac3-70fcd659def2, sfqid=01c90436-020a-75e9-0011-eb220032d0ee)
+2026-12-12 15:50:06,764 ERROR [E4] case=E4-LIFE-000004 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:50:12,378 ERROR [E4] case=E4-LIFE-000004 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=f639f105-a0d8-4e88-b79d-52094ae2c6e0, sfqid=01c90436-020a-7830-0011-eb2200327f42)
+2026-12-12 15:50:12,378 ERROR [E4] case=E4-LIFE-000004 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:50:26,914 ERROR [E4] case=E4-LIFE-000006 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90436-020a-75f1-0011-eb220032b7d2' has locked table 'VOTE_INSTRUCTION' in transaction 1797061826336000000 and this lock has not yet been released.
+Your statement '01c90436-020a-75e9-0011-eb220032d13e' was aborted because waiting for this lock is curren
+2026-12-12 15:50:34,605 ERROR [E4] case=E4-LIFE-000007 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90436-020a-7504-0011-eb2200328e66' has locked table 'VOTE_INSTRUCTION' in transaction 1797061833916000000 and this lock has not yet been released.
+Your statement '01c90436-020a-7505-0011-eb220032e09a' was aborted because waiting for this lock is curren
+2026-12-12 15:51:00,750 ERROR [E4] case=E4-LIFE-000009 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90436-020a-7505-0011-eb220032e116' has locked table 'VOTE_INSTRUCTION' in transaction 1797061860364000000 and this lock has not yet been released.
+Your statement '01c90436-020a-7505-0011-eb220032e11e' was aborted because waiting for this lock is curren
+2026-12-12 15:51:04,037 ERROR [E4] case=E4-LIFE-000009 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90437-020a-7505-0011-eb220032e12e' has locked table 'VOTE_INSTRUCTION' in transaction 1797061863577000000 and this lock has not yet been released.
+Your statement '01c90437-020a-7504-0011-eb2200328f12' was aborted because waiting for this lock is curren
+2026-12-12 15:51:04,947 ERROR [E4] case=E4-LIFE-000008 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=9b032a2d-97e4-4654-94ac-208ca01fc4a7, sfqid=01c90437-020a-7830-0011-eb220032f022)
+2026-12-12 15:51:04,948 ERROR [E4] case=E4-LIFE-000008 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:51:06,193 ERROR [E4] case=E4-LIFE-000008 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=443caeb5-9491-4951-a57d-ed29a3931de3, sfqid=01c90437-020a-75e9-0011-eb220032d1d2)
+2026-12-12 15:51:06,194 ERROR [E4] case=E4-LIFE-000008 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:51:12,466 ERROR [E4] case=E4-LIFE-000010 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90437-020a-782d-0011-eb2200329bd2' has locked table 'VOTE_INSTRUCTION' in transaction 1797061871647000000 and this lock has not yet been released.
+Your statement '01c90437-020a-7504-0011-eb2200328f32' was aborted because waiting for this lock is curren
+2026-12-12 15:51:13,238 ERROR [E4] case=E4-LIFE-000011 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90437-020a-7504-0011-eb2200328f36' has locked table 'VOTE_INSTRUCTION' in transaction 1797061872717000000 and this lock has not yet been released.
+Your statement '01c90437-020a-7830-0011-eb220032f04a' was aborted because waiting for this lock is curren
+2026-12-12 15:51:29,905 ERROR [E4] case=E4-LIFE-000012 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90437-020a-782d-0011-eb2200329c02' has locked table 'VOTE_INSTRUCTION' in transaction 1797061889412000000 and this lock has not yet been released.
+Your statement '01c90437-020a-7830-0011-eb220032f092' was aborted because waiting for this lock is curren
+2026-12-12 15:51:34,396 ERROR [E4] case=E4-LIFE-000013 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90437-020a-7505-0011-eb220032e182' has locked table 'VOTE_INSTRUCTION' in transaction 1797061893987000000 and this lock has not yet been released.
+Your statement '01c90437-020a-782d-0011-eb2200329c0e' was aborted because waiting for this lock is curren
+2026-12-12 15:51:53,086 ERROR [E4] case=E4-LIFE-000014 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90437-020a-75e9-0011-eb220032d272' has locked table 'VOTE_INSTRUCTION' in transaction 1797061912501000000 and this lock has not yet been released.
+Your statement '01c90437-020a-75f1-0011-eb220032b92e' was aborted because waiting for this lock is curren
+2026-12-12 15:52:19,143 ERROR [E4] case=E4-LIFE-000015 stage=CLOSE failed: confirm instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90438-020a-75f1-0011-eb220032b992' has locked table 'VOTE_INSTRUCTION' in transaction 1797061938404000000 and this lock has not yet been released.
+Your statement '01c90438-020a-75f1-0011-eb220032b996' was aborted because waiting for this lock is curren
+2026-12-12 15:52:19,143 ERROR [E4] case=E4-LIFE-000015 stage=CLOSE failed: endpoint stage failed
+2026-12-12 15:52:19,878 ERROR [E4] case=E4-LIFE-000017 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90438-020a-782d-0011-eb2200329c86' has locked table 'VOTE_INSTRUCTION' in transaction 1797061939331000000 and this lock has not yet been released.
+Your statement '01c90438-020a-7830-0011-eb220032f12e' was aborted because waiting for this lock is curren
+2026-12-12 15:52:20,833 ERROR [E4] case=E4-LIFE-000015 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=145877cc-4ec3-4e62-b986-bef86ee3631f, sfqid=01c90438-020a-7505-0011-eb220032e1f2)
+2026-12-12 15:52:20,833 ERROR [E4] case=E4-LIFE-000015 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:52:28,646 ERROR [E4] case=E4-LIFE-000017 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90438-020a-7504-0011-eb220033001e' has locked table 'VOTE_INSTRUCTION' in transaction 1797061948074000000 and this lock has not yet been released.
+Your statement '01c90438-020a-7830-0011-eb220032f14e' was aborted because waiting for this lock is curren
+2026-12-12 15:52:32,786 ERROR [E4] case=E4-LIFE-000018 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90438-020a-782d-0011-eb2200329cc6' has locked table 'VOTE_INSTRUCTION' in transaction 1797061952403000000 and this lock has not yet been released.
+Your statement '01c90438-020a-782d-0011-eb2200329cc2' was aborted because waiting for this lock is curren
+2026-12-12 15:52:33,626 ERROR [E4] case=E4-LIFE-000016 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=e9ab24de-4eb7-4a6a-a812-971b77f757e7, sfqid=01c90438-020a-782d-0011-eb2200329cca)
+2026-12-12 15:52:33,627 ERROR [E4] case=E4-LIFE-000016 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:52:34,782 ERROR [E4] case=E4-LIFE-000016 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=1b45a087-251e-4c61-b2ec-4a657a183f57, sfqid=01c90438-020a-782d-0011-eb2200329cd2)
+2026-12-12 15:52:34,782 ERROR [E4] case=E4-LIFE-000016 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:52:59,562 ERROR [E4] case=E4-LIFE-000020 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90438-020a-7830-0011-eb220032f1b6' has locked table 'VOTE_INSTRUCTION' in transaction 1797061978615000000 and this lock has not yet been released.
+Your statement '01c90438-020a-7505-0011-eb220032e276' was aborted because waiting for this lock is curren
+2026-12-12 15:53:06,670 ERROR [E4] case=E4-LIFE-000019 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=1555a44e-a7a7-4f60-a262-90873eae71e7, sfqid=01c90439-020a-7505-0011-eb220032e28a)
+2026-12-12 15:53:06,671 ERROR [E4] case=E4-LIFE-000019 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:53:09,812 ERROR [E4] case=E4-LIFE-000020 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90439-020a-782d-0011-eb2200329d42' has locked table 'VOTE_INSTRUCTION' in transaction 1797061988870000000 and this lock has not yet been released.
+Your statement '01c90439-020a-75f1-0011-eb220032ba2e' was aborted because waiting for this lock is curren
+2026-12-12 15:53:15,455 ERROR [E4] case=E4-LIFE-000021 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90439-020a-7505-0011-eb220032e2aa' has locked table 'VOTE_INSTRUCTION' in transaction 1797061994675000000 and this lock has not yet been released.
+Your statement '01c90439-020a-75e9-0011-eb220032d36e' was aborted because waiting for this lock is curren
+2026-12-12 15:53:16,231 ERROR [E4] case=E4-LIFE-000019 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=05af5036-3eef-4252-8e89-b97c3402cd0f, sfqid=01c90439-020a-782d-0011-eb2200329d62)
+2026-12-12 15:53:16,232 ERROR [E4] case=E4-LIFE-000019 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:53:27,161 ERROR [E4] case=E4-LIFE-000022 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90439-020a-75e9-0011-eb220032d382' has locked table 'VOTE_INSTRUCTION' in transaction 1797062006406000000 and this lock has not yet been released.
+Your statement '01c90439-020a-7830-0011-eb220032f212' was aborted because waiting for this lock is curren
+2026-12-12 15:53:38,982 ERROR [E4] case=E4-LIFE-000023 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90439-020a-7830-0011-eb220032f236' has locked table 'VOTE_INSTRUCTION' in transaction 1797062018547000000 and this lock has not yet been released.
+Your statement '01c90439-020a-75f1-0011-eb220032ba7a' was aborted because waiting for this lock is curren
+2026-12-12 15:53:44,026 ERROR [E4] case=E4-LIFE-000025 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90439-020a-7505-0011-eb220032e316' has locked table 'VOTE_INSTRUCTION' in transaction 1797062023118000000 and this lock has not yet been released.
+Your statement '01c90439-020a-7830-0011-eb220032f24a' was aborted because waiting for this lock is curren
+2026-12-12 15:53:44,828 ERROR [E4] case=E4-LIFE-000026 stage=OPS failed: submit instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c90439-020a-7830-0011-eb220032f24e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062024366000000 and this lock has not yet been released.
+Your statement '01c90439-020a-7505-0011-eb220032e31e' was aborted because waiting for this lock is curren
+2026-12-12 15:53:52,964 ERROR [E4] case=E4-LIFE-000024 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=d4fe54b6-385b-464a-abf0-4ab6387dd68b, sfqid=01c90439-020a-7504-0011-eb220033011a)
+2026-12-12 15:53:52,964 ERROR [E4] case=E4-LIFE-000024 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:53:56,366 ERROR [E4] case=E4-LIFE-000024 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=946a66a9-60a2-4f8c-9c12-c3213c3187d0, sfqid=01c90439-020a-75f1-0011-eb220032bab6)
+2026-12-12 15:53:56,366 ERROR [E4] case=E4-LIFE-000024 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:54:01,977 ERROR [E4] case=E4-LIFE-000025 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043a-020a-7504-0011-eb2200330132' has locked table 'VOTE_INSTRUCTION' in transaction 1797062041376000000 and this lock has not yet been released.
+Your statement '01c9043a-020a-75f1-0011-eb220032baca' was aborted because waiting for this lock is curren
+2026-12-12 15:54:07,393 ERROR [E4] case=E4-LIFE-000027 stage=RECON failed: mark break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043a-020a-75e9-0011-eb220032d3fa' has locked table 'VOTE_INSTRUCTION' in transaction 1797062046981000000 and this lock has not yet been released.
+Your statement '01c9043a-020a-75f1-0011-eb220032bad6' was aborted because waiting for this lock is curren
+2026-12-12 15:54:11,747 ERROR [E4] case=E4-LIFE-000028 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043a-020a-75e9-0011-eb220032d40e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062051154000000 and this lock has not yet been released.
+Your statement '01c9043a-020a-75f1-0011-eb220032baf2' was aborted because waiting for this lock is curren
+2026-12-12 15:54:32,542 ERROR [E4] case=E4-LIFE-000029 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043a-020a-7505-0011-eb220032e3a6' has locked table 'VOTE_INSTRUCTION' in transaction 1797062071817000000 and this lock has not yet been released.
+Your statement '01c9043a-020a-7504-0011-eb220033016a' was aborted because waiting for this lock is curren
+2026-12-12 15:54:43,336 ERROR [E4] case=E4-LIFE-000031 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043a-020a-7830-0011-eb220032f2e6' has locked table 'VOTE_INSTRUCTION' in transaction 1797062081818000000 and this lock has not yet been released.
+Your statement '01c9043a-020a-75f1-0011-eb220032bb42' was aborted because waiting for this lock is curren
+2026-12-12 15:55:13,904 ERROR [E4] case=E4-LIFE-000033 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043b-020a-7830-0011-eb220032f34a' has locked table 'VOTE_INSTRUCTION' in transaction 1797062113263000000 and this lock has not yet been released.
+Your statement '01c9043b-020a-7505-0011-eb220032e442' was aborted because waiting for this lock is curren
+2026-12-12 15:55:14,845 ERROR [E4] case=E4-LIFE-000030 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=f93f6053-abe7-47ec-84a6-90eb2059a112, sfqid=01c9043b-020a-782d-0011-eb2200329f1a)
+2026-12-12 15:55:14,845 ERROR [E4] case=E4-LIFE-000030 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:55:15,668 ERROR [E4] case=E4-LIFE-000030 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=58a7f697-f7cb-42d1-9c4a-2792469912e2, sfqid=01c9043b-020a-782d-0011-eb2200329f22)
+2026-12-12 15:55:15,669 ERROR [E4] case=E4-LIFE-000030 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:55:16,021 ERROR [E4] case=E4-LIFE-000035 stage=OPS failed: submit instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043b-020a-7830-0011-eb220032f356' has locked table 'VOTE_INSTRUCTION' in transaction 1797062115310000000 and this lock has not yet been released.
+Your statement '01c9043b-020a-7504-0011-eb2200330202' was aborted because waiting for this lock is curren
+2026-12-12 15:55:19,507 ERROR [E4] case=E4-LIFE-000032 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=056c91a1-f41b-41c5-bd14-a7926e4b3a8e, sfqid=01c9043b-020a-7504-0011-eb220033020e)
+2026-12-12 15:55:19,507 ERROR [E4] case=E4-LIFE-000032 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:55:20,509 ERROR [E4] case=E4-LIFE-000032 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=4602f809-ec68-4ec0-9959-933b0f42caa8, sfqid=01c9043b-020a-75f1-0011-eb220032bbbe)
+2026-12-12 15:55:20,509 ERROR [E4] case=E4-LIFE-000032 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:55:33,875 ERROR [E4] case=E4-LIFE-000036 stage=CLIENT_WORK failed: client amend failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043b-020a-782d-0011-eb2200329f66' has locked table 'VOTE_INSTRUCTION' in transaction 1797062133264000000 and this lock has not yet been released.
+Your statement '01c9043b-020a-7505-0011-eb220032e492' was aborted because waiting for this lock is curren
+2026-12-12 15:55:35,547 ERROR [E4] case=E4-LIFE-000037 stage=OPS failed: submit instructions failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043b-020a-782d-0011-eb2200329f6e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062135036000000 and this lock has not yet been released.
+Your statement '01c9043b-020a-7830-0011-eb220032f392' was aborted because waiting for this lock is curren
+2026-12-12 15:55:36,895 ERROR [E4] case=E4-LIFE-000034 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=07002db7-92d3-4f1b-b03b-2e6bb40f40a9, sfqid=01c9043b-020a-75e9-0011-eb220032d4e6)
+2026-12-12 15:55:36,895 ERROR [E4] case=E4-LIFE-000034 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:55:40,686 ERROR [E4] case=E4-LIFE-000034 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=e0d3d6fd-e03b-4747-90a2-cd33edc7a53b, sfqid=01c9043b-020a-7504-0011-eb2200330242)
+2026-12-12 15:55:40,686 ERROR [E4] case=E4-LIFE-000034 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:55:53,238 ERROR [E4] case=E4-LIFE-000038 stage=RECON failed: resolve break failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043b-020a-7830-0011-eb220032f3d6' has locked table 'VOTE_INSTRUCTION' in transaction 1797062152888000000 and this lock has not yet been released.
+Your statement '01c9043b-020a-7504-0011-eb2200330262' was aborted because waiting for this lock is curren
+2026-12-12 15:55:59,410 ERROR [E4] case=E4-LIFE-000038 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043b-020a-7505-0011-eb220032e4c6' has locked table 'VOTE_INSTRUCTION' in transaction 1797062158817000000 and this lock has not yet been released.
+Your statement '01c9043b-020a-75f1-0011-eb220032bc2e' was aborted because waiting for this lock is curren
+2026-12-12 15:56:15,447 ERROR [E4] case=E4-LIFE-000039 stage=CLIENT_WORK failed: delete revoked instruction failed: LOCK_TIMEOUT ProgrammingError: 000626 (57014): Statement '01c9043c-020a-75e9-0011-eb220032d54e' has locked table 'VOTE_INSTRUCTION' in transaction 1797062174910000000 and this lock has not yet been released.
+Your statement '01c9043c-020a-75f1-0011-eb220032bc66' was aborted because waiting for this lock is curren
+2026-12-12 15:56:25,020 ERROR [E4] case=E4-LIFE-000040 stage=CLOSE_RACE failed: guarded late client write failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=7139a529-8a84-4fa7-ba2a-d3d98ff95aff, sfqid=01c9043c-020a-7830-0011-eb220032f43e)
+2026-12-12 15:56:25,020 ERROR [E4] case=E4-LIFE-000040 stage=CLOSE_RACE failed: endpoint stage failed
+2026-12-12 15:56:28,998 ERROR [E4] case=E4-LIFE-000040 stage=POST_CLOSE_VERIFY failed: post-close verification update failed: OTHER ProgrammingError: 002028 (42601): SQL compilation error:
+ambiguous column name 'VERSION' (request_id=5a8e8ff5-9429-4bed-ab70-d4a344c251f4, sfqid=01c9043c-020a-75e9-0011-eb220032d55a)
+2026-12-12 15:56:28,998 ERROR [E4] case=E4-LIFE-000040 stage=POST_CLOSE_VERIFY failed: endpoint stage failed
+2026-12-12 15:56:30,021 INFO [E4-LIFECYCLE 独立用户混合负载] wall=452.32s ops/s=3.4 errors=112 p95=2394.2ms
+2026-12-12 15:57:12,862 INFO 日志初始化完成, 文件: results/poc_run.log
+2026-12-12 15:57:12,870 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,290 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,291 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,291 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:22,226 INFO [E4] start cases=40 virtual_users=8 team_users={'INTAKE': 1, 'RESEARCH': 1, 'OPS': 2, 'CLIENT_SVC': 2, 'RECON': 1, 'SUPERVISOR': 1}

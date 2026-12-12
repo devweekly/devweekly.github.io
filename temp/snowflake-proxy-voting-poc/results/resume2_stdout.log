@@ -1,0 +1,42 @@
+code cells=14, E4 起始 code index=8
+
+===== CELL 0: # ========================================================== =====
+已加载 .env 兜底变量
+配置已加载。
+RUN_SETUP=False: 使用 bootstrap.sql 由管理员预建对象；POC 运行角色保持最小权限，不要切换为 True。
+===== CELL 0 OK (0s) =====
+
+===== CELL 1: # ---- 连接工厂 ------------------------------------------------ =====
+ENV 自检: ACCOUNT='JZBUSPR-FZ27301' USER='POC_RUNNER' AUTH_MODE=None ROLE='ACCOUNTADMIN' KEY_PATH='~/.snowflake/rsa_key.p8' KEY_EXISTS=True PASSWORD_SET=False
+裸连接 OK, 当前用户: POC_RUNNER | POC 库/仓库就绪后各实验 cell 自动带库连接。
+===== CELL 1 OK (3s) =====
+
+===== CELL 2: # ---- 建库/建仓库/建表 ---------------------------------------- =====
+没有执行任何创建操作，这是故意的：配置 cell 里的开关 RUN_SETUP 现在是 False。
+这个开关是为了防止你随手运行 cell 时就往 Snowflake 账号里建库建仓库。
+
+对象创建由管理员执行同目录 bootstrap.sql；运行账号只负责对象级 DML 和 POC warehouse 调整。
+保持 RUN_SETUP=False。不要为运行此 Notebook 而向 POC_RUNNER 授予 CREATE DATABASE/CREATE WAREHOUSE 等账号级权限。
+===== CELL 2 OK (0s) =====
+
+===== CELL 3: # ---- 种子数据生成器 -------------------------------------------- =====
+这一格到此结束，不需要你做任何操作。
+它只是定义了造数函数，每个实验自己运行之前会自动生成测试数据，不用在这里手动灌数，RUN_SEED 开关可以忽略。
+===== CELL 3 OK (0s) =====
+
+===== CELL 4: # ---- 度量 harness(所有实验共用, 保证口径一致) --------------------- =====
+2026-12-12 15:57:12,862 INFO 日志初始化完成, 文件: results/poc_run.log
+harness 就绪: timed_execute / run_workers / summarize / plot_*
+===== CELL 4 OK (0s) =====
+
+===== CELL 8: # ---- E4: 独立业务用户并发推进完整生命周期(主实验) -------------------- =====
+2026-12-12 15:57:12,870 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,290 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,291 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,291 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:19,292 WARNING Proxy configuration: using environment variable proxy settings
+2026-12-12 15:57:22,226 INFO [E4] start cases=40 virtual_users=8 team_users={'INTAKE': 1, 'RESEARCH': 1, 'OPS': 2, 'CLIENT_SVC': 2, 'RECON': 1, 'SUPERVISOR': 1}
