@@ -357,7 +357,10 @@ def digest(path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--start-year",type=int,default=2023)
+    p.add_argument("--start-year",type=int,default=2023,
+                   help="Start year for World Bank ESG/WGI observations.")
+    p.add_argument("--treasury-start-year",type=int,default=1990,
+                   help="Start year for Treasury daily par-yield curves (published from 1990).")
     p.add_argument("--end-year",type=int,default=datetime.now().year)
     p.add_argument("--nport-quarter",default="latest")
     p.add_argument("--skip-nport",action="store_true")
@@ -367,8 +370,10 @@ def main():
     RAW.mkdir(parents=True,exist_ok=True); CURATED.mkdir(parents=True,exist_ok=True)
     result={"generated_at_utc":datetime.now(timezone.utc).isoformat(),"downloads":[]}
     result["downloads"].append(pull_fund_reference(a.overwrite))
-    result["downloads"].append(pull_treasury(a.start_year,a.end_year))
     result["downloads"].append(pull_worldbank_esg(a.start_year,a.end_year))
+    if a.treasury_start_year > a.end_year:
+        p.error("--treasury-start-year must not exceed --end-year")
+    result["downloads"].append(pull_treasury(a.treasury_start_year,a.end_year))
     if not a.skip_epa: result["downloads"].append(pull_epa(a.overwrite))
     if not a.skip_nport: result["downloads"].append(pull_nport(a.nport_quarter,a.overwrite))
     files=[]
