@@ -63,16 +63,21 @@ def load_parquet_to_temp_table(cursor, file_path: str | Path, table_name: str,
     # A user stage avoids requiring CREATE STAGE or an external cloud-storage integration.
     stage_path = f"@~/DEVWEEKLY_FINANCE_WORKSHOP/{table}"
     local_uri = path.as_posix().replace("'", "''")
-    cursor.execute(
-        f"PUT 'file://{local_uri}' {stage_path} AUTO_COMPRESS=FALSE OVERWRITE=TRUE"
-    )
-    cursor.execute(f"CREATE OR REPLACE TEMPORARY TABLE {table} ({ddl})")
-    cursor.execute(
-        f"COPY INTO {table} FROM {stage_path}/ "
-        "FILE_FORMAT=(TYPE=PARQUET) "
-        "MATCH_BY_COLUMN_NAME=CASE_INSENSITIVE "
-        "ON_ERROR='ABORT_STATEMENT'"
-    )
-    copy_result = cursor.fetchall()
-    cursor.execute(f"REMOVE {stage_path}/")
-    return copy_result
+    uploaded = False
+    try:
+        cursor.execute(
+            f"PUT 'file://{local_uri}' {stage_path} AUTO_COMPRESS=FALSE OVERWRITE=TRUE"
+        )
+        uploaded = True
+        cursor.execute(f"CREATE OR REPLACE TEMPORARY TABLE {table} ({ddl})")
+        cursor.execute(
+            f"COPY INTO {table} FROM {stage_path}/ "
+            "FILE_FORMAT=(TYPE=PARQUET) "
+            "MATCH_BY_COLUMN_NAME=CASE_INSENSITIVE "
+            "ON_ERROR='ABORT_STATEMENT'"
+        )
+        return cursor.fetchall()
+    finally:
+        # Do not leave staged financial data behind when COPY or table creation fails.
+        if uploaded:
+            cursor.execute(f"REMOVE {stage_path}/")
