@@ -57,7 +57,7 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
 4. **初始化 POC 对象并授予最小运行权限**。以有权创建 POC warehouse/database/schema/table 的管理角色执行 `bootstrap.sql`。脚本使用 IF NOT EXISTS，不会清空已有数据，并把对象级权限授予 `POC_PROXY_VOTING_ROLE`。
 5. **配置连接**：复制 `.env.example` 为同目录 `.env`，填 `SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER=POC_RUNNER / SNOWFLAKE_PRIVATE_KEY_PATH`；默认角色为 `POC_PROXY_VOTING_ROLE`。
 6. **启动并选内核**：`jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb`，内核选 `sf-poc (uv)`。确认连接用户为 POC_RUNNER，当前角色为 POC_PROXY_VOTING_ROLE。
-7. **跑实验**：保持配置 cell 的 RUN_SETUP=False（对象由管理员 bootstrap）；按 E1→E7 顺序运行。不要使用运行角色重新执行含 CREATE OR REPLACE TABLE 的 DDL cell。结果 CSV 在 `results/`。
+7. **跑实验**：保持配置 cell 的 RUN_SETUP=False（对象由管理员 bootstrap）；按 E1→E7 顺序运行。DDL cell 使用 CREATE TABLE IF NOT EXISTS，不会替换已有表；运行账号没有创建数据库/仓库的权限，因此不要把 RUN_SETUP 改为 True。结果 CSV 在 `results/`。
 
 ## 进度与日志（运行中看哪里）
 
