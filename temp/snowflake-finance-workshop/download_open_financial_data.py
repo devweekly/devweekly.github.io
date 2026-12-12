@@ -223,7 +223,8 @@ def pull_nport(quarter="latest", overwrite=False):
 def pull_fund_reference(overwrite=False):
     path = download(SEC_SERIES, RAW/"sec_fund_series_class_2026.csv", sec=True, overwrite=overwrite)
     df = norm_cols(pd.read_csv(path, dtype=str, keep_default_na=False, low_memory=False))
-    df["REFERENCE_SNAPSHOT_DATE"] = "2026-06-01"
+    df["REFERENCE_SOURCE_FILE"] = path.name
+    df["REFERENCE_DOWNLOADED_AT_UTC"] = datetime.now(timezone.utc).isoformat()
     parquet(df, "sec_fund_series_class.parquet")
     return {"fund_reference_rows": len(df), "file": "sec_fund_series_class.parquet"}
 

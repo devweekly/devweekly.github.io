@@ -8,7 +8,9 @@
 |---|---|---|---|
 | Security pricing | HF Data Library | 美股/ETF 1 分钟 OHLCV、ticker、Eastern timestamp、source/version | 市场价格、交易时段缺口、聚簇和实现波动率 |
 | Fund reference | SEC Investment Company Series/Class | CIK、Registrant、Series ID、Class ID、名称、ticker、组织类型 | 基金/份额类别主数据、监管 ID 关联 |
-| Fund accounting & holdings | SEC Form N-PORT | Total assets/liabilities/net assets、report/filing dates、月度回报、风险披露、逐项持仓估值、资产类别、CUSIP/ISIN、NAV 百分比、fair-value level | NAV/持仓核对、持仓集中度、估值层级、基金风险暴露、amendment 处理 |
+| Fund accounting | SEC Form N-PORT | One record per accession: total assets, liabilities, net assets, report/filing dates, subtype | NAV bridge、as-filed/amendment 处理和基金净资产快照 |
+| Fund holdings | SEC Form N-PORT | One record per accession + holding: issuer, CUSIP/ISIN/ticker identifiers, asset category, fair-value level, reported value and % of NAV | 持仓集中度、发行人暴露和公允价值层级 |
+| Fund monthly returns | SEC Form N-PORT | One record per accession + monthly-return ID, class ID and three reported monthly-return fields | share-class 回报披露；与 NAV 分开建模，防止 join fan-out |
 | Interest-rate pricing | U.S. Treasury Daily Par Yield Curve | 每个交易日的多期限国债 par yields | 曲线斜率、期限利差和利率环境 |
 | Country ESG | World Bank ESG source 75 + WGI source 3 | 国家 × 年份 × 指标的 E/S/G 与治理观察 | 国家 ESG 趋势、缺失率和宏观风险上下文 |
 | Facility emissions | US EPA GHGRP | 设施、行业、报告年度的温室气体申报及 parent-company 交叉表 | 设施排放聚合、公司归属和跨系统匹配 |
@@ -44,12 +46,27 @@ export SEC_USER_AGENT="Your Research Application contact@your-domain.example"
 python download_open_financial_data.py --start-year 2023 --end-year 2026
 ~~~
 
-脚本会自动从 SEC 页面发现最新可下载的 N-PORT quarter ZIP，单季文件通常数百 MiB。也可以指定某季度，例如 \`--nport-quarter 2026q2\`。若要先拿其他领域的小型数据集，可执行 \`--skip-nport\`。
+脚本会自动从 SEC 页面发现最新可下载的 N-PORT quarter ZIP，单季文件通常数百 MiB。SEC N-PORT 的 Fund NAV、Holdings 和 Monthly Returns 分别输出，不能合并到同一张 accession 粒度表。也可以指定某季度，例如 \`--nport-quarter 2026q2\`。若要先拿其他领域的小型数据集，可执行 \`--skip-nport\`。
 
 数据输出：
 - \`data/raw/\`：SEC N-PORT ZIP、SEC Series/Class CSV、EPA 原始工作簿。
 - \`data/curated/\`：N-PORT fund accounting、holdings、Series/Class、Treasury curve、World Bank ESG、EPA 设施/母公司 Parquet，以及含 SHA-256 的 manifest。
 - \`data/\` 全部在 .gitignore 下，不会提交原始数据和 credentials。
+
+## 下载产物
+
+`download_open_financial_data.py` 在 `data/curated/` 生成以下 Parquet：
+
+- `sec_fund_accounting_<quarter>.parquet`：一行一个 SEC accession。
+- `sec_fund_holdings_<quarter>.parquet`：一行一个 accession + holding；IDENTIFIERS 已先聚合到 holding grain。
+- `sec_fund_monthly_returns_<quarter>.parquet`：一行一个 accession + monthly-return ID，和 NAV 分开。
+- `sec_fund_series_class.parquet`：基金 Series/Class reference snapshot。
+- `treasury_par_yield_curve.parquet`：date × tenor 长表。
+- `worldbank_esg_indicators.parquet`：country × year × indicator × source。
+- `epa_ghgrp_*.parquet`：GHGRP 汇总工作簿的每个可读取 sheet；另有 facility-parent crosswalk（若 XLSB 可解析）。
+- `open_financial_data_manifest.json`：下载时间、每个来源文件的大小和 SHA-256。
+
+N-PORT 的 accession/report_date/filing_date 均保留。月度回报没有被 join 到 NAV：一个 accession 下存在多个 monthly-return rows 时，直接 join 会把资产负债记录重复扩张。下载器在写 Parquet 前用 `validate` 和业务键重复检查验证这些事实表粒度。
 
 ## Notebook
 
@@ -69,3 +86,14 @@ Notebook 继续复用 \`../snowflake-proxy-voting-poc/.env\` 的 Snowflake Conne
 - World Bank ESG data catalog: https://datacatalog.worldbank.org/search/dataset/0037651/environment-social-and-governance-data
 - EPA GHGRP downloads: https://www.epa.gov/ghgreporting/data-sets
 - HF Data Library docs: https://hfdatalibrary.com/pages/docs
+
+
+## Snowflake permissions
+
+The updated Proxy Voting POC `bootstrap.sql` grants the Builder role the schema-level privileges required for tables, streams, Semantic Views and Dynamic Tables, and grants the external Agent role USAGE on warehouse/database/schema plus SELECT/REFERENCES on future Semantic Views only.
+
+Two administrative experiments remain opt-in:
+- **Task**: before enabling `RUN_TASK_EXPERIMENT`, grant `CREATE TASK` on the target schema and `EXECUTE TASK` on the account to the Builder role. The task is created suspended and the notebook does not resume it automatically.
+- **Secure Data Sharing**: creating a Share requires account-level `CREATE SHARE` permission. The recipient account identifier is configured separately; no recipient is hard-coded.
+
+The Agent Reader role intentionally does not receive SELECT on the underlying Parquet-loaded tables, DML, CREATE, ALTER or DROP privileges.
