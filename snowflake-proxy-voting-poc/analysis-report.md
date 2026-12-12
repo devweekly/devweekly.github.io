@@ -21,6 +21,7 @@
 - 对可审计的业务状态变化，评估 append-only event log；但不要直接把 Snowflake 当作高并发 OLTP event store，也不要把完整 Event Sourcing 当作第一阶段必选项。
 - 将频繁变更的当前状态投影与不可变历史事件分开。尽量将 Snowflake 写入从逐条 UPDATE/DELETE 改为批量 INSERT；必要的 MERGE 由受控 writer 周期性执行。
 - DML 扫描范围优化值得做，但主要改善扫描/重写成本，不解决 Standard Table 的 DML 锁竞争；Clustering Key 不是默认优化项。
+- 将 Query Acceleration Service（QAS）作为大批量 DML 的候选优化：官方支持符合条件的大量 INSERT/COPY/UPDATE/DELETE，但不应期待它加速普通单行交互更新，也不解决事务锁等待。Standard Warehouse 默认启用 QAS 的新建仓库行为已在 2026_06 bundle 统一；既有 Warehouse 需要检查当前属性。
 - Redis 只在热点读取、重复查询或缓存派生视图有明显收益时引入；不把 Redis 当作写入队列或权威状态存储。
 
 **核心判断：在“不增加 AWS 服务”的前提下，最现实的第一步不是 Redis，而是服务内批处理 + 跨 instance 协调 + 限制同表 DML 并发。** 这可以降低 SQL 次数和锁竞争，但不能让 Snowflake Standard Table 获得行级并发更新能力。
@@ -42,6 +43,7 @@ Snowflake 事务文档说明，UPDATE、DELETE、MERGE 持有的资源锁通常�
 从 Query History 按 query type 和业务操作关联采集：
 
 - total_elapsed_time、execution_time
+- query_acceleration_bytes_scanned、query_acceleration_partitions_scanned、query_acceleration_upper_limit_scale_factor
 - transaction_blocked_time
 - queued_overload_time
 - rows_inserted、rows_updated、rows_deleted
@@ -57,7 +59,8 @@ Snowflake 事务文档说明，UPDATE、DELETE、MERGE 持有的资源锁通常�
 |---|---|
 | transaction_blocked_time 高 | 跨 instance 的 DML 竞争；减少同表并发 UPDATE/DELETE/MERGE |
 | queued_overload_time 高 | Warehouse 容量和并发排队 |
-| execution_time 高且 partitions_scanned 比例高 | SQL 谓词、扫描范围、数据布局 |
+| execution_time 高且 partitions_scanned 比例高 | SQL 谓词、扫描范围、数据布局；评估 QAS 对符合条件的大批量 DML 是否有实际收益 |
+| query_acceleration_partitions_scanned 大于 0 | 该语句实际使用了 QAS；结合执行时间和 QAS credits 判断收益是否值得 |
 | 每个 API 请求触发多条 SQL | 批处理、合并事务、减少 round trips |
 | INSERT 快但 MERGE 慢 | staging + 降低 MERGE 频率、缩小 source/target 范围 |
 
@@ -76,6 +79,9 @@ SELECT
     rows_deleted,
     partitions_scanned,
     partitions_total,
+    query_acceleration_bytes_scanned,
+    query_acceleration_partitions_scanned,
+    query_acceleration_upper_limit_scale_factor,
     query_tag,
     query_text
 FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
@@ -85,6 +91,105 @@ ORDER BY transaction_blocked_time DESC;
 ```
 
 具体字段可按当前 Snowflake 版本和账户权限核对。也应检查 LOCK_WAIT_HISTORY 以追踪阻塞关系。
+
+## 2.2 Query Acceleration Service（QAS）：建议启用，但不是通用 DML 加速开关
+
+### 它究竟加速什么
+
+QAS 是 **Warehouse 级别的配置**，不是 Standard Table 的表属性。启用后，Snowflake 可以把符合条件的部分查询处理卸载到 QAS 提供的共享 Serverless Compute，以增加并行处理能力，主要缩短扫描和过滤阶段的 wall-clock time。
+
+Snowflake 当前的 QAS 使用说明列出两类主要受益模式：
+
+1. 大量扫描且带有选择性过滤的查询。
+2. 插入、复制、更新或删除大量数据的语句。
+
+因此，QAS 确实可能加速符合条件的大批量 INSERT、COPY、UPDATE、DELETE；Snowflake 2026 年 5 月的工程说明也记录了 2026 年 4 月扩展 MERGE、UPDATE、DELETE 支持的改进，DML 可加速语句数量较此前约增加一倍。**这不等于所有 DML 都会被加速。** 是否受益取决于执行计划、扫描量、过滤条件、Warehouse 大小和 QAS 服务资源可用性。
+
+对 Proxy Voting 的典型单行交互更新，例如：
+
+\`\`\`sql
+UPDATE VOTE_DECISION
+SET STATUS = 'APPROVED'
+WHERE VOTE_ID = 'VOTE-123';
+\`\`\`
+
+通常不是 QAS 应优先解决的场景。若它慢，应先看 Warehouse 启动/排队、SQL 执行开销、TRANSACTION_BLOCKED_TIME、网络往返和提交耗时。QAS 只可能加速计划中适合并行化的部分，**不会消除 Standard Table 的 DML 锁竞争，也不保证加速事务提交阶段**。
+
+### 是否应该默认一直启用
+
+**建议 Standard Warehouse 保持 QAS Enabled。** 但必须区分“开关启用”与“实际使用 QAS”：
+
+- ENABLE_QUERY_ACCELERATION = TRUE 表示 Warehouse 的查询允许使用 QAS。
+- QAS 会按查询是否适合加速来决定是否请求 Serverless Compute；不是每条 SQL 都会使用它。
+- QAS 使用的 Serverless Compute 按秒计费，费用与 Warehouse Compute 分开。启用开关本身不等于持续租用一份额外计算资源；没有实际使用 QAS 时，不产生对应的 QAS Compute credits。
+- QUERY_ACCELERATION_MAX_SCALE_FACTOR 是可租用 QAS 资源相对 Warehouse 大小的上限，不是预先分配或持续消耗的资源量。
+
+截至本报告日期，Snowflake 的 2026_06 Behavior Change Bundle（官方标记为 Generally enabled）将**新建 Standard Warehouse** 的默认行为统一为：
+
+- 单 Cluster Gen1、单 Cluster Gen2、Multi-cluster：ENABLE_QUERY_ACCELERATION = TRUE。
+- 自动启用时 QUERY_ACCELERATION_MAX_SCALE_FACTOR = 8。
+- Snowpark-optimized Warehouse 是例外，默认不启用 QAS。
+- **既有 Warehouse 不会因为该默认行为变化而自动开启或关闭 QAS**；需要检查现有属性。
+
+建议 PoC / 生产 Standard Warehouse 的明确配置为：
+
+\`\`\`sql
+ALTER WAREHOUSE PROXY_VOTING_WH SET
+    ENABLE_QUERY_ACCELERATION = TRUE,
+    QUERY_ACCELERATION_MAX_SCALE_FACTOR = 8;
+\`\`\`
+
+8 是官方当前 Standard Warehouse 默认上限，可作为初始值；不建议把 scale factor 设为 0（无上限），除非已经做过成本评估并明确接受额外 Serverless Compute 的潜在消耗。若成本预算更敏感，可对代表性负载比较 2、4、8，而不是凭经验调大。
+
+QAS 是 Enterprise Edition（或更高版本）功能，实施前要确认账户版本和实际权限。
+
+### 如何确认它是否真的帮到了 DML
+
+不要只检查 ENABLE_QUERY_ACCELERATION = TRUE。至少要检查：
+
+1. Query Profile 中的 Query Acceleration 统计，例如由 QAS 扫描的 partitions。
+2. SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY 中的 QUERY_ACCELERATION_BYTES_SCANNED、QUERY_ACCELERATION_PARTITIONS_SCANNED、QUERY_ACCELERATION_UPPER_LIMIT_SCALE_FACTOR。
+3. SNOWFLAKE.ACCOUNT_USAGE.QUERY_ACCELERATION_HISTORY 中的 CREDITS_USED，评估实际增加的 QAS 成本。
+
+例如：
+
+\`\`\`sql
+SELECT
+    QUERY_ID,
+    QUERY_TYPE,
+    EXECUTION_TIME,
+    TRANSACTION_BLOCKED_TIME,
+    QUERY_ACCELERATION_BYTES_SCANNED,
+    QUERY_ACCELERATION_PARTITIONS_SCANNED,
+    QUERY_ACCELERATION_UPPER_LIMIT_SCALE_FACTOR,
+    QUERY_TAG,
+    QUERY_TEXT
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE START_TIME >= DATEADD(DAY, -1, CURRENT_TIMESTAMP())
+  AND QUERY_TYPE IN ('INSERT', 'UPDATE', 'DELETE', 'MERGE')
+ORDER BY START_TIME DESC;
+\`\`\`
+
+QAS credits：
+
+\`\`\`sql
+SELECT
+    WAREHOUSE_NAME,
+    SUM(CREDITS_USED) AS QAS_CREDITS
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_ACCELERATION_HISTORY
+WHERE START_TIME >= DATE_TRUNC(MONTH, CURRENT_DATE())
+GROUP BY WAREHOUSE_NAME
+ORDER BY QAS_CREDITS DESC;
+\`\`\`
+
+需要留意一个文档口径差异：当前 ACCOUNT_USAGE.QUERY_ACCELERATION_ELIGIBLE 视图的 Usage Notes 列出的 SQL 类型仍是 SELECT、INSERT、CTAS 和 COPY INTO；而 QAS 使用指南及 2026 年 5 月工程说明已经列出大批量 UPDATE、DELETE 和 MERGE 支持。**因此，不要仅凭该 Eligible View 没列出某类 DML，就断定它绝对不支持；也不要仅凭 Warehouse 已启用就断定某条 DML 已被加速。** 对 DML 以实际 Query Profile 和 Query History 的 QAS 使用指标为准。
+
+PoC 至少做以下对照：
+
+- 单行 INSERT / UPDATE / DELETE：用于确认常见交互式操作是否实际使用 QAS，以及其延迟是否有变化。
+- 大批量 INSERT / UPDATE / DELETE / MERGE：用于验证 QAS 的目标受益场景。
+- 比较 QAS OFF / ON，并记录执行时间、锁等待、扫描量和 QAS credits。
+- 不把 QAS 当成 Warehouse 冷启动、事务锁等待或跨 instance 协调问题的解决方案。
 
 ## 3. Batch Writer：有没有现成 Python / Node.js 库？
 
@@ -394,6 +499,7 @@ Redis / ElastiCache 不解决 Snowflake DML 锁问题，也不能替代可靠的
 
 - 对 PoC 所有写 SQL 添加 QUERY_TAG。
 - 导出代表性 Query History 和 Query Profile。
+- 记录 QAS 实际使用指标和 SNOWFLAKE.ACCOUNT_USAGE.QUERY_ACCELERATION_HISTORY 的 credits；区分 QAS enabled 与实际发生 QAS acceleration。
 - 记录每种业务操作的请求量、并发、写入行数、SQL 数量、p50/p95/p99。
 - 量化 blocked time、warehouse queue time、execution time。
 - 确认哪些写操作必须同步确认，哪些允许异步。
@@ -421,7 +527,8 @@ Redis / ElastiCache 不解决 Snowflake DML 锁问题，也不能替代可靠的
 - 从 Query Profile 找到真实扫描热点。
 - 优化谓词和 staging source。
 - 只有在表规模和查询模式满足条件时才测试 clustering key。
-- 用相同数据量、相同并发、相同 Warehouse 做 A/B 测试。
+- 对符合条件的大批量 INSERT/UPDATE/DELETE，比较 QAS OFF 与 ON；必要时在 scale factor 2/4/8 下做 A/B 测试。保持数据量、并发和 Warehouse 其他配置一致。
+- 同时记录 p50/p95/p99、TRANSACTION_BLOCKED_TIME、QAS partitions/bytes scanned 和 QAS credits；不能只看执行时间。
 - 不以“加了 clustering 后单次 SQL 变快”作为唯一结论，还要观察自动聚簇成本和整体 DML 吞吐。
 
 ### 验收指标
@@ -451,6 +558,7 @@ Redis / ElastiCache 不解决 Snowflake DML 锁问题，也不能替代可靠的
 | Append-only | **值得做有限范围 PoC**；从审计事件 + projection 开始，不直接全量 Full Event Sourcing |
 | Redis | 暂不引入；只在读缓存收益有证据时考虑 |
 | DML pruning | 做 SQL/Query Profile 优化；不要期待它解决锁竞争 |
+| Query Acceleration Service | Standard Warehouse 保持 ENABLE_QUERY_ACCELERATION=TRUE；默认 scale factor 8 作为上限起点。它按需使用 Serverless Compute 并单独计费；重点验证大批量 DML，不把它当单行 Update 或锁等待优化 |
 | Clustering Key | 非默认项，满足大表、高选择性、读多写少条件才压测 |
 | Snowflake 写入 | 批量 INSERT 优先；MERGE 受控、批量、低频执行 |
 
@@ -466,7 +574,12 @@ Redis / ElastiCache 不解决 Snowflake DML 锁问题，也不能替代可靠的
 6. Snowflake — [Micro-partitions & Data Clustering](https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions)：micro-partition metadata、pruning。
 7. AWS Prescriptive Guidance — [Event sourcing pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/event-sourcing-pattern.html)：事件存储、乐观并发、最终一致性、重放和运维权衡。
 8. Microsoft Azure Architecture Center — [Event Sourcing pattern](https://learn.microsoft.com/azure/architecture/patterns/event-sourcing)：生产架构模式、适用性与复杂度权衡。
+9. Snowflake — [Using the Query Acceleration Service (QAS)](https://docs.snowflake.com/en/user-guide/query-acceleration-service)：QAS 适用负载、成本、scale factor 和监控。
+10. Snowflake — [Warehouses: Enable QAS by default for all warehouse types with scale factor 8](https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_06/bcr-2373)：2026_06 bundle 对新建 Standard Warehouse 的默认行为。
+11. Snowflake — [Turbocharge Ad Hoc Query Performance with Query Acceleration Service, Now Enabled by Default](https://www.snowflake.com/en/blog/engineering/query-acceleration-service-enabled-by-default/)：2026 年 5 月 QAS 扩展 DML 支持及默认启用变化。
+12. Snowflake — [QUERY_ACCELERATION_ELIGIBLE view](https://docs.snowflake.com/en/sql-reference/account-usage/query_acceleration_eligible)：eligible query 视图的范围与延迟说明。
+
 
 ---
 
-**报告结论：** 当前约束下先实现 Python 轻量 Batch Writer 和 Query History 可观测性；确认多 instance 的可靠协调边界；然后针对一个 Vote Decision 生命周期验证 append-only event + projection。DML pruning 是补充优化，不是并发 DML 的根治方案。
+**报告结论：** 当前约束下先实现 Python 轻量 Batch Writer 和 Query History 可观测性；确认多 instance 的可靠协调边界；然后针对一个 Vote Decision 生命周期验证 append-only event + projection。DML pruning 和 QAS 是补充优化，不是并发 DML 锁竞争的根治方案。QAS 应保持启用并按需参与，但需要通过实际 QAS 使用指标和 credits 验证大批量 DML 的性能/成本收益。
