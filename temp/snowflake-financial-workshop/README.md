@@ -57,7 +57,7 @@ python download_market_data.py
 
 默认下载 AAPL、MSFT、NVDA、AMZN、META、JPM、GS、SPY、QQQ、TLT 的 Clean 版，截取 2023-01-01 至最新可用日期。API 返回每个标的完整历史 Parquet，不支持服务端日期过滤，脚本在本地截取日期范围。因此默认 10 个标的首次下载约需传输 300–600 MB，实际大小以 API 返回文件为准。
 
-也可以控制范围：
+默认只下载 Clean，节省带宽。需要在 Operations Workshop 中复现原始数据质量问题及清洗前后差异时，使用 `--versions both`。也可以控制标的和日期范围：
 
 ~~~bash
 python download_market_data.py \
@@ -71,7 +71,7 @@ python download_market_data.py \
 - data/raw/market_bars/：源站下载的单标的 Parquet。
 - data/curated/market_bars_clean_ordered.parquet：按 TICKER、BAR_TS_ET 排序，用于基准组织。
 - data/curated/market_bars_clean_shuffled.parquet：同样的行，固定随机种子打乱，用于比较。
-- data/curated/market_bars_raw_*.parquet：选择 --versions both 时生成。
+- data/curated/market_bars_raw_*.parquet：选择 --versions both 时生成；Operations Workshop 会额外装载 Raw 版本，与 Clean 版本对比零成交量、非法 OHLC、重复键和清洗前后行数。
 - data/curated/manifest.json：来源 URL、下载时间、文件哈希、行数和时间范围。
 
 原始和整理后的金融数据都在本机 data/，已由 .gitignore 排除。不要把数据文件提交到 Git。
