@@ -128,7 +128,7 @@ Elkassabgi, A. (2026). HF Data Library: Free 1-Minute Intraday U.S. Equity Data.
 - `FA_MINUTE_MARKET_SV`：分钟级 Semantic View。
 - `FA_DAILY_MARKET_SV`：日级分析 Semantic View。
 
-本 Notebook 不调用 Snowflake Cortex AI。外部 AI Agent 通过 `openai` SDK 的 OpenAI-compatible API 调用 Python function tools；SQL 使用 `sqlglot` 做只读校验，并限制为两个 Semantic Views。Agent 连接使用独立的 `POC_FINANCIAL_AGENT_ROLE`，只授予未来 Semantic Views 的 SELECT，不授予底层表读取或 DML 权限。
+本 Notebook 不调用 Snowflake Cortex AI。外部 AI Agent 通过 `openai` SDK 的 OpenAI-compatible API 调用 Python function tools；SQL 使用 `sqlglot` 做只读校验，并限制为两个 Semantic Views。Agent 连接使用独立的 `POC_FINANCIAL_AGENT_ROLE`，只授予未来 Semantic Views 的 SELECT 和 REFERENCES（只读语义元数据），不授予底层表读取或 DML 权限。
 
 安装专用依赖：
 
