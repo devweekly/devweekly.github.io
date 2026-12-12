@@ -79,6 +79,9 @@ def dataframe_ddl(frame: pd.DataFrame) -> str:
         columns.append(f"{column} {sql_type}")
     if not columns:
         raise ValueError("Cannot load an empty DataFrame with no columns.")
+    names = [line.split(" ", 1)[0] for line in columns]
+    if len(names) != len(set(names)):
+        raise ValueError("Multiple source columns normalize to the same Snowflake identifier.")
     return ",\n".join(columns)
 
 def load_parquet_to_table(cursor, file_path: str | Path, table_name: str,
@@ -140,6 +143,8 @@ def load_dataframe_to_table(cursor, frame: pd.DataFrame, table_name: str,
     table = _safe_table_name(table_name)
     data = frame.copy()
     data.columns = [_safe_column_name(c) for c in data.columns]
+    if len(data.columns) != len(set(data.columns)):
+        raise ValueError("Multiple source columns normalize to the same Snowflake identifier.")
     if order_by:
         keys = [_safe_column_name(c) for c in order_by if _safe_column_name(c) in data.columns]
         if keys:
@@ -183,11 +188,16 @@ def load_open_finance_bundle(cursor, prefix: str, include_market: bool = True):
     if emissions:
         # Load every normalized EPA sheet as its own table. A single largest-sheet
         # alias is also provided for the introductory sample query.
-        files["EPA_EMISSIONS"] = max(emissions, key=lambda p: p.stat().st_size)
-        for index, path in enumerate(emissions, start=1):
+        featured_emissions = max(emissions, key=lambda p: p.stat().st_size)
+        files["EPA_EMISSIONS"] = featured_emissions
+        detail_index = 0
+        for path in emissions:
+            if path == featured_emissions:
+                continue  # The featured alias already loads this workbook sheet.
+            detail_index += 1
             slug = re.sub(r"[^A-Z0-9_]+", "_", path.stem.upper()).strip("_")
-            slug = slug[:65]
-            files[f"EPA_DETAIL_{index:02d}_{slug}"] = path
+            slug = slug[:55]
+            files[f"EPA_DETAIL_{detail_index:02d}_{slug}"] = path
 
     required = {"FUND_NAV", "FUND_HOLDINGS", "FUND_MONTHLY_RETURNS",
                 "FUND_REFERENCE", "TREASURY_YIELDS", "COUNTRY_ESG"}
@@ -201,12 +211,10 @@ def load_open_finance_bundle(cursor, prefix: str, include_market: bool = True):
     for logical_name, path in files.items():
         table = f"{prefix.upper()}_{logical_name}"
         frame = pd.read_parquet(path)
-        # Normalize only the generated Snowflake identifiers. Parquet columns are
-        # matched case-insensitively by COPY INTO; source headers are already
-        # normalized by the downloaders, so case is the only expected difference.
-        frame.columns = [_safe_column_name(c) for c in frame.columns]
-        ddl = dataframe_ddl(frame)
-        result = load_parquet_to_table(cursor, path, table, ddl, transient=True)
+        # Rewrite a local upload Parquet with sanitized Snowflake-safe column names.
+        # This matters for spreadsheet headers that start with digits or contain punctuation;
+        # COPY BY NAME must see the same names used in CREATE TABLE.
+        result = load_dataframe_to_table(cursor, frame, table, transient=True)
         tables[logical_name] = table
         count = cursor.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         print(f"{logical_name}: {path.name} -> {table} ({count:,} rows); COPY={result}")

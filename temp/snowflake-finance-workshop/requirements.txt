@@ -1,11 +1,124 @@
-pandas>=2.2,<4
-numpy>=1.26,<3
-matplotlib>=3.8,<4
-pyarrow>=18,<25
-requests>=2.32,<3
-python-dotenv>=1.0,<2
-snowflake-connector-python[secure-local-storage]>=4.8,<6.0
-jupyterlab>=4,<5
-ipykernel>=6,<8
-openpyxl>=3.1,<4
-pyxlsb>=1.0,<2
+# Snowflake Finance Workshop
+
+所有 Workshop 统一放在此目录。四份 Notebook 使用同一批公开金融数据：证券分钟价格、基金监管披露、基金身份、利率期限曲线、国家级 ESG 指标和设施排放。Snowflake 主实验不再依赖虚构订单、客户或事件表。
+
+## 数据源与业务粒度
+
+| 业务域 | 开放数据源 | 数据事实粒度 | 主要用途 |
+|---|---|---|---|
+| Security Pricing | HF Data Library | Ticker × Eastern-time minute bar | OHLCV、交易时段缺口、实现波动率、微分区和价格过滤 |
+| Fund Accounting | SEC Form N-PORT | One row per accession / fund filing | 总资产、总负债、净资产、report date / filing date、as-filed amendments |
+| Fund Holdings | SEC Form N-PORT | One row per accession + holding ID | Issuer、CUSIP/ISIN/ticker、asset category、fair-value level、reported value、% NAV |
+| Fund Monthly Returns | SEC Form N-PORT | One row per accession + monthly-return ID | Class ID 和申报的前三个月回报字段 |
+| Fund Reference | SEC Investment Company Series/Class | Class ID / Series ID | CIK、Registrant、Series、Class、optional ticker |
+| Interest-rate Pricing | U.S. Treasury Daily Par Yield Curve | Observation date × tenor | 2Y/10Y spread、期限曲线与利率背景 |
+| Country ESG | World Bank ESG source 75 + WGI source 3 | Country × year × indicator × source | 国家级 E/S/G 趋势和治理指标 |
+| Facility emissions | U.S. EPA GHGRP | Facility × reporting year / reported parent | 设施级排放、行业暴露、报告母公司交叉关系 |
+
+## 不能混淆的数据边界
+
+- **SEC N-PORT 不是基金管理人的总账或每日 NAV ledger。** 它是美国注册基金的监管申报，包含基金层资产、负债、净资产和投资组合持仓，但不包含完整交易流水、费用应计明细、TA 份额流水和每日正式 NAV。
+- N-PORT 的报告期、提交日、accession 和 amendment 必须分别保留。一个 Series 可以在多个 accession 中出现；不得只按 Series ID 覆盖历史报告。
+- N-PORT 三张事实表分别保持自己的 grain：Fund Accounting 是 accession；Holdings 是 accession + holding ID；Monthly Returns 是 accession + monthly-return ID。月度回报不能直接 join 进 NAV 表后再 sum NAV，否则会出现 join fan-out。下载器先把 identifiers 聚合到 holding grain，并检查最终业务键。
+- **SEC Series/Class 不是完整商业产品主数据。** Class ticker 可为空，名称由申报方维护；CIK / Series ID / Class ID 比 ticker 更适合做身份关联。
+- **Treasury par yield 不是某只债券的可成交 clean/dirty price。** 它是标准期限的基准收益率曲线。
+- **World Bank ESG 是国家级指标，不是企业 ESG rating。** Source 75 的 ESG 指标与 Source 3 的 Worldwide Governance Indicators 分别标记，不能合成未经定义的统一 ESG score。
+- **EPA GHGRP 是设施级温室气体申报。** 数据适用报告门槛；没有记录不等于零排放。Parent-company crosswalk 是申报关联，不等同于上市公司的最终控制关系。
+- HF Data Library 的 IEX 成交量不代表全美 consolidated tape。保留每根 bar 的 SOURCE 和 DATA_VERSION，不能把它直接当作全市场成交量或无幸存者偏差的 point-in-time 回测数据。
+- 行情中的 Close × Volume 是 notional proxy，不是逐笔成交额或真实 VWAP。日收益和完整日内实现波动率只在该交易日数据完整后可得。
+
+## 快速开始
+
+创建环境：
+
+```bash
+cd temp/snowflake-finance-workshop
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+### 配置数据源密钥
+
+在 `temp/snowflake-proxy-voting-poc/.env` 中配置 HF Data Library API Key 和 SEC User-Agent。保留该文件在本地，不要提交到 Git：
+
+```dotenv
+HF_DATA_API_KEY=<HF-Data-Library-API-Key>
+SEC_USER_AGENT=Your Research Application contact@your-domain.example
+```
+
+SEC User-Agent 请填写真实的应用名称和可联系邮箱。两个 downloader 都会读取这份共享 `.env`。
+
+### 下载证券分钟价格
+
+```bash
+python download_market_data.py --versions clean --start 2023-01-01
+```
+
+默认标的包括 AAPL、MSFT、NVDA、AMZN、META、JPM、GS、SPY、QQQ、TLT。
+
+### 下载基金会计、基金身份、利率和 ESG 数据
+
+```bash
+python download_open_financial_data.py --start-year 2023 --end-year 2026
+```
+
+脚本将：
+1. 从 SEC 官方页面自动发现最新发布的 N-PORT quarter ZIP，拆出 Fund Accounting、Holdings 和 Monthly Returns 三张 Parquet。
+2. 下载 SEC Investment Company Series/Class CSV。
+3. 从 U.S. Treasury XML feed 拉取每日 par-yield curve，转换为 date × tenor 长表。
+4. 从 World Bank ESG source 75 拉取指标目录与国家观察，并补充 source 3 的六项 WGI governance estimates。
+5. 下载 EPA 2023 GHGRP 汇总工作簿和 facility-parent-company crosswalk；所有可读 sheet 分别写入 Parquet。
+6. 生成 `data/curated/open_financial_data_manifest.json`，记录下载时间、文件大小和 SHA-256。
+
+N-PORT 单季 ZIP 为数百 MiB。如果先想准备较小的数据域，可跳过 N-PORT：
+
+```bash
+python download_open_financial_data.py --skip-nport
+```
+
+但 Micro-Partitions 的基金持仓对照、Architecture 的基金申报 CDC、Operations 的 Fund Accounting / Holdings 检查和 Agent 基金视图都需要实际 N-PORT 数据；完整运行前要补齐。也可以指定一个季度，例如 `--nport-quarter 2026q3`，请以 SEC 页面实际发布为准。
+
+如需重新下载覆盖已有原始文件，使用 `--overwrite`。所有数据均放在 `data/raw/`、`data/curated/`，由 `.gitignore` 排除。
+
+## 下载产物
+
+- `sec_fund_accounting_<quarter>.parquet`：一行一个 SEC accession。
+- `sec_fund_holdings_<quarter>.parquet`：一行一个 accession + holding ID，identifier 先聚合至 holding grain。
+- `sec_fund_monthly_returns_<quarter>.parquet`：一行一个 accession + monthly-return ID，与 NAV 分开。
+- `sec_fund_series_class.parquet`：基金 Series/Class reference，记录实际下载时间。
+- `treasury_par_yield_curve.parquet`：date × tenor 长表。
+- `worldbank_esg_indicators.parquet`：country × year × indicator × source。
+- `epa_ghgrp_*.parquet`：GHGRP 汇总工作簿的每个可读取 sheet；另有 facility-parent crosswalk（若 XLSB 可解析）。
+- `open_financial_data_manifest.json`：来源、下载时间、每个文件大小和 SHA-256。
+
+## Notebook 结构
+
+| Notebook | 真实数据实战 |
+|---|---|
+| `micro_partitions_workshop.ipynb` | 用真实分钟行情和 N-PORT holdings 对比排序/随机布局、min/max 重叠、微分区裁剪和 Query Profile |
+| `snowflake_architecture_workshop.ipynb` | 以 N-PORT NAV / Holdings 为源，演练 Time Travel、Clone、Stream、MERGE、重复投递幂等、Dynamic Table 和 Secure Data Sharing |
+| `snowflake_operations_workshop.ipynb` | 检查基金资产负债桥、持仓比例、Series/Class、Treasury 曲线、World Bank ESG/WGI、EPA facility-parent 数据，并做 Query History / pruning / 成本诊断 |
+| `financial_semantic_agent_workshop.ipynb` | 创建价格、基金会计、持仓、月回报、基金身份、Treasury 和 ESG Semantic Views，由外部 Function-calling Agent 执行受控查询；不使用 Cortex AI |
+
+## Snowflake 连接与权限
+
+所有 Notebook 复用 `../snowflake-proxy-voting-poc/.env` 中的 Snowflake Connector 参数和认证方式；每份 Notebook 使用独立 Session。Proxy Voting POC 本身不搬迁，仍位于 `temp/snowflake-proxy-voting-poc/`。
+
+以管理员身份重新执行更新后的 `bootstrap.sql`。Builder role 有创建表、Stream、Dynamic Table 和 Semantic View 所需的 Schema 权限。Agent 使用独立 `POC_FINANCIAL_AGENT_ROLE`，只获批 Semantic Views 的 SELECT / REFERENCES，不读取底表，也没有 DDL/DML 权限。
+
+Task 和 Secure Data Sharing 仍是显式 opt-in：
+- 启用 Task 需管理员授予 Builder role `CREATE TASK` on schema 和 `EXECUTE TASK` on account；Notebook 默认不创建或 resume Task。
+- 创建 Share 需账号级 `CREATE SHARE`；Consumer account identifier 需由使用者自行确认。
+
+外部 Agent 还需要在共享 `.env` 中配置 `OPENAI_BASE_URL`、`OPENAI_API_KEY` 和 `OPENAI_MODEL`。支持托管或本地 OpenAI-compatible Function Calling endpoint，不调用 Snowflake Cortex AI。
+
+## 官方来源
+
+- SEC N-PORT field definitions: https://www.sec.gov/files/nport_readme.pdf
+- SEC N-PORT data sets: https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets
+- SEC Investment Company Series/Class: https://www.sec.gov/data-research/sec-markets-data/investment-company-series-class-information
+- U.S. Treasury XML feed: https://home.treasury.gov/treasury-daily-interest-rate-xml-feed
+- World Bank ESG data catalog: https://datacatalog.worldbank.org/search/dataset/0037651/environment-social-and-governance-data
+- EPA GHGRP downloads: https://www.epa.gov/ghgreporting/data-sets
+- HF Data Library documentation: https://hfdatalibrary.com/pages/docs
