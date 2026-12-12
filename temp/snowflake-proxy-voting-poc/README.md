@@ -38,34 +38,45 @@ Notebook：[`snowflake_proxy_voting_concurrency_poc.ipynb`](./snowflake_proxy_vo
    # 生成单行公钥（不要从多行文件里手工复制，易抄丢字符）:
    openssl rsa -in ~/.snowflake/rsa_key.p8 -pubout -outform PEM 2>/dev/null | grep -vE 'BEGIN|END' | tr -d '\n'; echo
    ```
-3. **在 Snowsight 新建一张干净 worksheet**，以 ACCOUNTADMIN 先确认真实用户名只能用 `SELECT CURRENT_USER();`，不要猜（见下方“用户名三件套”）。新建专用服务用户（大写、只走密钥）：
+3. **创建专用运行角色和服务用户**。用具备用户/角色管理权限的管理会话执行；不要给长期运行的 `POC_RUNNER` 授予 ACCOUNTADMIN：
    ```sql
+   CREATE ROLE IF NOT EXISTS POC_PROXY_VOTING_ROLE;
+
    CREATE USER POC_RUNNER
      TYPE = SERVICE
      COMMENT = 'proxy voting POC only'
      RSA_PUBLIC_KEY = '<上面命令输出的单行公钥>'
-     DEFAULT_ROLE = ACCOUNTADMIN;
-   GRANT ROLE ACCOUNTADMIN TO USER POC_RUNNER;
+     DEFAULT_ROLE = POC_PROXY_VOTING_ROLE;
+
+   GRANT ROLE POC_PROXY_VOTING_ROLE TO USER POC_RUNNER;
    SHOW USERS LIKE 'POC_RUNNER';   -- 确认 has_rsa_public_key=true
    ```
-4. **配置连接**：复制 `.env.example` 为同目录 `.env`，填 `SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER=POC_RUNNER / SNOWFLAKE_PRIVATE_KEY_PATH / SNOWFLAKE_ROLE`。注意 notebook 读 `.env` 是“已有环境变量优先”——若启动 Jupyter 的终端里还 export 着旧用户名（如个人 SSO 用户名），要先在该终端 `export SNOWFLAKE_USER=POC_RUNNER` 或 `unset SNOWFLAKE_USER`，再启动 Jupyter。
-5. **启动并选内核**：`jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb`，内核选 `sf-poc (uv)`。依次运行配置 cell、连接 cell，看到 `裸连接 OK, 当前用户: POC_RUNNER`。
-6. **建库**：按 DDL cell 里的三步提示把配置 cell 的 `RUN_SETUP` 改 `True` 并重跑，再运行 DDL cell；**建完立刻改回 `False`**（重跑 DDL 会 `CREATE OR REPLACE` 清空六张表）。
-7. **跑实验**：按 E1→E7 顺序运行，结果 CSV 在 `results/`；跑完在 notebook 第 9 节填决策表。
+   若 POC_RUNNER 已存在，不要重复 CREATE USER；由管理员为其设置默认角色并按需轮换公钥。
+4. **初始化 POC 对象并授予最小运行权限**。以有权创建 POC warehouse/database/schema/table 的管理角色执行 `bootstrap.sql`。脚本使用 IF NOT EXISTS，不会清空已有数据，并把对象级权限授予 `POC_PROXY_VOTING_ROLE`。
+5. **配置连接**：复制 `.env.example` 为同目录 `.env`，填 `SNOWFLAKE_ACCOUNT / SNOWFLAKE_USER=POC_RUNNER / SNOWFLAKE_PRIVATE_KEY_PATH`；默认角色为 `POC_PROXY_VOTING_ROLE`。
+6. **启动并选内核**：`jupyter lab snowflake_proxy_voting_concurrency_poc.ipynb`，内核选 `sf-poc (uv)`。确认连接用户为 POC_RUNNER，当前角色为 POC_PROXY_VOTING_ROLE。
+7. **跑实验**：保持配置 cell 的 RUN_SETUP=False（对象由管理员 bootstrap）；按 E1→E7 顺序运行。不要使用运行角色重新执行含 CREATE OR REPLACE TABLE 的 DDL cell。结果 CSV 在 `results/`。
 
 ## 进度与日志（运行中看哪里）
 
-- **进度条**：每个实验都有 tqdm 进度（E1 按操作数、E4 按已完成 case 数、并发实验按已完成 ops 数）；没装 tqdm 时自动退回定时打印（每 5 秒一行：已完成 ops、用时、错误数）。E7 会实时切换仓库规格（SMALL→MEDIUM→LARGE→XLARGE）并在日志里打点，跑完自动还原 SMALL。
+- **进度条**：每个实验都有 tqdm 进度；E4 进度按已完成的逻辑用户操作计数，不把重试 attempt 重复计入。没装 tqdm 时自动退回定时打印。E7 每次 ALTER 后会回读配置验证，最后恢复运行前的真实配置；XLARGE 与固定 4/4 集群需显式环境变量 opt-in。
 - **运行日志**：同时输出到 notebook 输出区和 `results/poc_run.log`（带时间戳，含每个实验的开始/结束、汇总指标、错误计数；多次运行追加写入同一文件）。
 - **明细数据**：`results/e*.csv` 是逐条操作记录（延迟/状态/错误类型），`e2_summary.csv`、`e7_summary.csv` 是汇总对比。notebook 的 cell 输出本身不会自动落盘，要留存请执行后保存 notebook。
 
 ## 计算资源（仓库机型）说明
 
-当前测试用的是仓库 `POC_PROXY_WH`、**X-Small 单集群起步**（建库时的默认规格）、账号所在区域（本 POC 账号为 AWS us-east-2）。Snowflake 的“机型”= 仓库规格（X-Small→Small→Medium→Large→X-Large…，每档节点约翻倍）+ 集群数。E7 从 Small 起步测到 X-Large 四档，避免最小档算力先撞墙掩盖锁效应本身：
+当前测试用的是仓库 `POC_PROXY_WH`、**X-Small 单集群起步**（初始配置）、账号所在区域（本 POC 账号为 AWS us-east-2）。Snowflake 的“机型”= 仓库规格（X-Small→Small→Medium→Large→X-Large…，每档节点约翻倍）+ 集群数。E7 默认跑 SMALL/MEDIUM/LARGE；XLARGE 需设置 `POC_ALLOW_E7_XLARGE=1`，固定 4/4 集群需设置 `POC_ALLOW_E7_FOUR_CLUSTERS=1`：
 
 - 升规格主要提升单条查询内部并行度与 INSERT/COPY 写入吞吐；
 - UPDATE/DELETE 的瓶颈是存储层表级锁串行化，与仓库大小基本无关；多集群也救不了锁等待（锁不在计算层）。所以“越强的机型越好”只对一部分负载成立 —— E7 用同条件实测验证：E7A 测 SMALL→MEDIUM→LARGE→XLARGE 四档规格（强制单集群），预期 INSERT 随规格上升、UPDATE 几乎不变；E7B 在 SMALL 下测集群配置（单集群基线 / 自动扩 1→4 / 固定 4 个集群），预期多集群只帮 INSERT 不帮 UPDATE。结论能直接支撑选型：仓库按写入吞吐与分析负载定规格，写并发问题靠批处理/短事务/单写者等应用策略，不靠堆机型。升档的 credits 成本以账号实际计量为准（notebook 末尾有核对查询）。
 - 多集群上限（官方文档）：X-Small/Small/Medium 最多 300 个集群、Large 160、X-Large 80、2X-Large 40、3X-Large 20、4X-Large 及以上 10 个；Snowsight 界面里最多只能设 10 个集群，超过要用 SQL。自动扩缩模式有扩容启动延迟，短突发负载下固定满配（MIN=MAX）才稳。
+
+## 修复后的实验口径
+
+- **E4**：8 个独立虚拟用户、8 个独立 Snowflake session，角色分布为 Intake 1、Research 1、Ops 2、Client Service 2、Reconciliation 1、Supervisor 1。不同 Case 生命周期流水线交错；同一 Case 的 Client Service 与 Reconciliation 并发。SQL attempt 与逻辑用户操作分开记录，逻辑操作时延包含锁冲突重试和退避。关案验证会真实执行父 Case 状态条件 UPDATE；同进程 guard 仅用于模拟单实例服务，生产多实例必须共享协调。
+- **E5**：每个 arm 精确准备 6,000 条指令；吞吐按实际受影响的指令行数计算。C 臂把三个 DML 与 COMMIT 作为一个逻辑事务，任何语句失败都 ROLLBACK。
+- **E6**：每轮 revote 使用固定长度的新 ID；清理线程和更新线程各自关闭连接，线程异常传回主流程。范围 DELETE 与点 UPDATE 用 barrier 同步进入并发窗口。SHOW TABLES 的 bytes/rows 仅是粗粒度元数据，不等同于微分区物理膨胀结论。
+- **E7**：测试前读取真实 warehouse 配置，ALTER 后回读验证，finally 恢复原规格、集群上下限和 scaling policy。XLARGE 与固定 4/4 集群默认关闭，需显式 opt-in。
 
 ## 一次性踩坑记录 / Troubleshooting
 
@@ -162,5 +173,6 @@ diff <(openssl rsa -in ~/.snowflake/rsa_key.p8 -pubout -outform PEM 2>/dev/null)
 
 ## 状态
 
-- 2026-12-12 已在真实账号上完成：连接打通（`POC_RUNNER` 密钥对，connector 5.4.0 实测）、仓库 `POC_PROXY_WH`（X-Small）与数据库 `POC_PROXY_VOTE`（schema `OPS_OLTP`、六张表）创建并验证完成。
-- 实验 E1–E6 的真实结果待运行后回填到 notebook 第 9 节决策表。
+- 现有账号已经创建 POC warehouse/database/schema/六张表；本次代码修复只改变测试逻辑和度量，不会自动重跑 Snowflake 实验。
+- E1–E3 的 CSV 是已有运行记录；E4–E7 必须用修复后的 Notebook 重新跑，不能把旧数据当作修复后结果。
+- 真实 Snowflake 并发验证尚未由本次代码提交执行；运行后再回填 notebook 第 9 节决策表。
