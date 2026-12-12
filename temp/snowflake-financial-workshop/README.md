@@ -116,3 +116,32 @@ Notebook 使用与 Proxy Voting POC 相同的 Connector 连接，并把 Parquet 
 ## 引用
 
 Elkassabgi, A. (2026). HF Data Library: Free 1-Minute Intraday U.S. Equity Data. Zenodo. https://doi.org/10.5281/zenodo.19501604。请同时遵守 CC BY 4.0 署名要求、HF Data Library Terms of Use，以及 IEX Historical Data Terms of Use。官网不同页面的覆盖范围说明存在差异，引用和研究报告应注明实际下载文件的日期范围与 source 分布。
+
+
+## Semantic Views + 外部 AI Agent Workshop
+
+新增独立 Notebook：[`financial_semantic_agent_workshop.ipynb`](./financial_semantic_agent_workshop.ipynb)。
+
+它复用本目录下载的 HF Data Library Clean 分钟行情，并创建：
+- `FA_AGENT_MARKET_BARS`：分钟明细 Transient Table。
+- `FA_AGENT_DAILY_METRICS`：日收益、跳空、日内实现波动率、区间和成交量代理指标。
+- `FA_MINUTE_MARKET_SV`：分钟级 Semantic View。
+- `FA_DAILY_MARKET_SV`：日级分析 Semantic View。
+
+本 Notebook 不调用 Snowflake Cortex AI。外部 AI Agent 通过 `openai` SDK 的 OpenAI-compatible API 调用 Python function tools；SQL 使用 `sqlglot` 做只读校验，并限制为两个 Semantic Views。Agent 连接使用独立的 `POC_FINANCIAL_AGENT_ROLE`，只授予未来 Semantic Views 的 SELECT，不授予底层表读取或 DML 权限。
+
+安装专用依赖：
+
+~~~bash
+uv pip install -r requirements-agent.txt
+~~~
+
+在 `temp/snowflake-proxy-voting-poc/.env` 中追加 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL`。可以使用托管 OpenAI-compatible provider，也可以配置本地 Ollama / LM Studio endpoint。Notebook 默认关闭 Snowflake 和 Agent 两个开关。
+
+执行前以管理员权限重新运行更新后的 Proxy Voting POC `bootstrap.sql`。如果 `SNOWFLAKE_USER` 不是 `POC_RUNNER`，额外执行：
+
+~~~sql
+GRANT ROLE POC_FINANCIAL_AGENT_ROLE TO USER <实际的 SNOWFLAKE_USER>;
+~~~
+
+建模阶段使用当前 `SNOWFLAKE_ROLE`（默认 POC_PROXY_VOTING_ROLE）；Agent 查询阶段会单独使用 `SNOWFLAKE_AGENT_ROLE=POC_FINANCIAL_AGENT_ROLE`。Notebook 的 `CLEANUP_OBJECTS` 默认关闭，Semantic Views 和 Transient Tables 会保留，便于再次运行 Agent 查询。
