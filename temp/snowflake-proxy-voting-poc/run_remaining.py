@@ -1,7 +1,7 @@
 # 从 E4 开始重跑剩余实验(E1-E3 结果已落盘, 不重跑)。
 # 先执行前 5 格 setup(config/connect/ddl/seed/harness), 再从 E4 格执行到最后一格。
-# 必须用 python -u 启动(无缓冲), 否则进度输出会憋在缓冲区里看不到。
-import json, os, traceback, time
+# 必须用 python -u 启动(无缓冲)。任一 cell 失败即停止并返回非零退出码。
+import json, os, sys, traceback, time
 
 os.environ.setdefault("MPLBACKEND", "Agg")
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -28,8 +28,13 @@ for i in list(range(0, 5)) + list(range(idx_e4, len(code_cells))):
         print(f"===== CELL {i} FAILED ({dt:.0f}s) =====", flush=True)
         traceback.print_exc()
         results.append((i, "FAILED", round(dt)))
+        print("检测到 cell 失败，后续 cell 依赖本次状态，停止执行。", flush=True)
+        break
 
 print("\n===== 剩余部分执行结束, 用时 %.0fs =====" % (time.time() - t_all), flush=True)
 for i, st, dt in results:
     print(f"cell {i}: {st} ({dt}s)", flush=True)
-print("FAILED_CELLS:", [r for r in results if r[1] == "FAILED"], flush=True)
+failed = [r for r in results if r[1] == "FAILED"]
+print("FAILED_CELLS:", failed, flush=True)
+if failed:
+    sys.exit(1)
