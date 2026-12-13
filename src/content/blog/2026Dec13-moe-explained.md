@@ -2,7 +2,7 @@
 author: W
 featured: true
 draft: false
-description: 从一个 Token 的向量开始，拆解 MoE 的 Router、Top-K、Expert 执行、训练和分布式推理。
+description: 从单个 Token 的路由机制，到 Qwen、DeepSeek、Kimi 等大规模 MoE 的架构参数、训练配方、负载均衡和分布式 GPU 执行。
 pubDatetime: 2026-12-13T10:00:00Z
 title: MoE 到底是怎么工作的？谁在选择专家，又是怎么执行的
 tags:
@@ -1534,3 +1534,457 @@ Qwen3.5-4B 的模型配置包含视觉相关结构，属于带视觉编码器的
 - [Hugging Face Transformers 文档](https://huggingface.co/docs/transformers/index) —— 模型加载、前向计算和生成接口。
 - [PyTorch：Inference Mode](https://pytorch.org/docs/stable/generated/torch.autograd.grad_mode.inference_mode.html) —— 推理时关闭 Autograd 相关开销。
 - [PyTorch：Module Hooks](https://pytorch.org/docs/stable/nn.html#torch.nn.Module.register_forward_hook) —— 观察模块前向计算的输入和输出。
+
+## 27. 从架构参数到训练配方：大规模 MoE 是怎么设计出来的？
+
+前面的章节解释了单个 Token 如何经过 Router、Top-K 和 Expert，也解释了 Router 为什么能通过任务损失和负载均衡信号得到训练。但一个能在本地跑通的 MoE，与一个拥有数百甚至上千个 Expert、需要数千张加速卡预训练的 MoE，面对的不是同一组工程问题。
+
+大规模 MoE 的设计至少要同时回答五个问题：
+
+1. 模型需要多少总参数容量？每个 Token 能承担多少计算？
+2. Expert 应该做得更少、更宽，还是更多、更细？
+3. Router 用什么打分函数和选择策略？怎样避免负载失衡，又不破坏 Expert specialization？
+4. 训练时怎样把 Token 分发到不同 GPU，并隐藏 All-to-All 通信开销？
+5. 怎样证明某个配置确实更好，而不是只在参数表上看起来漂亮？
+
+这一节把这些问题放到同一个设计框架中。这里的数字来自公开模型卡、技术报告和配置文件；没有公开的训练细节会明确标出，不会用其他模型的参数替代。
+
+### 27.1 先定义预算，再决定 Expert 数量
+
+一个 MoE FFN 层的关键参数可以整理成下面这张表：
+
+| 参数 | 含义 | 主要影响 |
+|---|---|---|
+| \(N\) | Routed Expert 总数 | 总参数容量、权重存储量、Expert 并行度 |
+| \(K\) | 每个 Token 选择的 Routed Expert 数 | 每 Token 的 FFN 计算量、路由稀疏度 |
+| \(d_{\text{model}}\) | 模型隐藏维度 | Router 输入宽度和每个 Expert 的输入/输出宽度 |
+| \(d_{\text{ff}}\) | 每个 Expert 的中间维度 | 单个 Expert 容量、矩阵乘法规模 |
+| \(S\) | Shared Expert 数量 | 每个 Token 都执行的公共 FFN 计算量 |
+| \(L_{\text{MoE}}\) | 使用 MoE 的层数 | MoE 参数总量和重复计算次数 |
+| Router 类型 | Softmax、Sigmoid、分组路由等 | Expert 选择和权重组合行为 |
+| Balance 策略 | 辅助损失、Expert Bias、Quantile 等 | 负载分布与 Expert specialization |
+
+以标准 SwiGLU FFN 为例，一个 Expert 通常有 Gate、Up、Down 三个主要矩阵。忽略 Bias、Norm 和实现差异，单个 Expert 的参数量近似为：
+
+\[
+P_{\text{expert}}\approx 3d_{\text{model}}d_{\text{ff}}
+\]
+
+因此，整个模型中 Routed Expert 的参数量可以粗略估算为：
+
+\[
+P_{\text{routed}}\approx
+L_{\text{MoE}}\cdot N\cdot 3d_{\text{model}}d_{\text{ff}}
+\]
+
+每个 Token 实际执行的 Routed Expert 参数量则近似为：
+
+\[
+P_{\text{active-routed}}\approx
+L_{\text{MoE}}\cdot K\cdot 3d_{\text{model}}d_{\text{ff}}
+\]
+
+如果每层还有一个与 Routed Expert 同宽的 Shared Expert，还要分别加上它的总参数量和每 Token 必须执行的参数量。这里的公式只估算 FFN Expert，不包含 Attention、Embedding、Router、Norm、MTP 和视觉模块。
+
+这组公式能说明一个非常重要的事实：**Expert 数量不是独立的设计变量。它必须和 Expert 宽度、Top-K、MoE 层数一起看。**
+
+### 27.2 为什么 256 个宽 Expert 和 512 个窄 Expert 可能是同一档预算？
+
+固定隐藏维度和 MoE 层数时，如果使用相同的 FFN 结构：
+
+- 256 个 Expert × 中间维度 2048；
+- 512 个 Expert × 中间维度 1024；
+- 1024 个 Expert × 中间维度 512。
+
+三种设计的 Routed Expert 总中间维度都是 524,288，因此 Routed Expert 总参数量近似相同。
+
+再看每个 Token 的激活计算：
+
+- Top-5 × 中间维度 2048；
+- Top-10 × 中间维度 1024；
+- Top-20 × 中间维度 512。
+
+三者的激活中间维度都是 10,240。也就是说，在相同隐藏维度和 SwiGLU 假设下，它们可以做到近似相同的总 Routed FFN 参数预算和每 Token Routed FFN 计算预算。
+
+| 设计 | Routed Expert 数 | Top-K | 每 Expert 中间维度 | 总中间维度预算 | 每 Token 激活宽度 |
+|---|---:|---:|---:|---:|---:|
+| A | 256 | 5 | 2048 | 524,288 | 10,240 |
+| B | 512 | 10 | 1024 | 524,288 | 10,240 |
+| C | 1024 | 20 | 512 | 524,288 | 10,240 |
+
+这并不意味着三种模型实际效果、训练速度和推理延迟完全相同。Expert 越细，Router 输出维度和调度对象越多，权重分布、Grouped GEMM、通信、Padding 和负载均衡也会随之改变。它们只是一个有用的起点：在比较 Expert 粒度时，先把总参数和每 Token 激活计算控制在相近范围内，避免同时改变太多变量。
+
+研究论文 [Towards Greater Leverage: Scaling Laws for Efficient Mixture-of-Experts Language Models](https://arxiv.org/abs/2507.17702) 对 300 多个模型、最大约 28B 参数规模做了实验，发现 Expert Granularity 对效率的影响不是简单的线性关系，而是存在一个非线性最佳区间。论文同时指出，激活比例和总计算预算对效率影响更直接。这个结果支持“先做受控预算比较”，但不能被解释成所有模型都应该使用某个固定 Expert 宽度。
+
+### 27.3 用 Qwen3.5-397B-A17B 拆解一份真实配置
+
+Qwen3.5-397B-A17B 是一个很好的例子，因为它的公开模型卡把主要结构参数列得比较完整。
+
+| 配置项 | 公开值 |
+|---|---:|
+| 总参数 / 激活参数 | 397B / 17B |
+| Hidden Dimension | 4096 |
+| Transformer Layers | 60 |
+| Padded Vocabulary | 248,320 |
+| Routed Experts | 512 |
+| 每 Token Routed Top-K | 10 |
+| Shared Experts | 1 |
+| 每个 Expert Intermediate Dimension | 1024 |
+| MTP | 训练时使用多步预测 |
+
+它的层结构不是 60 层标准 Attention，而是：
+
+\[
+15\times
+\left(
+3\times(\text{Gated DeltaNet}\rightarrow\text{MoE})
++
+1\times(\text{Gated Attention}\rightarrow\text{MoE})
+\right)
+\]
+
+按这个布局计算，60 层中有 45 个 Gated DeltaNet 层和 15 个 Gated Attention 层；每个 Block 后面都有 MoE FFN。Gated DeltaNet 使用 64 个 V Heads、16 个 QK Heads，Head Dimension 为 128。Gated Attention 使用 32 个 Query Heads、2 个 KV Heads，Head Dimension 为 256，其中 RoPE Dimension 为 64。
+
+这些 Attention 参数与 MoE Router 是两套不同的设计。DeltaNet 和 Gated Attention 决定上下文信息怎样进入隐藏向量；MoE Router 决定这个隐藏向量在 FFN 子层里由哪些 Expert 处理。不能把 64 个 V Heads 或 32 个 Query Heads 当成 Expert 数量。
+
+#### 先估算 Expert 参数量
+
+取 \(d_{\text{model}}=4096\)、\(d_{\text{ff}}=1024\)，假设每个 Expert 是标准三矩阵 SwiGLU：
+
+\[
+P_{\text{expert}}
+\approx 3\times4096\times1024
+=12,582,912
+\]
+
+即每个 Expert 约 12.58M 参数。
+
+一个 MoE 层的 512 个 Routed Expert：
+
+\[
+512\times12.58M\approx6.44B
+\]
+
+如果 60 层都采用这套 MoE 配置：
+
+\[
+60\times6.44B\approx386.55B
+\]
+
+每层一个、宽度相同的 Shared Expert：
+
+\[
+60\times12.58M\approx0.755B
+\]
+
+每个 Token 每层执行 10 个 Routed Expert 和 1 个 Shared Expert，因此 60 层的 Expert FFN 激活参数近似为：
+
+\[
+60\times11\times12.58M\approx8.30B
+\]
+
+这解释了为什么模型可以拥有接近 397B 的总参数，却只激活 17B：大量参数来自没有被当前 Token 选中的 Routed Expert；实际激活参数还包括 Attention、Embedding、Router 和其他模块，因此不能只用 8.30B 来代表整个模型的 Active Parameters。
+
+#### 配置中几个容易误读的数字
+
+- **512 个 Expert、Top-10**：每个 Token 只从 512 个 Routed Expert 中选择 10 个，选择比例约为 1.95%；Shared Expert 另行执行。
+- **1024 的 Expert Intermediate Dimension**：这是每个 Expert 的中间宽度，不是模型 Hidden Dimension。模型 Hidden Dimension 是 4096。
+- **248,320 Padded Vocabulary**：这是词表输入/输出维度的配置，不是 248,320 个 Expert，也不是 Router 的候选数量。
+- **MTP multi-steps**：它表示训练中使用多步未来 Token 预测目标，与每个 Token 选择多少 Expert 没有直接关系。
+- **397B / 17B**：17/397 约为 4.28%，是总参数与激活参数的比例，不代表 GPU 显存只需要存储 4.28% 的权重。
+
+Qwen3.5 的模型卡和 Google 对该模型的系统工程报告公开了这些结构参数；Google 报告也明确描述了 512 个小 Expert、Top-10 Softmax 路由和 Shared Expert 路径。**但模型结构公开，不等于完整预训练 Recipe 也公开。** 不能据此推断 Qwen 的全局 Batch Size、Router Loss 系数、优化器细节、容量因子或完整 Token 训练预算。
+
+### 27.4 看真实模型：行业并没有收敛到唯一的 Expert 配置
+
+下面比较的是公开模型卡和技术报告能够确认的架构，不是模型性能排名。不同模型的 Dense 层、Attention、词表、训练数据和后训练流程都不同，不能仅靠 Expert 数量做横向优劣判断。
+
+| 模型 | 总参数 / 激活参数 | Routed Experts / Top-K | Shared Expert | 公开的训练或路由特点 |
+|---|---|---|---|---|
+| Qwen3.5-397B-A17B | 397B / 17B | 512 / 10 | 1 | Softmax Top-10；Gated DeltaNet 与 Gated Attention 混合；MTP 多步训练 |
+| DeepSeek-V3 | 671B / 37B | 256 / 8 | 1 | Sigmoid 路由；Expert Bias 做 Auxiliary-Loss-Free Balance，同时保留弱序列级辅助平衡；MTP；14.8T 预训练 Token |
+| DeepSeek-V4-Pro | 约 1.6T / 49B | 384 / 6 | 1 | Sqrt(Softplus) 路由；前几层可用 Hash Routing；延续无辅助损失的 Expert Bias 平衡；MTP |
+| DeepSeek-V4-Flash | 约 284B / 13B | 256 / 6 | 1 | 与 Pro 采用不同规模配置，路由机制同属 V4 设计 |
+| Kimi K2 | 约 1.04T / 32.6B | 384 / 8 | 1 | 15.5T 预训练 Token；MuonClip；报告分析了固定激活计算预算下的 Sparsity Scaling |
+| MiMo-V2-Flash | 309B / 15B | 256 / 8 | 0 | 27T 预训练 Token；MTP；SWA 与 Global Attention 混合 |
+| Gemma 4 26B A4B | 约 25.2B / 3.8B | 128 / 8 | 1 | 官方微调指南建议小数据集 SFT 时冻结 Router，避免路由集中 |
+| Ling-flash-2.0 | 100B / 6.1B | 256 / 8 | 1 | Sigmoid；8 个 Expert Group 中选 4 组，再做组内选择；Expert Bias；20T+ Token |
+
+从这些模型可以看到几条明确的路线：
+
+1. **更高的 Expert Granularity**：Kimi K2、Qwen3.5 等都选择了较多、较细的 Expert，而不是简单扩大单个 FFN。
+2. **Shared Expert 并非强制项**：DeepSeek、Kimi、Qwen、Gemma、Ling 使用了 Shared Expert；MiMo-V2-Flash 的公开配置则没有 Shared Expert。
+3. **Top-K 不存在统一答案**：公开模型里既有 Top-6、Top-8，也有 Top-10。它们与 Expert 数、Expert 宽度、模型规模和计算预算共同设计。
+4. **训练方法和模型结构需要一起看**：DeepSeek V3/V4 的 Expert Bias、Kimi 的 MuonClip、MiMo 的 MTP，以及 Gemma 对小数据 SFT Router 的处理，解决的是不同阶段、不同层面的训练问题。
+
+特别注意：Gemma 4 文档中“冻结 Router”的建议针对小数据集 LoRA/SFT，不代表预训练时应该冻结 Router。预训练阶段需要让 Router 和 Expert 共同形成有效路由。
+
+### 27.5 Router 应该选 Softmax、Sigmoid，还是 Sqrt(Softplus)？
+
+Router 的核心计算通常从隐藏向量得到一组 logits，再把它们转换成用于选择 Expert 的分数。不同模型对这组分数的定义并不相同。
+
+| 方法 | 分数变换 | 直观性质 | 公开模型或实现 |
+|---|---|---|---|
+| Softmax | \(p_i=e^{z_i}/\sum_j e^{z_j}\) | 所有 Expert 之间存在归一化竞争，分数总和为 1 | Qwen3.5 Top-10；Switch Transformer 等 |
+| Sigmoid | \(p_i=\sigma(z_i)\) | 每个 Expert 分数独立变换，不要求所有 Expert 分数之和为 1 | DeepSeek-V3、Ling-flash-2.0 |
+| Sqrt(Softplus) | \(p_i=\sqrt{\log(1+e^{z_i})}\) | 平滑、非负的 affinity 变换，不做 Softmax 式全局归一化 | DeepSeek-V4 |
+
+Softmax 的优点是权重归一化明确，但某个 Expert 的分数会上受到其他 Expert logits 的相对影响。Sigmoid 让每个 Expert 的分数可以独立变化，适合采用独立 affinity 的路由实现，但最终还需要定义 Top-K 权重是否归一化、是否乘路由缩放系数等细节。Sqrt(Softplus) 是 DeepSeek V4 使用的另一种 affinity 形式，不能简单理解成 Softmax 或 Sigmoid 的等价写法。
+
+还需要把两个概念分开：
+
+- **Score Function** 决定如何把 Router logits 变成 Expert affinity。
+- **Top-K / Top-K Method** 决定怎样从这些分数中选出 Expert，例如普通 Top-K、Group-limited Top-K 或 Hash Routing。
+
+同一个 Score Function 可以配合不同的 Top-K 选择方式。只比较 Softmax 与 Sigmoid，而忽略 Top-K、归一化和负载均衡，实验结论是不完整的。
+
+#### Token-choice 与 Expert-choice
+
+前面介绍的常见实现属于 Token-choice：每个 Token 自己选出 K 个 Expert。这种形式符合自回归模型逐 Token 处理的计算结构，也是多数大型生产 MoE 的主流实现。
+
+Expert-choice 则反过来：每个 Expert 从 Token 集合中选出自己要处理的 Token。它可以更直接地控制每个 Expert 的输入容量，但每个 Token 最终被多少 Expert 处理，不再由一个固定的 Top-K 保证。对自回归在线生成来说，批次中的 Token 集合会随请求和时间变化，因此它的调度与因果执行语义更复杂。
+
+#### Group-limited Routing
+
+Group-limited Routing 先把 Expert 划分为多个 Group，Router 先选 Group，再在选中的 Group 内选择具体 Expert。它的主要价值不只是改变模型的数学分数，还可以限制 Expert 分布范围，减少跨设备通信和调度复杂度。
+
+Ling-flash-2.0 的配置就是一个具体例子：256 个 Expert 被划分为 8 个 Group，先选择 4 个 Group，再执行组内 Expert 选择。DeepSeek V3 也使用 Group-limited 的路由设计。DeepSeek V4 的相关配置和实现则移除了 V3 中的 Group 约束，改用其新的路由设计。
+
+#### Hash Routing
+
+Hash Routing 不完全依赖当前 Router 对所有 Expert 做动态排序，而是通过 Token ID 与 Expert 的映射关系确定候选 Expert。DeepSeek V4 在前几层使用 Hash MoE 作为一种初始化/路由方式；其余层仍然可以使用正常的 learned Top-K MoE。它不等于整张模型都使用固定 Hash 路由。
+
+#### 动态 K 仍属于研究方向
+
+2026 年的预印本 [Smoothing the Top-k Exposure Boundary for Sparse Mixture-of-Experts](https://arxiv.org/abs/2610.11575) 提出了 Elastic Expert Routing：训练时在固定 K 附近随机采样一个局部 Expert 预算，让 Top-K 边界附近的 Expert 也能获得训练机会；推理时仍可以使用固定 K。论文报告了小规模预训练和 SFT 实验收益，但它目前应被视为研究方向，而不是已经得到大规模生产验证的通用默认配置。
+
+### 27.6 负载均衡：均匀不等于最优
+
+负载均衡（Load Balancing）是大型 MoE 的核心训练问题之一，但“每个 Batch 中每个 Expert 收到完全相同数量的 Token”并不是唯一目标。某些数据域确实可能更适合特定 Expert。如果强迫每条短序列、每个 Micro-batch 都严格均匀分布，反而可能破坏有价值的 Expert specialization。
+
+目前主要有几种方法：
+
+| 方法 | 怎么做 | 优点 | 代价或风险 |
+|---|---|---|---|
+| Auxiliary Load Balancing Loss | 在主任务 Loss 之外惩罚 Expert 使用分布失衡 | 机制清楚、易于集成 | 系数太大时会为了均匀而牺牲路由质量 |
+| Sequence-level Aux Loss | 在序列范围内计算平衡信号 | 控制单条序列上的极端失衡 | 可能限制领域相关的路由集中 |
+| Global-batch Aux Loss | 聚合多个 Micro-batch 的统计量，再计算平衡损失 | 让全局语料平衡，而不是要求每条序列均匀 | 需要额外跨设备统计/通信 |
+| Auxiliary-Loss-Free Expert Bias | 根据 Expert 实际负载调节仅影响选择的 Bias | 不必把强制均匀目标直接加到主 Loss | Bias 更新率和反馈延迟需要调节 |
+| Quantile / Histogram Balancing | 根据全局或 Micro-batch 的 Expert 负载分位数更新偏置 | 可直接控制实际分配分布 | 需要全局统计，约束和实现更复杂 |
+| Sinkhorn | 将路由分配转成近似最优传输问题 | 可以把容量约束显式纳入分配 | 计算和通信成本更高，适用性取决于实现 |
+
+DeepSeek-V3 的做法需要准确描述：Expert Bias 只参与 Top-K 选择，不直接参与最终 Expert 输出的加权；它根据前一轮的负载反馈更新。DeepSeek-V3 仍保留弱序列级辅助平衡项，所以“Auxiliary-Loss-Free”指它的主要全局平衡机制不依赖传统辅助损失，不意味着整个训练目标里完全没有任何辅助项。
+
+Global-batch Loss 则是另一条路线。论文 [Demons in the Detail: On Implementing Load Balancing Loss for Training Specialized Mixture-of-Expert Models](https://arxiv.org/abs/2501.11873) 指出，Micro-batch 可能只包含很少的序列，按 Micro-batch 做强制均衡，实际效果接近要求每条序列都均匀地使用 Expert。作者提出跨 Micro-batch 汇总统计量，在 Global-batch 范围内计算平衡损失；在其最高约 42.8B 参数、400B Token 的实验中，报告了更好的困惑度和下游结果，并观察到更强的领域 Expert specialization。
+
+NVIDIA Megatron Core 的 MoE 文档已经把这些方案暴露为可配置选项，包括 `aux_loss`、`seq_aux_loss`、`global_aux_loss`、`sinkhorn`、`quantile_balancing` 和 `none`，也支持基于 Expert Bias 的 Auxiliary-Loss-Free 负载平衡。这个列表说明工程上已经有多种实现路径，但不代表它们可以在任何模型规模、Router 类型和分布式拓扑下随意互换。
+
+**工程上应该优化的是“没有过载和大量闲置的可用路由”，而不是把每个 Micro-batch 的负载强行做成完全平均。** 负载是否健康，要结合训练吞吐、Expert 利用率、模型 Loss、下游效果和领域分工一起判断。
+
+### 27.7 MTP 是训练目标，不是另一种 MoE 路由
+
+Multi-Token Prediction（MTP）容易和 MoE 的 Top-K 混在一起，但两者解决的问题完全不同：
+
+- MoE Top-K：当前 Token 在当前 MoE 层应该经过哪些 Expert。
+- MTP：训练时除了预测紧接着的下一个 Token，还让模型对多个未来位置承担预测目标。
+
+标准自回归语言模型主要用下一个 Token 的交叉熵训练。MTP 在这个目标之外增加一个或多个未来 Token 的预测任务，使一个位置的表示接受更丰富的监督信号。不同模型的 MTP Head 结构、预测步数和 Loss 权重并不相同。
+
+DeepSeek-V3、Qwen3.5 和 MiMo-V2-Flash 都公开使用了 MTP 相关训练目标。MiMo-V2-Flash 报告还描述了 MTP Loss 权重随训练阶段调整的做法。MTP 不是免费的：预测头会增加训练计算和实现复杂度；是否保留其推理能力、是否用于投机解码，也要看具体模型实现。
+
+### 27.8 分布式训练：MoE 为什么离不开 Expert Parallelism？
+
+当 Expert 总参数达到数百亿或更多时，单卡无法容纳所有 Expert，训练系统必须把模型分布到多张 GPU。常见的并行维度包括：
+
+| 并行方式 | 主要切分对象 | 解决的问题 |
+|---|---|---|
+| Data Parallelism（DP） | 训练数据和模型副本 | 扩展数据吞吐和梯度计算 |
+| Tensor Parallelism（TP） | 单层矩阵维度 | 让大矩阵计算跨 GPU 执行 |
+| Pipeline Parallelism（PP） | Transformer 层 | 把不同层放到不同 GPU/设备组 |
+| Expert Parallelism（EP） | Routed Expert | 把 Expert 权重分布到不同 GPU |
+| Context / Sequence Parallelism | 序列或上下文维度 | 降低长上下文训练的内存和计算压力 |
+
+一个实际的大规模 MoE 往往需要组合多种并行方式，而不是只开启 EP。不同并行维度之间需要协调 Token 布局、梯度归约、参数副本和通信组。
+
+<CodeBlock language="mermaid" editable>
+flowchart TD
+    A["一批 Token Hidden States"] --> B["Router：计算分数并选择 Top-K"]
+    B --> C["Pack / Sort：按目标 Expert 重排 Token"]
+    C --> D["All-to-All Dispatch"]
+    D --> E["GPU 0：本地 Experts"]
+    D --> F["GPU 1：本地 Experts"]
+    D --> G["GPU 2：本地 Experts"]
+    E --> H["Grouped GEMM"]
+    F --> H
+    G --> H
+    H --> I["All-to-All Combine"]
+    I --> J["按原 Token 顺序恢复并加权合并"]
+    J --> K["继续执行 Transformer"]
+</CodeBlock>
+
+关键路径可以拆成五步：
+
+1. Router 根据当前 Token 的隐藏向量做 Top-K 选择。
+2. Runtime 按目标 Expert 对 Token 做 Pack、Sort 和索引重排。
+3. All-to-All Dispatch 把 Token Hidden States 发送到持有目标 Expert 的 GPU。
+4. 各 GPU 使用 Grouped GEMM 批量执行本地 Expert 的 FFN。
+5. All-to-All Combine 把 Expert 输出送回原计算位置，再按 Router 权重合并。
+
+#### 为什么 All-to-All 可能成为瓶颈？
+
+当 Token 被分配到远程 GPU 时，通信数据量取决于 Token 数、Top-K、Hidden Dimension、数据类型和 Expert 分布。Expert 越分散，跨设备通信可能越频繁；如果 GPU 之间的互联带宽和拓扑不合适，计算资源即使很强，也可能在等待 Token 数据。
+
+因此，EP 规模、Expert 放置和硬件拓扑应该一起设计。通常要尽量让高频 Expert 的通信路径与高速互联对齐，并通过计算/通信重叠降低等待时间。单纯提高 EP 数量，并不会自动提高训练吞吐。
+
+#### 为什么需要 Grouped GEMM？
+
+教学代码里逐个 Expert 调用 FFN 很容易理解，但真正训练时不能依赖数百次 Python 循环。Runtime 会把属于不同 Expert 的矩阵乘法组织成 Grouped GEMM，让 GPU 在一个或少量 Kernel Launch 中处理多个 Expert 的计算，减少小算子和调度开销。
+
+细粒度 Expert 会降低单个矩阵规模，但也增加 Expert 数量、调度对象、激活缓存和 Padding 的复杂度。论文 [SonicMoE: Accelerating MoE with IO and Tile-aware Optimizations](https://arxiv.org/abs/2512.14080) 针对细粒度 MoE 的 IO 和 Tile 利用率做了专门优化，在其报告的 H100 实验中，相对 ScatterMoE BF16 Kernel 将激活内存降低 45%，并报告最高约 1.86× 的计算吞吐提升。这个数字属于特定模型、Kernel 和硬件测试，不应当作所有 MoE 训练的普遍加速比例。
+
+另外，Dropless MoE 试图避免因 Expert Capacity 不足而丢弃 Token，但要为动态负载付出调度、Padding 或内存管理成本。选择 Dropless 并不意味着没有容量和负载问题，只是用另一种方式处理不均匀的 Token 数。
+
+### 27.9 Batch Size 与每个 Expert 实际能处理多少 Token
+
+Expert 是否能被充分训练，与一个 MoE 层在一个训练 Step 中看到多少 Token 直接相关。
+
+假设一个 MoE 层在全局 Batch 中收到 \(B\) 个 Token；每个 Token 选择 \(K\) 个 Routed Expert；共有 \(N\) 个 Routed Expert。忽略路由偏斜时，平均每个 Expert 收到的 Token 数约为：
+
+\[
+T_{\text{expert}}\approx\frac{B\cdot K}{N}
+\]
+
+以 Qwen3.5 的 512 个 Routed Expert、Top-10 为例：
+
+| 全局 Batch Token 数 \(B\) | 总路由分配数 \(B\times10\) | 平均每个 Expert 收到的 Token |
+|---:|---:|---:|
+| 100,000 | 1,000,000 | 1,953 |
+| 500,000 | 5,000,000 | 9,766 |
+| 1,000,000 | 10,000,000 | 19,531 |
+| 4,000,000 | 40,000,000 | 78,125 |
+
+这里的 \(B\) 指经过同一个 MoE 层的全局 Token 数，不是单卡 Micro-batch 大小。实际分布还会受到 Router 偏好、序列内容和数据域影响，因此这个公式只给出均值，不代表每个 Expert 都会收到相同数量的 Token。
+
+如果 Batch 太小、Expert 太多、Top-K 又很低，某些 Expert 在单个训练 Step 中可能只有很少样本，Grouped GEMM 也不容易形成足够大的矩阵计算。反过来，增大 Batch 或 Top-K 又会增加激活计算和通信量。
+
+Capacity Factor 也要结合 \(B\times K/N\) 计算。Capacity 过小会造成 Token Overflow；过大则需要预留更多缓冲区。Dropless 实现可以避免传统的容量丢弃，但无法消除 Expert 负载偏斜对 Kernel 效率和通信的影响。
+
+### 27.10 大规模 MoE 训练到底应该监控什么？
+
+只看总 Loss 不够。即使语言建模 Loss 持续下降，也可能有少量 Expert 长期过载、部分 Expert 几乎不工作，或 All-to-All 已经占据 Step Time 的大部分。
+
+建议至少记录以下指标：
+
+| 类别 | 指标 | 能发现的问题 |
+|---|---|---|
+| Router | 每层 Router logits 分布、熵、Top-K score 分布 | Router 过度自信、分数饱和或异常变化 |
+| Expert 使用 | 每个 Expert 的 Token Count、最大值/平均值、CV、Gini | 过载、长尾和负载塌缩 |
+| Expert 使用 | Dead / Under-utilized Expert 比例 | 长期没有得到有效训练的 Expert |
+| 数据分布 | 按序列、语言、领域统计的路由分布 | 领域路由是否被不必要地打散 |
+| Capacity | Token Overflow、Dropped Token、Padding Ratio | Capacity 不足或执行空间浪费 |
+| 通信 | All-to-All 字节数、等待时间、跨节点流量 | EP 拓扑不匹配、通信成为瓶颈 |
+| Kernel | Grouped GEMM 时间、有效矩阵尺寸、Kernel Launch 数 | Expert 太细、Padding 太多或小矩阵效率低 |
+| 训练 | Step Time、MFU、吞吐、显存峰值、Loss Spike | 系统效率和数值稳定性问题 |
+| 质量 | Validation Loss、不同领域评测、下游任务 | 负载均衡是否以模型质量为代价 |
+
+其中 CV（变异系数）可以用来观察负载离散程度：
+
+\[
+CV=\frac{\operatorname{std}(T_1,\ldots,T_N)}
+{\operatorname{mean}(T_1,\ldots,T_N)}
+\]
+
+CV 越大，Expert 负载差异通常越大。但不能把 CV 越低简单等同于模型越好：过度均匀化可能损害领域分工。应该同时观察最大/平均负载、闲置 Expert 比例、领域评测和训练吞吐。
+
+### 27.11 如何设计一组真正有意义的 MoE Ablation？
+
+比较 MoE 配置时，最容易犯的错误是一次性改变 Expert 数、Top-K、Expert 宽度、Router 函数和负载均衡方式，最后即使模型效果不同，也无法解释原因。
+
+第一轮可以先比较三组近似等预算配置：
+
+| 试验 | Experts | Top-K | Expert Intermediate Dimension | 目的 |
+|---|---:|---:|---:|---|
+| A | 256 | 5 | 2048 | 较宽 Expert、较低路由稀疏度 |
+| B | 512 | 10 | 1024 | 中等粒度 |
+| C | 1024 | 20 | 512 | 更细粒度、更多路由目标 |
+
+这三组在前面给出的 SwiGLU 参数估算下，可以把总 Routed FFN 参数量和每 Token 激活宽度控制在相近范围。实际实验仍要确认具体实现的投影矩阵、Router 和通信成本。
+
+接下来逐项测试，不要一次性全排列：
+
+1. **Score Function**：Softmax 与 Sigmoid；如果研究目标是复现 DeepSeek V4，再单独加入 Sqrt(Softplus)。
+2. **Top-K / Routing**：普通 Token-choice、Group-limited Top-K；Expert-choice 或 Elastic Routing 可以作为研究性实验。
+3. **Load Balancing**：Aux Loss、Global-batch Aux Loss、Expert Bias、Quantile Balancing。
+4. **Shared Expert**：无 Shared、1 个 Shared；观察公共模式是否从 Routed Expert 中分离出来。
+5. **MTP**：开启和关闭 MTP，区分额外预测目标带来的质量变化与 MoE 路由变化。
+6. **System**：固定模型和数据，比较 EP/TP 组合、Grouped GEMM、All-to-All 算法和通信重叠策略。
+
+实验必须固定训练 Token 总量、数据采样、Tokenizer、上下文长度策略、Optimizer、学习率计划、Batch 口径和评测集。除架构变量外，尽量保持训练条件一致。对于昂贵的完整训练，可以先用较小模型和短周期排除明显不合适的设置，再对少数候选进行更长训练。
+
+最终结果不要只汇报 Validation Loss。至少要同时比较 Active Parameters、训练吞吐、All-to-All 时间、Expert 负载分布、显存占用和下游评测。一个参数表上很漂亮的 MoE，如果 Grouped GEMM 利用率很差或跨节点通信成本过高，实际训练成本可能反而更高。
+
+### 27.12 一套实际的设计顺序
+
+如果要启动一个新的大规模 MoE 项目，可以按这个顺序做架构决策：
+
+<CodeBlock language="mermaid" editable>
+flowchart TD
+    A["定义模型目标、训练数据和硬件预算"] --> B["确定总参数与每 Token 计算预算"]
+    B --> C["选择 Expert 粒度：N、K、d_ff"]
+    C --> D["选择 Shared Expert 与 MoE 层分布"]
+    D --> E["选择 Router Score 与 Top-K 方式"]
+    E --> F["选择 Load Balancing 策略"]
+    F --> G["设计 DP / TP / PP / EP / CP 拓扑"]
+    G --> H["实现 All-to-All 与 Grouped GEMM"]
+    H --> I["建立路由、通信、Kernel 和质量指标"]
+    I --> J["执行受控 Ablation"]
+    J --> K["根据质量和真实训练成本确定配置"]
+</CodeBlock>
+
+这里有几个不应跳过的判断：
+
+- 不要先决定“我要 512 个 Expert”，再让所有其他参数迁就这个数字；先定义总参数容量和每 Token 计算预算。
+- 不要把某个模型的 Softmax、Top-K 或 Auxiliary Loss 配方直接复制到另一个架构；需要结合 Expert Granularity、Batch 和数据分布重新测量。
+- 不要把负载均衡等同于每个 Micro-batch 完全均匀。全局负载、领域分工、计算效率和模型效果必须一起看。
+- 不要等模型训练完成才考虑 All-to-All 和 Grouped GEMM。分布式拓扑会反过来限制 Expert 设计。
+- 不要把 MTP 当成 MoE 的一部分。它是额外训练目标，与 Router 路由策略正交。
+
+最重要的原则是：**MoE 不是“把 Dense FFN 拆成更多小块”就完成了。它是一套模型容量、稀疏计算、路由学习、负载控制和分布式执行共同设计的系统。** 真正好的配置，必须同时在模型质量、训练稳定性和实际硬件效率上站得住。
+
+## 28. 现代 MoE 训练与路由的延伸阅读
+
+下面按问题而不是按模型热度整理资料。模型卡和官方代码更适合确认配置；技术报告适合了解训练流程；研究论文则用于理解设计取舍。2026 年的新论文中有一部分仍是预印本，实验结论不应直接当作业界共识。
+
+### 模型配置与技术报告
+
+1. [Qwen3.5-397B-A17B Model Card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B) —— 397B/17B、60 层布局、512 Experts、Top-10、1024 Intermediate Dimension 和 MTP。
+2. [Google: Systems Engineering Playbook — Optimizing Qwen3.5-397B MoE on Ironwood](https://developers.googleblog.com/systems-engineering-playbook-optimizing-qwen-35-397b-moe-on-ironwood-tpu7x/) —— Qwen3.5 的 Softmax Top-10、Grouped GEMM、Gated DeltaNet 和真实系统优化过程。
+3. [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) 与 [官方项目说明](https://github.com/deepseek-ai/DeepSeek-V3) —— 256 Routed Experts、Top-8、Expert Bias、MTP 和 14.8T Token 预训练。
+4. [DeepSeek-V4 Technical Report](https://arxiv.org/abs/2606.19348) 与 [Transformers DeepSeek-V4 文档](https://huggingface.co/docs/transformers/main/en/model_doc/deepseek_v4) —— Sqrt(Softplus)、Hash Routing、Expert Bias 和新的模型规模。
+5. [Kimi K2 Technical Report](https://github.com/MoonshotAI/Kimi-K2) —— 384 Experts、Top-8、MuonClip 和 Sparsity Scaling。
+6. [MiMo-V2-Flash Technical Report](https://arxiv.org/abs/2601.02780) —— 309B/15B、256 Experts、Top-8、27T Token 和 MTP。
+7. [Gemma 4 26B A4B Model Card](https://huggingface.co/google/gemma-4-26B-A4B-it) 与 [MoE Fine-tuning Guide](https://gemma.ai/tuning/moe-finetune/) —— Shared/Routed Expert 结构、冻结 Router 和 Grouped GEMM。
+8. [Ling-flash-2.0 Model Card](https://huggingface.co/inclusionAI/Ling-flash-2.0) 与 [Config](https://huggingface.co/inclusionAI/Ling-flash-2.0/blob/main/config.json) —— 256 Expert、Top-8、Sigmoid、Group-limited Routing 和 Expert Bias。
+
+### 路由、负载均衡与模型缩放
+
+9. [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/abs/1701.06538) —— 现代稀疏 MoE 的基础工作。
+10. [Switch Transformers](https://arxiv.org/abs/2101.03961) —— Top-1 Routing、Auxiliary Loss 和 Expert Capacity。
+11. [GShard](https://arxiv.org/abs/2006.16668) —— Top-2 Gating、自动分片和大规模 MoE 训练。
+12. [ST-MoE: Designing Stable and Transferable Sparse Expert Models](https://arxiv.org/abs/2202.08906) —— Router z-loss 与训练稳定性。
+13. [Mixture-of-Experts with Expert Choice Routing](https://arxiv.org/abs/2202.09368) —— Expert-choice 路由。
+14. [DeepSeekMoE](https://arxiv.org/abs/2401.06066) —— 细粒度 Expert 和 Shared Expert。
+15. [Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts](https://arxiv.org/abs/2408.15664) —— 通过动态 Expert Bias 反馈调节负载。
+16. [Demons in the Detail: On Implementing Load Balancing Loss for Training Specialized MoE Models](https://arxiv.org/abs/2501.11873) —— Micro-batch 与 Global-batch Loss 的区别，以及领域 Expert specialization。
+17. [Towards Greater Leverage: Scaling Laws for Efficient MoE Language Models](https://arxiv.org/abs/2507.17702) —— Expert Granularity 与 MoE 效率缩放。
+18. [Routers Learn the Geometry of Their Experts](https://arxiv.org/abs/2605.12476) —— 2026 年关于 Router/Expert 梯度几何耦合的研究预印本。
+19. [Smoothing the Top-k Exposure Boundary for Sparse MoE](https://arxiv.org/abs/2610.11575) —— Elastic Expert Routing，探索训练期动态 Expert 预算。
+
+### 分布式训练与 GPU Kernel
+
+20. [NVIDIA Megatron Core: Mixture of Experts](https://docs.nvidia.com/megatron/moe) —— Router、Expert Parallelism、负载均衡策略、Quantile Balancing 和参数配置。
+21. [PyTorch: Training MoEs at Scale](https://pytorch.org/blog/training-moes/) —— 大规模 MoE 训练、Dropless Routing 与系统实现。
+22. [SonicMoE](https://arxiv.org/abs/2512.14080) —— 面向细粒度 Expert 的 IO、Grouped GEMM 和 GPU Kernel 优化。
+23. [DeepSeek-V3 官方仓库](https://github.com/deepseek-ai/DeepSeek-V3) —— 训练与推理实现、配置和工程资料。
+24. [Megatron-LM](https://github.com/NVIDIA/Megatron-LM) —— DP、TP、PP、EP 等并行训练实践。
+
