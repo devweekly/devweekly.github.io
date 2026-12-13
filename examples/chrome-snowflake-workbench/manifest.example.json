@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Snowflake Injection Probe (example)",
+  "version": "0.1.0",
+  "description": "验证 MAIN world JS 注入复用 Snowsight 会话执行查询的可行性边界，见配套文章 §8.1。",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://app.snowflake.com/*"],
+  "background": {
+    "service_worker": "background-register.example.js",
+    "type": "module"
+  }
+}
