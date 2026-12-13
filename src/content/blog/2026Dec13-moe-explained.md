@@ -1146,3 +1146,87 @@ Qwen3.5-4B 的标准 HF 权重可以走 Transformers/PyTorch 这条路径；如�
 - [llama.cpp：HTTP Server](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) —— Metrics、Slots、Token 概率和计时参数。
 - [Hugging Face：Generation Outputs](https://huggingface.co/docs/transformers/main/en/internal/generation_utils) —— 生成结果中的 scores、hidden_states 和 attentions。
 - [Hugging Face：Tracing Model Intermediate Outputs](https://huggingface.co/docs/transformers/main/model_output_tracing) —— 选择性捕获模型中间输出。
+
+
+## 23. 内部计算追踪是开源模型的标配吗？
+
+不是。更准确地说：**开源模型通常具备被追踪的条件，但模型本身不一定提供追踪功能，推理程序也通常不会默认记录内部计算过程。**
+
+这里需要区分模型权重、模型框架和推理运行时。它们是不同层次，不能把其中一层的能力当成另一层的默认能力。
+
+### 23.1 模型权重不等于可观测系统
+
+一个开源模型仓库通常包含权重文件、模型配置、Tokenizer 文件，有时还包括模型代码和处理器配置。比如 Safetensors 保存张量参数，GGUF 保存量化后的模型张量及运行所需元数据。
+
+这些文件本身不会自动记录一次推理经过了哪些 Layer、每层产生了什么激活值，也不会保存 Router 的选择过程。模型架构定义了计算过程，但运行时是否暴露这些计算结果，是另外一个问题。
+
+因此，不能仅凭模型是开源的，就认为它自带内部日志或 Debugger。
+
+### 23.2 真正决定能否追踪的是框架和运行时
+
+| 层次 | 典型组件 | 通常能提供什么 | 是否默认提供完整内部追踪 |
+|---|---|---|---|
+| 模型权重与配置 | Safetensors、GGUF、config.json | 参数、架构配置、Tokenizer 等 | 否 |
+| 模型执行框架 | PyTorch、Hugging Face Transformers | 模块结构、Hook、中间状态输出接口 | 通常需要显式启用或自行编写 |
+| 高层推理运行时 | vLLM、llama.cpp、MLX-LM | 请求日志、Token 计时、吞吐、内存和运行指标 | 通常不提供逐层激活追踪 |
+| 专用分析工具 | NNsight、TransformerLens、PyTorch Profiler | 激活捕获、干预、计算图或算子性能分析 | 需要接入并配置，且受模型架构支持范围限制 |
+
+开源意味着可以检查代码、修改执行路径，或者自行增加 Instrumentation；它不意味着作者已经替使用者把所有中间数据采集好了。
+
+### 23.3 以 Transformers 为例：接口存在，但默认不采集
+
+Hugging Face Transformers 的模型输出通常包含最终输出，例如 Logits 或 Last Hidden State。是否返回更多中间状态，取决于模型实现和调用参数。
+
+例如：
+
+- `output_hidden_states=True`：请求返回 Embedding 输出和各层 Hidden States。
+- `output_attentions=True`：请求返回各层 Attention 权重；具体模型和注意力实现必须支持。
+- PyTorch `register_forward_hook`：在指定模块执行后读取它的输出。
+- 自定义 Hook：可以记录 FFN、Attention、Router 或其他子模块的输入输出。
+
+这些是可选的观测能力，不是模型每次推理都会自动写出的日志。完整捕获所有层的状态还可能明显增加内存占用。Transformers 新版也支持选择性捕获部分层的 Hidden States，避免无必要地保留全部中间结果。
+
+### 23.4 为什么推理引擎通常不默认记录这些数据？
+
+主要是成本和用途不同：
+
+1. **性能成本**：保存激活值会增加内存占用和数据搬运；从 GPU 取回数据还可能触发同步。
+2. **数据量**：一个请求有多个 Token，每个 Token 又经过多层计算。保存完整 Tensor 很快就会产生大量数据。
+3. **隐私风险**：中间状态和 Token 记录可能暴露用户输入、输出或业务数据。
+4. **运行时实现差异**：量化、算子融合、CUDA Graph、Paged Attention 等优化会改变可观察的模块边界。Python 层的 Hook 不一定能覆盖底层每个 Kernel。
+5. **用户目标不同**：线上服务通常更关心延迟、吞吐、错误率和显存；模型研究者才经常需要逐层激活、Attention 或 Router Trace。
+
+因此，推理引擎默认提供的通常是低成本运行指标，而不是研究级内部计算追踪。
+
+### 23.5 选模型时，应该检查什么？
+
+如果目的是学习和调试模型，不要只看模型是否开源，还应该检查：
+
+- 是否有可用的 Transformers / PyTorch 实现，而不只是一个量化文件；
+- 模型代码是否能被正常加载，模块结构是否可检查；
+- 是否支持返回 Hidden States；
+- Attention 权重是否能够返回，使用的 Attention Backend 是否支持；
+- 是否能通过模块 Hook 捕获目标计算节点；
+- 如果是 MoE，Router logits、Top-K Expert 选择和 Expert 输出是否有可访问的模块边界；
+- 是否有对应的 NNsight、TransformerLens 或其他分析工具适配。
+
+对于某个具体模型，最好先写一个小测试：列出 `named_modules()`，执行一次短输入，检查 `output_hidden_states`，再对目标模块注册 Hook。不要根据模型家族名称或 README 的概括，就推断某个具体 checkpoint 已经支持所有追踪能力。
+
+### 23.6 对本地模型的实际选择
+
+如果目标是研究内部计算，优先选择能够通过 Transformers + PyTorch 加载的原始模型实现。这样通常更容易访问模块结构和中间 Tensor。
+
+如果当前使用的是 Ollama、llama.cpp 或 MLX 量化模型，可以先利用它们已有的日志和指标分析请求行为；但如果要检查每一层的激活值，可能需要重新加载 HF 权重，或者为对应推理引擎开发专用追踪接口。
+
+这并不意味着量化模型不能调试，而是要区分两种工作：
+
+- **运行时观测**：分析当前推理服务的请求、速度、内存和错误。
+- **内部机制分析**：分析 Layer、Attention、FFN、Router、Expert 和中间激活。
+
+前者很多推理引擎已经提供基础能力；后者通常需要主动开启、编写 Hook 或接入专门工具。
+
+相关资料：
+
+- [Hugging Face：Model Outputs](https://huggingface.co/docs/transformers/en/main_classes/output) —— Hidden States 和 Attention 是可选模型输出。
+- [Hugging Face：Tracing Model Intermediate Outputs](https://huggingface.co/docs/transformers/model_output_tracing) —— 通过输出捕获机制和 Hook 选择性记录模型中间状态。
+- [PyTorch：Module Hooks](https://pytorch.org/docs/stable/nn.html#torch.nn.Module.register_forward_hook) —— 在模块前向执行时观察输入和输出。
