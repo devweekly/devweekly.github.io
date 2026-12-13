@@ -1,0 +1,491 @@
+---
+author: W
+featured: true
+draft: false
+description: 从一个 Token 的向量开始，拆解 MoE 的 Router、Top-K、Expert 执行、训练和分布式推理。
+pubDatetime: 2026-12-13T10:00:00Z
+title: MoE 到底是怎么工作的？谁在选择专家，又是怎么执行的
+tags:
+  - AI
+  - LLM
+  - Deep Learning
+---
+
+# MoE 到底是怎么工作的？谁在选择专家，又是怎么执行的
+
+现在介绍大模型，经常会看到这样的描述：
+
+> 这个模型有 数百个 Expert，但每个 Token 只激活其中几个，因此参数规模很大，实际计算量却没有那么大。
+
+这句话听起来很简单，里面却藏着几个值得拆开的疑问：
+
+- 谁决定激活哪些 Expert？是模型外面的调度器，还是模型内部的一段神经网络？
+- 它根据什么做决定？根据整句话的意思，还是根据当前 Token？
+- Expert 是什么？是一个独立的小模型，还是 Transformer 内部的一组参数？
+- 选中 Expert 之后，数据怎么过去，结果又怎么回来？
+- Expert 为什么会有分工？训练时又怎么避免所有 Token 都挤到同一个 Expert？
+
+先给结论：**典型 Transformer MoE 的选择者是 Router（也叫 gating network），它本身就是模型的一部分。Router 对每个 Token 当前的隐藏向量计算各个 Expert 的分数，按 Top-K 规则选出少数 Expert，再把这些 Expert 的输出按路由权重合并。**
+
+它不是一个理解自然语言后再调用工具的 Agent，也不是人工写好的“数学问题交给专家 A、代码问题交给专家 B”规则。路由规则主要是通过训练学出来的。
+
+本文从一个熟悉编程、但不需要预先掌握深度学习内核的角度，把这条执行链拆开。
+
+## 1. 先把 Transformer 中的一层看清楚
+
+先不谈 MoE。一个常见的 Decoder-only Transformer（GPT 类模型）由许多 Transformer Block 堆叠而成。每个 Block 可以粗略看成两部分：
+
+1. **Attention**：让当前位置的 Token 从上下文中读取信息。
+2. **Feed-Forward Network（FFN）**：对每个位置的向量做一次非线性变换。
+
+Attention 解决的是 Token 之间如何交换信息；FFN 则在每个 Token 的向量上独立执行计算。这里的“独立”是指 FFN 计算本身不需要再读取其他 Token，当然它的输入向量已经包含前面 Attention 汇集来的上下文信息。
+
+一个简化的 Block：
+
+```text
+输入 hidden states
+       |
+   Self-Attention
+       |
+   Residual / Norm
+       |
+      FFN
+       |
+   Residual / Norm
+       |
+输出 hidden states
+```
+
+这里的 FFN 是一个小型神经网络，通常由两次线性变换和中间的激活函数组成。它有自己的权重矩阵，参数量可能相当可观。
+
+Dense Transformer 的每个 Token 都会经过同一套 FFN 权重。无论当前 Token 是中文标点、Python 代码，还是物理学术语，执行的都是这套 FFN。
+
+MoE 改动的重点就在这里：**把一套 FFN 换成多套 FFN，并增加一个 Router 来决定当前 Token 使用哪几套。**
+
+## 2. Expert 到底是什么？
+
+在典型的 Transformer MoE 层中，Expert 通常就是一个独立的 FFN。
+
+假设有 8 个 Expert：
+
+```text
+                 MoE Layer
+                     |
+          +----------+----------+
+          |          |          |
+        Router     Experts    Combine
+                     |
+          +----+----+----+----+
+          |    |    |    |    |
+         E0   E1   E2   E3   ... E7
+          FFN  FFN  FFN  FFN      FFN
+```
+
+每个 Expert 有自己独立的参数。例如 E0 和 E1 的网络结构可以完全相同，但它们的权重值不同。它们不是同一个 FFN 的八个别名，也不是八个通过 API 调用的外部模型。
+
+如果把 FFN 写成函数：
+
+[
+f_e(x)=W_{2,e},sigma(W_{1,e}x+b_{1,e})+b_{2,e}
+]
+
+那么每个 Expert 的区别主要在于自己的权重矩阵 (W_{1,e})、(W_{2,e}) 和偏置。实际模型可能使用 SwiGLU 等结构，公式会更复杂，但不影响理解：**Expert 是一组可训练的神经网络参数，以及使用这些参数执行的计算。**
+
+注意，Expert 并不天然等于某个明确的人类学科专家。我们不能仅凭 E3 的编号就说它负责数学，E5 负责编程。训练过程中，不同 Expert 可能逐渐形成不同的使用倾向，但这种分工通常是隐式的、分布式的，也可能重叠。
+
+## 3. 谁来选择 Expert？Router 本身也是神经网络
+
+现在来到最关键的部分。
+
+Router 通常是一个很小的线性层。它接收当前 Token 的隐藏向量，输出一个长度等于 Expert 数量的分数向量。
+
+假设：
+
+- 隐藏向量维度是 4,096；
+- 模型有 8 个 Expert；
+- 当前 Token 的隐藏向量记作 (x)。
+
+Router 有一组可训练权重 (W_r)，形状大致是 (4096 	imes 8)。它计算：
+
+[
+z=xW_r
+]
+
+结果是一个包含 8 个数的向量：
+
+[
+z=[1.2, 0.3, 2.8, -0.4, 1.7, 0.1, 0.9, 0.5]
+]
+
+这 8 个数叫 routing logits。它们不是人工定义的“专家能力分数”，而是 Router 根据当前输入向量和自己学到的权重计算出来的结果。
+
+可以把 Router 理解为一个分类器：输入是 Token 的隐藏表示，候选类别是 Expert 编号。只不过它不是要预测一个固定类别，而是要选出一个或几个 Expert，并保留对应的权重。
+
+Router 并不直接读取原始字符串，也不需要知道 Token 的中文含义。它看到的是前面网络层已经计算出的向量表示。这个向量包含了 Token 本身以及上下文带来的信息。
+
+因此，同一个 Token 在不同上下文中，可能得到不同的路由结果；同一句话里的不同 Token，也可能被送往不同 Expert。
+
+## 4. Router 如何从分数中选出 Expert？
+
+常见做法是先把 logits 转换成概率或路由分数，再做 Top-K 选择。
+
+### 4.1 Softmax：把分数变成可比较的权重
+
+Softmax 的作用是把一组实数转换成总和为 1 的正数：
+
+[
+p_i=rac{e^{z_i}}{sum_j e^{z_j}}
+]
+
+例如，Router 输出的 logits 经过 Softmax 后，可能得到：
+
+| Expert | Router 分数（示意） |
+|---|---:|
+| E0 | 0.08 |
+| E1 | 0.03 |
+| E2 | 0.55 |
+| E3 | 0.01 |
+| E4 | 0.22 |
+| E5 | 0.02 |
+| E6 | 0.06 |
+| E7 | 0.03 |
+
+这表示当前 Token 对 E2 的路由分数最高，其次是 E4。
+
+这些数字不是“E2 有 55% 的概率懂这个问题”这样的自然语言置信度。它们是路由计算中的权重，用于选择和合并 Expert 输出。
+
+### 4.2 Top-K：只保留分数最高的 K 个
+
+如果模型设置 Top-2，Router 就选择分数最高的两个 Expert：这里是 E2 和 E4。
+
+其余六个 Expert 对这个 Token 不执行本次 FFN 计算。
+
+[
+S(x)=operatorname{TopK}(p(x),2)
+]
+
+如果是 Top-1，就只选 E2；如果是 Top-4，就选前四个。K 是模型架构和配置决定的，不是模型临时根据问题难度随意决定的。
+
+这里的“激活两个 Expert”指的是：**当前 Token 被分配给这两个 Expert 执行计算**。它不是把两个模型从休眠状态唤醒，也不是动态创建两个网络。
+
+### 4.3 为什么还要有路由权重？
+
+选出 Expert 之后，还要决定每个 Expert 的输出对最终结果贡献多少。
+
+一种常见形式是：
+
+[
+y=sum_{ein S(x)}g_e(x),f_e(x)
+]
+
+其中：
+
+- (f_e(x))：Expert e 对输入向量执行 FFN 后的输出；
+- (g_e(x))：Router 给这个 Expert 的路由权重；
+- (S(x))：被选中的 Expert 集合；
+- (y)：MoE 层最终输出。
+
+以 Top-2 为例，假设两个被选中的 Expert 的权重分别为 0.7 和 0.3，那么最终输出就是：
+
+[
+y=0.7f_2(x)+0.3f_4(x)
+]
+
+这和调用两个独立服务、拿到两个 JSON 再做业务合并完全不是一回事。这里合并的是高维向量，运算通常由 GPU 上的矩阵计算内核完成。
+
+不同 MoE 架构在 Softmax 的位置、是否对 Top-K 权重重新归一化、使用 Softmax 还是 Sigmoid 等细节上会有差别。上面的公式是理解典型 Top-K 路由的基本模型，不代表所有架构都使用完全相同的实现。
+
+## 5. 把一次 MoE 前向计算串起来
+
+现在可以把过程完整地连起来。假设当前批次有 4 个 Token，8 个 Expert，每个 Token 选择 Top-2。
+
+<CodeBlock language="mermaid" editable>
+flowchart TD
+    A["4 个 Token 的隐藏向量"] --> B["Router：线性投影"]
+    B --> C["每个 Token 得到 8 个 Expert 分数"]
+    C --> D["Top-2：每个 Token 选择 2 个 Expert"]
+    D --> E["按 Expert 对 Token 分组 / Dispatch"]
+    E --> F["各 Expert 执行自己的 FFN"]
+    F --> G["按 Token 原始顺序收集结果"]
+    G --> H["按 Router 权重加权合并"]
+    H --> I["MoE 层输出"]
+</CodeBlock>
+
+举个完全虚构的路由结果：
+
+| Token | 被选中的 Expert |
+|---|---|
+| T0 | E2、E4 |
+| T1 | E1、E2 |
+| T2 | E4、E7 |
+| T3 | E2、E7 |
+
+此时 E2 收到 T0、T1、T3；E4 收到 T0、T2；E7 收到 T2、T3；E1 收到 T1。E0、E3、E5、E6 没有收到 Token。
+
+执行时，系统会把发往同一个 Expert 的 Token 整理到一起，然后批量执行 Expert 的 FFN。执行完毕，再把输出放回对应 Token 的位置，按各自的 Router 权重合并。
+
+因此，MoE 并不是“先挑两个 Expert，再把整句话交给它们”。**路由粒度通常是 Token，而不是句子或请求。** 一个请求包含几十或几百个 Token，它们可能经过同一 MoE 层时被分配到不同 Expert。
+
+而且，下一层 MoE 的 Router 会重新计算路由。一个 Token 在第 3 层去了 E2，不代表它在第 7 层还会去 E2。不同 MoE 层通常有各自的 Router 和 Expert 参数。
+
+## 6. 用接近代码的方式理解 Router
+
+下面用 PyTorch 风格的伪代码表达核心逻辑。它省略了高性能实现中的 Token 重排、容量限制、分布式通信和反向传播，只保留选择与合并的逻辑：
+
+```python
+import torch
+import torch.nn.functional as F
+
+def moe_forward(x, router, experts, top_k=2):
+    # x: [num_tokens, hidden_size]
+    # router: Linear(hidden_size, num_experts)
+    # experts: list of FFN modules
+
+    # 1. 对每个 Token 计算每个 Expert 的路由分数
+    logits = router(x)                       # [tokens, experts]
+    scores = F.softmax(logits, dim=-1)
+
+    # 2. 每个 Token 选择分数最高的 K 个 Expert
+    weights, indices = torch.topk(
+        scores, k=top_k, dim=-1
+    )                                         # [tokens, top_k]
+
+    # 3. 只保留被选中 Expert 的权重，并归一化
+    weights = weights / weights.sum(
+        dim=-1, keepdim=True
+    )
+
+    # 4. 计算 Expert 输出并按权重累加
+    output = torch.zeros_like(x)
+
+    for token_idx in range(x.shape[0]):
+        for slot in range(top_k):
+            expert_idx = indices[token_idx, slot]
+            gate = weights[token_idx, slot]
+
+            expert_output = experts[expert_idx](
+                x[token_idx:token_idx + 1]
+            )
+
+            output[token_idx:token_idx + 1] += (
+                gate * expert_output
+            )
+
+    return output
+```
+
+这段代码最值得注意的不是循环，而是数据关系：
+
+- Router 输入是每个 Token 的隐藏向量；
+- Router 输出是每个 Token 对所有 Expert 的分数；
+- Top-K 返回的是 Expert 的索引和对应权重；
+- Expert 接收的是原始隐藏向量，不是 Router 的分数；
+- 最后把 Expert 输出按权重合并。
+
+实际 GPU 实现不会像这段教学代码一样逐 Token、逐 Expert 地 Python 循环。那样会产生大量小算子调用，GPU 利用率很差。真实实现会先按 Expert 把 Token 分组，再用 grouped GEMM 等方式批量执行矩阵乘法。
+
+## 7. Expert 为什么会形成不同分工？
+
+到这里，路由机制看起来像一个普通分类器。但还有一个问题：Router 怎么知道 E2 适合处理某些 Token，E4 适合处理另一些 Token？
+
+答案不是工程师提前给 Expert 贴上标签，而是训练过程让 Router 和 Expert 一起学习。
+
+训练开始时，Router 和各个 Expert 的参数通常经过初始化。模型处理训练数据时：
+
+1. Router 根据当前 Token 的隐藏向量选择 Expert。
+2. 被选中的 Expert 执行计算，产生输出。
+3. 模型根据最终预测与训练目标之间的差异计算 Loss。
+4. 通过反向传播更新参与计算的 Expert，以及 Router 等相关参数。
+5. 下一轮训练时，Router 的选择和 Expert 的行为都可能发生变化。
+
+一个 Expert 如果经常处理某类统计特征相似的 Token，它的参数就会逐渐适应这些输入。Router 也会逐渐学会在什么情况下选择它。
+
+这是一种共同演化：Router 决定谁获得训练样本，Expert 根据获得的样本更新，更新后的 Expert 又影响后续 Router 的选择。
+
+这里要避免一个常见误解：**Expert 的专业化并不一定能被人类直接解释成“数学专家”“代码专家”。** 模型可能学到的是某些语法结构、局部模式、语义特征或其他难以命名的表示。不同 Expert 的职责也可能重叠。
+
+## 8. 一个麻烦：Router 可能总是选中同几个 Expert
+
+如果 Router 早期偶然更喜欢某几个 Expert，就可能出现正反馈：
+
+- E2 被选中得更多；
+- E2 获得更多训练样本和梯度更新；
+- E2 的表现可能越来越适应这些样本；
+- Router 继续倾向选择 E2；
+- 其他 Expert 得不到足够训练机会。
+
+严重时，大量 Expert 几乎闲置，少数 Expert 却过载。这就是负载不均衡，极端情况下会出现 Expert Collapse（专家塌缩）。
+
+因此，MoE 训练不仅要优化语言模型本身的预测 Loss，还要考虑 Expert 之间的负载平衡。
+
+### 8.1 Auxiliary Load Balancing Loss
+
+一种经典方法是在训练目标里增加辅助负载均衡损失。它会同时观察：
+
+- 每个 Expert 实际接收了多少 Token；
+- Router 给每个 Expert 分配的平均分数。
+
+Switch Transformer 中常见的形式可以写成：
+
+[
+L_{aux}=alpha Esum_{i=1}^{E} f_i P_i
+]
+
+其中 (f_i) 表示被路由到 Expert i 的 Token 比例，(P_i) 表示该 Expert 的平均路由概率，(alpha) 是辅助损失的权重。
+
+直观上，如果某个 Expert 接收的 Token 特别多，同时 Router 也持续给它很高的概率，辅助损失就会对这种偏斜施加惩罚。
+
+最终训练目标类似：
+
+[
+L=L_{task}+L_{aux}
+]
+
+这里有一个工程细节：Top-K 的索引选择本身是离散操作，不能像普通连续函数那样直接对“选中/没选中”求导。实际训练通过选中路径上的路由权重梯度，以及辅助损失对 Router 分数提供的梯度来学习路由。不要把它想成 Top-K 选择器本身拥有一个普通的、处处可微的梯度。
+
+### 8.2 Capacity：每个 Expert 不能无限接收 Token
+
+即使加了辅助损失，也不能保证每个批次的 Token 都均匀分布。系统通常还需要为每个 Expert 设置处理容量（capacity）。
+
+比如一个批次理论上应该给每个 Expert 分配 100 个 Token，但某个 Expert 实际收到 180 个。容量限制决定超出的 Token 怎么处理。
+
+不同实现可能采用丢弃溢出路由、备用路由或其他处理策略。某些经典实现中，超出容量的分配会被丢弃，该 Token 在这一 MoE 子层中就没有对应的 Expert 输出，后续仍可通过 Transformer 的残差路径继续传播。
+
+容量因子（capacity factor）控制缓冲区预留空间。设得太小，溢出多；设得太大，可能浪费显存和计算资源。
+
+### 8.3 不一定非要靠辅助 Loss
+
+还有一些方法直接根据 Expert 的实际负载调整路由偏置，例如给使用不足的 Expert 提高选择偏置，给过载的 Expert 降低偏置。NVIDIA Megatron 等实现也提供了不同的负载平衡策略。
+
+需要区分两件事：**路由质量**是选择了适合当前 Token 的 Expert；**负载均衡**是让计算资源不至于集中在少数 Expert。两者相关，但并不等价。只追求完全平均，也可能破坏模型学到的有用分工。
+
+## 9. “激活”不等于只把参数从磁盘加载进来
+
+从模型运行时角度看，“激活两个 Expert”容易让人误会成：其他 Expert 不在内存里，选中时才临时加载。
+
+通常不是这样。
+
+在常规推理部署中，模型的全部 Expert 权重需要驻留在 GPU 显存，或者分布在多张 GPU 的显存中。Router 选中某个 Expert 后，执行的是它对应的矩阵计算；没选中的 Expert 不为当前 Token 执行这次 FFN 计算。
+
+所以 MoE 节省的主要是**计算量（FLOPs）**，不意味着模型参数的存储需求按激活比例同比下降。
+
+当然，显存不够时，也可以采用 CPU offload、Expert streaming、Paged Experts 等方案，把暂时不在 GPU 上的 Expert 权重按需搬运。但这是额外的内存管理和推理优化策略，不是 MoE 路由机制本身。
+
+把几个概念分开：
+
+| 概念 | 实际含义 |
+|---|---|
+| Total Parameters | 所有 Expert、Attention、Embedding 等参数总量 |
+| Active Parameters | 某个 Token 的一次前向计算实际使用的参数规模 |
+| FLOPs | 执行计算所需要的浮点运算量 |
+| GPU Memory | 权重、激活值、KV Cache、临时缓冲区等占用的显存 |
+| Expert Activation | 当前 Token 被路由到某个 Expert，并执行该 Expert 的计算 |
+
+例如，一个模型有 8 个 FFN Expert，每个 Token 只选择其中 2 个，那么这部分 FFN 的计算只涉及 2 个 Expert。但 Attention、Router、Embedding、Norm 等其他计算仍然存在，不能把整个模型的计算量简单地说成总参数的四分之一。
+
+## 10. 多张 GPU 怎么执行？为什么会有 All-to-All？
+
+当 Expert 数量很多、单张 GPU 放不下全部 Expert 时，可以把不同 Expert 分布到不同 GPU。这种做法叫 Expert Parallelism（专家并行）。
+
+假设有 4 张 GPU：
+
+| GPU | 放置的 Expert |
+|---|---|
+| GPU 0 | E0、E1 |
+| GPU 1 | E2、E3 |
+| GPU 2 | E4、E5 |
+| GPU 3 | E6、E7 |
+
+Router 可能位于某个 GPU 或按实现分布在多个 GPU 上。它为 Token 选出 Expert 后，系统要把 Token 的隐藏向量发送到 Expert 所在 GPU。
+
+例如 T0 选中 E2 和 E4：
+
+- E2 在 GPU 1；
+- E4 在 GPU 2；
+- T0 的隐藏向量需要被分发到这两张 GPU；
+- 两个 Expert 各自计算；
+- 计算结果再返回 Token 所在的计算流程中合并。
+
+这就涉及 All-to-All 通信：各 GPU 把属于其他 GPU 上 Expert 的 Token 数据发送过去，同时接收发给本地 Expert 的数据。执行完成后，再通过对应的通信和重排过程把结果送回。
+
+<CodeBlock language="mermaid" editable>
+flowchart TD
+    A["GPU 0：Router / Token"] --> B["路由结果：目标 Expert"]
+    B --> C["All-to-All Dispatch"]
+    C --> D["GPU 0：E0、E1"]
+    C --> E["GPU 1：E2、E3"]
+    C --> F["GPU 2：E4、E5"]
+    C --> G["GPU 3：E6、E7"]
+    D --> H["Expert 计算完成"]
+    E --> H
+    F --> H
+    G --> H
+    H --> I["All-to-All Combine"]
+    I --> J["按原 Token 顺序合并输出"]
+</CodeBlock>
+
+实际执行还会考虑通信与计算重叠、Token 分组、批量矩阵乘法、GPU 拓扑、网络带宽等因素。MoE 的计算虽然稀疏，但通信可能很重：如果 Token 被分发到很多不同 GPU，All-to-All 就可能成为推理瓶颈。
+
+这也解释了为什么 MoE 不一定在所有硬件和所有 Batch Size 下都更快。计算量下降，并不自动等于端到端延迟下降。
+
+## 11. 不同 MoE 模型的路由方式可能不一样
+
+上面讲的是最常见的 Token-choice Top-K 路由：每个 Token 自己选择 K 个 Expert。
+
+但 MoE 不是一个只有单一实现的固定架构。
+
+- **Top-1 Routing**：每个 Token 只选择一个 Expert。Switch Transformer 是典型代表。
+- **Top-2 Routing**：每个 Token 选择两个 Expert，再合并输出。GShard 等工作使用过这种思路。
+- **Grouped Top-K**：先选择 Expert Group，再从选中的组里选择具体 Expert，可以减少跨设备通信范围。
+- **Expert Choice**：反过来，让每个 Expert 从 Token 中选择自己要处理的部分。这样每个 Expert 的容量更容易控制，但每个 Token 最终可能被不同数量的 Expert 处理。
+- **Shared Expert**：除了路由 Expert，还保留一部分所有 Token 都会经过的共享 FFN，用于处理通用模式。
+
+因此，看到一个模型写着“256 Experts，Top-8”，至少还应该继续问：它是 Token-choice 还是 Expert-choice？Top-8 是全局选择还是分组后选择？是否有 Shared Expert？路由分数用什么函数？如何做负载平衡？
+
+这些设计会影响模型的计算、质量和部署成本。
+
+## 12. MoE 和 Dense 模型到底差在哪里？
+
+可以把两种结构放在一起看：
+
+| 对比项 | Dense FFN | MoE FFN |
+|---|---|---|
+| FFN 数量 | 一套 | 多套 Expert |
+| 每个 Token 使用 | 同一套 FFN | Router 选出的少数 Expert |
+| 参数容量 | 受单套 FFN 限制 | 可增加大量 Expert 参数 |
+| 每 Token 计算量 | 执行整套 FFN | 执行选中的 Expert |
+| 路由成本 | 没有 | 有 Router、Dispatch、Combine |
+| 运行复杂度 | 相对简单 | 需要考虑负载和通信 |
+| 权重存储 | 一套 FFN 权重 | 需要存储或管理全部 Expert 权重 |
+
+MoE 的关键价值是把**模型总参数容量**和**每个 Token 实际执行的 FFN 计算量**部分解耦。
+
+这让模型可以容纳更多参数，而不必让每个 Token 都经过全部参数。但它并不是免费的扩容：更多参数意味着权重存储压力，稀疏路由意味着数据分发和负载均衡问题。
+
+所以不能只看模型名称里的总参数。例如一个模型标称 100B 参数，并不意味着每个 Token 都执行了 100B 参数对应的计算；也不能只看 Active Parameters 就判断部署显存需求。
+
+## 13. 把整个机制记成一条执行链
+
+如果只记住一条链路，可以记住：
+
+1. Token 经过前面的 Transformer 运算，得到当前隐藏向量。
+2. Router 用一个可训练的投影层为所有 Expert 计算分数。
+3. Top-K 选出当前 Token 要使用的 Expert。
+4. 系统将 Token 分发给对应 Expert。
+5. 被选中的 Expert 执行各自的 FFN。
+6. Router 的权重用于合并 Expert 输出。
+7. 结果回到 Transformer 的后续计算中。
+
+这条链路在每个 MoE 层都会重复。Router 是模型内部的可训练组件，Expert 是模型内部的 FFN 参数集合，激活是对当前 Token 执行相应 Expert 的计算，而不是调用外部模型或动态创建网络。
+
+## 参考资料
+
+以下资料分别从架构、训练和 GPU 执行三个角度展开，建议按顺序阅读：
+
+1. [Hugging Face: Mixture of Experts Explained](https://huggingface.co/blog/moe) —— 从基本路由、负载均衡到 Expert Capacity 的入门解释。
+2. [Dive into Deep Learning: Mixture of Experts](https://d2l.ai/chapter_transformers/moe.html) —— 有公式、有实现思路，适合进一步理解 Top-K 和辅助损失。
+3. [NVIDIA Transformer Engine: Mixture of Experts](https://docs.nvidia.com/deeplearning/transformer-engine/features/mixture_of_experts/mixture_of_experts.html) —— Router、Token Dispatch、Grouped GEMM、Combine 和 Expert Parallelism 的工程实现。
+4. [PyTorch: Training MoEs at Scale](https://pytorch.org/blog/training-moes/) —— 从分布式训练角度解释 MoE 为什么需要负载均衡和高效 Token 分发。
+5. [Switch Transformers](https://arxiv.org/abs/2101.03961) —— Top-1 路由和稀疏专家模型的经典论文。
+6. [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/abs/1701.06538) —— 现代稀疏 MoE 的早期代表性工作。
+7. [Mixture of Experts with Expert Choice Routing](https://arxiv.org/abs/2202.09368) —— 从 Expert 的角度选择 Token，而不是每个 Token 自己选择 Expert。
