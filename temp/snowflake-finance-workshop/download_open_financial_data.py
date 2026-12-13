@@ -6,7 +6,7 @@ SEC_USER_AGENT must identify the downloader and provide a monitored contact addr
 SEC N-PORT quarter ZIP files are large; --skip-nport is available for a light first run.
 """
 from __future__ import annotations
-import argparse, hashlib, json, os, re, zipfile
+import argparse, hashlib, json, os, re, time, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin
@@ -283,19 +283,35 @@ def pull_treasury(start_year, end_year):
     return {"treasury_rows":len(long), "treasury_dates":int(long.OBSERVATION_DATE.nunique()), "file":"treasury_par_yield_curve.parquet"}
 
 def wb_rows(url):
-    res=requests.get(url, headers=headers(), timeout=120); res.raise_for_status()
-    obj=res.json()
-    return obj[1] if isinstance(obj,list) and len(obj)>1 and obj[1] else []
+    # World Bank API 在连续快速调用时偶发 400/429，简单退避重试可恢复（实测同 URL 稍后即 200）。
+    last=None
+    for attempt, wait_s in enumerate([0, 2, 5, 12]):
+        if wait_s: time.sleep(wait_s)
+        try:
+            res=requests.get(url, headers=headers(), timeout=120)
+            if res.status_code in (400, 429, 500, 502, 503, 504) and attempt < 3:
+                last=requests.HTTPError(f"HTTP {res.status_code} for {url}"); continue
+            res.raise_for_status()
+            obj=res.json()
+            return obj[1] if isinstance(obj,list) and len(obj)>1 and obj[1] else []
+        except requests.RequestException as exc:
+            last=exc
+            if attempt >= 3: raise
+    raise last
 
 def pull_worldbank_esg(start_year,end_year):
     # Source 75 is the World Bank purpose-built ESG indicator collection.
     metadata=wb_rows(f"{WB}/source/75/indicator?format=json&per_page=1000")
     if not metadata: raise RuntimeError("World Bank ESG source 75 returned no indicator metadata.")
-    out=[]
+    out=[]; skipped=[]
     for i,item in enumerate(metadata,1):
         code=item.get("id")
         if not code: continue
-        observations=wb_rows(f"{WB}/country/all/indicator/{code}?date={start_year}:{end_year}&format=json&per_page=20000")
+        try:
+            observations=wb_rows(f"{WB}/country/all/indicator/{code}?date={start_year}:{end_year}&format=json&per_page=20000")
+        except Exception as exc:
+            print(f"Skipped World Bank ESG indicator {code}: {type(exc).__name__}: {str(exc)[:200]}")
+            skipped.append(code); continue
         for r in observations:
             if r.get("value") is None: continue
             out.append({"COUNTRY_CODE":r.get("countryiso3code"),"COUNTRY_NAME":(r.get("country") or {}).get("value"),
@@ -305,7 +321,11 @@ def pull_worldbank_esg(start_year,end_year):
         if i % 10 == 0: print(f"  World Bank ESG indicators: {i}/{len(metadata)}")
     # Worldwide Governance Indicators are separate source 3 series.
     for code in ["CC.EST","GE.EST","PV.EST","RL.EST","RQ.EST","VA.EST"]:
-        observations=wb_rows(f"{WB}/country/all/indicator/{code}?source=3&date={start_year}:{end_year}&format=json&per_page=20000")
+        try:
+            observations=wb_rows(f"{WB}/country/all/indicator/{code}?source=3&date={start_year}:{end_year}&format=json&per_page=20000")
+        except Exception as exc:
+            print(f"Skipped World Bank WGI indicator {code}: {type(exc).__name__}: {str(exc)[:200]}")
+            skipped.append(code); continue
         for r in observations:
             if r.get("value") is None: continue
             out.append({"COUNTRY_CODE":r.get("countryiso3code"),"COUNTRY_NAME":(r.get("country") or {}).get("value"),
@@ -317,7 +337,7 @@ def pull_worldbank_esg(start_year,end_year):
     df["OBSERVATION_YEAR"]=pd.to_numeric(df["OBSERVATION_YEAR"], errors="coerce").astype("Int64")
     df["OBSERVATION_VALUE"]=pd.to_numeric(df["OBSERVATION_VALUE"], errors="coerce")
     parquet(df,"worldbank_esg_indicators.parquet")
-    return {"esg_rows":len(df),"indicators":int(df.INDICATOR_CODE.nunique()),"countries":int(df.COUNTRY_CODE.nunique()),"file":"worldbank_esg_indicators.parquet"}
+    return {"esg_rows":len(df),"indicators":int(df.INDICATOR_CODE.nunique()),"countries":int(df.COUNTRY_CODE.nunique()),"file":"worldbank_esg_indicators.parquet","skipped_indicators":skipped}
 
 def pull_epa(overwrite=False):
     summary_zip=download(EPA_SUMMARY,RAW/"epa_ghgrp_2023_summary.zip",overwrite=overwrite)
