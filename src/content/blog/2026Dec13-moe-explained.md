@@ -694,3 +694,343 @@ EMO 在预训练目标中加入文档级专家池约束，让同一文档中的 
 5. [Switch Transformers](https://arxiv.org/abs/2101.03961) —— Top-1 路由和稀疏专家模型的经典论文。
 6. [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/abs/1701.06538) —— 现代稀疏 MoE 的早期代表性工作。
 7. [Mixture of Experts with Expert Choice Routing](https://arxiv.org/abs/2202.09368) —— 从 Expert 的角度选择 Token，而不是每个 Token 自己选择 Expert。
+
+
+## 17. Router 是怎么来的？训练开始前就配置好了吗？
+
+Router 不是训练完成后再外挂上去的调度器。对于一个从头训练的 MoE 模型，Router 通常从模型架构设计阶段就已经定义在网络里；训练过程再让它学会如何根据 Token 的隐藏状态选择 Expert。
+
+这里要区分“设计好结构”和“学会路由策略”：
+
+- **架构设计阶段**决定哪些 Transformer 层使用 MoE、每层有多少个 Expert、每个 Token 选择几个 Expert（Top-K），以及 Router 的基本计算形式。
+- **参数初始化阶段**为 Router 的可训练参数分配初始值。常见 Router 可以是一个线性投影层，也有带 bias、分组或其他变体的设计。
+- **训练阶段**Router 与 Expert 一起参与训练。模型根据训练目标产生 Loss，再通过反向传播更新 Router 和被使用的 Expert 等参数。
+
+以最常见的线性 Router 为例。假设隐藏维度是 4096，Expert 数量是 8，Router 有一个形状为 4096 × 8 的权重矩阵：
+
+```python
+router = Linear(hidden_size=4096, num_experts=8)
+logits = router(hidden_states)  # [num_tokens, 8]
+scores = softmax(logits, dim=-1)
+weights, expert_ids = topk(scores, k=2, dim=-1)
+```
+
+Router 对每个 Token 的隐藏向量做投影，得到 8 个路由分数，再按 Top-K 选择 Expert。训练过程中，Router 的权重会逐步改变，因此它学到的选择倾向也会改变。
+
+这不是人工编写的关键词规则。Router 通常不直接读取“这是 Python 代码”这样的文本标签，而是读取前面网络层计算出的 hidden state。相同 Token 在不同上下文中，隐藏状态可能不同，路由结果也可能不同。
+
+### 17.1 训练时 Router 如何获得学习信号？
+
+一次训练迭代中，Token 经过 Router 被分配到若干 Expert；Expert 计算后，结果继续进入模型后续层，最终得到预测结果。训练目标计算 Loss，再沿计算图反向传播。
+
+Router 的学习信号主要来自两部分：
+
+1. **任务损失的梯度**：被选中的 Expert 输出参与最终预测，路由权重影响 Expert 输出的加权合并，因此任务 Loss 可以对路由分数及相关参数提供梯度。
+2. **负载均衡等辅助目标**：帮助避免路由长期集中到少数 Expert。不同模型采用的辅助损失或 bias 调整策略并不完全相同。
+
+Top-K 的索引选择是离散操作，不能简单地把“选中哪个 Expert”当作普通连续函数直接求导。实际训练通常通过路由权重路径和辅助目标等机制更新 Router。
+
+### 17.2 Router 能不能在训练之后修改？
+
+可以，但要分清修改的是哪一层：
+
+- 调整 Top-K、Router 类型、负载均衡策略或容量等配置，改变的是路由机制或执行约束；这不一定意味着 Router 已经学会了新的分工。
+- 修改 Router 权重或 bias，会直接改变路由分数和选择倾向。
+- 替换 Router 算法，属于模型结构或运行逻辑改动，通常需要评测，很多情况下还要微调 Router。
+- 强制把 Token 指定给某个 Expert，可以用于实验和调试，但不应直接当成可靠的生产策略。它可能让模型偏离训练时形成的路由分布。
+
+所以，“Router 是训练前配置的”只说对了一半：**Router 的结构和路由超参数通常预先设计，Router 的具体参数和选择行为则通过训练学习。**
+
+## 18. FFN 是什么？为什么 MoE 通常把 FFN 变成多个 Expert？
+
+FFN 是 Feed-Forward Network，中文通常称为前馈网络。在 Transformer Block 中，Attention 和 FFN 承担不同工作：
+
+- Attention 让一个 Token 的表示结合上下文中其他 Token 的信息。
+- FFN 对每个 Token 当前的隐藏向量分别进行非线性变换。它本身不负责在 Token 之间交换信息，但输入向量已经包含前面 Attention 汇集的上下文信息。
+
+一个简化的 FFN 可以写成：
+
+[
+FFN(x)=W_2,sigma(W_1x+b_1)+b_2
+]
+
+其中第一层线性变换把 hidden state 投影到更大的中间维度，经过激活函数，再由第二层投影回模型隐藏维度。实际模型常用 GELU、SwiGLU 等结构，具体公式会有所不同。
+
+例如，一个示意结构可以是：
+
+```text
+输入 hidden state：4096 维
+        |
+Linear：4096 -> 14336
+        |
+Activation
+        |
+Linear：14336 -> 4096
+        |
+输出 hidden state：4096 维
+```
+
+Dense Transformer 通常在一个 Block 中使用一套 FFN 参数，所有 Token 都经过它。MoE 则在选定的层中，把一套 FFN 替换为多套结构相同或相近、但参数各自独立的 FFN。每套 FFN 就是一个 Expert。
+
+因此，典型 MoE Expert 并不是一个完整的小语言模型，而是 Transformer 某一层中的 FFN 子网络。Router 负责决定当前 Token 使用哪些 Expert，Expert 负责执行 FFN 计算，最后再按路由权重合并输出。
+
+## 19. 能不能像 GDB 一样调试大模型？
+
+可以观察和干预大模型的内部计算，但它和传统 GDB 调试普通程序并不完全相同。
+
+GDB 面向传统程序的控制流，可以查看变量、调用栈、内存和执行位置。神经网络的计算主要由 Tensor 运算组成，许多算子还会融合并在 GPU 上并行执行。因此，LLM 调试器更需要观察计算图中的节点、Tensor、路由决策和设备执行时间线。
+
+对一个 Transformer 或 MoE 模型，常见的调试对象包括：
+
+| 调试对象 | 可以观察什么 | 能帮助排查什么 |
+|---|---|---|
+| Layer 输入/输出 | Hidden State 的 shape、dtype、数值统计 | 哪一层开始出现异常 |
+| Attention | Attention 输出、可选的注意力权重 | 上下文信息如何参与计算 |
+| FFN / Expert | Expert 输入、输出、激活值统计 | 某个计算模块是否产生异常结果 |
+| Router | Routing logits、分数、Top-K Expert ID | Token 为什么被分配到这些 Expert |
+| MoE Dispatch / Combine | Token 分组、Expert 负载、结果回填 | 路由分发和合并是否正确 |
+| Logits | 下一 Token 的分数或概率分布 | 某次中间干预如何影响预测 |
+| GPU 执行 | Kernel、通信、显存和耗时 | 性能瓶颈在哪里 |
+
+这里有一个重要区别：观察到某层的激活与错误输出同时出现，并不自动证明这一层就是错误原因。要研究因果关系，还需要做可控干预和对照实验。
+
+### 19.1 用 PyTorch Hook 观察模块
+
+对于基于 PyTorch、以 eager mode 执行的模型，可以使用 `register_forward_hook` 在模块执行后读取输入和输出，而不必先修改模型源码：
+
+```python
+import torch
+
+def make_debug_hook(name):
+    def hook(module, inputs, output):
+        value = output[0] if isinstance(output, tuple) else output
+        if not isinstance(value, torch.Tensor):
+            return
+
+        # 统计计算转到 CPU；调试时可用，生产热路径不要每次都这样做
+        x = value.detach().float()
+        print({
+            "module": name,
+            "shape": tuple(x.shape),
+            "mean": x.mean().item(),
+            "std": x.std().item(),
+            "min": x.min().item(),
+            "max": x.max().item(),
+            "has_nan": torch.isnan(x).any().item(),
+            "has_inf": torch.isinf(x).any().item(),
+        })
+
+    return hook
+
+handles = []
+
+for name, module in model.named_modules():
+    if "router" in name.lower():
+        handles.append(
+            module.register_forward_hook(make_debug_hook(name))
+        )
+
+# 执行一次模型推理或训练步骤后，移除 Hook
+# for handle in handles:
+#     handle.remove()
+```
+
+实际使用时，首先要通过 `model.named_modules()` 检查模型的真实模块名称。不同模型的 Router 命名和封装方式不同；有的 Router 只返回 logits，有的 MoE 层会在内部直接完成 Top-K 和 Dispatch。因此，观察 Router 模块输出不一定就能拿到最终 Expert ID，需要根据具体模型实现继续向下检查。
+
+此外，`item()`、`cpu()` 和打印操作可能触发 GPU 同步，显著拖慢推理。Hook 适合定位问题，不应该不加控制地长期挂在生产推理路径上。
+
+### 19.2 读取模型暴露的 Hidden States 和 Attention
+
+Hugging Face Transformers 的部分模型支持在前向调用时返回中间状态：
+
+```python
+outputs = model(
+    **inputs,
+    output_hidden_states=True,
+    output_attentions=True,
+    return_dict=True,
+)
+
+for layer_index, hidden in enumerate(outputs.hidden_states):
+    print(layer_index, tuple(hidden.shape))
+
+if outputs.attentions is not None:
+    for layer_index, attention in enumerate(outputs.attentions):
+        print(layer_index, tuple(attention.shape))
+
+print("logits:", tuple(outputs.logits.shape))
+```
+
+这适合先观察每层输出和 Attention 权重的整体情况。不过，打开这些选项会增加显存占用和运行开销；不同模型、版本和推理后端也不一定支持返回所有中间结果。某些高性能推理路径会使用融合算子，无法直接通过标准输出拿到每个内部节点。
+
+### 19.3 TransformerLens：缓存和干预中间激活
+
+[TransformerLens](https://github.com/TransformerLensOrg/TransformerLens) 是用于 Transformer 可解释性研究的工具。它提供 Hook 和 Activation Cache，可以在模型运行时缓存指定位置的激活值，也可以在受支持的模型和 Hook 点上修改激活，再观察输出变化。
+
+概念示例：
+
+```python
+logits, cache = model.run_with_cache("Hello, world")
+
+activation = cache["blocks.5.hook_resid_post"]
+print(activation.shape)
+```
+
+它适合研究某一层的表示、比较不同运行的激活，以及通过干预分析某个组件对输出的影响。它并不是通用生产推理调试器：模型架构和权重加载方式必须受支持，不能假设任意 MoE 模型都能直接接入。
+
+## 20. 如何给大模型打 Log？
+
+不建议把每层的完整 Tensor 都打印到文本日志。一个中等规模模型，一次请求就可能产生大量中间数据；逐 Token、逐层输出完整路由分数和激活值，很快会让日志量、I/O 和 GPU 同步成本失控。
+
+更实用的做法是分层记录：
+
+| 日志层次 | 建议记录 | 主要目的 |
+|---|---|---|
+| Request | request ID、模型版本、输入/输出 Token 数、生成参数、总耗时 | 请求级复现和排查 |
+| Layer | 层编号、Tensor shape/dtype、均值、标准差、范数、NaN/Inf | 定位异常层 |
+| Attention | 输出统计；必要时对少量请求保存权重 | 分析上下文计算 |
+| MoE Router | 层编号、Top-K、Expert ID、路由分数、负载计数 | 分析路由行为 |
+| Expert | 输入/输出统计、执行次数、耗时 | 分析 Expert 是否异常或过载 |
+| Runtime | Kernel 耗时、显存、通信量、队列等待 | 性能和资源排查 |
+
+一条 MoE Trace 可以设计成这样的结构：
+
+```json
+{
+  "request_id": "req-001",
+  "model": "model-version",
+  "layer": 12,
+  "token_position": 37,
+  "token_id": 12345,
+  "top_k": 2,
+  "selected_experts": [3, 7],
+  "selected_scores": [0.72, 0.19],
+  "expert_output_norms": {
+    "3": 12.34,
+    "7": 8.91
+  }
+}
+```
+
+这只是说明字段关系的示例，不是某个模型的真实日志格式。生产环境还要考虑 Token 内容可能包含用户敏感信息，默认不要把完整 Prompt 或原始 Token 内容写入普通日志。
+
+建议采用三档采集策略：
+
+1. **常规指标**：每个请求记录耗时、Token 数、显存和每层 Expert 负载等聚合指标。
+2. **采样 Trace**：抽取少量请求，记录 Token 级 Router 选择和关键 Tensor 统计。
+3. **定向 Debug Session**：用户指定 request ID、层或 Expert 后，短时间捕获详细 Tensor；原始 Tensor 保存为独立二进制工件，日志只保存引用、shape、dtype 和校验信息。
+
+这样既能定位问题，也不会让正常推理被调试日志拖垮。
+
+## 21. 设计一个类似 GDB 的 LLM Debugger
+
+如果要把这些能力整合成一个工具，建议将它定位为模型计算图的调试器，而不是简单的日志面板。
+
+核心能力可以分成几组：
+
+- **Breakpoint**：在指定 Layer、Attention、FFN、Router 或 Expert 处触发采集或暂停。
+- **Watchpoint**：监视 Tensor 或统计指标，在出现 NaN/Inf、范数异常、Expert 过载等条件时捕获现场。
+- **Step**：按逻辑计算节点逐步执行，例如观察某层 Attention、MoE Router、Expert 和 Combine 的输入输出。
+- **Tensor Inspector**：查看 Tensor 的 shape、dtype、统计信息和抽样数值。
+- **MoE Inspector**：按层和 Token 查看 Router 分数、Top-K 结果、Expert 负载及输出统计。
+- **Timeline / Profiler**：显示算子耗时、GPU Kernel、通信和显存变化。
+- **Run Comparison**：对比两次运行的 Hidden State、Router 选择、Expert 输出和最终 Logits。
+- **Intervention**：在明确标记的实验模式下替换、置零或修改中间激活，观察输出变化。
+
+例如，调试命令可以设计成：
+
+```text
+break layer.12.router
+break layer.12.expert.3
+watch layer.*.hidden_state if has_nan()
+watch layer.*.router if expert_load(3) > threshold
+trace request=req-001 layers=10..14
+compare run-a run-b
+```
+
+这里的命令是产品交互设计示例，并非现成工具已经支持的命令语法。
+
+### 21.1 一个可实现的分层架构
+
+```mermaid
+flowchart TB
+    A["Model / Inference Runtime"] --> B["Instrumentation Adapter"]
+    B --> C["Hook Manager"]
+    C --> D["Breakpoint / Watchpoint"]
+    C --> E["Tensor Capture"]
+    C --> F["Router / Expert Trace"]
+    C --> G["Profiler Integration"]
+    D --> H["Debug Session"]
+    E --> H
+    F --> H
+    G --> H
+    H --> I["Tensor Inspector"]
+    H --> J["Execution Timeline"]
+    H --> K["Run Comparison"]
+    H --> L["Trace Export"]
+```
+
+架构上，Instrumentation Adapter 应该与具体模型和推理引擎隔离。先支持 PyTorch eager execution，验证 Hook、Tensor Capture、MoE Trace 和 Run Comparison，再逐步适配 Transformers、vLLM 等执行后端。
+
+一个最小接口可以是：
+
+```typescript
+interface ModelDebugger {
+  attach(model: unknown): Promise<void>;
+
+  addBreakpoint(
+    target: string,
+    condition?: string
+  ): void;
+
+  watch(
+    tensorPath: string,
+    options?: WatchOptions
+  ): void;
+
+  startTrace(options?: TraceOptions): Promise<Trace>;
+
+  inspect(tensorPath: string): Promise<TensorInfo>;
+
+  compare(runA: string, runB: string): Promise<Comparison>;
+}
+```
+
+这只是接口草案。真正实现时，Breakpoint 不一定意味着暂停 GPU 上正在执行的 Kernel。对于 eager mode，可以在模块边界做同步和采集；对于 `torch.compile`、CUDA Graph、融合 Kernel 或分布式执行，Python 级 Hook 可能无法在预期位置生效，需要切换到可调试执行模式，或使用运行时专用的 Instrumentation。
+
+### 21.2 现有工具分别能做什么？
+
+| 工具 | 主要能力 | 适合解决的问题 |
+|---|---|---|
+| PyTorch Hooks | 模块输入输出拦截、Tensor 观察 | 模型计算逻辑调试 |
+| TransformerLens | 激活缓存和干预 | Transformer 内部机制研究 |
+| Hugging Face Transformers | 返回 Hidden States、Attention 等 | 模型结构和中间状态检查 |
+| PyTorch Profiler | CPU/GPU 算子、耗时、内存分析 | 训练和推理性能分析 |
+| NVIDIA Nsight Systems | CUDA、Kernel、通信和 GPU 时间线 | GPU 执行路径和系统瓶颈 |
+| NVIDIA Nsight Compute | CUDA Kernel 级指标 | 算子性能调优 |
+
+这些工具并不互相替代。TransformerLens 关注模型内部表示，PyTorch Hooks 观察模块 Tensor，Profiler 和 Nsight 主要关注执行性能。要做一个完整的 LLM Debugger，需要把它们的能力通过统一 Trace 和模型适配层组合起来。
+
+### 21.3 从一个可控的小实验开始
+
+第一版不需要支持所有模型。选一个能在单机运行、代码结构清楚的开源 MoE 模型，固定一段 Prompt，先实现以下实验：
+
+1. 输出每层 Hidden State 的 shape、范数和 NaN/Inf 检查结果。
+2. 捕获每层 Router 的 Top-K Expert ID 和对应分数。
+3. 统计每层每个 Expert 接收的 Token 数量。
+4. 选择一个 Token，追踪它经过多个 MoE 层时的路由变化。
+5. 在实验模式下替换某个 Expert 的输出，与正常运行比较最终 Logits。
+6. 保存两次运行的 Trace，生成逐层差异报告。
+
+这能验证最关键的调试闭环：**定位一个计算节点、捕获它的输入输出、做一次受控干预，再观察模型最终结果是否变化。**
+
+传统 Debugger 帮助开发者理解程序执行了什么；LLM Debugger 还要帮助研究者理解模型内部发生了什么，以及某个计算节点对结果产生了多大影响。后者需要激活值观察、对照实验和干预分析，不能只靠断点和文本日志。
+
+相关资料：
+
+- [PyTorch：Module Hooks](https://pytorch.org/docs/stable/nn.html#torch.nn.Module.register_forward_hook) —— 模块级前向 Hook。
+- [Hugging Face Transformers：Model Outputs](https://huggingface.co/docs/transformers/main_classes/output) —— Hidden States、Attention 和 Logits 等输出。
+- [TransformerLens](https://github.com/TransformerLensOrg/TransformerLens) —— Transformer 激活缓存和干预研究。
+- [PyTorch Profiler](https://pytorch.org/docs/stable/profiler.html) —— CPU/GPU 算子和内存分析。
+- [NVIDIA Nsight Systems](https://docs.nvidia.com/nsight-systems/) —— GPU 系统级性能时间线。
+- [NVIDIA Nsight Compute](https://docs.nvidia.com/nsight-compute/) —— CUDA Kernel 性能分析。
