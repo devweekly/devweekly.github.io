@@ -94,7 +94,7 @@ MoE 改动的重点就在这里：**把一套 FFN 换成多套 FFN，并增加�
 如果把 FFN 写成函数：
 
 [
-f_e(x)=W_{2,e},sigma(W_{1,e}x+b_{1,e})+b_{2,e}
+f_e(x)=W_{2,e}\,\sigma(W_{1,e}x+b_{1,e})+b_{2,e}
 ]
 
 那么每个 Expert 的区别主要在于自己的权重矩阵 (W_{1,e})、(W_{2,e}) 和偏置。实际模型可能使用 SwiGLU 等结构，公式会更复杂，但不影响理解：**Expert 是一组可训练的神经网络参数，以及使用这些参数执行的计算。**
@@ -142,7 +142,7 @@ Router 并不直接读取原始字符串，也不需要知道 Token 的中文含
 Softmax 的作用是把一组实数转换成总和为 1 的正数：
 
 [
-p_i=rac{e^{z_i}}{sum_j e^{z_j}}
+p_i=\frac{e^{z_i}}{\sum_j e^{z_j}}
 ]
 
 例如，Router 输出的 logits 经过 Softmax 后，可能得到：
@@ -183,7 +183,7 @@ S(x)=operatorname{TopK}(p(x),2)
 一种常见形式是：
 
 [
-y=sum_{ein S(x)}g_e(x),f_e(x)
+y=\sum_{e\in S(x)}g_e(x)\,f_e(x)
 ]
 
 其中：
@@ -843,7 +843,7 @@ uv run python -c "import torch; print(torch.backends.mps.is_available())"
 3. 同时观察语言建模 Loss 和 auxiliary loss。只看总 Loss，无法判断负载是否健康。
 4. 改变 top_k 或负载均衡策略后，重新训练并比较验证集 Loss、Expert 利用率和训练速度。
 
-项目里的 qwenmoe/model/moe.py 实现了 Router、Top-K 选择、负载均衡器和 Expert dispatch；notebooks/04_model.ipynb、notebooks/05_train.ipynb 分别适合跟读模型结构和训练过程。先读 SMOKE_TEST，不要一开始就把模型规模调大。
+项目里的 qwenmoe/model/moe.py 实现了 Router、Top-K 选择、负载均衡器和 Expert dispatch；[模型结构 Notebook](https://github.com/Sheiphan/training-my-moe/blob/main/notebooks/04_model.ipynb) 和 [训练过程 Notebook](https://github.com/Sheiphan/training-my-moe/blob/main/notebooks/05_train.ipynb) 分别适合跟读模型结构和训练过程。先读 SMOKE_TEST，不要一开始就把模型规模调大。
 
 ### 18.4 如果更希望自己一步步实现
 
