@@ -31,7 +31,27 @@ tags:
 
 本文从一个熟悉编程、但不需要预先掌握深度学习内核的角度，把这条执行链拆开。
 
-## 1. 先把 Transformer 中的一层看清楚
+## 1. Transformer 训练出来的大模型，一定有 Expert 吗？
+
+不一定。**Transformer 是模型的网络架构家族，MoE 是 Transformer 可以采用的一种参数组织和计算方式。** 两者不是同义词。
+
+最常见的 Decoder-only Transformer 可以采用 Dense（稠密）结构：每一层只有一套 FFN，所有 Token 都使用同一套 FFN 参数。它没有 Router，也没有多个候选 Expert。
+
+MoE Transformer 则把部分 FFN 替换成多个 Expert，并由 Router 为每个 Token 选择其中一部分执行。模型仍然是 Transformer，只是 FFN 子层采用了稀疏专家结构。
+
+| 模型结构 | FFN 组织方式 | 是否有 MoE Expert |
+|---|---|---|
+| Dense Transformer | 每层一套共享 FFN | 没有 |
+| MoE Transformer | 每个 MoE 层有多套 Expert，由 Router 选择 | 有 |
+| Hybrid Transformer | Dense FFN 层与 MoE 层混合 | 只有 MoE 层有 |
+
+因此，不能根据模型是不是 Transformer、参数量有多大，来推断它有没有 Expert。一个 70B 的 Dense Transformer 仍然可以没有 Expert；一个总参数量较大、每个 Token 只激活部分参数的模型，才可能采用 MoE。
+
+还要注意，MoE 模型也不一定每一层都使用 Expert。常见设计会让 Attention 保持普通 Transformer 结构，只把部分 FFN 层替换为 MoE；也可能在 Dense FFN 和 MoE FFN 之间交替安排。
+
+本文后面说的 Expert，特指 MoE 层中的 FFN Expert，不是泛指模型中任何一个功能模块，也不是指一个经过独立训练、可以随意调用的完整语言模型。
+
+## 2. 先把 Transformer 中的一层看清楚
 
 先不谈 MoE。一个常见的 Decoder-only Transformer（GPT 类模型）由许多 Transformer Block 堆叠而成。每个 Block 可以粗略看成两部分：
 
@@ -591,6 +611,78 @@ expert_output = expert(hidden)
 - [Rearchitecting LLMs：Reusing a fine-tuned model as an expert](https://livebook.manning.com/learn/rearchitecting-llms/chapter-9) —— 讨论把已微调模型中的 MLP 移植成 Expert，以及为什么只训练 Router 可能不够，还需要适配 Expert。
 - [On the Benefits of Learning to Route in Mixture-of-Experts Models](https://aclanthology.org/2023.emnlp-main.583.pdf) —— 讨论学习式 Router 为什么重要。
  
+## 16. 现成的 Expert 共享方案和产品生态到什么程度了？
+
+前面讨论的是把 Expert 做成类似 DLL 的可复用组件。这个方向已经有研究和工程实践，但要区分几种看起来相似、实际解决的问题不同的方案。
+
+### 16.1 最接近“独立训练、组合发布”的案例：TNG Bring Your Own Expert
+
+2026 年 11 月，TNG Technology Consulting 发布了 [Bring Your Own Expert! Extending MoE Models with New Domain Expertise](https://huggingface.co/blog/tngtech/bring-your-own-expert-extending-moe-models-with-ne)。
+
+它以 Qwen3.5-35B-A3B-Base 为基础模型，冻结原有基础权重，分别训练 Rust 和 Haskell 领域的新 Expert，并增加相应的 Router 权重。新 Expert 可以独立训练，之后组合到同一个基础模型中；组合时不需要重新训练整个基础模型。
+
+这项工作的关键不是“把任意模型的 Expert 插进任意模型”，而是**针对一个确定的 MoE 基础模型，训练符合它架构和表示空间的新 Expert，再把新增 Expert 和 Router 参数并入模型**。论文/项目展示了领域基准上的提升，也讨论了新 Expert 的冷启动问题：如果 Router 一开始就认为新 Expert 不可靠，可能很快停止把 Token 分配给它，因此需要合适的初始化和训练安排。
+
+它是目前很接近可组合 Expert 插件思路的公开工程案例，但还不是一个跨厂商、跨架构的通用 Expert 商店。
+
+### 16.2 Ai2 EMO：让专家模块化能力在预训练时形成
+
+[Allen Institute for AI 的 EMO](https://allenai.org/blog/emo) 研究的是另一个重要问题：普通 MoE 虽然有很多 Expert，但这些 Expert 不一定自然形成可独立使用的领域模块。某些 Expert 可能只对标点、词形或局部语法模式形成偏好；即使观察到某个 Expert 经常被代码 Token 使用，也不代表只保留它就能独立完成代码任务。
+
+EMO 在预训练目标中加入文档级专家池约束，让同一文档中的 Token 倾向于从共享的 Expert 子集中选择，从而鼓励形成更连贯的模块。研究报告显示，在其模型和实验设置下，只使用一部分 Expert 仍能保持接近完整模型的性能。
+
+这说明 Expert 的可组合性不能只靠事后分析 Router 的选择结果。**如果希望 Expert 真正成为可拆分、可组合的能力模块，训练过程本身就需要考虑模块化目标。**
+
+### 16.3 MoErging：共享的是独立模型专家，不一定是原生 MoE FFN
+
+[Model MoErging 综述](https://www.microsoft.com/en-us/research/publication/a-survey-on-model-moerging-recycling-and-routing-among-specialized-experts-for-collaborative-learning/) 研究如何把不同贡献者独立训练的领域模型组合起来，再通过 Router 或其他机制按输入选择和聚合。
+
+它与本文讨论的原生 MoE Expert 有联系，但不是同一个概念：
+
+- 原生 MoE Expert 通常是 Transformer 某一层里的 FFN 子网络，输入输出是 hidden state。
+- MoErging 中的 Expert 可以是独立微调的模型、模型分支或参数模块，具体接口取决于方法。
+- 一些方法会在模型内部路由和融合；另一些则在模型或任务层面选择专家模型。
+
+因此，MoErging 更接近“多个独立训练者贡献专业模型，再由系统组合使用”；TNG 的方案则更接近“向同一个 MoE 基础模型增加可组合的 FFN Expert”。
+
+### 16.4 现有工具和产品分别解决什么？
+
+| 项目或方向 | 已经能做什么 | 与 DLL 式 Expert 共享的差距 |
+|---|---|---|
+| TNG Bring Your Own Expert | 为指定 MoE 基础模型独立训练并组合新增 Expert | 尚未提供跨模型通用的注册、发现和兼容标准 |
+| Ai2 EMO | 通过训练目标形成更容易拆分使用的 Expert 子集 | 是模型与训练方法，不是通用 Expert Registry |
+| Model MoErging | 组合独立训练的领域模型或模块，并学习路由 | Expert 不一定是原生 MoE FFN，接口和运行时各异 |
+| Hugging Face Hub | 发布、版本管理和分发模型权重、配置及代码 | 能托管 Expert 文件，但不自动解决架构与表示空间兼容 |
+| PEFT / Adapter 生态 | 分发和加载 LoRA 等参数增量 | Adapter 不是 MoE FFN Expert，注入和路由机制不同 |
+| vLLM、Megatron 等 MoE Runtime | 执行 MoE 路由、Expert 并行和分布式推理 | 主要解决模型执行，不是跨模型 Expert 市场 |
+
+所以目前已经有可用的权重托管平台、Adapter 生态、MoE Runtime 和若干可组合 Expert 的研究/工程案例，但还没有一个成熟的通用产品，能让任意模型发布 Expert、其他模型自动发现并安全地加载调用。
+
+### 16.5 如果要建立共享生态，缺的不是一个文件下载接口
+
+真正的 Expert Registry 至少需要定义以下内容：
+
+1. **Package 格式**：权重、结构描述、来源模型、训练信息、许可证和版本。
+2. **Compatibility 声明**：hidden size、FFN 类型、层位置、Norm 约定、权重布局、量化格式，以及经过验证的宿主模型版本。
+3. **Router 接入协议**：新增 Expert 后如何扩展 Router，如何训练或调整路由权重。
+4. **验证机制**：不只检查张量形状，还要使用目标模型真实产生的 hidden states 验证输出分布和下游任务表现。
+5. **运行时管理**：加载、卸载、版本锁定、显存预算、并发、分布式放置和故障隔离。
+6. **信任与许可**：权重来源、训练数据声明、许可证、恶意权重风险和供应链校验。
+
+这也意味着 Expert 共享可能有两种产品路线：
+
+- **同一基础模型家族的 Expert Marketplace**：限定基础模型和兼容层，先把独立训练、组合、路由和评测做可靠。这是更现实的起点。
+- **跨模型 Expert Exchange**：通过 Adapter、投影层或蒸馏适配不同 hidden state 空间，允许更多模型接入。这更开放，但技术难度明显更高。
+
+现阶段更值得验证的不是“能不能把权重文件下载下来”，而是“一个独立贡献者训练的 Expert，能否被另一个部署者稳定地加入指定基础模型，并在不破坏原有能力的情况下带来可测量的提升”。
+
+相关资料：
+- [TNG: Bring Your Own Expert!](https://huggingface.co/blog/tngtech/bring-your-own-expert-extending-moe-models-with-ne) —— 指定 MoE 基础模型上独立训练、组合新领域 Expert 的工程案例。
+- [Ai2: EMO – Pretraining Mixture of Experts for Emergent Modularity](https://allenai.org/blog/emo) —— 从预训练阶段培养 Expert 的模块化能力。
+- [A Survey on Model MoErging](https://www.microsoft.com/en-us/research/publication/a-survey-on-model-moerging-recycling-and-routing-among-specialized-experts-for-collaborative-learning/) —— 独立训练的专家模型如何组合和路由。
+- [Hugging Face Hub](https://huggingface.co/docs/hub/index) —— 模型和权重分发基础设施。
+- [Hugging Face PEFT](https://huggingface.co/docs/peft/index) —— Adapter 参数模块的分发与加载生态。
+
 ## 参考资料
 
 以下资料分别从架构、训练和 GPU 执行三个角度展开，建议按顺序阅读：
