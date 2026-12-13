@@ -1,73 +1,96 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="diagram-title diagram-desc" id="chrome-snowflake-workbench-architecture-root">
-<title id="diagram-title">Chrome Snowflake Workbench 本机优先架构</title>
-<desc id="diagram-desc">Chrome 扩展页面通过 loopback HTTP 与本机 Node 服务通信。本机服务托管 Copilot SDK 和 Snowflake 适配器。Copilot SDK 连接模型服务，Snowflake 适配器通过 SQL API 访问 Snowflake；凭据保留在操作系统凭据库或 Snow CLI 凭据库中。</desc>
+<title id="diagram-title">Chrome Snowflake Workbench：Extension 直连 Snowflake，Copilot SDK 本机运行</title>
+<desc id="diagram-desc">Chrome Extension 包含 Workbench UI 和 Snowflake Client，直接通过 OAuth 授权后调用 Snowflake SQL API 与资源 REST APIs。本机 Node.js Server 只运行 Copilot SDK。Extension 与 AI Server 通过双向 Tool Bridge 交换白名单工具请求和结果；Copilot SDK 连接模型 Provider。Snowflake 自身执行角色和数据策略。</desc>
+<defs>
+  <marker id="arrow-ink" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/>
+  </marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+    <path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/>
+  </marker>
+</defs>
 <rect x="0" y="0" width="960" height="600" fill="#F9F6EF"/>
-<rect x="36" y="160" width="214" height="320" rx="10" fill="#F1EDE4" stroke="#CFC5B8" stroke-width="1"/>
-<rect x="282" y="104" width="358" height="482" rx="10" fill="#F1EDE4" stroke="#8B5A2B" stroke-width="1.4" stroke-dasharray="6 4"/>
-<rect x="676" y="160" width="248" height="426" rx="10" fill="#F1EDE4" stroke="#CFC5B8" stroke-width="1"/>
-<rect x="52" y="168" width="150" height="17" rx="3" fill="#F1EDE4"/>
-<text x="60" y="181" fill="#75695F" font-size="9" font-family="Geist Mono, monospace" letter-spacing="1.0">CHROME EXTENSION</text>
-<rect x="298" y="112" width="220" height="17" rx="3" fill="#F1EDE4"/>
-<text x="306" y="125" fill="#8B5A2B" font-size="9" font-family="Geist Mono, monospace" letter-spacing="1.0">LOCAL MACHINE · TRUST BOUNDARY</text>
-<rect x="692" y="168" width="154" height="17" rx="3" fill="#F1EDE4"/>
-<text x="700" y="181" fill="#75695F" font-size="9" font-family="Geist Mono, monospace" letter-spacing="1.0">REMOTE SERVICES</text>
-<path d="M222 224 H332" fill="none" stroke="#8B5A2B" stroke-width="1.7"/>
-<polygon points="332,224 323,219 323,229" fill="#8B5A2B"/>
-<text x="277" y="211" text-anchor="middle" fill="#65584D" font-size="8.5" font-family="Geist Mono, monospace">HTTP + SSE</text>
-<path d="M462 266 V310" fill="none" stroke="#65584D" stroke-width="1.4"/>
-<polygon points="462,310 457,301 467,301" fill="#65584D"/>
-<text x="476" y="291" fill="#65584D" font-size="8" font-family="Geist Mono, monospace">session</text>
-<path d="M587 349 H714" fill="none" stroke="#8B5A2B" stroke-width="1.7"/>
-<polygon points="714,349 705,344 705,354" fill="#8B5A2B"/>
-<text x="650" y="336" text-anchor="middle" fill="#65584D" font-size="8" font-family="Geist Mono, monospace">model request</text>
-<path d="M462 390 V430" fill="none" stroke="#65584D" stroke-width="1.4"/>
-<polygon points="462,430 457,421 467,421" fill="#65584D"/>
-<text x="476" y="414" fill="#65584D" font-size="8" font-family="Geist Mono, monospace">tool handler</text>
-<path d="M587 464 H714" fill="none" stroke="#8B5A2B" stroke-width="1.7"/>
-<polygon points="714,464 705,459 705,469" fill="#8B5A2B"/>
-<text x="650" y="451" text-anchor="middle" fill="#65584D" font-size="8" font-family="Geist Mono, monospace">SQL API</text>
-<path d="M799 498 V526" fill="none" stroke="#65584D" stroke-width="1.4"/>
-<polygon points="799,526 794,517 804,517" fill="#65584D"/>
-<text x="813" y="515" fill="#65584D" font-size="8" font-family="Geist Mono, monospace">execute</text>
-<path d="M462 524 V498" fill="none" stroke="#75695F" stroke-width="1.1" stroke-dasharray="4 3"/>
-<polygon points="462,498 457,507 467,507" fill="#75695F"/>
-<text x="476" y="515" fill="#75695F" font-size="8" font-family="Geist Mono, monospace">credential ref</text>
-<rect x="72" y="190" width="150" height="68" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
-<rect x="84" y="202" width="56" height="14" rx="7" fill="#DCE5F4"/>
-<text x="112" y="212" text-anchor="middle" fill="#221C17" font-size="7.5" font-family="Geist Mono, monospace">UI</text>
-<text x="84" y="235" fill="#221C17" font-size="12" font-weight="600" font-family="Geist, sans-serif">Workbench</text>
-<text x="84" y="249" fill="#65584D" font-size="8.5" font-family="Geist, sans-serif">Editor · grid · chat</text>
-<rect x="332" y="190" width="255" height="76" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
-<rect x="345" y="202" width="88" height="14" rx="7" fill="#D8EEE8"/>
-<text x="389" y="212" text-anchor="middle" fill="#221C17" font-size="7.5" font-family="Geist Mono, monospace">LOCAL API</text>
-<text x="345" y="239" fill="#221C17" font-size="12" font-weight="600" font-family="Geist, sans-serif">Fastify / Node.js</text>
-<text x="345" y="253" fill="#65584D" font-size="8.5" font-family="Geist, sans-serif">127.0.0.1 · pairing token</text>
-<rect x="332" y="310" width="255" height="80" rx="10" fill="#F5E7D4" stroke="#8B5A2B" stroke-width="1.4"/>
-<rect x="345" y="322" width="104" height="14" rx="7" fill="#FFFEFA"/>
-<text x="397" y="332" text-anchor="middle" fill="#221C17" font-size="7.5" font-family="Geist Mono, monospace">AI RUNTIME</text>
-<text x="345" y="359" fill="#221C17" font-size="12" font-weight="600" font-family="Geist, sans-serif">Microsoft Copilot SDK</text>
-<text x="345" y="375" fill="#65584D" font-size="8.5" font-family="Geist, sans-serif">mode=empty · sessions · tool registry</text>
-<rect x="332" y="430" width="255" height="68" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
-<rect x="345" y="442" width="94" height="14" rx="7" fill="#F4EFC9"/>
-<text x="392" y="452" text-anchor="middle" fill="#221C17" font-size="7.5" font-family="Geist Mono, monospace">DATA ADAPTER</text>
-<text x="345" y="475" fill="#221C17" font-size="12" font-weight="600" font-family="Geist, sans-serif">Snowflake adapter</text>
-<text x="345" y="489" fill="#65584D" font-size="8.5" font-family="Geist, sans-serif">SQL API primary · Snow CLI optional</text>
-<rect x="332" y="524" width="255" height="48" rx="8" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
-<text x="345" y="545" fill="#221C17" font-size="10.5" font-weight="600" font-family="Geist, sans-serif">Credential store</text>
-<text x="345" y="560" fill="#65584D" font-size="8" font-family="Geist, sans-serif">OS Keychain / Snow CLI credential store</text>
-<rect x="714" y="310" width="170" height="78" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
-<rect x="726" y="322" width="88" height="14" rx="7" fill="#DCE5F4"/>
-<text x="770" y="332" text-anchor="middle" fill="#221C17" font-size="7.5" font-family="Geist Mono, monospace">MODEL SERVICE</text>
-<text x="726" y="359" fill="#221C17" font-size="11" font-weight="600" font-family="Geist, sans-serif">Copilot provider</text>
-<text x="726" y="374" fill="#65584D" font-size="8" font-family="Geist, sans-serif">Inference over HTTPS</text>
-<rect x="714" y="430" width="170" height="68" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
-<rect x="726" y="442" width="72" height="14" rx="7" fill="#D8EEE8"/>
-<text x="762" y="452" text-anchor="middle" fill="#221C17" font-size="7.5" font-family="Geist Mono, monospace">REST API</text>
-<text x="726" y="475" fill="#221C17" font-size="11" font-weight="600" font-family="Geist, sans-serif">Snowflake SQL API</text>
-<text x="726" y="489" fill="#65584D" font-size="8" font-family="Geist, sans-serif">Submit · status · cancel</text>
-<rect x="714" y="526" width="170" height="52" rx="8" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
-<text x="726" y="547" fill="#221C17" font-size="10.5" font-weight="600" font-family="Geist, sans-serif">Snowflake account</text>
-<text x="726" y="562" fill="#65584D" font-size="8" font-family="Geist, sans-serif">Role · warehouse · policies</text>
-<text x="42" y="555" fill="#75695F" font-size="8.5" font-family="Geist Mono, monospace">SECRETS</text>
-<text x="42" y="570" fill="#65584D" font-size="8" font-family="Geist, sans-serif">Never in extension JS</text>
+<rect x="32" y="148" width="250" height="370" rx="10" fill="#F1EDE4" stroke="#CFC5B8" stroke-width="1"/>
+<rect x="334" y="104" width="282" height="414" rx="10" fill="#F1EDE4" stroke="#8B5A2B" stroke-width="1.3" stroke-dasharray="6 4"/>
+<rect x="660" y="148" width="270" height="410" rx="10" fill="#F1EDE4" stroke="#CFC5B8" stroke-width="1"/>
+<rect x="48" y="156" width="150" height="17" rx="3" fill="#F1EDE4"/>
+<text x="56" y="169" fill="#75695F" font-size="8" font-family="Geist Mono, monospace" letter-spacing="1.1">CHROME EXTENSION</text>
+<rect x="350" y="112" width="195" height="17" rx="3" fill="#F1EDE4"/>
+<text x="358" y="125" fill="#8B5A2B" font-size="8" font-family="Geist Mono, monospace" letter-spacing="1.0">LOCAL AI RUNTIME</text>
+<rect x="676" y="156" width="156" height="17" rx="3" fill="#F1EDE4"/>
+<text x="684" y="169" fill="#75695F" font-size="8" font-family="Geist Mono, monospace" letter-spacing="1.1">REMOTE SERVICES</text>
+
+<!-- Assistant conversation path -->
+<path d="M258 225 H374" fill="none" stroke="#65584D" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<path d="M374 250 H258" fill="none" stroke="#65584D" stroke-width="1.2" marker-end="url(#arrow-ink)"/>
+<text x="316" y="210" fill="#65584D" font-size="8" text-anchor="middle" font-family="Geist Mono, monospace">chat / events</text>
+
+<!-- Tool bridge request / response -->
+<path d="M374 264 H308 V404 H258" fill="none" stroke="#75695F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#arrow-ink)"/>
+<path d="M258 421 H326 V268 H374" fill="none" stroke="#75695F" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#arrow-ink)"/>
+<text x="311" y="391" fill="#65584D" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">tool.request</text>
+<text x="314" y="436" fill="#65584D" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">tool.result</text>
+
+<!-- Browser to Snowflake direct API path -->
+<path d="M258 445 H640 V248 H696" fill="none" stroke="#8B5A2B" stroke-width="1.7" marker-end="url(#arrow-accent)"/>
+<text x="450" y="435" fill="#8B5A2B" font-size="8" text-anchor="middle" font-family="Geist Mono, monospace">direct HTTPS · SQL API / REST API</text>
+
+<!-- Local Copilot runtime to external provider -->
+<path d="M576 367 H648 V511 H696" fill="none" stroke="#65584D" stroke-width="1.3" marker-end="url(#arrow-ink)"/>
+<text x="654" y="425" fill="#65584D" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">model request</text>
+
+<!-- Snowflake API to account -->
+<path d="M795 294 V359" fill="none" stroke="#65584D" stroke-width="1.3" marker-end="url(#arrow-ink)"/>
+<text x="810" y="330" fill="#65584D" font-size="7.2" font-family="Geist Mono, monospace">execute</text>
+
+<!-- Chrome zone nodes -->
+<rect x="60" y="204" width="198" height="70" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
+<rect x="72" y="216" width="54" height="14" rx="7" fill="#DCE5F4"/>
+<text x="99" y="226" fill="#221C17" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">UI</text>
+<text x="72" y="250" fill="#221C17" font-size="12" font-weight="600" font-family="Geist, sans-serif">Workbench</text>
+<text x="72" y="264" fill="#65584D" font-size="8.5" font-family="Geist, sans-serif">SQL Editor · Explorer · Grid</text>
+
+<rect x="60" y="352" width="198" height="110" rx="10" fill="#F5E7D4" stroke="#8B5A2B" stroke-width="1.4"/>
+<rect x="72" y="364" width="94" height="14" rx="7" fill="#FFFEFA"/>
+<text x="119" y="374" fill="#221C17" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">DATA PLANE</text>
+<text x="72" y="401" fill="#221C17" font-size="11.5" font-weight="600" font-family="Geist, sans-serif">Extension Snowflake Client</text>
+<text x="72" y="418" fill="#65584D" font-size="8.2" font-family="Geist, sans-serif">MV3 Service Worker / Page</text>
+<text x="72" y="433" fill="#65584D" font-size="8.2" font-family="Geist, sans-serif">OAuth PKCE · short-lived token</text>
+<text x="72" y="448" fill="#65584D" font-size="8.2" font-family="Geist, sans-serif">Query state · result partitions</text>
+
+<!-- Local AI zone nodes -->
+<rect x="374" y="194" width="202" height="78" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
+<rect x="386" y="206" width="88" height="14" rx="7" fill="#D8EEE8"/>
+<text x="430" y="216" fill="#221C17" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">LOCAL API</text>
+<text x="386" y="244" fill="#221C17" font-size="12" font-weight="600" font-family="Geist, sans-serif">Fastify / Node.js</text>
+<text x="386" y="259" fill="#65584D" font-size="8.3" font-family="Geist, sans-serif">Session · Tool Bridge · SSE / WS</text>
+
+<rect x="374" y="326" width="202" height="82" rx="10" fill="#F5E7D4" stroke="#8B5A2B" stroke-width="1.4"/>
+<rect x="386" y="338" width="104" height="14" rx="7" fill="#FFFEFA"/>
+<text x="438" y="348" fill="#221C17" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">AI RUNTIME</text>
+<text x="386" y="376" fill="#221C17" font-size="11.5" font-weight="600" font-family="Geist, sans-serif">Microsoft Copilot SDK</text>
+<text x="386" y="392" fill="#65584D" font-size="8.3" font-family="Geist, sans-serif">mode=empty · tool registry</text>
+
+<!-- Remote nodes -->
+<rect x="696" y="202" width="198" height="92" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
+<rect x="708" y="214" width="78" height="14" rx="7" fill="#DCE5F4"/>
+<text x="747" y="224" fill="#221C17" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">SNOWFLAKE</text>
+<text x="708" y="252" fill="#221C17" font-size="12" font-weight="600" font-family="Geist, sans-serif">OAuth + API Endpoints</text>
+<text x="708" y="269" fill="#65584D" font-size="8.3" font-family="Geist, sans-serif">SQL API · Resource REST APIs</text>
+<text x="708" y="283" fill="#65584D" font-size="8.3" font-family="Geist, sans-serif">Authorize · statement · results</text>
+
+<rect x="696" y="359" width="198" height="70" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
+<rect x="708" y="371" width="68" height="14" rx="7" fill="#D8EEE8"/>
+<text x="742" y="381" fill="#221C17" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">DATA PLANE</text>
+<text x="708" y="405" fill="#221C17" font-size="11.5" font-weight="600" font-family="Geist, sans-serif">Snowflake Account</text>
+<text x="708" y="419" fill="#65584D" font-size="8.3" font-family="Geist, sans-serif">Role · Warehouse · Policies</text>
+
+<rect x="696" y="479" width="198" height="64" rx="10" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1"/>
+<rect x="708" y="491" width="84" height="14" rx="7" fill="#F4EFC9"/>
+<text x="750" y="501" fill="#221C17" font-size="7.2" text-anchor="middle" font-family="Geist Mono, monospace">MODEL HOST</text>
+<text x="708" y="526" fill="#221C17" font-size="11.5" font-weight="600" font-family="Geist, sans-serif">Copilot Provider</text>
+<text x="708" y="538" fill="#65584D" font-size="7.8" font-family="Geist, sans-serif">Inference over HTTPS</text>
+
+<text x="48" y="494" fill="#75695F" font-size="7.8" font-family="Geist Mono, monospace">NO SQL PROXY REQUIRED</text>
+<text x="350" y="494" fill="#75695F" font-size="7.8" font-family="Geist Mono, monospace">AI DOES NOT HOLD DB TOKENS</text>
 </svg>
