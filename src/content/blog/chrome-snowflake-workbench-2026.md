@@ -112,7 +112,6 @@ export async function executeSql(
         "X-Snowflake-Authorization-Token-Type": "OAUTH",
         "Content-Type": "application/json",
         Accept: "application/json",
-        "User-Agent": "SnowflakeWorkbench/0.1.0",
       },
       body: JSON.stringify({
         statement: sql,
@@ -134,6 +133,8 @@ export async function executeSql(
 ~~~
 
 代码在 Extension 的受信任上下文中执行，不是网页 Content Script。正式实现还要处理 Statement Handle、取消、轮询退避、429 / 5xx、网络中断后的恢复、结果分区以及用户主动取消。SQL API 本身要求客户端按异步执行模型处理：不能假设一次 HTTP 请求总会同步返回最终结果。
+
+SQL API Reference 还要求请求带 User-Agent。浏览器会自动附带自己的 User-Agent，但 Chromium 当前并不可靠地允许 Extension 通过 fetch() 将其改写为应用专用值（自定义值可能被静默丢弃）。所以示例不手动设置这个 Header。普通浏览器 UA 是否满足目标 Snowflake Account 的请求识别与审计要求，需要在 POC 验证；若必须提供明确的应用标识，可以由 Native Host / 本机代理发送 SQL API 请求。
 
 SQL API 不是 JDBC / ODBC Session 的完整替代品。PUT / GET 文件传输、显式事务及 Session 状态等场景有各自限制；多语句请求、事务语义、临时对象和某些 Stored Procedure 结果类型也要逐项核对。API 支持 Bindings，业务参数应使用 Bind Variables，不能把用户输入直接拼进 SQL。
 
@@ -386,3 +387,4 @@ Snow CLI 不再是主要数据库 Adapter。它适合开发、脚本和特殊连
 16. [Stay secure](https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure) — Host Permissions、跨域 fetch 和 Content Script 安全边界。
 17. [chrome.identity](https://developer.chrome.com/docs/extensions/reference/api/identity) — launchWebAuthFlow() 和 chromiumapp.org Redirect URI。
 18. [Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) — Extension 与本机凭据代理之间的消息协议。
+19. [User-Agent header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent) — 浏览器 UA 的行为与 Chromium 限制说明。
