@@ -13,25 +13,13 @@ tags:
 
 # MoE 到底是怎么工作的？谁在选择专家，又是怎么执行的
 
-现在介绍大模型，经常会看到这样的描述：
+MoE 常被概括成一句话：模型里有很多 Expert，但每个 Token 只使用其中一小部分。参数容量因此可以做大，而单个 Token 的计算量不必跟着全部参数一起增长。
 
-> 这个模型有 数百个 Expert，但每个 Token 只激活其中几个，因此参数规模很大，实际计算量却没有那么大。
+关键在于 Router（也叫 gating network）：它读取当前 Token 的隐藏向量，为候选 Expert 打分，按 Top-K 选出少数几个，再把它们的输出合并。Router 不是模型外面的任务调度器，也不是人工写好的“代码交给专家 A、数学交给专家 B”规则；它的参数和选择倾向是在训练中学出来的。
 
-这句话听起来很简单，里面却藏着几个值得拆开的疑问：
+下面沿着一个 Token 在 Transformer 中的计算路径，看看 Expert、Router、训练和 GPU 执行之间是怎样连起来的。
 
-- 谁决定激活哪些 Expert？是模型外面的调度器，还是模型内部的一段神经网络？
-- 它根据什么做决定？根据整句话的意思，还是根据当前 Token？
-- Expert 是什么？是一个独立的小模型，还是 Transformer 内部的一组参数？
-- 选中 Expert 之后，数据怎么过去，结果又怎么回来？
-- Expert 为什么会有分工？训练时又怎么避免所有 Token 都挤到同一个 Expert？
-
-先给结论：**典型 Transformer MoE 的选择者是 Router（也叫 gating network），它本身就是模型的一部分。Router 对每个 Token 当前的隐藏向量计算各个 Expert 的分数，按 Top-K 规则选出少数 Expert，再把这些 Expert 的输出按路由权重合并。**
-
-它不是一个理解自然语言后再调用工具的 Agent，也不是人工写好的“数学问题交给专家 A、代码问题交给专家 B”规则。路由规则主要是通过训练学出来的。
-
-本文从一个熟悉编程、但不需要预先掌握深度学习内核的角度，把这条执行链拆开。
-
-## 1. Transformer 训练出来的大模型，一定有 Expert 吗？
+## 1. Transformer 一定有 Expert 吗？
 
 不一定。**Transformer 是模型的网络架构家族，MoE 是 Transformer 可以采用的一种参数组织和计算方式。** 两者不是同义词。
 
@@ -53,7 +41,7 @@ MoE Transformer 则把部分 FFN 替换成多个 Expert，并由 Router 为每�
 
 ## 2. 先把 Transformer 中的一层看清楚
 
-先不谈 MoE。一个常见的 Decoder-only Transformer（GPT 类模型）由许多 Transformer Block 堆叠而成。每个 Block 可以粗略看成两部分：
+先看普通 Decoder-only Transformer（GPT 类模型）。它由许多 Transformer Block 堆叠而成，每个 Block 可以粗略看成两部分：
 
 1. **Attention**：让当前位置的 Token 从上下文中读取信息。
 2. **Feed-Forward Network（FFN）**：对每个位置的向量做一次非线性变换。
@@ -149,7 +137,7 @@ Router 并不直接读取原始字符串，也不需要知道 Token 的中文含
 
 常见做法是先把 logits 转换成概率或路由分数，再做 Top-K 选择。
 
-### 4.1 Softmax：把分数变成可比较的权重
+### 5.1 Softmax：把分数变成可比较的权重
 
 Softmax 的作用是把一组实数转换成总和为 1 的正数：
 
@@ -174,7 +162,7 @@ p_i=rac{e^{z_i}}{sum_j e^{z_j}}
 
 这些数字不是“E2 有 55% 的概率懂这个问题”这样的自然语言置信度。它们是路由计算中的权重，用于选择和合并 Expert 输出。
 
-### 4.2 Top-K：只保留分数最高的 K 个
+### 5.2 Top-K：只保留分数最高的 K 个
 
 如果模型设置 Top-2，Router 就选择分数最高的两个 Expert：这里是 E2 和 E4。
 
@@ -188,7 +176,7 @@ S(x)=operatorname{TopK}(p(x),2)
 
 这里的“激活两个 Expert”指的是：**当前 Token 被分配给这两个 Expert 执行计算**。它不是把两个模型从休眠状态唤醒，也不是动态创建两个网络。
 
-### 4.3 为什么还要有路由权重？
+### 5.3 为什么还要有路由权重？
 
 选出 Expert 之后，还要决定每个 Expert 的输出对最终结果贡献多少。
 
@@ -270,10 +258,12 @@ def moe_forward(x, router, experts, top_k=2):
         scores, k=top_k, dim=-1
     )                                         # [tokens, top_k]
 
-    # 3. 只保留被选中 Expert 的权重，并归一化
-    weights = weights / weights.sum(
-        dim=-1, keepdim=True
-    )
+    # 3. Top-K > 1 时，常见做法是对选中权重重新归一化。
+    #    Top-1 路由不能把唯一权重再除以自身变成 1：
+    #    Switch Transformer 会保留被选中 Expert 原来的 gate 概率，
+    #    让主任务 Loss 仍能通过这条权重路径更新 Router。
+    if top_k > 1:
+        weights = weights / weights.sum(dim=-1, keepdim=True)
 
     # 4. 计算 Expert 输出并按权重累加
     output = torch.zeros_like(x)
@@ -306,64 +296,42 @@ def moe_forward(x, router, experts, top_k=2):
 
 ## 8. Expert 为什么会形成不同分工？
 
-到这里，路由机制看起来像一个普通分类器。但还有一个问题：Router 怎么知道 E2 适合处理某些 Token，E4 适合处理另一些 Token？
+Expert 的分工不是工程师在训练前指定的。训练数据经过模型时，Router 按当前参数分配 Token；被选中的 Expert 处理这些 Token；模型再根据语言建模目标计算 Loss 并更新参数。Router 和 Expert 因此一起变化：Expert 学到它实际接收的数据，Router 则逐渐改变哪些输入会被送到它那里。
 
-答案不是工程师提前给 Expert 贴上标签，而是训练过程让 Router 和 Expert 一起学习。
-
-训练开始时，Router 和各个 Expert 的参数通常经过初始化。模型处理训练数据时：
-
-1. Router 根据当前 Token 的隐藏向量选择 Expert。
-2. 被选中的 Expert 执行计算，产生输出。
-3. 模型根据最终预测与训练目标之间的差异计算 Loss。
-4. 通过反向传播更新参与计算的 Expert，以及 Router 等相关参数。
-5. 下一轮训练时，Router 的选择和 Expert 的行为都可能发生变化。
-
-一个 Expert 如果经常处理某类统计特征相似的 Token，它的参数就会逐渐适应这些输入。Router 也会逐渐学会在什么情况下选择它。
-
-这是一种共同演化：Router 决定谁获得训练样本，Expert 根据获得的样本更新，更新后的 Expert 又影响后续 Router 的选择。
-
-这里要避免一个常见误解：**Expert 的专业化并不一定能被人类直接解释成“数学专家”“代码专家”。** 模型可能学到的是某些语法结构、局部模式、语义特征或其他难以命名的表示。不同 Expert 的职责也可能重叠。
+这里的“分工”通常是隐式形成的。某个 Expert 可能更常处理某些语法、上下文或表示模式，但不代表它一定是人类能命名的“数学专家”或“代码专家”；不同 Expert 的职责也可能重叠。具体梯度如何到达 Router，后面的训练部分会展开。
 
 ## 9. 一个麻烦：Router 可能总是选中同几个 Expert
 
-如果 Router 早期偶然更喜欢某几个 Expert，就可能出现正反馈：
-
-- E2 被选中得更多；
-- E2 获得更多训练样本和梯度更新；
-- E2 的表现可能越来越适应这些样本；
-- Router 继续倾向选择 E2；
-- 其他 Expert 得不到足够训练机会。
-
-严重时，大量 Expert 几乎闲置，少数 Expert 却过载。这就是负载不均衡，极端情况下会出现 Expert Collapse（专家塌缩）。
+Router 如果一开始就偏向少数 Expert，会形成一个容易自我强化的循环：被选中的 Expert 得到更多训练样本和梯度，其他 Expert 得不到足够更新；下一轮路由又可能继续偏向前者。结果是少数 Expert 过载，其他 Expert 长期闲置，严重时会出现 routing collapse（路由塌缩）。
 
 因此，MoE 训练不仅要优化语言模型本身的预测 Loss，还要考虑 Expert 之间的负载平衡。
 
-### 8.1 Auxiliary Load Balancing Loss
+### 9.1 Auxiliary Load Balancing Loss
 
 一种经典方法是在训练目标里增加辅助负载均衡损失。它会同时观察：
 
 - 每个 Expert 实际接收了多少 Token；
 - Router 给每个 Expert 分配的平均分数。
 
-Switch Transformer 中常见的形式可以写成：
+Switch Transformer 的 Top-1 路由使用下面这个辅助损失：
 
-[
-L_{aux}=alpha Esum_{i=1}^{E} f_i P_i
-]
+\[
+L_{aux}=\alpha E\sum_{i=1}^{E}f_iP_i
+\]
 
-其中 (f_i) 表示被路由到 Expert i 的 Token 比例，(P_i) 表示该 Expert 的平均路由概率，(alpha) 是辅助损失的权重。
+其中，\(E\) 是 Expert 数量；\(f_i\) 是本批次实际分到 Expert \(i\) 的 Token 比例；\(P_i\) 是 Router 分给它的平均概率；\(\alpha\) 控制这项损失的权重。Top-K 大于 1 时，\(f_i\) 的归一化口径需要按路由槽位数处理，不应把 Top-1 的定义不加区分地照搬过去。
 
 直观上，如果某个 Expert 接收的 Token 特别多，同时 Router 也持续给它很高的概率，辅助损失就会对这种偏斜施加惩罚。
 
-最终训练目标类似：
+训练目标通常写成：
 
-[
+\[
 L=L_{task}+L_{aux}
-]
+\]
 
-这里有一个工程细节：Top-K 的索引选择本身是离散操作，不能像普通连续函数那样直接对“选中/没选中”求导。实际训练通过选中路径上的路由权重梯度，以及辅助损失对 Router 分数提供的梯度来学习路由。不要把它想成 Top-K 选择器本身拥有一个普通的、处处可微的梯度。
+Top-K 返回的 Expert 编号是离散结果，不能把“这次选了 E2、没选 E3”当成普通连续函数直接求导。反向传播走的是可微的分数和权重路径；负载均衡损失也会通过 Router 的概率输出提供额外梯度。下一节会把这两条路径分开说明。
 
-### 8.2 Capacity：每个 Expert 不能无限接收 Token
+### 9.2 Capacity：每个 Expert 不能无限接收 Token
 
 即使加了辅助损失，也不能保证每个批次的 Token 都均匀分布。系统通常还需要为每个 Expert 设置处理容量（capacity）。
 
@@ -373,11 +341,11 @@ L=L_{task}+L_{aux}
 
 容量因子（capacity factor）控制缓冲区预留空间。设得太小，溢出多；设得太大，可能浪费显存和计算资源。
 
-### 8.3 不一定非要靠辅助 Loss
+### 9.3 不一定非要靠辅助 Loss
 
-还有一些方法直接根据 Expert 的实际负载调整路由偏置，例如给使用不足的 Expert 提高选择偏置，给过载的 Expert 降低偏置。NVIDIA Megatron 等实现也提供了不同的负载平衡策略。
+DeepSeek-V3 采用了另一种做法：为每个 Expert 维护一个只影响 Top-K 选择的 bias。某个 Expert 过载，就下调它的 bias；负载不足，就上调。这个 bias 不是通过主任务 Loss 做梯度下降得到的，也不参与最终输出的加权，而是根据上一步的负载反馈调整。
 
-需要区分两件事：**路由质量**是选择了适合当前 Token 的 Expert；**负载均衡**是让计算资源不至于集中在少数 Expert。两者相关，但并不等价。只追求完全平均，也可能破坏模型学到的有用分工。
+路由质量和负载均衡不是一回事。前者关心当前 Token 是否被送到有帮助的 Expert，后者关心计算有没有过度集中。强行让每个 Expert 在每个批次都完全平均，并不一定有利于模型效果。
 
 ## 10. “激活”不等于只把参数从磁盘加载进来
 
@@ -504,7 +472,7 @@ MoE 的关键价值是把**模型总参数容量**和**每个 Token 实际执行
 
 **可以把 Expert 单独导出、加载和复用；但不能把它理解成一个与宿主模型无关的通用 DLL。** 更准确的类比是：一个依赖特定 ABI、数据结构和运行时版本的原生插件。文件能加载，只说明张量形状和算子接口可能对得上，不代表它在新模型里仍然有用。
 
-### 14.1 为什么 Expert 不是完全独立的模型插件？
+### 15.1 为什么 Expert 不是完全独立的模型插件？
 
 一个 Expert 接收的不是原始文本，而是 Transformer 某一层产生的 hidden state。这个向量是宿主模型经过 Embedding、Attention、Norm 和前面若干层计算后的结果。
 
@@ -523,7 +491,7 @@ MoE 的关键价值是把**模型总参数容量**和**每个 Token 实际执行
 
 前两项解决“能不能调用”，第三项决定“调用后有没有正确效果”。
 
-### 14.2 复用 Expert 需要满足哪些条件？
+### 15.2 复用 Expert 需要满足哪些条件？
 
 | 兼容条件 | 为什么重要 | 不匹配时可能发生什么 |
 |---|---|---|
@@ -537,7 +505,7 @@ MoE 的关键价值是把**模型总参数容量**和**每个 Token 实际执行
 
 因此，**相同架构是必要的便利条件，但不是能力可迁移的充分条件**。同一模型、同一层、同一 FFN 结构里的 Expert，通常是最容易复用的；不同模型之间则需要做实验和适配。
 
-### 14.3 哪些复用场景比较现实？
+### 15.3 哪些复用场景比较现实？
 
 可以按兼容程度分成几类：
 
@@ -552,7 +520,7 @@ MoE 的关键价值是把**模型总参数容量**和**每个 Token 实际执行
 
 最后一种尤其值得注意：把 Expert 包装成服务，只是把调用方式变成了 RPC。它并不会自动解决 hidden state 的语义兼容问题。模型 B 的 hidden state 不能因为通过 HTTP 发送，就自然变成模型 A 能正确处理的输入。
 
-### 14.4 如果真想做成“Expert 插件”，应该怎么设计？
+### 15.4 如果真想做成“Expert 插件”，应该怎么设计？
 
 如果目标是让一个模型的 Expert 能被多个兼容模型复用，可以把它做成一个明确版本化的组件，而不是只发布一个权重文件。
 
@@ -584,7 +552,7 @@ expert_output = expert(hidden)
 
 只复制 Expert 权重而不处理 Router，通常相当于把一个新函数放进候选池，却没有教会模型何时使用它。
 
-### 14.5 从已有 Dense 模型创建 Expert，也有一条路
+### 15.5 从已有 Dense 模型创建 Expert，也有一条路
 
 不一定非要从另一个 MoE 模型里提取 Expert。也可以从一个已有 Dense 模型出发，把它的 FFN 权重复制成多个 Expert，再继续训练，让它们逐渐形成分工。这类过程常称为 **MoE upcycling**。
 
@@ -592,7 +560,7 @@ expert_output = expert(hidden)
 
 这和 DLL 插件思路有一点不同：它不是把现成的独立能力模块插入另一个模型，而是先复制一个兼容的 FFN，再通过训练让多个副本逐渐专业化。
 
-### 14.6 结论：可以做 Expert Package，但要把兼容性当成核心问题
+### 15.6 结论：可以做 Expert Package，但要把兼容性当成核心问题
 
 如果要把 Expert 做成可共享资产，比较现实的产品形态是：
 
@@ -694,85 +662,196 @@ EMO 在预训练目标中加入文档级专家池约束，让同一文档中的 
 5. [Switch Transformers](https://arxiv.org/abs/2101.03961) —— Top-1 路由和稀疏专家模型的经典论文。
 6. [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer](https://arxiv.org/abs/1701.06538) —— 现代稀疏 MoE 的早期代表性工作。
 7. [Mixture of Experts with Expert Choice Routing](https://arxiv.org/abs/2202.09368) —— 从 Expert 的角度选择 Token，而不是每个 Token 自己选择 Expert。
+8. [GShard](https://arxiv.org/abs/2006.16668) —— Top-2 gating、容量限制和大规模自动分片。
+9. [ST-MoE](https://arxiv.org/abs/2202.08906) —— Router z-loss 与稀疏模型训练稳定性。
+10. [DeepSeekMoE](https://arxiv.org/abs/2401.06066) —— 细粒度 Expert 和 Shared Expert。
+11. [Auxiliary-Loss-Free Load Balancing Strategy for MoE](https://arxiv.org/abs/2408.15664) —— 通过 Expert bias 反馈调节负载。
+12. [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) —— 看现代大规模 MoE 如何结合路由打分与负载均衡。
 
 
-## 17. Router 是怎么来的？训练开始前就配置好了吗？
+## 17. Router 是怎么训练出来的？
 
-Router 不是训练完成后再外挂上去的调度器。对于一个从头训练的 MoE 模型，Router 通常从模型架构设计阶段就已经定义在网络里；训练过程再让它学会如何根据 Token 的隐藏状态选择 Expert。
+Router 不是训练完模型后再加上的调度器。它和 Attention、FFN 一样，是模型结构的一部分。训练开始前，研究者先决定哪些层使用 MoE、每层有多少个 Expert、采用 Top-1 还是 Top-K，以及 Router 用什么形式打分；Router 的具体权重通常和模型其他参数一起初始化。
 
-这里要区分“设计好结构”和“学会路由策略”：
+真正需要解释的是：**训练目标是“预测下一个 Token”，为什么这个目标能教会 Router 选择 Expert？**
 
-- **架构设计阶段**决定哪些 Transformer 层使用 MoE、每层有多少个 Expert、每个 Token 选择几个 Expert（Top-K），以及 Router 的基本计算形式。
-- **参数初始化阶段**为 Router 的可训练参数分配初始值。常见 Router 可以是一个线性投影层，也有带 bias、分组或其他变体的设计。
-- **训练阶段**Router 与 Expert 一起参与训练。模型根据训练目标产生 Loss，再通过反向传播更新 Router 和被使用的 Expert 等参数。
+### 17.1 任务损失怎样更新 Router？
 
-以最常见的线性 Router 为例。假设隐藏维度是 4096，Expert 数量是 8，Router 有一个形状为 4096 × 8 的权重矩阵：
+以线性 Router 为例，当前 Token 的隐藏向量为 \(h\)，Router 的权重矩阵为 \(W_g\)，则：
 
-```python
-router = Linear(hidden_size=4096, num_experts=8)
-logits = router(hidden_states)  # [num_tokens, 8]
-scores = softmax(logits, dim=-1)
-weights, expert_ids = topk(scores, k=2, dim=-1)
-```
+\[
+z=hW_g,\qquad p=\operatorname{softmax}(z)
+\]
 
-Router 对每个 Token 的隐藏向量做投影，得到 8 个路由分数，再按 Top-K 选择 Expert。训练过程中，Router 的权重会逐步改变，因此它学到的选择倾向也会改变。
+\(z\) 是每个 Expert 的 logit，\(p\) 是路由概率。Router 根据 Top-K 选出专家集合 \(S(h)\)，对应的输出是：
 
-这不是人工编写的关键词规则。Router 通常不直接读取“这是 Python 代码”这样的文本标签，而是读取前面网络层计算出的 hidden state。相同 Token 在不同上下文中，隐藏状态可能不同，路由结果也可能不同。
+\[
+y=\sum_{i\in S(h)}g_i(h)E_i(h)
+\]
 
-### 17.1 训练时 Router 如何获得学习信号？
+这里的 \(E_i(h)\) 是 Expert 的输出，\(g_i(h)\) 是它的 gate 权重。这个结果继续经过 Transformer 后续层，最终参与下一个 Token 的预测。
 
-一次训练迭代中，Token 经过 Router 被分配到若干 Expert；Expert 计算后，结果继续进入模型后续层，最终得到预测结果。训练目标计算 Loss，再沿计算图反向传播。
+训练时，模型计算语言建模损失，例如交叉熵：
 
-Router 的学习信号主要来自两部分：
+\[
+L_{LM}=-\log P(\text{正确的下一个 Token})
+\]
 
-1. **任务损失的梯度**：被选中的 Expert 输出参与最终预测，路由权重影响 Expert 输出的加权合并，因此任务 Loss 可以对路由分数及相关参数提供梯度。
-2. **负载均衡等辅助目标**：帮助避免路由长期集中到少数 Expert。不同模型采用的辅助损失或 bias 调整策略并不完全相同。
+反向传播时，梯度沿着计算图返回：
 
-Top-K 的索引选择是离散操作，不能简单地把“选中哪个 Expert”当作普通连续函数直接求导。实际训练通常通过路由权重路径和辅助目标等机制更新 Router。
+- **Expert 参数**：被选中的 Expert 参与了前向计算，因此会收到这批 Token 的任务梯度；没被选中的 Expert 不会从这个 Token 获得任务梯度。
+- **gate 权重**：多个 Expert 的输出如何加权，会影响最终预测。只要 gate 权重保留了对 Router 分数的可微依赖，任务损失就能沿这条路径更新 Router。
+- **Router 参数**：梯度继续回到 \(W_g\)，优化器据此调整它。下一批 Token 再经过 Router 时，分数和 Top-K 结果可能已经改变。
 
-### 17.2 Router 能不能在训练之后修改？
+把其中一段梯度写出来，会更容易看清它在学什么：
 
-可以，但要分清修改的是哪一层：
+\[
+\frac{\partial L}{\partial g_i}
+=
+\left\langle
+\frac{\partial L}{\partial y},
+E_i(h)
+\right\rangle
+\]
 
-- 调整 Top-K、Router 类型、负载均衡策略或容量等配置，改变的是路由机制或执行约束；这不一定意味着 Router 已经学会了新的分工。
-- 修改 Router 权重或 bias，会直接改变路由分数和选择倾向。
-- 替换 Router 算法，属于模型结构或运行逻辑改动，通常需要评测，很多情况下还要微调 Router。
-- 强制把 Token 指定给某个 Expert，可以用于实验和调试，但不应直接当成可靠的生产策略。它可能让模型偏离训练时形成的路由分布。
+它比较的是 Expert 输出方向与“当前输出应该怎样改变”之间的关系。若某个 Expert 的输出有助于降低预测误差，优化过程就可能提高它在类似输入上的相对贡献；反过来则可能降低。Router 并没有拿到“这个 Token 应该去 Expert 3”的人工标签，它是通过最终预测结果间接学会分配。
 
-所以，“Router 是训练前配置的”只说对了一半：**Router 的结构和路由超参数通常预先设计，Router 的具体参数和选择行为则通过训练学习。**
+### 17.2 Top-K 不可导，为什么还可以训练？
 
-## 18. FFN 是什么？为什么 MoE 通常把 FFN 变成多个 Expert？
+这里有个容易被忽略的细节：Top-K 选出的 Expert 编号是离散索引。常规反向传播不会对“E2 被选中、E3 没被选中”这个索引本身求导。一次反向传播通常把当前选中的集合视为固定路径，再对可微的分数和 gate 权重求梯度。
 
-FFN 是 Feed-Forward Network，中文通常称为前馈网络。在 Transformer Block 中，Attention 和 FFN 承担不同工作：
+所以 Router 并不是通过一个神奇的梯度，直接学会跨过 Top-K 的选择边界。它调整连续的 logits 和概率；当参数经过多次更新后，某些 Expert 的排序发生变化，下一次前向计算的 Top-K 集合也就随之改变。
 
-- Attention 让一个 Token 的表示结合上下文中其他 Token 的信息。
-- FFN 对每个 Token 当前的隐藏向量分别进行非线性变换。它本身不负责在 Token 之间交换信息，但输入向量已经包含前面 Attention 汇集的上下文信息。
+不同架构的 gate 权重处理方式会影响梯度。比如 Switch Transformer 的 Top-1 路由会保留被选中 Expert 原本的概率作为 gate 值。如果把 Top-1 唯一的权重重新归一化为 1，它就不再随 Router 概率变化，任务损失也就无法通过这条 gate 权重路径给 Router 提供梯度。Top-K 大于 1 时，许多实现会把选中权重重新归一化；具体行为要看模型实现，不能把所有 MoE 的公式当成完全相同。
 
-一个简化的 FFN 可以写成：
+### 17.3 负载均衡损失提供另一条梯度路径
 
-[
-FFN(x)=W_2,sigma(W_1x+b_1)+b_2
-]
+只靠语言建模损失，Router 可能很快偏向少数 Expert。常见做法是在主损失之外增加辅助负载均衡损失。对 Switch Transformer 的 Top-1 路由：
 
-其中第一层线性变换把 hidden state 投影到更大的中间维度，经过激活函数，再由第二层投影回模型隐藏维度。实际模型常用 GELU、SwiGLU 等结构，具体公式会有所不同。
+\[
+L_{balance}=\alpha E\sum_{i=1}^{E}f_iP_i
+\]
 
-例如，一个示意结构可以是：
+其中 \(f_i\) 是本批次实际分到 Expert \(i\) 的 Token 比例，\(P_i\) 是 Router 分给它的平均概率，\(E\) 是 Expert 数量。训练时，\(f_i\) 来自离散的路由计数，通常作为统计量使用；梯度主要通过连续的 \(P_i\) 回到 Router。
 
-```text
-输入 hidden state：4096 维
-        |
-Linear：4096 -> 14336
-        |
-Activation
-        |
-Linear：14336 -> 4096
-        |
-输出 hidden state：4096 维
-```
+于是总目标变成：
 
-Dense Transformer 通常在一个 Block 中使用一套 FFN 参数，所有 Token 都经过它。MoE 则在选定的层中，把一套 FFN 替换为多套结构相同或相近、但参数各自独立的 FFN。每套 FFN 就是一个 Expert。
+\[
+L=L_{LM}+L_{balance}
+\]
 
-因此，典型 MoE Expert 并不是一个完整的小语言模型，而是 Transformer 某一层中的 FFN 子网络。Router 负责决定当前 Token 使用哪些 Expert，Expert 负责执行 FFN 计算，最后再按路由权重合并输出。
+主任务损失让 Router 选择对预测有帮助的路径；负载均衡损失则防止它把绝大多数 Token 都塞给少数 Expert。两者之间需要调节权重：太弱可能发生路由塌缩，太强又可能为了均匀而干扰任务目标。
+
+### 17.4 现代 MoE 还会处理 Router 的训练稳定性
+
+负载均衡不是唯一问题。Router logits 如果数值过大，Softmax 可能变得极端，训练也容易不稳定。ST-MoE 研究了 Router 的稳定性，并引入 router z-loss，约束 logits 的 log-sum-exp：
+
+\[
+L_z=\lambda_z\left(\log\sum_i e^{z_i}\right)^2
+\]
+
+实际实现通常会对 Token 和层做平均。它约束的是 Router logits 的数值尺度，不等同于负载均衡损失。
+
+DeepSeek-V3 则主要使用 **auxiliary-loss-free load balancing**：每个 routed Expert 有一个 bias，只在 Top-K 选择时加入分数；统计上一步的 Expert 负载后，过载 Expert 的 bias 下调，负载不足的上调。这个 bias 不通过语言建模损失做梯度更新，也不直接乘到 Expert 输出上。DeepSeek-V3 仍保留了用于控制单条序列内部极端失衡的辅助损失，因此“loss-free”不应理解成整个训练过程绝对没有任何辅助损失。
+
+### 17.5 Expert 的分工是怎样形成的？
+
+训练数据没有“代码 Token 归 Expert 1、数学 Token 归 Expert 2”这样的标注。某些隐藏状态在当前 Router 下经常被分给同一个 Expert，该 Expert 就会反复收到这类输入的梯度；Router 也会在任务损失和负载约束下继续调整选择。
+
+因此，Expert 的分工是数据、Router 和 Expert 参数共同作用的结果。它可能对应人类能识别的模式，也可能只是隐藏空间里的统计结构。看 Expert 的使用频率，可以知道它接收了多少 Token；但仅凭频率高低，不能断言它“懂什么”。
+
+### 17.6 值得读的论文
+
+如果只读三篇，建议按这个顺序：
+
+1. [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer（2017）](https://arxiv.org/abs/1701.06538)：最早一批现代稀疏 MoE 工作之一，直接解释 gating network、Noisy Top-K、反向传播和负载均衡。
+2. [Switch Transformers（2021）](https://arxiv.org/abs/2101.03961)：把路由简化为 Top-1，并系统说明辅助负载均衡损失和 Expert Capacity。
+3. [ST-MoE: Designing Stable and Transferable Sparse Expert Models（2022）](https://arxiv.org/abs/2202.08906)：重点看 Router z-loss 和大规模稀疏模型的训练稳定性。
+
+继续深入可以看：
+
+- [GShard（2020）](https://arxiv.org/abs/2006.16668)：Top-2 gating、自动分片和大规模 MoE 训练。
+- [Mixture-of-Experts with Expert Choice Routing（2022）](https://arxiv.org/abs/2202.09368)：换一个方向，由 Expert 选择 Token，而不是 Token 选择 Expert。
+- [DeepSeekMoE（2024）](https://arxiv.org/abs/2401.06066)：细粒度 Expert 和 Shared Expert 的设计。
+- [Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts（2024）](https://arxiv.org/abs/2408.15664)：理解 Expert bias 如何根据负载反馈调整。
+- [DeepSeek-V3 Technical Report（2024）](https://arxiv.org/abs/2412.19437)：看辅助损失之外的实际负载均衡方案。
+- [Routers Learn the Geometry of Their Experts（2026）](https://arxiv.org/abs/2605.12476)：一篇较新的预印本，从 Router 与 Expert 梯度方向的耦合解释路由分工如何形成；适合读完基础论文后再看，结论仍应视作研究结果而非定论。
+
+## 18. 在本地从零训练一个小型 MoE
+
+有现成的实现可以跑，不必先自己搭一个完整训练框架。这里要先区分两个目标：
+
+- **验证 MoE 训练机制**：自己初始化一个小模型，让 Router、Expert 和负载均衡损失都参与训练。这可以在个人电脑上完成。
+- **训练一个有实际对话能力的大语言模型**：需要远大得多的数据量、算力和训练预算。笔记本上跑通一个小模型，不等于已经训练出可用的 Chat LLM。
+
+### 18.1 一份完整的 PyTorch from-scratch 项目
+
+[Sheiphan/training-my-moe](https://github.com/Sheiphan/training-my-moe) 是一份从零实现的 PyTorch MoE Decoder-only Transformer。它没有把预训练模型包一层当作 MoE；Router、Expert、Attention、Tokenizer、数据准备、训练循环、checkpoint 和生成代码都在项目中实现。
+
+项目提供 SMOKE_TEST 配置：2 层 Transformer、4 个 routed experts、Top-2 路由，并带有 shared expert。这个配置专门用来快速跑完整条数据准备、训练、保存 checkpoint 和生成文本的流程。仓库还提供可运行 Notebook 和工程笔记，适合边运行边读实现。
+
+### 18.2 在 Mac 或 Linux 上跑通训练
+
+项目要求 Python 3.12 或更新版本，以及 [uv](https://docs.astral.sh/uv/)。在终端执行：
+
+~~~bash
+git clone https://github.com/Sheiphan/training-my-moe.git
+cd training-my-moe
+
+# 安装依赖
+uv sync
+
+# 先跑测试，确认环境和代码正常
+uv run pytest -q
+
+# 下载 Tiny Shakespeare，训练字符级 tokenizer 并准备 token 数据
+uv run python scripts/prepare_data.py \
+  --corpus tiny_shakespeare \
+  --tokenizer-type char
+
+# 从随机初始化开始训练小型 MoE
+uv run python scripts/train.py \
+  --preset SMOKE_TEST \
+  --corpus tiny_shakespeare \
+  --tokenizer-type char \
+  --device mps \
+  --total-tokens 200000 \
+  --output-dir runs/smoke_test
+
+# 加载训练出的 checkpoint，生成文本
+uv run python scripts/generate.py \
+  --checkpoint runs/smoke_test/checkpoints/step_1000.pt \
+  --prompt "ROMEO:" \
+  --max-new-tokens 120 \
+  --top-p 0.9
+~~~
+
+在 Apple Silicon 上，--device mps 使用 PyTorch 的 MPS 后端；项目的训练脚本也接受 cpu 和 cuda。可先用下面的命令确认 PyTorch 是否检测到 MPS：
+
+~~~bash
+uv run python -c "import torch; print(torch.backends.mps.is_available())"
+~~~
+
+如果 MPS 不可用，先去掉 --device mps，或改用 --device cpu 跑通最小流程。MPS 的算子支持和性能会随 PyTorch/macOS 版本变化，具体以 [PyTorch MPS 文档](https://docs.pytorch.org/docs/stable/notes/mps.html) 为准。
+
+### 18.3 跑完之后重点看什么？
+
+不要只看生成出来的莎士比亚风格文本。这个小语料和训练预算只用于验证代码链路，不是高质量语言模型的基准。更有价值的是检查训练过程中 Router 是否真的在更新：
+
+1. 比较训练前后的 Router 权重，确认参数发生变化。
+2. 记录每个 MoE 层各 Expert 接收的 Token 数，观察是否有 Expert 长期为零或被少数 Expert 垄断。
+3. 同时观察语言建模 Loss 和 auxiliary loss。只看总 Loss，无法判断负载是否健康。
+4. 改变 top_k 或负载均衡策略后，重新训练并比较验证集 Loss、Expert 利用率和训练速度。
+
+项目里的 qwenmoe/model/moe.py 实现了 Router、Top-K 选择、负载均衡器和 Expert dispatch；notebooks/04_model.ipynb、notebooks/05_train.ipynb 分别适合跟读模型结构和训练过程。先读 SMOKE_TEST，不要一开始就把模型规模调大。
+
+### 18.4 如果更希望自己一步步实现
+
+[LLM 101：MoE 实现挑战](https://boots-coder.github.io/LLM-101-CN/exercises/moe-build.html) 是中文练习路线。它把工作拆成 Top-K Router、Load Balance Loss、MoE Layer、Transformer Block、训练循环和测试验证；代码中留有 TODO，需要自己补全。
+
+两者用途不同：training-my-moe 更接近拿来就能跑的完整工程；LLM 101 更像一份带验收条件的实现练习。前者适合先获得一次完整训练经验，后者适合再自己重写一遍核心模块。
+
+最后记住规模边界：Tiny Shakespeare 的 Smoke Test 能证明 Router 和 Expert 确实进入了训练循环，但不能证明模型学到了有用的通用语言能力。等整个流程、梯度和负载统计都理解了，再考虑扩大数据集、上下文长度和模型参数。
 
 ## 19. 能不能像 GDB 一样调试大模型？
 
