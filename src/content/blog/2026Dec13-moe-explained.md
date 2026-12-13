@@ -1230,3 +1230,55 @@ Hugging Face Transformers 的模型输出通常包含最终输出，例如 Logit
 - [Hugging Face：Model Outputs](https://huggingface.co/docs/transformers/en/main_classes/output) —— Hidden States 和 Attention 是可选模型输出。
 - [Hugging Face：Tracing Model Intermediate Outputs](https://huggingface.co/docs/transformers/model_output_tracing) —— 通过输出捕获机制和 Hook 选择性记录模型中间状态。
 - [PyTorch：Module Hooks](https://pytorch.org/docs/stable/nn.html#torch.nn.Module.register_forward_hook) —— 在模块前向执行时观察输入和输出。
+
+
+## 24. 提到 Transformers / PyTorch，是不是说明 Qwen3.5 就是用 PyTorch 训练的？
+
+不是。这里必须区分**模型训练框架**和**模型加载、推理及调试框架**。前面建议使用 Transformers + PyTorch，是因为它们提供了比较方便的模型模块访问和中间 Tensor 观测能力，并不是在断言 Qwen3.5 的训练过程使用了 PyTorch。
+
+### 24.1 模型、权重格式、模型实现和执行框架不是一回事
+
+| 概念 | 具体含义 | Qwen3.5-4B 的例子 |
+|---|---|---|
+| 模型架构 | 定义模型由哪些层、模块和计算组成 | Gated DeltaNet、Gated Attention、FFN 等 |
+| 模型权重 | 训练后得到的参数 | Qwen 团队发布的权重文件 |
+| 权重/模型发布格式 | 让工具能够识别和加载模型的文件组织方式 | Hugging Face Transformers 格式的权重和配置 |
+| 模型实现 | 用代码表达架构中的前向计算 | Transformers 中的 Qwen3.5 模型类 |
+| 执行框架 | 实际执行张量计算、提供设备和算子支持 | PyTorch 等 |
+| 推理引擎 | 面向推理优化调度、缓存、算子和并发 | vLLM、SGLang、llama.cpp 等 |
+
+同一组模型权重可以由不同的推理引擎加载。只要实现正确、数值精度和算子行为满足要求，模型并不要求只能运行在训练时使用的那个框架上。
+
+### 24.2 Qwen3.5 的训练是不是使用 PyTorch？
+
+不能从 Hugging Face 模型卡或权重格式推断这一点。模型仓库说明它提供的是 Hugging Face Transformers 格式的模型权重和配置，并列出 Transformers、vLLM、SGLang、KTransformers 等兼容工具。这说明的是发布产物可以被这些工具使用，不是训练框架的声明。
+
+如果要回答 Qwen3.5 预训练、后训练分别使用了什么训练基础设施，需要查阅 Qwen 团队公开的训练技术报告或官方说明；没有明确证据时，不应该把 PyTorch 写成已确认事实。
+
+### 24.3 为什么调试时仍然推荐 PyTorch？
+
+因为 PyTorch 暴露了比较直接的运行时观察接口：
+
+- `named_modules()`：检查模型模块层次。
+- `register_forward_hook()`：读取模块前向计算的输入和输出。
+- `output_hidden_states=True`：请求模型返回逐层 Hidden States（前提是模型实现支持）。
+- Autograd：在需要时分析梯度。
+- Profiler：记录算子执行、耗时和内存活动。
+
+这些能力让我们可以在 Python 中检查模型计算过程。它们与模型最初是不是用 PyTorch 训练出来没有必然关系。
+
+也要注意，PyTorch Hook 只能观察它实际加载并执行的 PyTorch 模块。它不能自动附着到一个独立运行的 vLLM、llama.cpp 或 MLX 服务内部；这些运行时需要各自的观测接口或专用 Instrumentation Adapter。
+
+### 24.4 一个类比
+
+可以把模型权重看作一份已经确定的计算参数，把模型实现看作计算规则的程序表达，把执行框架看作运行这些程序的环境。
+
+同一个算法可以用 C++、Rust 或 Python 实现；程序也可以在不同运行时执行。使用 PyTorch 加载 Qwen3.5 做调试，只能说明当前这次实验由 PyTorch 执行，不能反推出模型训练时也使用了 PyTorch。
+
+因此，本文中出现“Transformers / PyTorch”时，指的是一种便于观察内部计算的**模型加载与调试路径**，不是对 Qwen3.5 训练技术栈的判断。
+
+相关资料：
+
+- [Qwen3.5-4B 官方模型卡](https://huggingface.co/Qwen/Qwen3.5-4B) —— 说明发布格式及 Transformers、vLLM、SGLang、KTransformers 等兼容性。
+- [PyTorch：Module Hooks](https://pytorch.org/docs/stable/nn.html#torch.nn.Module.register_forward_hook) —— PyTorch 模块运行时的观察接口。
+- [Hugging Face Transformers](https://github.com/huggingface/transformers) —— 模型实现和加载框架。
