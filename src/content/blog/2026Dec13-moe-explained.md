@@ -1378,3 +1378,80 @@ Hugging Face Transformers 的模型输出通常包含最终输出，例如 Logit
 - [vLLM：Debugging torch.compile Integration](https://docs.vllm.ai/en/stable/design/debug_vllm_compile/) —— Eager、torch.compile 和 CUDA Graph 的执行差异及调试方式。
 - [vLLM：Profiling](https://docs.vllm.ai/en/latest/contributing/profiling/) —— 使用 PyTorch Profiler 和 Nsight 分析 vLLM 执行。
 - [vLLM：Installation](https://docs.vllm.ai/en/stable/getting_started/installation/) —— 各硬件平台的支持情况。
+
+
+## 26. PyTorch + Transformers 是怎么执行模型推理的？
+
+是的，**PyTorch + Transformers 可以用来加载已经训练好的模型，并执行完整的推理过程**。它们并不只用于训练。要理解它们各自做什么，需要把模型加载、张量计算和文本生成这几件事分开看。
+
+### 26.1 Transformers 负责把模型组织起来
+
+Transformers 提供模型架构的代码实现，以及加载模型所需的配置、Tokenizer 或 Processor。
+
+加载模型时，框架会根据模型配置选择对应的模型类，再读取权重文件，把权重放进模型的参数中。对于 Qwen 这样的模型，模型类中定义了 Embedding、Attention、FFN 等模块，以及这些模块在一次前向计算中如何连接。
+
+因此，Transformers 不是模型权重本身，而是理解模型配置、构建模型结构并提供加载和生成接口的软件框架。
+
+### 26.2 PyTorch 负责执行张量计算
+
+模型结构建立并加载权重之后，真正执行计算的是底层张量框架。在使用 PyTorch 后端时，矩阵乘法、归一化、Attention、FFN 等操作由 PyTorch 调用相应的 CPU 或 GPU 算子完成。
+
+可以把两者的分工理解为：
+
+| 组件 | 主要职责 |
+|---|---|
+| 模型权重（如 Safetensors） | 保存训练得到的参数数值 |
+| Transformers | 提供模型结构实现、加载逻辑、Tokenizer/Processor 和生成接口 |
+| PyTorch | 执行张量运算，管理计算设备，并提供 Autograd 等能力 |
+| Generation | 控制自回归生成过程，例如重复前向计算、选择下一个 Token、判断何时结束 |
+
+这里说“PyTorch 执行推理”，指的是使用 PyTorch 作为模型计算后端；并不是说模型本身是 PyTorch，也不能据此推断模型训练时一定使用了 PyTorch。
+
+### 26.3 一次推理实际发生了什么？
+
+以纯文本自回归模型为例，推理过程可以概括为：
+
+1. Tokenizer 把输入文本转换成 Token ID。
+2. 模型接收 Token ID，执行一次前向计算，得到最后位置的 Logits。
+3. Generation 根据 Logits 和采样参数选择下一个 Token。
+4. 把新 Token 加入序列，再进行下一轮计算；后续通常会使用 KV Cache，避免重复计算此前 Token 的 Key 和 Value。
+5. 遇到结束 Token 或达到生成长度限制后停止，再由 Tokenizer 把 Token ID 解码成文本。
+
+注意：模型的前向计算负责给出分数（Logits），而“选哪个 Token、是否继续生成”属于生成策略。两者相关，但不是同一件事。
+
+### 26.4 推理和训练有什么区别？
+
+训练和推理都会执行模型的前向计算，但目的和计算流程不同。
+
+| 环节 | 推理（Inference） | 训练（Training） |
+|---|---|---|
+| 前向计算 | 输入数据，计算输出 | 输入训练样本，计算预测结果 |
+| Loss | 通常不需要计算训练损失 | 根据预测结果和标签计算 Loss |
+| 反向传播 | 不需要 | 需要计算梯度 |
+| Optimizer | 不需要 | 根据梯度更新权重 |
+| 权重 | 只读取，不更新 | 在训练过程中不断更新 |
+
+推理代码通常会调用 `model.eval()`，并在 `torch.inference_mode()` 上下文中执行，避免构建训练所需的梯度图。训练则需要启用梯度计算，并执行反向传播和优化器更新。
+
+所以，**用 PyTorch 加载 Qwen3.5 并生成文本，不代表你正在训练 Qwen3.5；这只是用 PyTorch 执行已经训练好的模型。**
+
+### 26.5 Qwen3.5-4B 不能直接套用所有纯文本示例
+
+Qwen3.5-4B 的模型配置包含视觉相关结构，属于带视觉编码器的多模态模型。只做文本推理时，也应使用该模型版本和当前 Transformers 实现所要求的模型加载接口；涉及图像输入时则需要相应的 Processor。
+
+因此，网上常见的 `AutoModelForCausalLM` 纯文本示例只能用于解释基本概念，不能不经核对就当作 Qwen3.5-4B 的完整加载代码。实际代码应以该模型官方模型卡和当前 Transformers 版本的支持说明为准。
+
+### 26.6 为什么这种方式适合学习模型内部计算？
+
+因为模型在 Python/PyTorch 中以模块和 Tensor 的形式执行。你可以检查模块树、给模块注册 Forward Hook、捕获中间 Hidden States，甚至在受控实验中修改某一层的激活值，再观察最终输出的变化。
+
+这正是前面讨论的 LLM Debugger 所需要的基础：先让模型在一个可以观察和控制的执行环境中运行，再逐步增加断点、Tensor 检查、激活记录和干预能力。
+
+如果换成独立运行的 vLLM、llama.cpp 或 MLX 服务，内部计算仍然存在，但执行路径和模块边界可能已经不同，不能指望 PyTorch Hook 自动跨进这些运行时。
+
+相关资料：
+
+- [Qwen3.5-4B 官方模型卡](https://huggingface.co/Qwen/Qwen3.5-4B) —— 查看该 checkpoint 的模型类型、加载方式和多模态输入要求。
+- [Hugging Face Transformers 文档](https://huggingface.co/docs/transformers/index) —— 模型加载、前向计算和生成接口。
+- [PyTorch：Inference Mode](https://pytorch.org/docs/stable/generated/torch.autograd.grad_mode.inference_mode.html) —— 推理时关闭 Autograd 相关开销。
+- [PyTorch：Module Hooks](https://pytorch.org/docs/stable/nn.html#torch.nn.Module.register_forward_hook) —— 观察模块前向计算的输入和输出。
