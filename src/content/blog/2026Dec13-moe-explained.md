@@ -1282,3 +1282,99 @@ Hugging Face Transformers 的模型输出通常包含最终输出，例如 Logit
 - [Qwen3.5-4B 官方模型卡](https://huggingface.co/Qwen/Qwen3.5-4B) —— 说明发布格式及 Transformers、vLLM、SGLang、KTransformers 等兼容性。
 - [PyTorch：Module Hooks](https://pytorch.org/docs/stable/nn.html#torch.nn.Module.register_forward_hook) —— PyTorch 模块运行时的观察接口。
 - [Hugging Face Transformers](https://github.com/huggingface/transformers) —— 模型实现和加载框架。
+
+
+## 25. 从学习角度看，vLLM 能不能替代 PyTorch？
+
+不能简单替代。它们解决的问题不同，而且 vLLM 本身也大量使用 PyTorch。更准确的关系是：**PyTorch 提供张量计算和模型执行基础；vLLM 在模型执行之上构建了面向高吞吐推理的运行时。**
+
+### 25.1 两者的学习目标不同
+
+| 学习目标 | Transformers + PyTorch | vLLM |
+|---|---|---|
+| 理解模型由哪些 Layer 组成 | 直接检查模块结构 | 可以检查，但要理解 vLLM 的模型适配层 |
+| 观察 Embedding 和 Hidden States | 接口直接，适合逐层实验 | 不是主要使用场景 |
+| 学习 Attention、FFN 的计算 | 适合阅读和修改前向实现 | 更多关注优化后的执行路径 |
+| 研究 Router 和 Expert | 可用 Hook 观察模块和 Tensor | 可以追踪，但可能经过融合 Kernel 和专用实现 |
+| 修改中间激活、做 Activation Patching | 相对直接 | 不适合初学阶段，通常需要修改模型执行路径 |
+| 学习 Autograd 和梯度 | 适合 | 推理服务通常不以梯度分析为目标 |
+| 学习 KV Cache | 可以从基础实现开始 | 非常适合学习生产级 KV Cache 管理 |
+| 学习 Continuous Batching | 需要自己实现调度 | 核心能力 |
+| 学习 Paged Attention 和内存管理 | 可以研究算子原理 | 核心能力 |
+| 学习 CUDA Graph、Kernel Fusion 和推理优化 | 可以逐步深入 | 非常适合 |
+| 学习高并发推理服务 | 不是主要目标 | 核心目标 |
+
+### 25.2 vLLM 不是脱离 PyTorch 的另一套模型框架
+
+在常见的 CUDA 执行路径中，vLLM 使用 PyTorch 及其编译体系，同时引入专门的算子、Kernel、调度和缓存管理。
+
+例如，vLLM 可以选择两种不同的执行方式：
+
+- **Eager Mode**：执行标准 PyTorch 前向计算，便于隔离某些编译或 CUDA Graph 问题。
+- **优化执行路径**：使用 `torch.compile`、CUDA Graph，以及 vLLM 的优化 Kernel，减少调度开销并提高吞吐。
+
+因此，vLLM 运行时也有 PyTorch，但不能把它理解成一个方便观察每个 Tensor 的 PyTorch 教学环境。它的很多优化恰恰会让计算边界不再像普通 Python 模块调用那样直观。
+
+例如，可以使用 `--enforce-eager` 禁用 torch.compile 和 CUDA Graph，回到 eager 执行路径。但这只是帮助排查执行问题，不会自动提供完整的逐层激活日志或 GDB 式调试功能。
+
+### 25.3 学习 vLLM，重点应该放在哪里？
+
+如果已经理解 Transformer 的前向计算，再学习 vLLM，建议沿着一条清晰的路径：
+
+1. **Request 生命周期**：请求进入、Tokenization、调度、Prefill、Decode、完成。
+2. **Prefill 与 Decode**：为什么 Prefill 是批量处理 Prompt，而 Decode 通常每轮生成一个 Token。
+3. **KV Cache**：缓存什么、为什么需要缓存、显存如何增长。
+4. **PagedAttention**：为什么不直接为每个请求分配连续的大块 KV Cache。
+5. **Continuous Batching**：请求随时进入和退出时，调度器如何组织每轮执行。
+6. **Scheduler**：如何决定本轮运行哪些请求、多少 Token，以及如何处理抢占。
+7. **Kernel 与 CUDA Graph**：如何减少 Python 调度开销、Kernel Launch 和数据搬运。
+8. **性能分析**：区分 TTFT、TPOT、吞吐、排队时间、显存占用和 GPU 利用率。
+
+这些知识解决的是“怎样把一个模型高效地服务起来”，而不是“模型内部为什么形成了某个表示”。
+
+### 25.4 如果要同时学习模型内部和推理引擎，怎么安排？
+
+建议分成两条实验线，使用同一份模型和固定的测试 Prompt，避免把模型差异误认为运行时差异。
+
+**实验 A：模型内部机制**
+
+使用 Transformers + PyTorch：
+
+- 检查模型模块树；
+- 捕获 Embedding、各层 Hidden States；
+- 分析 Attention、FFN 和 Gated DeltaNet；
+- 观察 Logits 与 Token 选择；
+- 做指定层激活干预，并比较输出。
+
+**实验 B：推理运行时**
+
+使用 vLLM：
+
+- 观察 Prefill 和 Decode；
+- 观察 KV Cache 分配与回收；
+- 调整并发请求和批次大小；
+- 比较不同调度参数对 TTFT、TPOT 和吞吐的影响；
+- 使用 Profiler 分析算子和 GPU 执行时间。
+
+两条实验线回答不同问题。先通过实验 A 理解模型在计算什么，再通过实验 B 理解 vLLM 如何更高效地执行这些计算。
+
+### 25.5 Apple Silicon 上还需要注意 vLLM 的后端差异
+
+在 Apple Silicon 上，vLLM 目前有不同于常规 CUDA Linux 环境的路径。官方文档列出了 Apple Silicon 支持；GPU 加速路径使用社区维护的 vLLM-Metal 插件，而该插件以 MLX 作为计算后端，并要求使用相应的 MLX 优化模型。macOS CPU 路径则仍属于实验性支持，需要从源码构建。
+
+所以，不能把 Linux + NVIDIA CUDA 上的 vLLM 教程直接照搬到 Mac，也不能假设 Mac 上的 vLLM-Metal 仍然使用标准 PyTorch 作为底层计算后端。
+
+### 25.6 结论
+
+如果只能选一个开始学习模型内部计算，选 **Transformers + PyTorch**。
+
+如果已经理解模型前向过程，想进一步学习推理系统、KV Cache、批处理调度和 GPU 优化，再学 **vLLM**。
+
+它们不是二选一的关系。一个帮助理解模型计算，一个帮助理解模型如何被高效地运行和服务。
+
+相关资料：
+
+- [vLLM：Anatomy of a High-Throughput LLM Inference System](https://vllm.ai/blog/2025-09-05-anatomy-of-vllm) —— 从请求调度到模型执行的整体流程。
+- [vLLM：Debugging torch.compile Integration](https://docs.vllm.ai/en/stable/design/debug_vllm_compile/) —— Eager、torch.compile 和 CUDA Graph 的执行差异及调试方式。
+- [vLLM：Profiling](https://docs.vllm.ai/en/latest/contributing/profiling/) —— 使用 PyTorch Profiler 和 Nsight 分析 vLLM 执行。
+- [vLLM：Installation](https://docs.vllm.ai/en/stable/getting_started/installation/) —— 各硬件平台的支持情况。
