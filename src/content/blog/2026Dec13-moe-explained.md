@@ -478,6 +478,119 @@ MoE 的关键价值是把**模型总参数容量**和**每个 Token 实际执行
 
 这条链路在每个 MoE 层都会重复。Router 是模型内部的可训练组件，Expert 是模型内部的 FFN 参数集合，激活是对当前 Token 执行相应 Expert 的计算，而不是调用外部模型或动态创建网络。
 
+## 14. Expert 能不能像 DLL 一样，提供给其他模型使用？
+
+这是一个很自然的想法：既然 Expert 本质上是一组 FFN 权重，能不能把模型 A 的某个 Expert 导出成一个独立文件，像 DLL 一样让模型 B 加载？
+
+**可以把 Expert 单独导出、加载和复用；但不能把它理解成一个与宿主模型无关的通用 DLL。** 更准确的类比是：一个依赖特定 ABI、数据结构和运行时版本的原生插件。文件能加载，只说明张量形状和算子接口可能对得上，不代表它在新模型里仍然有用。
+
+### 14.1 为什么 Expert 不是完全独立的模型插件？
+
+一个 Expert 接收的不是原始文本，而是 Transformer 某一层产生的 hidden state。这个向量是宿主模型经过 Embedding、Attention、Norm 和前面若干层计算后的结果。
+
+所以 Expert 不只依赖输入维度，还依赖输入向量的含义和分布。可以把它理解为一个函数：
+
+`Expert: H_{model,layer} \rightarrow H_{model,layer}`
+
+这里的 `H` 不只是一个长度为 hidden_size 的数组，还隐含了模型训练出来的表示空间。
+
+假设模型 A 和模型 B 都是 4096 维 hidden size，两个 Expert 的权重矩阵形状也完全一致。这只能说明它们在数学接口上可能兼容，不能说明模型 B 的第 12 层会产生与模型 A 第 12 层相同分布、相同语义的向量。
+
+类比 DLL：
+- **函数签名兼容**：输入输出都是 4096 维浮点向量，张量形状能对上。
+- **ABI 兼容**：权重布局、算子类型、激活函数、门控结构、归一化约定和量化格式一致。
+- **语义兼容**：宿主模型传入的 hidden state 与 Expert 训练时见过的表示空间足够接近。
+
+前两项解决“能不能调用”，第三项决定“调用后有没有正确效果”。
+
+### 14.2 复用 Expert 需要满足哪些条件？
+
+| 兼容条件 | 为什么重要 | 不匹配时可能发生什么 |
+|---|---|---|
+| Hidden size | Expert 的输入、输出维度通常固定 | 矩阵维度不匹配，无法直接加载 |
+| FFN 结构 | SwiGLU、GeLU、激活函数和投影顺序会影响计算 | 即使形状相同，计算语义也可能不同 |
+| Expert intermediate size | 决定中间层矩阵的形状 | 权重无法直接映射或需要转换 |
+| Layer 位置 | 不同层的 hidden state 表示不同 | 同一 Expert 放到其他层可能失效 |
+| Norm / residual 约定 | 决定 Expert 实际收到的向量 | 输入分布发生偏移 |
+| 模型表示空间 | 由 Attention、Embedding 和训练过程共同形成 | 输出可能偏离宿主模型需要的方向 |
+| 权重格式与精度 | FP16、BF16、FP8、INT4 等格式及量化方案不同 | 需要反量化、转换或重新量化 |
+
+因此，**相同架构是必要的便利条件，但不是能力可迁移的充分条件**。同一模型、同一层、同一 FFN 结构里的 Expert，通常是最容易复用的；不同模型之间则需要做实验和适配。
+
+### 14.3 哪些复用场景比较现实？
+
+可以按兼容程度分成几类：
+
+| 场景 | 可行性 | 说明 |
+|---|---|---|
+| 同一个模型、同一层的 Expert 单独导出再加载 | 高 | 本质上是权重拆分和重新装配 |
+| 同一模型的 Expert 在多个部署实例间共享 | 高 | 前提是模型版本、权重版本和运行时接口一致 |
+| 同架构、同版本模型之间交换 Expert | 中 | 张量接口可能一致，但仍要验证输入表示分布 |
+| 同系列不同规模模型之间迁移 | 不确定 | hidden size、FFN 维度、层结构可能变化 |
+| 不同厂商、不同架构的 MoE 模型之间迁移 | 低 | 通常需要结构转换、投影适配或重新训练 |
+| 把一个 Expert 当成独立 HTTP / MCP 服务供其他模型调用 | 可以实现，但不是原生 Expert 复用 | 需要定义输入表示、版本、路由和输出契约；隐藏向量空间不兼容仍然存在 |
+
+最后一种尤其值得注意：把 Expert 包装成服务，只是把调用方式变成了 RPC。它并不会自动解决 hidden state 的语义兼容问题。模型 B 的 hidden state 不能因为通过 HTTP 发送，就自然变成模型 A 能正确处理的输入。
+
+### 14.4 如果真想做成“Expert 插件”，应该怎么设计？
+
+如果目标是让一个模型的 Expert 能被多个兼容模型复用，可以把它做成一个明确版本化的组件，而不是只发布一个权重文件。
+
+建议每个 Expert 包至少包含：
+
+- **Weights**：Expert 的权重文件，保留原始精度或明确量化格式。
+- **Architecture manifest**：FFN 类型、hidden size、intermediate size、激活函数、投影布局、bias 等结构信息。
+- **Compatibility manifest**：来源模型、模型版本、层编号、Norm / residual 约定、训练数据或适用领域说明。
+- **Runtime contract**：输入输出 tensor 的 shape、dtype、设备要求，以及是否需要额外的输入变换。
+- **Validation set**：一组来源模型和目标模型上的输入输出测试，记录加载前后的质量变化。
+
+运行时可以提供类似这样的接口：
+
+```python
+expert = ExpertPackage.load("medical-expert")
+expert.validate(host_model.layer[12].config)
+
+hidden = host_model.layer[12].pre_moe(hidden)
+expert_output = expert(hidden)
+```
+
+这只是接口示意。真正的校验不能只比较 tensor shape，还要用目标模型实际产生的 hidden states 做分布和任务效果测试。
+
+另外，Router 也需要一起考虑。即使 Expert 本身可以执行，模型 B 原有的 Router 也未必知道何时应该选择这个新 Expert。至少有三种做法：
+
+1. **保留宿主 Router，增加新 Expert 后训练或微调 Router**：让它学会何时把 Token 交给新 Expert。
+2. **增加 Router Bias 或规则约束**：在不完全重训的情况下调整选择倾向，但要验证是否损害原有路由。
+3. **联合微调 Router 和 Expert**：适配能力最强，也需要训练数据和计算资源。
+
+只复制 Expert 权重而不处理 Router，通常相当于把一个新函数放进候选池，却没有教会模型何时使用它。
+
+### 14.5 从已有 Dense 模型创建 Expert，也有一条路
+
+不一定非要从另一个 MoE 模型里提取 Expert。也可以从一个已有 Dense 模型出发，把它的 FFN 权重复制成多个 Expert，再继续训练，让它们逐渐形成分工。这类过程常称为 **MoE upcycling**。
+
+例如 NVIDIA Megatron Core 支持从 Dense checkpoint 转换成 MoE：默认策略可以把原来的 MLP 复制到多个 Expert，再继续训练；也支持 granular upcycling，让每个 Expert 使用更小的中间层。
+
+这和 DLL 插件思路有一点不同：它不是把现成的独立能力模块插入另一个模型，而是先复制一个兼容的 FFN，再通过训练让多个副本逐渐专业化。
+
+### 14.6 结论：可以做 Expert Package，但要把兼容性当成核心问题
+
+如果要把 Expert 做成可共享资产，比较现实的产品形态是：
+
+- 同一模型家族内，提供可独立加载的 Expert Package；
+- 通过 manifest 明确架构、层位置、来源模型和运行时契约；
+- 由宿主模型的 Router 决定是否调用，必要时对 Router 做微调；
+- 用目标模型真实 hidden states 做兼容性验证，而不只检查权重形状；
+- 对跨模型迁移，预留 projection adapter、expert fine-tuning 或 router fine-tuning 的适配步骤。
+
+因此答案不是“Expert 不能共享”，而是：**Expert 可以像插件一样打包和分发，但它不是通用二进制插件，而是绑定特定模型表示空间的神经网络模块。** 同模型、同层复用比较直接；跨模型复用则更像把一个 DLL 移植到不同 ABI 和运行时环境，需要适配和测试。
+
+相关资料：
+- [Hugging Face Transformers：Mixtral 模型结构与配置](https://huggingface.co/docs/transformers/model_doc/mixtral) —— 可以看到 hidden size、intermediate size、每个 Token 的 Expert 数等架构约束。
+- [Hugging Face Transformers：Dynamic Weight Loading / Weight Conversion](https://huggingface.co/docs/transformers/main/en/weightconverter) —— 展示 Mixtral Expert 权重如何从 checkpoint 中拆分、合并和映射；权重格式转换不等于跨模型语义兼容。
+- [NVIDIA Megatron Core：MoE Upcycling](https://docs.nvidia.com/megatron/moe) —— Dense MLP 如何转换为多个 Expert 并继续训练。
+- [Rearchitecting LLMs：Reusing a fine-tuned model as an expert](https://livebook.manning.com/learn/rearchitecting-llms/chapter-9) —— 讨论把已微调模型中的 MLP 移植成 Expert，以及为什么只训练 Router 可能不够，还需要适配 Expert。
+- [On the Benefits of Learning to Route in Mixture-of-Experts Models](https://aclanthology.org/2023.emnlp-main.583.pdf) —— 讨论学习式 Router 为什么重要。
+ 
 ## 参考资料
 
 以下资料分别从架构、训练和 GPU 执行三个角度展开，建议按顺序阅读：
