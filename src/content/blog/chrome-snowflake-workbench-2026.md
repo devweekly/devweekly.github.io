@@ -386,27 +386,3 @@ Snow CLI 不再是主要数据库 Adapter。它适合开发、脚本和特殊连
 16. [Stay secure](https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure) — Host Permissions、跨域 fetch 和 Content Script 安全边界。
 17. [chrome.identity](https://developer.chrome.com/docs/extensions/reference/api/identity) — launchWebAuthFlow() 和 chromiumapp.org Redirect URI。
 18. [Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) — Extension 与本机凭据代理之间的消息协议。
-
-### Snowflake
-
-1. [Snowflake SQL API](https://docs.snowflake.com/en/developer-guide/sql-api) — API 能力、限制与端点。
-2. [Submitting SQL API requests](https://docs.snowflake.com/en/developer-guide/sql-api/submitting-requests) — 提交语句和异步执行。
-3. [Handling SQL API responses](https://docs.snowflake.com/en/developer-guide/sql-api/handling-responses) — Statement 状态、分区结果与数据类型。
-4. [Using Snowflake OAuth for local applications](https://docs.snowflake.com/en/user-guide/oauth-local-applications) — 本机 OAuth 认证方式。
-5. [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli) — CLI 产品定位和使用范围。
-6. [Managing Snowflake CLI connections](https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-connections) — 本机连接和 Credential Store。
-7. [snow sql command reference](https://docs.snowflake.com/en/developer-guide/snowflake-cli/command-reference/sql-commands/sql) — SQL 执行参数和 JSON_EXT 输出。
-8. [Snowsight](https://docs.snowflake.com/en/user-guide/ui-snowsight) — 官方 Web UI 能力范围。
-
-### Microsoft Copilot SDK
-
-9. [Copilot SDK for Node.js/TypeScript](https://github.com/microsoft/copilot-sdk/tree/main/nodejs) — Node.js SDK、Runtime、模型和 Tool API。
-10. [Copilot SDK getting started](https://github.com/microsoft/copilot-sdk/blob/main/docs/getting-started.md) — SDK 初始化、认证和 Session。
-11. [Copilot SDK tools](https://github.com/microsoft/copilot-sdk/blob/main/nodejs/README.md#tools) — 自定义 Tool 和 Zod Schema。
-
-### Chrome Extension
-
-12. [Extension service worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle) — Manifest V3 Service Worker 生命周期。
-13. [Declare permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions) — Host Permissions 与跨域请求。
-14. [Side Panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) — Chrome Side Panel。
-15. [Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) — Extension 与本机进程通信。
