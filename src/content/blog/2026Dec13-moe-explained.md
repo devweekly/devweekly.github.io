@@ -1034,3 +1034,115 @@ interface ModelDebugger {
 - [PyTorch Profiler](https://pytorch.org/docs/stable/profiler.html) —— CPU/GPU 算子和内存分析。
 - [NVIDIA Nsight Systems](https://docs.nvidia.com/nsight-systems/) —— GPU 系统级性能时间线。
 - [NVIDIA Nsight Compute](https://docs.nvidia.com/nsight-compute/) —— CUDA Kernel 性能分析。
+
+
+## 22. 不打断推理，能不能只看 Log 分析模型？
+
+可以，而且对日常使用来说，这通常比断点调试更合适。很多开源推理框架已经提供了日志、指标和 Trace 能力。不过要先明确：**推理服务日志不等于模型思考过程日志**。默认日志通常告诉你请求何时进入、用了多少 Token、生成多快、是否发生错误；它通常不会自动记录每一层的 Hidden State，也不会解释模型为什么选择某个词。
+
+可以把不打断推理的观测分成三个层次。
+
+### 22.1 第一层：运行时自带的日志和指标
+
+这层不需要改模型结构，也不需要在计算节点暂停，通常可以在服务运行时打开。
+
+| 推理运行时 | 可用的本地观测 | 能回答的问题 | 看不到什么 |
+|---|---|---|---|
+| vLLM | 请求日志、运行/等待请求数、Token 吞吐、KV Cache 使用率、请求延迟、Prometheus 指标、OpenTelemetry Trace | 服务是否拥塞、首 Token 为什么慢、生成速度是否下降、KV Cache 是否紧张 | 默认不会给出每层激活值或完整 Router 决策 |
+| llama.cpp server | 服务日志、请求与 Token 计时、slot 状态、Prometheus 指标、可选 Token 概率 | 请求处理速度、上下文处理与生成耗时、并发 slot 状态 | 默认不记录 Transformer 每层的中间 Tensor |
+| Hugging Face Transformers | Python logging；生成结果可选择返回 scores、hidden states、attentions | 生成时各步输出分数，以及模型内部选定的中间状态 | 默认日志不会自动保存这些数据，需要在调用时显式开启 |
+| MLX / MLX-LM | 命令行输出和运行时性能信息；可在 Python 调用层自行记录生成结果 | 本地生成耗时、Token 数和应用层请求信息 | 不能把应用日志当成逐层激活追踪；具体能力取决于使用的 MLX-LM 版本和调用方式 |
+
+例如，vLLM 的指标包含请求延迟、首 Token 时间、每输出 Token 耗时、Prompt Token 数、KV Cache 等；也支持把指标输出到日志、Prometheus，并通过 OpenTelemetry 发送请求 Trace。它还提供迭代级详细日志选项。需要注意，详细 Trace 会增加开销，不能把所有高开销采集选项长期全开。
+
+llama.cpp server 可以通过 `--metrics` 暴露 Prometheus 兼容指标；请求响应还可以选择返回 Token ID、Top-N 概率和逐 Token 计时。它的 `/slots` 接口可观察当前 slot 的处理状态。这些数据适合离线分析请求行为和性能变化。
+
+### 22.2 第二层：应用层生成日志——最容易落地
+
+即使推理引擎没有提供你想要的字段，也可以在调用模型的应用层统一记录。建议每次生成保存一条 JSONL 记录，每个请求一行，至少包含：
+
+- request_id、时间、模型名称和权重版本；
+- Prompt 的 Token 数、输出 Token 数；
+- temperature、top_p、top_k、max_new_tokens、seed 等生成参数；
+- 首 Token 延迟、总耗时、平均生成速度；
+- 最终输出、结束原因（EOS、长度限制或其他停止条件）；
+- 可选的逐 Token 结果：Token ID、Token 文本、选中 Token 的 log probability、Top-N 候选。
+
+例如：
+
+```json
+{
+  "request_id": "req-20261213-001",
+  "model": "Qwen3.5-4B",
+  "runtime": "transformers",
+  "prompt_tokens": 128,
+  "generated_tokens": 42,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "ttft_ms": 420,
+  "generation_ms": 1860,
+  "tokens_per_second": 22.58,
+  "finish_reason": "stop"
+}
+```
+
+这是建议采用的日志 Schema，不是 Qwen 或某个推理框架的内置格式。把日志写成 JSONL 后，可以直接用 Python、DuckDB 或 SQLite 分析，例如比较不同 Prompt 模板的输出长度、拒答率、首 Token 延迟和生成速度。
+
+如果要分析模型为什么在某一步选了某个 Token，可以进一步保存每一步的候选分数。Hugging Face Transformers 的生成接口支持通过 `output_scores=True` 和 `return_dict_in_generate=True` 返回逐步分数；再结合 tokenizer，可以把 Token ID 和文本对应起来。但这会增加内存占用，且分数不等同于模型完整的内部推理过程。
+
+### 22.3 第三层：采样式内部 Trace——不暂停，但记录模型内部状态
+
+如果问题是“为什么第 18 层之后输出开始偏离”，只看请求日志不够。可以在模型模块边界注册 Hook，让模型继续正常前向执行，同时对指定请求采集少量统计信息：
+
+- 每层输出的 shape、dtype、均值、标准差、范数；
+- NaN/Inf 是否出现；
+- 指定层的 Hidden State；
+- MoE 模型的 Router Top-K 和 Expert 负载；
+- 需要时保存少数指定层的 Tensor 快照。
+
+这不是断点：它不等待开发者输入命令，记录完就继续执行。之后再用离线脚本分析日志，按 request_id 对齐层、Token 和生成步骤。
+
+但“不打断点”不代表“零开销”。例如在 Hook 中调用 `tensor.cpu()`、`tensor.item()` 或把 GPU Tensor 转成 NumPy，可能触发 GPU 同步；每层保存完整激活也会占用大量内存和磁盘。因此建议：
+
+1. 默认只记录轻量统计，不在每个 Hook 里打印日志。
+2. 只对抽样请求或指定层采集详细数据。
+3. 将 Tensor 快照写入独立二进制文件，JSONL 只保存路径、shape、dtype、采样位置和校验值。
+4. 采集线程与推理线程分离；队列满时优先丢弃低优先级采样数据，不要阻塞正常生成。
+5. 记录模型版本、Tokenizer 版本、运行时版本和生成参数，否则不同运行之间的对比可能没有意义。
+
+### 22.4 事后分析能做到什么，不能做到什么？
+
+| 事后分析目标 | 只靠应用日志 | 需要内部 Trace |
+|---|---:|---:|
+| 比较两次生成的文本和 Token 数 | 可以 | 不需要 |
+| 分析首 Token 延迟、吞吐、请求排队 | 可以，前提是记录了指标 | 不需要 |
+| 比较不同采样参数对输出的影响 | 可以，最好同时记录 Token 分数 | 通常不需要 |
+| 找出哪个 Layer 首先出现 NaN/异常激活 | 不可以 | 需要 |
+| 查看某个 Token 在某层的 Hidden State | 不可以 | 需要 |
+| 分析 MoE Router 选择了哪些 Expert | 通常不可以 | 需要 Router Trace |
+| 判断某个 Expert 是否导致输出变化 | 不可以 | 需要内部 Trace，最好再做对照干预 |
+
+这里还有一个重要区别：日志能提供证据，不能自动给出因果结论。例如某层激活范数突然增大，只能说明它与异常输出同时出现；要判断它是否导致了异常，还需要控制其他条件做对照实验，甚至做 Activation Patching 或模块输出替换。
+
+### 22.5 给本地 Qwen3.5-4B 的建议
+
+如果目标是在个人电脑上学习和分析模型，而不是部署高并发服务，我建议先做一套轻量的本地观测流水线：
+
+- **第一步：应用层 JSONL。** 每次生成记录模型版本、Prompt Token 数、生成参数、输出 Token、耗时和结束原因。
+- **第二步：Token 分数。** 选择少量测试 Prompt，保存每一步的 Top-N 候选 Token 和分数，分析模型在什么位置改变了输出方向。
+- **第三步：Layer Summary。** 用 Transformers 的 Hidden State 输出或 PyTorch Hook，按层保存统计值，而不是保存所有 Tensor。
+- **第四步：离线报告。** 按 request_id 生成报告，展示 Token 生成过程、逐层激活统计和异常标记。
+- **第五步：定向快照。** 发现异常后，再针对少数层保存完整 Tensor，交给 Notebook 分析或做 Activation Patching。
+
+Qwen3.5-4B 的标准 HF 权重可以走 Transformers/PyTorch 这条路径；如果实际使用的是 GGUF/llama.cpp 或 MLX 量化权重，则应该先使用对应运行时的日志接口。不要假设能把 PyTorch Hook 直接挂到一个已经启动的 Ollama、llama.cpp 或 MLX 服务上。若要观察模型内部层状态，通常需要加载可访问模块结构的 HF 权重，或为相应推理引擎编写专用适配器。
+
+这套流程也可以作为前面 LLM Debugger 设计的一个独立模式：**Continuous Recording（持续记录）**。它不暂停推理，按策略采集运行数据；用户之后通过 request_id、Layer、Token Position 和异常条件检索、筛选、比较。Breakpoint 是交互式定位问题，Continuous Recording 是事后分析，两者应当并存，而不是互相替代。
+
+相关资料：
+
+- [vLLM：Metrics](https://docs.vllm.ai/en/latest/design/metrics/) —— 日志、Prometheus 指标和 OpenTelemetry Trace。
+- [vLLM：Engine Arguments](https://docs.vllm.ai/en/stable/configuration/engine_args/) —— 请求日志、详细迭代日志和观测参数。
+- [vLLM：Observability](https://docs.vllm.ai/en/stable/api/vllm/config/observability/) —— 详细 Trace、KV Cache 和执行时间采集选项。
+- [llama.cpp：HTTP Server](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) —— Metrics、Slots、Token 概率和计时参数。
+- [Hugging Face：Generation Outputs](https://huggingface.co/docs/transformers/main/en/internal/generation_utils) —— 生成结果中的 scores、hidden_states 和 attentions。
+- [Hugging Face：Tracing Model Intermediate Outputs](https://huggingface.co/docs/transformers/main/model_output_tracing) —— 选择性捕获模型中间输出。
