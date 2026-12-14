@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+<title id="title">自回归语言模型的训练标签移位与生成</title><desc id="desc">训练时一次并行预测各位置的下一个 Token，推理时逐步追加模型生成的 Token。</desc>
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#65584D"/></marker>
+<marker id="hot" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#8B5A2B"/></marker>
+<style>
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.k{font-size:11px;letter-spacing:1.5px;fill:#65584D;font-weight:600}
+.h{font-size:25px;font-weight:600}
+.sh{font-size:17px;font-weight:600}
+.t{font-size:13px}
+.s{font-size:11px;fill:#65584D}
+.tiny{font-size:10px;fill:#65584D}
+.panel{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.2}
+.box{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2}
+.blue{fill:#DCE5F4;stroke:#AEBFD8}
+.green{fill:#D8EEE8;stroke:#A8CFC2}
+.accent{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.5}
+.muted{fill:#E8E3DA;stroke:#CFC5B8}
+.line{fill:none;stroke:#65584D;stroke-width:1.8;marker-end:url(#arr)}
+.hotline{fill:none;stroke:#8B5A2B;stroke-width:2;marker-end:url(#hot)}
+.dash{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-dasharray:6 5}
+</style>
+</defs><rect width="1400" height="760" fill="#F9F6EF"/><text class="k" x="48" y="48" text-anchor="start">CAUSAL LANGUAGE MODELING</text>
+<text class="h" x="48" y="90" text-anchor="start">训练时并行预测每个位置的下一个 Token，生成时逐步追加 Token</text>
+<rect class="panel" x="40" y="126" width="1320" height="300" rx="16"/>
+<text class="k" x="68" y="164" text-anchor="start">TRAINING · TEACHER FORCING</text>
+<text class="sh" x="68" y="202" text-anchor="start">输入序列</text>
+<rect class="blue" x="265" y="178" width="190" height="58" rx="10"/><text class="sh" x="360" y="203" text-anchor="middle">x₀ = “The”</text><text class="s" x="360" y="226" text-anchor="middle"></text>
+<rect class="blue" x="475" y="178" width="190" height="58" rx="10"/><text class="sh" x="570" y="203" text-anchor="middle">x₁ = “cat”</text><text class="s" x="570" y="226" text-anchor="middle"></text>
+<rect class="blue" x="685" y="178" width="190" height="58" rx="10"/><text class="sh" x="780" y="203" text-anchor="middle">x₂ = “sat”</text><text class="s" x="780" y="226" text-anchor="middle"></text>
+<rect class="blue" x="895" y="178" width="190" height="58" rx="10"/><text class="sh" x="990" y="203" text-anchor="middle">x₃ = “down”</text><text class="s" x="990" y="226" text-anchor="middle"></text>
+<text class="sh" x="68" y="292" text-anchor="start">预测目标</text>
+<rect class="green" x="265" y="268" width="190" height="58" rx="10"/><text class="sh" x="360" y="293" text-anchor="middle">x₁ = “cat”</text><text class="s" x="360" y="316" text-anchor="middle"></text>
+<rect class="green" x="475" y="268" width="190" height="58" rx="10"/><text class="sh" x="570" y="293" text-anchor="middle">x₂ = “sat”</text><text class="s" x="570" y="316" text-anchor="middle"></text>
+<rect class="green" x="685" y="268" width="190" height="58" rx="10"/><text class="sh" x="780" y="293" text-anchor="middle">x₃ = “down”</text><text class="s" x="780" y="316" text-anchor="middle"></text>
+<rect class="green" x="895" y="268" width="190" height="58" rx="10"/><text class="sh" x="990" y="293" text-anchor="middle">x₄ = EOS</text><text class="s" x="990" y="316" text-anchor="middle"></text>
+<path class="dash" d="M360 236V268"/>
+<path class="dash" d="M570 236V268"/>
+<path class="dash" d="M780 236V268"/>
+<path class="dash" d="M990 236V268"/>
+<rect class="accent" x="1130" y="178" width="194" height="148" rx="10"/><text class="sh" x="1227" y="248" text-anchor="middle">一次前向计算</text><text class="s" x="1227" y="271" text-anchor="middle">因果 Mask · 位置预测并行</text>
+<text class="s" x="68" y="379" text-anchor="start">真实历史 Token 作为输入，标签向右错开一位；模型不允许读取目标 Token 之后的内容。</text>
+<rect class="panel" x="40" y="450" width="1320" height="250" rx="16"/>
+<text class="k" x="68" y="488" text-anchor="start">INFERENCE · AUTOREGRESSIVE GENERATION</text>
+<rect class="box" x="70" y="530" width="260" height="104" rx="10"/><text class="sh" x="200" y="578" text-anchor="middle">Prompt</text><text class="s" x="200" y="601" text-anchor="middle">“The cat sat”</text>
+<path class="line" d="M330 582L395 582"/>
+<rect class="blue" x="395" y="530" width="210" height="104" rx="10"/><text class="sh" x="500" y="578" text-anchor="middle">模型前向</text><text class="s" x="500" y="601" text-anchor="middle">读取已有上下文</text>
+<path class="line" d="M605 582L670 582"/>
+<rect class="green" x="670" y="530" width="175" height="104" rx="10"/><text class="sh" x="757.5" y="578" text-anchor="middle">选择 Token</text><text class="s" x="757.5" y="601" text-anchor="middle">“down”</text>
+<path class="line" d="M845 582L910 582"/>
+<rect class="accent" x="910" y="530" width="190" height="104" rx="10"/><text class="sh" x="1005" y="578" text-anchor="middle">追加到上下文</text><text class="s" x="1005" y="601" text-anchor="middle">下一轮继续预测</text>
+<path class="line" d="M1100 582L1160 582"/>
+<rect class="box" x="1160" y="530" width="170" height="104" rx="10"/><text class="sh" x="1245" y="578" text-anchor="middle">重复循环</text><text class="s" x="1245" y="601" text-anchor="middle">直到结束条件</text>
+<text class="s" x="700" y="674" text-anchor="middle">训练使用真实历史 Token，推理使用模型刚刚生成的 Token。</text></svg>
