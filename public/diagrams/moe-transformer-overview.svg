@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="moe-transformer-overview-title moe-transformer-overview-desc">
+<title id="moe-transformer-overview-title">Decoder-only Transformer 从文本到下一 Token</title>
+<desc id="moe-transformer-overview-desc">展示文本经过 Tokenizer、Token Embedding、堆叠 Transformer Blocks、Final Norm 和 LM Head，最终输出词表 logits 并选择下一 Token 的流程。</desc>
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#65584D"/></marker>
+<style>
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.k{font-size:11px;letter-spacing:1.5px;fill:#65584D;font-weight:600}.h{font-size:25px;font-weight:600}.sh{font-size:16px;font-weight:600}.t{font-size:13px}.s{font-size:11px;fill:#65584D}
+.box{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.3}.soft{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.2}.blue{fill:#DCE5F4;stroke:#AEBFD8}.green{fill:#D8EEE8;stroke:#A8CFC2}.accent{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.5}
+.line{fill:none;stroke:#65584D;stroke-width:2;marker-end:url(#arr)}
+</style>
+</defs>
+<rect width="1400" height="640" fill="#F9F6EF"/>
+<text class="k" x="48" y="50">DECODER-ONLY TRANSFORMER · END-TO-END VIEW</text>
+<text class="h" x="48" y="92">一段文本怎样变成“下一个 Token”的预测</text>
+<rect class="box" x="42" y="218" width="150" height="130" rx="13"/>
+<text class="sh" x="117" y="260" text-anchor="middle">原始文本</text>
+<text class="t" x="117" y="293" text-anchor="middle">今天下雨了</text>
+<text class="s" x="117" y="321" text-anchor="middle">字符串</text>
+<path class="line" d="M192 283H226"/>
+<rect class="soft" x="226" y="218" width="160" height="130" rx="13"/>
+<text class="sh" x="306" y="260" text-anchor="middle">Tokenizer</text>
+<text class="t" x="306" y="293" text-anchor="middle">Token IDs</text>
+<text class="s" x="306" y="321" text-anchor="middle">整数序列</text>
+<path class="line" d="M386 283H420"/>
+<rect class="blue" x="420" y="218" width="190" height="130" rx="13"/>
+<text class="sh" x="515" y="260" text-anchor="middle">Embedding</text>
+<text class="t" x="515" y="293" text-anchor="middle">每个 ID → 向量</text>
+<text class="s" x="515" y="321" text-anchor="middle">[B, T, d_model]</text>
+<path class="line" d="M610 283H654"/>
+<rect class="accent" x="654" y="170" width="300" height="226" rx="15"/>
+<text class="sh" x="804" y="210" text-anchor="middle">Transformer Blocks × L</text>
+<rect class="box" x="688" y="236" width="232" height="55" rx="9"/>
+<text class="t" x="804" y="269" text-anchor="middle">Self-Attention</text>
+<path class="line" d="M804 291V312"/>
+<rect class="box" x="688" y="312" width="232" height="55" rx="9"/>
+<text class="t" x="804" y="345" text-anchor="middle">FFN / MoE FFN</text>
+<text class="s" x="804" y="383" text-anchor="middle">Norm 与 Residual 贯穿子层</text>
+<path class="line" d="M954 283H988"/>
+<rect class="soft" x="988" y="218" width="130" height="130" rx="13"/>
+<text class="sh" x="1053" y="260" text-anchor="middle">Final Norm</text>
+<text class="s" x="1053" y="293" text-anchor="middle">最终表示</text>
+<text class="s" x="1053" y="321" text-anchor="middle">[B, T, d_model]</text>
+<path class="line" d="M1118 283H1150"/>
+<rect class="blue" x="1150" y="218" width="115" height="130" rx="13"/>
+<text class="sh" x="1207" y="260" text-anchor="middle">LM Head</text>
+<text class="s" x="1207" y="293" text-anchor="middle">映射到</text>
+<text class="s" x="1207" y="321" text-anchor="middle">词表维度</text>
+<path class="line" d="M1265 283H1292"/>
+<rect class="green" x="1292" y="218" width="88" height="130" rx="13"/>
+<text class="sh" x="1336" y="260" text-anchor="middle">Logits</text>
+<text class="s" x="1336" y="293" text-anchor="middle">选下一</text>
+<text class="s" x="1336" y="321" text-anchor="middle">Token</text>
+<rect class="soft" x="420" y="450" width="534" height="94" rx="12"/>
+<text class="sh" x="687" y="484" text-anchor="middle">位置信息</text>
+<text class="t" x="687" y="512" text-anchor="middle">绝对位置 Embedding，或在 Attention 的 Q / K 上使用 RoPE 等方式</text>
+<path d="M515 450V360" fill="none" stroke="#8B5A2B" stroke-width="1.7" stroke-dasharray="6 5"/>
+<text class="s" x="48" y="590">图中省略了采样策略、KV Cache 和训练 / 推理差异；重点是 Transformer 内部张量从文本到词表分数的路径。</text>
+</svg>
