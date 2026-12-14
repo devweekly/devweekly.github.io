@@ -576,6 +576,131 @@ EMO 在预训练目标中加入文档级专家池约束，让同一文档中的 
 - [Hugging Face Hub](https://huggingface.co/docs/hub/index) —— 模型和权重分发基础设施。
 - [Hugging Face PEFT](https://huggingface.co/docs/peft/index) —— Adapter 参数模块的分发与加载生态。
 
+
+### 16.6 研究已经走到哪一步：从同一模型扩展到不同模型
+
+前面几种方案解决的不是同一个问题。把 Expert 从 checkpoint 中拆出来、让同一个 Base Model 接纳新 Expert、组合不同组织独立训练的模块，以及把不同预训练模型的 FFN 对齐后放进同一个 MoE，技术难度逐级增加。把它们都叫作“跨模型 Expert 复用”，容易掩盖关键差异。
+
+![从单模型 MoE 到可组合 Expert Library](/diagrams/moe-expert-reuse-landscape.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-expert-reuse-landscape.html)
+
+#### Symphony-MoE：先解决不同模型之间的表示错位
+
+论文 [Symphony-MoE: Harmonizing Disparate Pre-trained Models into a Coherent Mixture-of-Experts](https://arxiv.org/abs/2509.18542) 研究如何把架构相同、但独立预训练的模型组合成一个 MoE。
+
+直接把来源模型的 FFN 拼接起来，可能产生严重干扰。原因不只是权重数值不同，而是不同训练历史会让模型内部的神经元排列和表示空间出现错位。相同的张量形状并不能保证两个 FFN 处理的是同一种表示。
+
+Symphony-MoE 分两步处理：
+
+1. **Functional Alignment**：用相同校准输入运行来源模型，收集对应层的激活；根据神经元激活相似度建立匹配关系，再通过 Linear Assignment Problem（论文使用 Hungarian Algorithm 求解）重排神经元。对 FFN 做一致的输入/输出权重排列，可以在保持其函数不变的前提下，把不同来源的 Expert 对齐到共同坐标系。
+2. **Router Training**：对齐后冻结 Backbone 和 Expert，只训练新的 Router，让它在混合数据上学习如何分配 Token，并用负载均衡约束避免路由塌缩。
+
+![Symphony-MoE 的 Functional Alignment 流程](/diagrams/moe-functional-alignment.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-functional-alignment.html)
+
+这项工作把“来源模型必须来自同一个 checkpoint”放宽到“来源模型可以独立训练，但需要解决功能对齐”。不过，它仍然依赖相同或高度一致的模型架构，并不是把 Qwen、Llama、Gemma 等任意模型的 FFN 直接混在一起。免训练对齐也不等于整个系统不需要训练：全局 Router 仍然需要训练和评估。
+
+#### FLEXOLMO：不同数据拥有者可以异步贡献 Expert
+
+[FlexOlmo: Open Language Models for Flexible Data Use](https://arxiv.org/abs/2507.07024)（Ai2，NeurIPS 2025）关注数据不能集中共享的情况。
+
+它让每个数据拥有者在相同的冻结公共模型上独立训练 Expert。公共模型充当 Shared Anchor，使各方训练出的模块学会与同一套 Backbone 协作；每个贡献者还会训练与自己领域对应的 Router Embedding。最终把独立训练的 Expert 和 Router Embedding 组合起来，不要求各方交换原始训练数据，也不要求进行一次同步的联合训练。
+
+论文在 FlexMix 上使用公共数据和七个模拟封闭领域数据集进行实验，并在 31 个下游任务上评估。作者报告，组合多个 Expert 的结果优于原始公共模型，也优于若干模型合并基线；目标是接近能够集中使用全部数据训练的理想模型。这里的性能数字来自论文定义的聚合评测，不应理解成每个任务都获得相同幅度的提升。
+
+![企业独立训练并组合 Expert 的架构](/diagrams/moe-expert-library.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-expert-library.html)
+
+不共享原始数据不等于 Expert 没有隐私风险。Expert 仍可能记住训练样本，数据提取、成员推断、许可证和用途限制都需要单独评估。移除一个 Expert 也只代表不再调用该模块，不代表已经从其他模型或输出中消除了它曾经产生的影响。
+
+#### TNG：在固定 MoE 基础模型上增加可组合的领域 Expert
+
+[TNG 的 Bring Your Own Expert](https://huggingface.co/blog/tngtech/bring-your-own-expert-extending-moe-models-with-ne)（2026 年 11 月）是目前比较清晰的工程案例。它以 Qwen3.5-35B-A3B-Base 为基础，冻结原有模型，分别训练 Rust 和 Haskell Expert，并增加对应的 Router 参数。
+
+新 Expert 的冷启动是一个实际问题：如果 Router 从一开始就不愿意选择新 Expert，它就收不到足够训练信号。TNG 从已有活跃 Expert 初始化新增 Expert 和 Router Row，并在训练初期短暂冻结 Router，让新 Expert 先学到有用行为，再开放路由调整。
+
+项目报告的领域代码生成结果如下：
+
+| 配置 | Rust pass@1 | Haskell pass@1 |
+|---|---:|---:|
+| Base Model | 0.62 | 0.32 |
+| 加入 Rust Expert | 0.73 | — |
+| 加入 Haskell Expert | — | 0.51 |
+| 独立训练后合并两个 Expert | 0.70 | 0.50 |
+
+两个 Expert 合并后，两项领域能力都明显高于原始模型。之后再用 Rust/Haskell 混合数据短暂训练新增 Router Row，可以进一步恢复组合模型的能力；没有必要重新训练新增 Expert 本身。
+
+TNG 还比较了 LoRA：单独训练的 LoRA Adapter 表现不错，但简单平均或相加两个 Adapter，无法同时保留两个领域的收益。MoE Expert 位于独立的参数槽位，因而可以通过追加 Expert Tensor 组合，不需要把两个领域的权重增量硬合并到同一组参数里。
+
+这里的结论要说准确：TNG 证明了**多个独立训练的 Expert 可以组合进同一个指定 Base Model**，并没有证明这些 Expert 能直接迁移到另一个模型家族。新增 Expert 的训练、Router 初始化和合并过程都依赖基础模型的结构与表示空间。
+
+#### 组件迁移和知识迁移：不一定要搬运原始 Expert 权重
+
+还有两类研究值得区分：
+
+- [Component Transfer Can Exceed Full Model Performance](https://aclanthology.org/2026.gem-main.7.pdf) 研究同一模型家族不同训练版本之间的组件替换。它分别考察 Router、Attention 和 Expert 的迁移效果，发现某些任务中单独迁移 Expert 就能超过完整来源模型的表现。这说明模型的不同组件可以有不同的能力优势，但证据范围仍然是特定模型家族和训练版本。
+- [XPERT: Expert Knowledge Transfer for Effective Training of Language Models](https://proceedings.mlr.press/v306/liu26dr.html) 关注从 MoE Expert 中提取可迁移的知识，再将其用于下游模型训练。这里迁移的重点是 Expert Knowledge，不应误读为原始 FFN 权重可以不经适配地插入任意模型。
+
+这两类工作拓宽了“复用”的含义：有时复用的是原始模块，有时复用的是经过对齐的模块，有时真正被迁移的是模块所包含的知识。讨论方案时要明确自己指的是哪一种。
+
+### 16.7 这些方法什么时候有实际价值？
+
+可以把可行性按复用边界来判断：
+
+| 复用范围 | 代表做法 | 工程判断 |
+|---|---|---|
+| 同一 Base Model、同一层 | TNG：新增 Expert，扩展 Router | 最现实，已有公开工程结果 |
+| 同一模型家族、不同训练版本 | Component Transfer | 有实验依据，需要逐层、逐任务验证 |
+| 同架构、独立预训练的模型 | Symphony-MoE：激活对齐后组合 | 有研究方案，仍需要校准和 Router 训练 |
+| 多个数据拥有者共享同一 Anchor | FLEXOLMO：独立训练后组合 | 企业数据协作有价值，但治理和隐私不能省略 |
+| 不同架构、不同 Hidden Space | Adapter / Projection / Knowledge Transfer | 仍是开放问题，不能承诺通用即插即用 |
+
+对实际工程来说，Expert Library 有三个比较明确的价值：
+
+1. **领域能力可以独立迭代**：增加一个领域能力时，不必重新训练完整模型；在固定 Base Model 上训练新增 Expert，并通过回归测试确认原有能力没有明显退化。
+2. **多个领域模块可以组合**：不同团队可以分别训练和评估 Expert，再按目标场景组装。与直接合并多个 LoRA 相比，独立 Expert 参数槽位更容易保留不同领域的增量。
+3. **数据和能力贡献可以分开治理**：数据拥有者可以控制 Expert 的发布、许可范围和撤回条件。但 Expert 权重本身仍然是训练产物，需要做隐私、许可证和供应链审查；不能把“未共享原始数据”当作无泄露保证。
+
+这不一定会让推理更便宜。新增 Expert 会增加总参数和显存占用；Expert 数量变多还可能造成负载失衡、跨 GPU 通信增加和 Expert Parallelism 布局变差。需要结合 Expert Pruning、量化、路由策略和实际吞吐评估，而不是只看领域 Benchmark 的分数。
+
+### 16.8 如果要落地，先做一个可验证的 Expert Package
+
+第一版不需要追求跨所有模型的通用格式。先限定一个基础模型和明确的兼容范围，每个 Expert Package 至少包含：
+
+| 内容 | 作用 |
+|---|---|
+| Weights | Expert 参数、精度和量化信息 |
+| Architecture Manifest | FFN 类型、hidden/intermediate size、激活函数、投影布局 |
+| Provenance | 来源模型、checkpoint、训练方法、数据来源声明和许可证 |
+| Compatibility Manifest | 已验证的模型版本、层位置、Norm / residual 约定 |
+| Router Metadata | Router 初始化方式、训练状态和推荐路由配置 |
+| Validation | 目标模型真实 hidden states 上的分布测试、领域 Benchmark 和通用能力回归 |
+
+落地时按这个顺序验证：
+
+1. 在同一个 Base Model 上独立训练一个领域 Expert，先复现 TNG 式的追加流程。
+2. 让两个领域 Expert 独立训练，再组合，检查领域能力是否同时保留。
+3. 比较不训练 Router、只训练新增 Router Row、联合微调 Router 三种策略。
+4. 加入第二个同架构训练版本，测量直接迁移与 Functional Alignment 的差别。
+5. 最后才尝试 Adapter / Projection，把 Expert 接到不同模型的表示空间。
+
+评测不能只检查能否加载。至少要比较来源模型和目标模型的 hidden-state 分布、Expert 输出偏差、Router 使用率、领域任务得分、通用能力回归、吞吐、显存和跨 GPU 通信。只有在目标模型上确实带来收益、又没有明显破坏原有能力，才算完成一次有效复用。
+
+**结论：Expert 可以从单个 checkpoint 中解耦出来，但“可打包”不等于“可移植”。** 同一个 Base Model 上的 Expert Library 已经有相对清晰的工程路径；独立预训练模型之间可以借助 Functional Alignment 组合；跨架构共享仍需要表示适配或知识迁移。短期最有实用价值的是受控模型家族内的 Expert Marketplace，而不是一个声称兼容所有 LLM 的通用 Expert 插件格式。
+
+相关论文和工程资料：
+- [Branch-Train-MiX: Mixing Expert LLMs into a Mixture-of-Experts](https://arxiv.org/abs/2403.07816) —— 先训练专业化分支，再组合为 MoE 的代表性路线。
+- [Symphony-MoE](https://arxiv.org/abs/2509.18542) —— 通过功能对齐组合独立预训练模型。
+- [FlexOlmo](https://arxiv.org/abs/2507.07024) —— 不同数据拥有者在共享 Anchor 下独立训练并组合 Expert。
+- [TNG: Bring Your Own Expert](https://huggingface.co/blog/tngtech/bring-your-own-expert-extending-moe-models-with-ne) —— 指定 MoE 基础模型上的独立 Expert 训练和合并实践。
+- [Component Transfer Can Exceed Full Model Performance](https://aclanthology.org/2026.gem-main.7.pdf) —— 同一模型家族不同训练版本之间的组件迁移。
+- [XPERT](https://proceedings.mlr.press/v306/liu26dr.html) —— Expert 知识提取和迁移。
+- [A Survey on Model MoErging](https://arxiv.org/abs/2408.07057) —— 专业模型组合、回收与路由的综述。
+
+
 ## 参考资料
 
 以下资料分别从架构、训练和 GPU 执行三个角度展开，建议按顺序阅读：
