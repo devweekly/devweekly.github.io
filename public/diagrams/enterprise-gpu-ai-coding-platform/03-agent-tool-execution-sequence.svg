@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="03-agent-tool-execution-sequence-title 03-agent-tool-execution-sequence-desc" id="d-03-agent-tool-execution-sequence-root">
+<title id="03-agent-tool-execution-sequence-title">一次 Coding Agent 任务：模型调用、工具授权与测试回传</title><desc id="03-agent-tool-execution-sequence-desc">时序图聚焦工具调用边界：模型提出动作，Broker 根据策略授权，Sandbox 执行；执行结果经过处理后再进入下一轮模型上下文。</desc><defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-03-agent-tool-execution-sequence-root { color: #221C17; font-family: 'IBM Plex Mono','Noto Sans SC',sans-serif; }
+      #d-03-agent-tool-execution-sequence-root .description { font-size:14px;line-height:1.7;color:#65584D;max-width:980px;margin:0 0 28px }
+      #d-03-agent-tool-execution-sequence-root .diagram-container { width:100%;max-width:100%;min-width:0;overflow-x:auto }
+      @media print {
+#d-03-agent-tool-execution-sequence-root .diagram-container { overflow:visible }
+}
+      #d-03-agent-tool-execution-sequence-root text { font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17 }
+      #d-03-agent-tool-execution-sequence-root .diagram-title { font-size:24px;font-weight:600;letter-spacing:-.3px }
+      #d-03-agent-tool-execution-sequence-root .node { fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-03-agent-tool-execution-sequence-shadow) }
+      #d-03-agent-tool-execution-sequence-root .focus { fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#d-03-agent-tool-execution-sequence-shadow) }
+      #d-03-agent-tool-execution-sequence-root .soft-node { fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1 }
+      #d-03-agent-tool-execution-sequence-root .zone { fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1 }
+      #d-03-agent-tool-execution-sequence-root .zone-label { font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D }
+      #d-03-agent-tool-execution-sequence-root .node-label { font-size:14px;font-weight:600 }
+      #d-03-agent-tool-execution-sequence-root .node-sub { font-size:11px;font-weight:400;fill:#65584D }
+      #d-03-agent-tool-execution-sequence-root .node-tech { font-size:9px;fill:#75695F }
+      #d-03-agent-tool-execution-sequence-root .small-label { font-size:11px;font-weight:500 }
+      #d-03-agent-tool-execution-sequence-root .small-muted { font-size:10px;fill:#65584D }
+      #d-03-agent-tool-execution-sequence-root .tiny-tech { font-size:8px;fill:#65584D }
+      #d-03-agent-tool-execution-sequence-root .line { fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#d-03-agent-tool-execution-sequence-arrow) }
+      #d-03-agent-tool-execution-sequence-root .line-accent { fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#d-03-agent-tool-execution-sequence-arrow-accent) }
+      #d-03-agent-tool-execution-sequence-root .line-dash { fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#d-03-agent-tool-execution-sequence-arrow) }
+      #d-03-agent-tool-execution-sequence-root .line-link { fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#d-03-agent-tool-execution-sequence-arrow-link) }
+      #d-03-agent-tool-execution-sequence-root .line-plain { fill:none;stroke:#65584D;stroke-width:1.2 }
+      #d-03-agent-tool-execution-sequence-root .chip { fill:#DCE5F4 }
+      #d-03-agent-tool-execution-sequence-root .chip-green { fill:#D8EEE8 }
+      #d-03-agent-tool-execution-sequence-root .chip-amber { fill:#F5E7D4 }
+      #d-03-agent-tool-execution-sequence-root .chip-rose { fill:#F0DDEB }
+      #d-03-agent-tool-execution-sequence-root .chip-yellow { fill:#F4EFC9 }
+      #d-03-agent-tool-execution-sequence-root .chip-text { font-size:8px;font-weight:600;letter-spacing:.5px }
+      #d-03-agent-tool-execution-sequence-root .lifeline { stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4 }
+      #d-03-agent-tool-execution-sequence-root .activation { fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8 }
+      #d-03-agent-tool-execution-sequence-root .fragment { fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1 }
+      #d-03-agent-tool-execution-sequence-root .grid { stroke:rgba(34,28,23,.10);stroke-width:.8 }
+      #d-03-agent-tool-execution-sequence-root .axis { stroke:rgba(34,28,23,.28);stroke-width:1 }
+      #d-03-agent-tool-execution-sequence-root .dot-open { fill:#F9F6EF;stroke:#65584D;stroke-width:1.6 }
+      #d-03-agent-tool-execution-sequence-root .dot-fill { fill:#8B5A2B;stroke:#221C17;stroke-width:1 }
+      #d-03-agent-tool-execution-sequence-root .step { fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-03-agent-tool-execution-sequence-shadow) }
+      #d-03-agent-tool-execution-sequence-root .start { fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2 }
+      #d-03-agent-tool-execution-sequence-root .decision { fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4 }</style>
+<filter id="d-03-agent-tool-execution-sequence-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/></filter>
+<marker id="d-03-agent-tool-execution-sequence-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="d-03-agent-tool-execution-sequence-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="d-03-agent-tool-execution-sequence-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+</defs><style><![CDATA[
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.eyebrow{font-size:8px;font-weight:600;letter-spacing:1.4px;fill:#65584D}
+.diagram-title{font-size:24px;font-weight:600;letter-spacing:-.3px}
+.node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-03-agent-tool-execution-sequence-shadow)}
+.focus{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#d-03-agent-tool-execution-sequence-shadow)}
+.soft-node{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone-label{font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D}
+.node-label{font-size:14px;font-weight:600}
+.node-sub{font-size:11px;font-weight:400;fill:#65584D}
+.node-tech{font-size:9px;fill:#75695F}
+.small-label{font-size:11px;font-weight:500}
+.small-muted{font-size:10px;fill:#65584D}
+.tiny-tech{font-size:8px;fill:#65584D}
+.line{fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#d-03-agent-tool-execution-sequence-arrow)}
+.line-accent{fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#d-03-agent-tool-execution-sequence-arrow-accent)}
+.line-dash{fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#d-03-agent-tool-execution-sequence-arrow)}
+.line-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#d-03-agent-tool-execution-sequence-arrow-link)}
+.line-plain{fill:none;stroke:#65584D;stroke-width:1.2}
+.chip{fill:#DCE5F4}
+.chip-green{fill:#D8EEE8}
+.chip-amber{fill:#F5E7D4}
+.chip-rose{fill:#F0DDEB}
+.chip-yellow{fill:#F4EFC9}
+.chip-text{font-size:8px;font-weight:600;letter-spacing:.5px}
+.lifeline{stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4}
+.activation{fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8}
+.fragment{fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1}
+.grid{stroke:rgba(34,28,23,.10);stroke-width:.8}
+.axis{stroke:rgba(34,28,23,.28);stroke-width:1}
+.dot-open{fill:#F9F6EF;stroke:#65584D;stroke-width:1.6}
+.dot-fill{fill:#8B5A2B;stroke:#221C17;stroke-width:1}
+.step{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-03-agent-tool-execution-sequence-shadow)}
+.start{fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2}
+.decision{fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4}
+]]></style>
+<rect width="1280" height="720" fill="#F9F6EF"/>
+<text class="eyebrow" x="40" y="48">03 AGENT TOOL EXECUTION SEQUENCE</text>
+<text class="diagram-title" x="40" y="86">一次 Coding Agent 任务：模型调用、工具授权与测试回传</text>
+<rect class="node" x="38" y="126" width="164" height="58" rx="10"/><text class="node-label" x="120" y="150" text-anchor="middle">IDE / CLI</text><text class="tiny-tech" x="120" y="168" text-anchor="middle">USER</text><line class="lifeline" x1="120" y1="184" x2="120" y2="690"/><rect class="node" x="278" y="126" width="164" height="58" rx="10"/><text class="node-label" x="360" y="150" text-anchor="middle">Agent Runtime</text><text class="tiny-tech" x="360" y="168" text-anchor="middle">AGENT</text><line class="lifeline" x1="360" y1="184" x2="360" y2="690"/><rect class="node" x="518" y="126" width="164" height="58" rx="10"/><text class="node-label" x="600" y="150" text-anchor="middle">Model Gateway</text><text class="tiny-tech" x="600" y="168" text-anchor="middle">API</text><line class="lifeline" x1="600" y1="184" x2="600" y2="690"/><rect class="node" x="758" y="126" width="164" height="58" rx="10"/><text class="node-label" x="840" y="150" text-anchor="middle">Tool Broker</text><text class="tiny-tech" x="840" y="168" text-anchor="middle">POLICY</text><line class="lifeline" x1="840" y1="184" x2="840" y2="690"/><rect class="node" x="998" y="126" width="164" height="58" rx="10"/><text class="node-label" x="1080" y="150" text-anchor="middle">Sandbox + CI</text><text class="tiny-tech" x="1080" y="168" text-anchor="middle">EXEC</text><line class="lifeline" x1="1080" y1="184" x2="1080" y2="690"/><rect class="activation" x="354" y="205" width="12" height="445" rx="2"/><rect class="activation" x="594" y="255" width="12" height="90" rx="2"/><rect class="activation" x="594" y="575" width="12" height="55" rx="2"/><rect class="activation" x="834" y="390" width="12" height="175" rx="2"/><rect class="activation" x="1074" y="440" width="12" height="70" rx="2"/><rect class="fragment" x="324" y="370" width="852" height="265" rx="6"/><rect x="324" y="370" width="48" height="18" rx="2" fill="#F9F6EF" stroke="#221c17" stroke-opacity=".30"/><text class="tiny-tech" x="348" y="383" text-anchor="middle">LOOP</text><text class="tiny-tech" x="386" y="383">每次 Tool Call / Retry</text><path class="line" d="M120 220 H360"/><text class="small-muted" x="240" y="208" text-anchor="middle">任务提交</text><path class="line-link" d="M360 270 H600"/><text class="small-muted" x="480" y="258" text-anchor="middle">模型请求 / 上下文</text><path class="line-dash" d="M600 320 H360"/><text class="small-muted" x="480" y="308" text-anchor="middle">计划 / Tool Call</text><path class="line" d="M360 410 H840"/><text class="small-muted" x="600" y="398" text-anchor="middle">Tool Call + 参数</text><path class="line-accent" d="M840 455 H1080"/><text class="small-muted" x="960" y="443" text-anchor="middle">授权后执行</text><path class="line-dash" d="M1080 500 H840"/><text class="small-muted" x="960" y="488" text-anchor="middle">stdout / 测试结果</text><path class="line-dash" d="M840 545 H360"/><text class="small-muted" x="600" y="533" text-anchor="middle">脱敏工具结果</text><path class="line-link" d="M360 590 H600"/><text class="small-muted" x="480" y="578" text-anchor="middle">下一轮上下文</text><path class="line-dash" d="M600 620 H360"/><text class="small-muted" x="480" y="608" text-anchor="middle">继续 / 完成</text><path class="line-dash" d="M360 670 H120"/><text class="small-muted" x="240" y="658" text-anchor="middle">Diff + 测试状态</text></svg>
