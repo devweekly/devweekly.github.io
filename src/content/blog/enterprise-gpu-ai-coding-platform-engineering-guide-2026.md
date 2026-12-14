@@ -176,10 +176,6 @@ NVIDIA Topograph 的做法是持续发现集群中的 GPU 和 Fabric 拓扑，�
 
 Coding Agent 与普通聊天有一个明显区别：一次任务可能连续调用模型很多次，每次都带上 System Prompt、工具定义、历史对话、代码片段和上一次工具结果。上下文不断增长，重复前缀也很多。Agent 的吞吐问题不只是模型每秒能生成多少 Token，还包括 KV Cache 能不能复用、请求有没有被路由到持有缓存的 Worker。
 
-![Model Gateway、请求路由、Prefill/Decode Worker 与 KV Cache 的推理拓扑](/diagrams/enterprise-gpu-ai-coding-platform/02-agentic-inference-topology.svg)
-
-独立 HTML 图解：[Agentic Inference Topology](/diagrams/enterprise-gpu-ai-coding-platform/02-agentic-inference-topology.html)。
-
 NVIDIA Dynamo 的 Agentic Inference 优化包括 KV-aware routing、Prefix/Context Cache 管理，以及 GPU、CPU、NVMe、远端存储之间的缓存层级。对平台而言，先保证 Session 路由稳定和 Prefix Cache 可观测，再测试更复杂的缓存层级。缓存命中必须与质量、租户隔离和数据保留策略一起验证，不能为了命中率共享不该跨租户共享的上下文。  
 资料：[Full-Stack Optimizations for Agentic Inference with NVIDIA Dynamo](https://developer.nvidia.com/blog/full-stack-optimizations-for-agentic-inference-with-nvidia-dynamo)。
 
