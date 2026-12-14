@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一个 Batch 中，Token-choice Top-2 怎样分配 · Diagram Design</title>
+  <meta name="description" content="展示四个 Token 独立选择 Top-2 Expert，系统按 Expert 分组执行 FFN，再按 Token 恢复并合并输出。">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;padding:32px 24px;background:#F9F6EF;color:#221C17;font-family:'IBM Plex Mono','Noto Sans SC',sans-serif}
+    main{max-width:1280px;margin:0 auto}
+    .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#65584D;margin:0 0 10px}
+    h1{font-size:26px;line-height:1.3;margin:0 0 10px;font-weight:600}
+    .description{font-size:14px;line-height:1.7;color:#65584D;max-width:900px;margin:0 0 28px}
+    .diagram-container{width:100%;overflow-x:auto}
+    svg{display:block;width:100%;height:auto;min-width:1280px}
+    footer{border-top:1px solid #CFC5B8;margin-top:20px;padding-top:12px;color:#65584D;font-size:11px}
+    @media print{body{padding:0}.diagram-container{overflow:visible}svg{min-width:0}}
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Diagram Design · Builder Weekly</p>
+    <h1>一个 Batch 中，Token-choice Top-2 怎样分配</h1>
+    <p class="description">展示四个 Token 独立选择 Top-2 Expert，系统按 Expert 分组执行 FFN，再按 Token 恢复并合并输出。</p>
+    <div class="diagram-container">
+      <?xml version="1.0" encoding="UTF-8"?>
+      <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="moe-token-routing-title moe-token-routing-desc">
+        <title id="moe-token-routing-title">一个 Batch 中，Token-choice Top-2 怎样分配</title>
+        <desc id="moe-token-routing-desc">展示四个 Token 独立选择 Top-2 Expert，系统按 Expert 分组执行 FFN，再按 Token 恢复并合并输出。</desc>
+        <defs>
+          <filter id="moe-token-routing-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB">
+            <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/>
+          </filter>
+          <marker id="moe-token-routing-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/>
+          </marker>
+          <marker id="moe-token-routing-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/>
+          </marker>
+          <style><![CDATA[
+          text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+          .eyebrow{font-size:8px;font-weight:600;letter-spacing:1.4px;fill:#65584D}
+          .diagram-title{font-size:23px;font-weight:600;letter-spacing:-.3px}
+          .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#moe-token-routing-shadow)}
+          .focus{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#moe-token-routing-shadow)}
+          .soft-node{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+          .group{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+          .node-label{font-size:14px;font-weight:600}
+          .node-sub{font-size:12px;font-weight:400;fill:#65584D}
+          .group-label{font-size:14px;font-weight:600}
+          .small-label{font-size:12px;font-weight:500}
+          .small-muted{font-size:12px;fill:#65584D}
+          .tiny-tech{font-size:10px;fill:#65584D}
+          .line{fill:none;stroke:#65584D;stroke-width:1.6;marker-end:url(#moe-token-routing-arrow)}
+          .line-accent{fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#moe-token-routing-arrow-accent)}
+          .line-plain{fill:none;stroke:#65584D;stroke-width:1.4}
+          .chip{fill:#DCE5F4;stroke:none}
+          .chip-green{fill:#D8EEE8;stroke:none}
+          .chip-amber{fill:#F5E7D4;stroke:none}
+          .chip-text{font-size:11px;font-weight:600}
+          .number{font-size:12px;font-weight:600;fill:#8B5A2B}
+        ]]></style>
+        </defs>
+        <rect width="1280" height="720" fill="#F9F6EF"/>
+        
+        <text class="eyebrow" x="40" y="52">TOKEN-CHOICE ROUTING</text>
+        <text class="diagram-title" x="40" y="86">路由粒度是 Token：同一批 Token 可以走不同 Expert</text>
+        <path class="line" d="M230 390 H268"/>
+        <path class="line" d="M478 390 H518"/>
+        <path class="line-accent" d="M778 390 H818"/>
+        <path class="line" d="M1008 390 H1048"/>
+        <rect class="group" x="40" y="160" width="190" height="460" rx="14"/>
+        <text class="eyebrow" x="60" y="194">INPUT BATCH</text>
+        <text class="group-label" x="60" y="222">4 个 Token</text>
+        <rect class="node" x="60" y="246" width="150" height="64" rx="10"/>
+        <text class="node-label" x="82" y="273">T0</text><text class="node-sub" x="116" y="273">第 1 个位置</text>
+        <rect class="node" x="60" y="326" width="150" height="64" rx="10"/>
+        <text class="node-label" x="82" y="353">T1</text><text class="node-sub" x="116" y="353">第 2 个位置</text>
+        <rect class="node" x="60" y="406" width="150" height="64" rx="10"/>
+        <text class="node-label" x="82" y="433">T2</text><text class="node-sub" x="116" y="433">第 3 个位置</text>
+        <rect class="node" x="60" y="486" width="150" height="64" rx="10"/>
+        <text class="node-label" x="82" y="513">T3</text><text class="node-sub" x="116" y="513">第 4 个位置</text>
+        <rect class="group" x="268" y="160" width="210" height="460" rx="14"/>
+        <text class="eyebrow" x="288" y="194">ROUTER + TOP-K</text>
+        <text class="group-label" x="288" y="222">每个 Token 单独选择</text>
+        <text class="small-label" x="290" y="276">T0 → E2、E4</text>
+        <text class="small-label" x="290" y="356">T1 → E1、E2</text>
+        <text class="small-label" x="290" y="436">T2 → E4、E7</text>
+        <text class="small-label" x="290" y="516">T3 → E2、E7</text>
+        <path class="line-plain" d="M288 296 H458 M288 376 H458 M288 456 H458 M288 536 H458"/>
+        <rect class="group" x="518" y="136" width="260" height="508" rx="14"/>
+        <text class="eyebrow" x="540" y="170">DISPATCH BY EXPERT</text>
+        <text class="group-label" x="540" y="198">按 Expert 聚合 Token</text>
+        <rect class="node" x="540" y="224" width="216" height="76" rx="10"/>
+        <text class="node-label" x="560" y="254">E1</text><text class="node-sub" x="606" y="254">收到 T1</text>
+        <rect class="focus" x="540" y="316" width="216" height="76" rx="10"/>
+        <text class="node-label" x="560" y="346">E2</text><text class="node-sub" x="606" y="346">收到 T0、T1、T3</text>
+        <rect class="node" x="540" y="408" width="216" height="76" rx="10"/>
+        <text class="node-label" x="560" y="438">E4</text><text class="node-sub" x="606" y="438">收到 T0、T2</text>
+        <rect class="node" x="540" y="500" width="216" height="76" rx="10"/>
+        <text class="node-label" x="560" y="530">E7</text><text class="node-sub" x="606" y="530">收到 T2、T3</text>
+        <rect class="group" x="818" y="160" width="190" height="460" rx="14"/>
+        <text class="eyebrow" x="838" y="194">EXPERT COMPUTE</text>
+        <text class="group-label" x="838" y="222">批量执行 FFN</text>
+        <rect class="node" x="838" y="246" width="150" height="64" rx="10"/>
+        <text class="node-label" x="913" y="273" text-anchor="middle">E1 · FFN</text>
+        <rect class="focus" x="838" y="326" width="150" height="64" rx="10"/>
+        <text class="node-label" x="913" y="353" text-anchor="middle">E2 · FFN</text>
+        <rect class="node" x="838" y="406" width="150" height="64" rx="10"/>
+        <text class="node-label" x="913" y="433" text-anchor="middle">E4 · FFN</text>
+        <rect class="node" x="838" y="486" width="150" height="64" rx="10"/>
+        <text class="node-label" x="913" y="513" text-anchor="middle">E7 · FFN</text>
+        <rect class="group" x="1048" y="160" width="190" height="460" rx="14"/>
+        <text class="eyebrow" x="1068" y="194">COMBINE BY TOKEN</text>
+        <text class="group-label" x="1068" y="222">恢复 Token 顺序</text>
+        <text class="small-label" x="1068" y="276">T0：E2 + E4</text>
+        <text class="small-label" x="1068" y="356">T1：E1 + E2</text>
+        <text class="small-label" x="1068" y="436">T2：E4 + E7</text>
+        <text class="small-label" x="1068" y="516">T3：E2 + E7</text>
+        <text class="small-muted" x="640" y="682" text-anchor="middle">示意路由：真实 Router 会按当前隐藏向量计算分数；下一层 MoE 会重新选择 Expert</text>
+      
+      </svg>
+    </div>
+    <footer>独立 SVG 版本可直接用于文章、README 和静态站点。</footer>
+  </main>
+</body>
+</html>

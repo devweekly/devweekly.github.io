@@ -50,19 +50,9 @@ Attention 解决的是 Token 之间如何交换信息；FFN 则在每个 Token �
 
 一个简化的 Block：
 
-```text
-输入 hidden states
-       |
-   Self-Attention
-       |
-   Residual / Norm
-       |
-      FFN
-       |
-   Residual / Norm
-       |
-输出 hidden states
-```
+![Transformer Block 结构图](/diagrams/moe-transformer-block.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-transformer-block.html)
 
 这里的 FFN 是一个小型神经网络，通常由两次线性变换和中间的激活函数组成。它有自己的权重矩阵，参数量可能相当可观。
 
@@ -76,18 +66,9 @@ MoE 改动的重点就在这里：**把一套 FFN 换成多套 FFN，并增加�
 
 假设有 8 个 Expert：
 
-```text
-                 MoE Layer
-                     |
-          +----------+----------+
-          |          |          |
-        Router     Experts    Combine
-                     |
-          +----+----+----+----+
-          |    |    |    |    |
-         E0   E1   E2   E3   ... E7
-          FFN  FFN  FFN  FFN      FFN
-```
+![MoE Layer 中 Router 与 Expert 的关系图](/diagrams/moe-layer-anatomy.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-layer-anatomy.html)
 
 每个 Expert 有自己独立的参数。例如 E0 和 E1 的网络结构可以完全相同，但它们的权重值不同。它们不是同一个 FFN 的八个别名，也不是八个通过 API 调用的外部模型。
 
@@ -207,17 +188,9 @@ y=0.7f_2(x)+0.3f_4(x)
 
 现在可以把过程完整地连起来。假设当前批次有 4 个 Token，8 个 Expert，每个 Token 选择 Top-2。
 
-<CodeBlock language="mermaid" editable>
-flowchart TD
-    A["4 个 Token 的隐藏向量"] --> B["Router：线性投影"]
-    B --> C["每个 Token 得到 8 个 Expert 分数"]
-    C --> D["Top-2：每个 Token 选择 2 个 Expert"]
-    D --> E["按 Expert 对 Token 分组 / Dispatch"]
-    E --> F["各 Expert 执行自己的 FFN"]
-    F --> G["按 Token 原始顺序收集结果"]
-    G --> H["按 Router 权重加权合并"]
-    H --> I["MoE 层输出"]
-</CodeBlock>
+![Token-choice Top-2 路由与 Expert 分发图](/diagrams/moe-token-routing.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-token-routing.html)
 
 举个完全虚构的路由结果：
 
@@ -396,21 +369,9 @@ Router 可能位于某个 GPU 或按实现分布在多个 GPU 上。它为 Token
 
 这就涉及 All-to-All 通信：各 GPU 把属于其他 GPU 上 Expert 的 Token 数据发送过去，同时接收发给本地 Expert 的数据。执行完成后，再通过对应的通信和重排过程把结果送回。
 
-<CodeBlock language="mermaid" editable>
-flowchart TD
-    A["GPU 0：Router / Token"] --> B["路由结果：目标 Expert"]
-    B --> C["All-to-All Dispatch"]
-    C --> D["GPU 0：E0、E1"]
-    C --> E["GPU 1：E2、E3"]
-    C --> F["GPU 2：E4、E5"]
-    C --> G["GPU 3：E6、E7"]
-    D --> H["Expert 计算完成"]
-    E --> H
-    F --> H
-    G --> H
-    H --> I["All-to-All Combine"]
-    I --> J["按原 Token 顺序合并输出"]
-</CodeBlock>
+![Expert Parallelism 与 All-to-All 通信图](/diagrams/moe-expert-parallel.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-expert-parallel.html)
 
 实际执行还会考虑通信与计算重叠、Token 分组、批量矩阵乘法、GPU 拓扑、网络带宽等因素。MoE 的计算虽然稀疏，但通信可能很重：如果 Token 被分发到很多不同 GPU，All-to-All 就可能成为推理瓶颈。
 
@@ -1806,21 +1767,9 @@ DeepSeek-V3、Qwen3.5 和 MiMo-V2-Flash 都公开使用了 MTP 相关训练目�
 
 一个实际的大规模 MoE 往往需要组合多种并行方式，而不是只开启 EP。不同并行维度之间需要协调 Token 布局、梯度归约、参数副本和通信组。
 
-<CodeBlock language="mermaid" editable>
-flowchart TD
-    A["一批 Token Hidden States"] --> B["Router：计算分数并选择 Top-K"]
-    B --> C["Pack / Sort：按目标 Expert 重排 Token"]
-    C --> D["All-to-All Dispatch"]
-    D --> E["GPU 0：本地 Experts"]
-    D --> F["GPU 1：本地 Experts"]
-    D --> G["GPU 2：本地 Experts"]
-    E --> H["Grouped GEMM"]
-    F --> H
-    G --> H
-    H --> I["All-to-All Combine"]
-    I --> J["按原 Token 顺序恢复并加权合并"]
-    J --> K["继续执行 Transformer"]
-</CodeBlock>
+![分布式 MoE 的 Dispatch、Grouped GEMM 和 Combine 流程图](/diagrams/moe-distributed-execution.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-distributed-execution.html)
 
 关键路径可以拆成五步：
 
@@ -1927,19 +1876,9 @@ CV 越大，Expert 负载差异通常越大。但不能把 CV 越低简单等同
 
 如果要启动一个新的大规模 MoE 项目，可以按这个顺序做架构决策：
 
-<CodeBlock language="mermaid" editable>
-flowchart TD
-    A["定义模型目标、训练数据和硬件预算"] --> B["确定总参数与每 Token 计算预算"]
-    B --> C["选择 Expert 粒度：N、K、d_ff"]
-    C --> D["选择 Shared Expert 与 MoE 层分布"]
-    D --> E["选择 Router Score 与 Top-K 方式"]
-    E --> F["选择 Load Balancing 策略"]
-    F --> G["设计 DP / TP / PP / EP / CP 拓扑"]
-    G --> H["实现 All-to-All 与 Grouped GEMM"]
-    H --> I["建立路由、通信、Kernel 和质量指标"]
-    I --> J["执行受控 Ablation"]
-    J --> K["根据质量和真实训练成本确定配置"]
-</CodeBlock>
+![MoE 架构设计与训练决策流程图](/diagrams/moe-design-workflow.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-design-workflow.html)
 
 这里有几个不应跳过的判断：
 
