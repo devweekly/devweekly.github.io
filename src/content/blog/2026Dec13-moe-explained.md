@@ -35,26 +35,138 @@ MoE Transformer 则把部分 FFN 替换成多个 Expert，并由 Router 为每�
 
 本文后面说的 Expert，特指 MoE 层中的 FFN Expert，不是泛指模型中任何一个功能模块，也不是指一个经过独立训练、可以随意调用的完整语言模型。
 
-## 2. 先把 Transformer 中的一层看清楚
+## 2. Transformer 里的 Token、Attention 和 FFN
 
-先看普通 Decoder-only Transformer（GPT 类模型）。它由许多 Transformer Block 堆叠而成，每个 Block 可以粗略看成两部分：
+在讨论 MoE 之前，先把 Transformer 一层里实际流动的数据说清楚。否则后面看到 hidden state、Router、Expert，很容易把它们误认为几种不同的“模型”。
 
-1. **Attention**：让当前位置的 Token 从上下文中读取信息。
-2. **Feed-Forward Network（FFN）**：对每个位置的向量做一次非线性变换。
+### 2.1 文本进入模型后，先变成 Token ID 和向量
 
-Attention 解决的是 Token 之间如何交换信息；FFN 则在每个 Token 的向量上独立执行计算。这里的“独立”是指 FFN 计算本身不需要再读取其他 Token，当然它的输入向量已经包含前面 Attention 汇集来的上下文信息。
+模型不会直接拿着“今天天气不错”这几个汉字做矩阵运算。Tokenizer 会先把文本切成 Token，再把每个 Token 映射成一个整数 ID。Token 不一定等于一个汉字或一个完整单词：英文单词可能被拆成几个子词，中文也可能按词、字或子词切分，具体取决于模型使用的 Tokenizer。
 
-一个简化的 Block：
+Embedding 层根据 Token ID 查表，把整数映射成一个长度为 d_model 的向量。以一个批次为例，模型输入通常可以表示为：
 
-![Transformer Block 结构图](/diagrams/moe-transformer-block.svg)
+\[
+H\in\mathbb{R}^{B\times T\times d_{\text{model}}}
+\]
+
+其中：
+
+- \(B\)：批次里有多少条序列；
+- \(T\)：每条序列包含多少个 Token；
+- \(d_{\text{model}}\)：每个 Token 对应向量的长度，也常被称为 hidden size。
+
+例如，\(B=2\)、\(T=128\)、\(d_{\text{model}}=4096\)，输入张量就有 \(2\times128\times4096\) 个数。每个 Token 对应其中一个 4096 维向量。
+
+这个向量在模型内部通常叫 **hidden state（隐藏状态）**。它不是 Token ID 的另一种写法，而是模型在当前层对这个 Token 的表示。经过 Attention、FFN 和后续 Transformer Block 后，向量会不断变化。同一个 Token 出现在不同上下文中，最终得到的 hidden state 也可能不同。
+
+![文本从 Token ID 进入 Transformer，再变成下一 Token 的预测](/diagrams/moe-transformer-overview.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-transformer-overview.html)
+
+图中只画出主要数据路径。位置信息的实现并不统一：有的模型使用位置 Embedding，有的在 Attention 的 Query / Key 上使用 RoPE。它们解决的都是模型如何区分序列中的位置，不应简单理解成所有模型都把一个“位置向量”直接加到 Token Embedding 上。
+
+### 2.2 一个 Transformer Block 做了什么
+
+Decoder-only Transformer 通常由很多 Transformer Block 逐层堆叠。每层接收一组 hidden states，输出形状相同的一组 hidden states，供下一层继续处理。
+
+一个 Block 的核心是两个子层：
+
+- **Self-Attention**：让一个 Token 根据当前上下文，从其他可见 Token 的表示中读取信息。
+- **FFN**：对每个 Token 当前的向量单独做一次非线性变换。
+
+Attention 负责在序列位置之间传递信息；FFN 不直接读取其他 Token，但它处理的向量已经包含 Attention 汇集来的上下文信息。二者不是两种可互换的网络，而是在同一个 Block 中分工不同的计算。
+
+![Transformer Block 中 Attention 和 FFN 的残差计算路径](/diagrams/moe-transformer-block.svg)
 
 [打开 diagram-design HTML 版本](/diagrams/moe-transformer-block.html)
 
-这里的 FFN 是一个小型神经网络，通常由两次线性变换和中间的激活函数组成。它有自己的权重矩阵，参数量可能相当可观。
+这里画的是现代 Decoder-only 模型常见的 Pre-Norm 形式：先做 Norm，再执行子层计算，最后通过残差连接加回输入。不同模型的 Norm 类型和具体排列可能不同，后面会单独解释。
 
-Dense Transformer 的每个 Token 都会经过同一套 FFN 权重。无论当前 Token 是中文标点、Python 代码，还是物理学术语，执行的都是这套 FFN。
+### 2.3 Self-Attention：一个 Token 怎样读取上下文
 
-MoE 改动的重点就在这里：**把一套 FFN 换成多套 FFN，并增加一个 Router 来决定当前 Token 使用哪几套。**
+以序列中的某个 Token 为例。它需要结合前面已经出现的内容来更新自己的表示。Self-Attention 会从输入 hidden states 计算三组向量：
+
+- **Query（Q）**：当前位置要寻找什么信息。
+- **Key（K）**：每个位置提供什么匹配信号。
+- **Value（V）**：每个位置实际提供给其他位置的信息。
+
+Q、K、V 都是由输入向量经过可训练的线性投影得到的，不是从文本里直接抽取出来的关键词。可以把它们理解为三种不同用途的表示。
+
+对位置 \(i\)，模型用 Query \(q_i\) 与各个 Key \(k_j\) 做点积，得到匹配分数，再经过缩放和 Softmax 得到权重。最后按这些权重对 Value 加权求和：
+
+\[
+\operatorname{Attention}(Q,K,V)
+=\operatorname{softmax}\left(\frac{QK^\mathsf{T}}{\sqrt{d_k}}+M\right)V
+\]
+
+\(M\) 是 Mask。对于自回归 Decoder，当前位置不能读取未来 Token，因此 \(j>i\) 的位置会被屏蔽。Softmax 后，这些位置的权重为零。模型可以并行计算整段序列的矩阵运算，但因果 Mask 仍保证每个位置只使用允许看到的上下文。
+
+![Self-Attention 中 Q、K、V、因果 Mask 和加权汇总的关系](/diagrams/moe-attention-anatomy.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-attention-anatomy.html)
+
+实际模型通常使用 Multi-Head Attention：把投影后的表示分成多个 Head，让它们在不同的表示子空间中计算注意力，再把结果拼接并投影回模型维度。Head 不是 MoE Expert；它们通常都会参与该层计算，而不是由 Router 从中挑选几个执行。
+
+### 2.4 FFN：每个 Token 都要经过的前馈网络
+
+Attention 让不同位置交换信息，FFN 则在每个位置自己的向量上做计算。把一个 Token 的向量记作 \(x\)，经典的两层 FFN 可以写成：
+
+\[
+\operatorname{FFN}(x)=W_2\,\phi(W_1x+b_1)+b_2
+\]
+
+第一层把向量从 \(d_{\text{model}}\) 投影到更宽的 \(d_{\text{ff}}\)，中间经过非线性激活函数，再由第二层投影回 \(d_{\text{model}}\)。因此 FFN 的输入和输出维度相同，但中间会经过一个更宽的表示空间。
+
+现代 LLM 经常使用 SwiGLU 这类门控 FFN。它不是简单的“线性层—激活—线性层”，而是并行计算 Gate 和 Up 两条投影，再逐元素相乘，最后投影回模型维度：
+
+\[
+\operatorname{FFN}_{\text{SwiGLU}}(x)
+=W_{\text{down}}\bigl(\operatorname{SiLU}(W_{\text{gate}}x)
+\odot W_{\text{up}}x\bigr)
+\]
+
+其中 \(\odot\) 表示逐元素相乘。这里省略了不同实现中可能存在的 Bias。经典 FFN 和 SwiGLU 的内部结构不同，但都把每个 Token 的向量映射回原来的 hidden size。
+
+![经典两层 FFN 与现代 SwiGLU FFN 的计算结构](/diagrams/moe-ffn-anatomy.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-ffn-anatomy.html)
+
+Dense Transformer 在同一层中让所有 Token 使用同一套 FFN 权重。实现时可以把 \(B\) 和 \(T\) 两个维度合并成 \(B\times T\) 个向量，一起做矩阵乘法；这不代表 Token 之间发生了信息交换。FFN 的矩阵运算仍然是逐 Token 独立的。
+
+这也是 MoE 最关键的切入点：**MoE 通常替换的是 FFN 子层，而不是整个 Transformer Block。** Attention、Norm 和残差路径仍然存在；变化的是原来所有 Token 共用的一套 FFN，被多套候选 Expert 以及 Router 取代。
+
+### 2.5 Residual 和 Norm：为什么计算结果还要加回输入
+
+现代 Decoder-only 模型常见 Pre-Norm 结构。把进入一个 Block 的 hidden states 记作 \(H\)，Attention 子层和 FFN 子层分别计算后，再通过残差连接加回原表示：
+
+\[
+\begin{aligned}
+H' &= H+\operatorname{Attention}(\operatorname{Norm}(H))\\
+H_{\text{next}} &= H'+\operatorname{FFN}(\operatorname{Norm}(H'))
+\end{aligned}
+\]
+
+**Residual（残差连接）**保留一条不经过当前子层变换的直通路径。子层计算的是需要添加到原表示上的变化量，而不是每次都从头生成一份完全替代输入的表示。深层网络因此更容易保留已有信息，也更有利于梯度传播。
+
+**Norm（归一化）**则控制送入子层的数值尺度，帮助训练保持稳定。LayerNorm 会对特征做均值和方差归一化；RMSNorm 不减去均值，只按均方根缩放。不同模型会选择其中一种，也可能采用不同的排列方式。
+
+因此，读图时要把两个概念分开：Norm 处理子层输入，Residual 把子层输出加回原输入。它们经常出现在同一个计算路径中，但不是同一件事。
+
+### 2.6 后面提到的 hidden state，具体指哪一个？
+
+一段文本在模型里会经历几个不同阶段：
+
+| 名称 | 含义 |
+|---|---|
+| Token | Tokenizer 切分文本得到的基本单位 |
+| Token ID | Token 在词表中的整数编号 |
+| Embedding | 根据 Token ID 查表得到的初始向量 |
+| Hidden State | 某个 Transformer 层当前持有的向量表示 |
+| Logits | 模型输出头对词表中候选 Token 给出的未归一化分数 |
+
+讨论 MoE Router 时，输入已经不是 Token ID，也不是原始文本，而是 MoE 子层入口处的 hidden state。对于常见 Pre-Norm 结构，这通常是经过对应 Norm 处理的向量；具体位置要以模型实现为准。
+
+所以后面说“Router 根据 Token 的 hidden state 选择 Expert”，完整含义是：模型先把文本转成一组向量，经过前面层的计算形成当前表示，再由这一层的 Router 根据该表示分配 FFN 计算。Router 并不直接判断原始句子属于什么主题。
 
 ## 3. Expert 到底是什么？
 
