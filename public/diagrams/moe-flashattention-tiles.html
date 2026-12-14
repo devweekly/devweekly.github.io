@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>标准 Attention 与 FlashAttention 的执行方式 · Diagram Design</title><meta name="description" content="对比完整中间注意力矩阵与 IO-aware 的分块计算方式。">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;padding:32px 24px;background:#F9F6EF;color:#221C17;font-family:'IBM Plex Mono','Noto Sans SC',sans-serif}main{max-width:1440px;margin:0 auto}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#65584D;margin:0 0 10px}h1{font-size:26px;line-height:1.3;margin:0 0 10px;font-weight:600}.description{font-size:14px;line-height:1.7;color:#65584D;max-width:1000px;margin:0 0 28px}.diagram-container{width:100%;overflow-x:auto}svg{display:block;width:100%;height:auto;min-width:960px}footer{border-top:1px solid #CFC5B8;margin-top:20px;padding-top:12px;color:#65584D;font-size:11px}@media print{body{padding:0}.diagram-container{overflow:visible}svg{min-width:0}}</style>
+</head><body><main><p class="eyebrow">Diagram Design · Builder Weekly</p><h1>标准 Attention 与 FlashAttention 的执行方式</h1><p class="description">对比完整中间注意力矩阵与 IO-aware 的分块计算方式。</p><div class="diagram-container"><svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+<title id="title">标准 Attention 与 FlashAttention 的执行方式</title><desc id="desc">对比完整中间注意力矩阵与 IO-aware 的分块计算方式。</desc>
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#65584D"/></marker>
+<marker id="hot" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#8B5A2B"/></marker>
+<style>
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.k{font-size:11px;letter-spacing:1.5px;fill:#65584D;font-weight:600}
+.h{font-size:25px;font-weight:600}
+.sh{font-size:17px;font-weight:600}
+.t{font-size:13px}
+.s{font-size:11px;fill:#65584D}
+.tiny{font-size:10px;fill:#65584D}
+.panel{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.2}
+.box{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2}
+.blue{fill:#DCE5F4;stroke:#AEBFD8}
+.green{fill:#D8EEE8;stroke:#A8CFC2}
+.accent{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.5}
+.muted{fill:#E8E3DA;stroke:#CFC5B8}
+.line{fill:none;stroke:#65584D;stroke-width:1.8;marker-end:url(#arr)}
+.hotline{fill:none;stroke:#8B5A2B;stroke-width:2;marker-end:url(#hot)}
+.dash{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-dasharray:6 5}
+</style>
+</defs><rect width="1400" height="760" fill="#F9F6EF"/><text class="k" x="48" y="48" text-anchor="start">ATTENTION KERNEL · IO-AWARE EXECUTION</text>
+<text class="h" x="48" y="90" text-anchor="start">FlashAttention 没有换公式，而是改变矩阵的计算和搬运方式</text>
+<rect class="panel" x="40" y="130" width="630" height="500" rx="16"/>
+<rect class="panel" x="700" y="130" width="660" height="500" rx="16"/>
+<text class="sh" x="68" y="174" text-anchor="start">普通实现：先形成完整 Score 矩阵</text>
+<rect class="box" x="82" y="220" width="120" height="70" rx="10"/><text class="sh" x="142" y="251" text-anchor="middle">Q, K</text><text class="s" x="142" y="274" text-anchor="middle">矩阵输入</text>
+<path class="line" d="M202 255L246 255"/>
+<rect class="blue" x="246" y="220" width="150" height="70" rx="10"/><text class="sh" x="321" y="251" text-anchor="middle">QKᵀ</text><text class="s" x="321" y="274" text-anchor="middle">Score</text>
+<path class="line" d="M396 255L436 255"/>
+<rect class="accent" x="436" y="220" width="190" height="70" rx="10"/><text class="sh" x="531" y="251" text-anchor="middle">Softmax</text><text class="s" x="531" y="274" text-anchor="middle">权重矩阵</text>
+<text class="s" x="118" y="330" text-anchor="start">T × T attention matrix（示意）</text>
+<rect class="blue" x="118" y="350" width="44" height="44" rx="2"/><rect class="muted" x="165" y="350" width="44" height="44" rx="2"/><rect class="muted" x="212" y="350" width="44" height="44" rx="2"/><rect class="muted" x="259" y="350" width="44" height="44" rx="2"/><rect class="blue" x="118" y="397" width="44" height="44" rx="2"/><rect class="blue" x="165" y="397" width="44" height="44" rx="2"/><rect class="muted" x="212" y="397" width="44" height="44" rx="2"/><rect class="muted" x="259" y="397" width="44" height="44" rx="2"/><rect class="blue" x="118" y="444" width="44" height="44" rx="2"/><rect class="blue" x="165" y="444" width="44" height="44" rx="2"/><rect class="blue" x="212" y="444" width="44" height="44" rx="2"/><rect class="muted" x="259" y="444" width="44" height="44" rx="2"/><rect class="blue" x="118" y="491" width="44" height="44" rx="2"/><rect class="blue" x="165" y="491" width="44" height="44" rx="2"/><rect class="blue" x="212" y="491" width="44" height="44" rx="2"/><rect class="blue" x="259" y="491" width="44" height="44" rx="2"/>
+<text class="s" x="360" y="386" text-anchor="start">Mask 后仍有 T² 形状</text>
+<text class="s" x="360" y="414" text-anchor="start">Score / Probability 等</text>
+<text class="s" x="360" y="442" text-anchor="start">中间数据可能反复读写</text>
+<text class="s" x="68" y="590" text-anchor="start">问题不只是乘法次数，还包括大中间矩阵的显存读写。</text>
+<text class="sh" x="728" y="174" text-anchor="start">FlashAttention：按 Tile 分块计算</text>
+<rect class="box" x="742" y="220" width="130" height="70" rx="10"/><text class="sh" x="807" y="251" text-anchor="middle">Q Tile</text><text class="s" x="807" y="274" text-anchor="middle">小块 Query</text>
+<rect class="box" x="742" y="320" width="130" height="70" rx="10"/><text class="sh" x="807" y="351" text-anchor="middle">K / V Tile</text><text class="s" x="807" y="374" text-anchor="middle">逐块读取</text>
+<path class="line" d="M872 255H918V292H956"/>
+<path class="line" d="M872 355H918V318H956"/>
+<rect class="blue" x="956" y="250" width="180" height="120" rx="10"/><text class="sh" x="1046" y="306" text-anchor="middle">片上计算</text><text class="s" x="1046" y="329" text-anchor="middle">Score Tile · Online Softmax</text>
+<path class="line" d="M1136 310L1180 310"/>
+<rect class="green" x="1180" y="250" width="146" height="120" rx="10"/><text class="sh" x="1253" y="306" text-anchor="middle">累计输出</text><text class="s" x="1253" y="329" text-anchor="middle">不保存完整 T×T</text>
+<text class="s" x="770" y="428" text-anchor="start">按块扫描注意力矩阵</text>
+<rect class="blue" x="770" y="448" width="50" height="50" rx="2"/><rect class="muted" x="823" y="448" width="50" height="50" rx="2"/><rect class="muted" x="876" y="448" width="50" height="50" rx="2"/><rect class="muted" x="929" y="448" width="50" height="50" rx="2"/><rect class="blue" x="770" y="501" width="50" height="50" rx="2"/><rect class="blue" x="823" y="501" width="50" height="50" rx="2"/><rect class="muted" x="876" y="501" width="50" height="50" rx="2"/><rect class="muted" x="929" y="501" width="50" height="50" rx="2"/><rect class="blue" x="770" y="554" width="50" height="50" rx="2"/><rect class="blue" x="823" y="554" width="50" height="50" rx="2"/><rect class="blue" x="876" y="554" width="50" height="50" rx="2"/><rect class="muted" x="929" y="554" width="50" height="50" rx="2"/><rect class="blue" x="770" y="607" width="50" height="50" rx="2"/><rect class="blue" x="823" y="607" width="50" height="50" rx="2"/><rect class="blue" x="876" y="607" width="50" height="50" rx="2"/><rect class="blue" x="929" y="607" width="50" height="50" rx="2"/>
+<text class="s" x="1030" y="456" text-anchor="start">Tile 在 GPU 片上存储中处理</text>
+<text class="s" x="1030" y="486" text-anchor="start">在线更新 Softmax 累积量</text>
+<text class="s" x="1030" y="516" text-anchor="start">再读下一块 K / V</text>
+<text class="s" x="1030" y="566" text-anchor="start">最后得到同一 Attention 输出</text>
+<text class="s" x="48" y="690" text-anchor="start">FlashAttention 仍执行精确全 Attention；Token 两两交互仍为平方级，但减少中间矩阵物化和显存访问。</text></svg></div><footer>独立 SVG 版本可直接用于文章、README 和静态站点。</footer></main></body></html>
