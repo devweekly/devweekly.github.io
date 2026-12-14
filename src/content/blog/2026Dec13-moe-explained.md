@@ -2079,6 +2079,10 @@ Ablation 时若同时改变 Expert 数、Top-K、Expert 宽度、Router 函数�
 
 参考资料分为模型配置与训练报告、路由和负载均衡研究、分布式训练与 GPU Kernel 三组。2026 年部分论文仍是预印本，相关实验结果应视为研究证据，不能直接当作生产实践共识。
 
+### Transformer 基础结构
+
+1. [Attention Is All You Need](https://arxiv.org/abs/1706.03762) —— Transformer、Self-Attention、Multi-Head Attention 和 Position-wise Feed-Forward Network 的基础论文。
+
 ### 模型配置与技术报告
 
 1. [Qwen3.5-397B-A17B Model Card](https://huggingface.co/Qwen/Qwen3.5-397B-A17B) —— 397B/17B、60 层布局、512 Experts、Top-10、1024 Intermediate Dimension 和 MTP。
