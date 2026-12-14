@@ -174,7 +174,7 @@ y=0.7f_2(x)+0.3f_4(x)
 
 [打开 diagram-design HTML 版本](/diagrams/moe-token-routing.html)
 
-举个完全虚构的路由结果：
+假设一个批次经 Router 分配后，路由结果如下：
 
 | Token | 被选中的 Expert |
 |---|---|
@@ -1269,7 +1269,7 @@ Hugging Face Transformers 的模型输出通常包含最终输出，例如 Logit
 - Autograd：在需要时分析梯度。
 - Profiler：记录算子执行、耗时和内存活动。
 
-这些能力让我们可以在 Python 中检查模型计算过程。它们与模型最初是不是用 PyTorch 训练出来没有必然关系。
+这些接口允许在 Python 中检查模型的计算过程；模型最初是否使用 PyTorch 训练，与能否通过当前方式调试它没有必然关系。
 
 也要注意，PyTorch Hook 只能观察它实际加载并执行的 PyTorch 模块。它不能自动附着到一个独立运行的 vLLM、llama.cpp 或 MLX 服务内部；这些运行时需要各自的观测接口或专用 Instrumentation Adapter。
 
