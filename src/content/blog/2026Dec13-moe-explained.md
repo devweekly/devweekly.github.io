@@ -168,6 +168,150 @@ H_{\text{next}} &= H'+\operatorname{FFN}(\operatorname{Norm}(H'))
 
 所以后面说“Router 根据 Token 的 hidden state 选择 Expert”，完整含义是：模型先把文本转成一组向量，经过前面层的计算形成当前表示，再由这一层的 Router 根据该表示分配 FFN 计算。Router 并不直接判断原始句子属于什么主题。
 
+### 2.7 位置信息：模型怎样知道谁在前、谁在后
+
+Self-Attention 本身通过 Q 和 K 的相似程度计算关联，但向量内容相近，并不等于两个 Token 在序列中的位置相同。模型还需要某种位置信息，才能区分“先发生”和“后发生”，也才能学习相隔一个 Token 与相隔一千个 Token 的差别。
+
+位置编码有多种做法。早期 Transformer 使用正弦位置编码，也有模型直接学习一张位置 Embedding 表；还有相对位置偏置等方案。现代 Decoder-only 模型常见的一种方式是 **RoPE（Rotary Position Embedding，旋转位置编码）**。
+
+RoPE 不像普通位置 Embedding 那样把一个位置向量直接加到 Token Embedding 上。它通常在 Attention 的 Q、K 投影之后，对向量中的二维维度对按 Token 位置做旋转。可以把每两个维度看成一个二维平面：位置不同，旋转角度不同；维度对不同，使用的旋转频率也不同。
+
+\[
+\begin{aligned}
+q'_m &= R(m\theta)q_m\\
+k'_n &= R(n\theta)k_n
+\end{aligned}
+\]
+
+这样一来，位置 \(m\) 的 Query 与位置 \(n\) 的 Key 做点积时，结果会包含两者的位置差 \(n-m\)，而不只是两个内容向量本身的关系：
+
+\[
+(q'_m)^\mathsf{T}k'_n
+=q_m^\mathsf{T}R((n-m)\theta)k_n
+\]
+
+这就是 RoPE 的关键：位置影响 Attention 的匹配分数，而且相对距离会自然进入计算。上面的二维旋转公式是帮助理解的简化形式；真实模型会对多组维度使用不同频率，并可能只在部分维度上应用 RoPE。
+
+![RoPE 对 Query 和 Key 的位置旋转示意图](/diagrams/moe-rope-position.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-rope-position.html)
+
+因此，看到某个模型配置里的 rope_theta、rope_scaling 或 partial_rotary_factor，它们讨论的是位置旋转的频率、扩展策略或应用维度，不是 MoE Router 的参数，也不会直接决定 Expert 数量。
+
+### 2.8 Multi-Head、Multi-Query 和 Grouped-Query Attention 有什么区别
+
+前面提到的 Multi-Head Attention（MHA），不是把一个 Attention 计算简单重复几次。模型会把同一个输入向量投影成多组 Query、Key、Value，每个 Head 在自己的表示子空间里计算注意力，最后拼接结果并经过输出投影。
+
+假设 hidden size 为 4096，有 32 个 Query Heads，每个 Head Dimension 为 128，那么 Query 的总维度仍是 \(32\times128=4096\)。把输入形状简化写出来：
+
+\[
+Q:[B,T,H_q,d_h],\quad
+K,V:[B,T,H_{kv},d_h]
+\]
+
+这里 \(H_q\) 是 Query Head 数，\(H_{kv}\) 是 Key / Value Head 数，\(d_h\) 是每个 Head 的维度。三种常见注意力结构的区别主要在 \(H_{kv}\)：
+
+| 结构 | Query Heads | KV Heads | 关系 |
+|---|---:|---:|---|
+| MHA | 32 | 32 | 每个 Query Head 有自己的 K/V |
+| GQA | 32 | 8 | 每 4 个 Query Heads 共享一组 K/V |
+| MQA | 32 | 1 | 所有 Query Heads 共享一组 K/V |
+
+**MHA（Multi-Head Attention）**为每个 Query Head 分别计算 K 和 V；**MQA（Multi-Query Attention）**让所有 Query Heads 共用一组 K/V；**GQA（Grouped-Query Attention）**则介于两者之间，把 Query Heads 分组，每组共享一组 K/V。
+
+![MHA、GQA 和 MQA 的 Query 与 KV Head 对应关系](/diagrams/moe-attention-heads.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-attention-heads.html)
+
+GQA 的主要工程收益在推理阶段：每个 Token、每一层需要保存的 K/V Head 更少，因此 KV Cache 更小，读取历史 K/V 的数据量也会下降。它还会减少 K/V 投影部分的参数和计算，但 Query Heads 并没有因此减少。GQA 不是把 32 个 Query Head 变成 8 个，也不是把 Attention 变成只计算 8 次。
+
+这也解释了为什么现代模型常常同时使用多个 Query Heads 和较少的 KV Heads。它保留了多组 Query 的表达能力，又减少了长上下文推理时需要保存和搬运的 K/V 数据。具体质量与速度之间的取舍，仍然取决于模型训练、Head 数量和推理 Kernel，不能只凭 GQA 这个名称判断。
+
+### 2.9 自回归语言模型到底在训练什么
+
+Decoder-only LLM 最常见的训练目标，是根据前面的 Token 预测下一个 Token。假设训练文本被切成：
+
+\[
+[x_0,x_1,x_2,x_3,x_4]
+\]
+
+模型在位置 0 的输出要预测 \(x_1\)，位置 1 的输出预测 \(x_2\)，以此类推。训练时可以把输入和标签错开一位：
+
+| 输入位置 | 模型看到的 Token | 该位置要预测的目标 |
+|---:|---|---|
+| 0 | \(x_0\) | \(x_1\) |
+| 1 | \(x_0,x_1\) | \(x_2\) |
+| 2 | \(x_0,x_1,x_2\) | \(x_3\) |
+| 3 | \(x_0,x_1,x_2,x_3\) | \(x_4\) |
+
+模型输出头会为词表中的候选 Token 计算一组 logits。训练目标是让正确的下一个 Token 获得更高的概率，通常使用交叉熵损失。
+
+这里有个很容易混淆的地方：**训练时不是把整段文本拆成五次调用模型。** 因果 Mask 限制每个位置只能看到自己和前面的 Token，因此所有位置的预测可以在一次前向计算中并行完成。输入中的历史 Token 是训练数据里的真实 Token，这种训练方式通常称为 Teacher Forcing。
+
+推理时则不同：模型先根据已有上下文预测一个 Token，再把选中的 Token 接到上下文末尾，继续预测下一个。训练和推理使用相同的因果预测目标，但执行节奏不同。
+
+![Decoder-only 语言模型的训练标签移位与自回归生成过程](/diagrams/moe-causal-lm.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-causal-lm.html)
+
+不要把模型输出头的 logits 和 MoE Router 的 logits 混为一谈。前者的维度通常对应整个词表，用来预测下一个 Token；后者的维度对应当前 MoE 层的候选 Expert，用来决定 FFN 计算分配到哪里。
+
+### 2.10 Prefill、Decode 和 KV Cache：为什么推理要分成两个阶段
+
+输入 Prompt 后，模型首先要处理整段上下文。这个阶段叫 **Prefill**。Prompt 中的多个 Token 可以并行经过 Transformer；因果 Mask 保证每个位置只能读取允许看到的历史。各层 Attention 会为这些 Token 计算 K 和 V，并把它们保存到 KV Cache。
+
+当模型开始逐个生成新 Token，就进入 **Decode**。这时每轮通常只需要处理新产生的 Token：它计算当前 Token 的 Query、Key 和 Value；Query 可以读取 KV Cache 里已有的历史 Key 和 Value；新产生的 K/V 再追加到 Cache 中，供后续 Token 使用。
+
+![Prefill 和 Decode 阶段如何读写 KV Cache](/diagrams/moe-prefill-decode-kv-cache.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-prefill-decode-kv-cache.html)
+
+KV Cache 保存的是各层历史 Token 的 Key / Value 表示，不是完整的历史 hidden states，也不是模型参数。没有 KV Cache 时，生成每个新 Token 都可能重复计算此前 Token 在各层产生的 K/V；有了 Cache，旧 Token 的 K/V 可以直接复用。
+
+对标准全注意力 Transformer，KV Cache 的主要规模可以粗略估算为：
+
+\[
+M_{\text{KV}}
+=2\times L\times B\times T\times H_{kv}
+\times d_h\times s
+\]
+
+其中 \(L\) 是层数，\(B\) 是并发序列数，\(T\) 是缓存 Token 数，\(H_{kv}\) 是 KV Head 数，\(d_h\) 是 Head Dimension，\(s\) 是每个元素占用的字节数；公式开头的 2 对应 Key 和 Value 两份缓存。这里先不考虑分页对齐、滑动窗口、量化、共享前缀和特殊注意力结构。
+
+举个量级例子：32 层、Batch 1、缓存 8192 个 Token、8 个 KV Heads、Head Dimension 128，使用 BF16（每个元素 2 字节），KV Cache 大约需要 1 GiB。同样条件下，如果使用 32 个 KV Heads，大约需要 4 GiB。
+
+这就是 GQA / MQA 与 KV Cache 之间的直接联系：减少 KV Heads，就减少每个 Token 在每层需要保存的 K/V 数量。长上下文和高并发时，这个差异会累积得很明显。
+
+### 2.11 FlashAttention 优化了什么？它没有改变什么？
+
+标准 Attention 的计算会形成一个注意力分数矩阵：
+
+\[
+S=\frac{QK^\mathsf{T}}{\sqrt{d_h}}
+\]
+
+对于一个 Head，序列长度为 \(T\) 时，矩阵的形状是 \(T\times T\)。Batch 和多个 Heads 会进一步放大这个中间结果。即使使用因果 Mask，下三角区域的有效计算与存储规模仍然随序列长度呈平方增长。
+
+直接实现时，GPU 可能需要把 Score、Softmax 后的权重等中间结果在显存和片上存储之间反复读写。长上下文下，内存搬运成本会非常明显。
+
+FlashAttention 改的是这段计算的执行方式：把 Q、K、V 切成小块（Tile），分块计算分数，并使用在线 Softmax 累积结果，避免把完整的 \(T\times T\) 注意力矩阵写回 GPU 高带宽显存。它仍然计算精确 Attention，并没有把标准全注意力的平方级交互变成线性复杂度，也没有改变 Transformer 的 Q/K/V 关系。
+
+![标准 Attention 与 FlashAttention 的分块执行方式对比](/diagrams/moe-flashattention-tiles.svg)
+
+[打开 diagram-design HTML 版本](/diagrams/moe-flashattention-tiles.html)
+
+这几个概念需要分开理解：
+
+| 名称 | 改变的是什么 |
+|---|---|
+| MHA / GQA / MQA | Attention 中 Query 与 KV Heads 的组织方式 |
+| RoPE | 位置信息如何进入 Q/K 的匹配计算 |
+| KV Cache | Decode 时如何复用历史 Token 的 K/V |
+| FlashAttention | GPU 上怎样分块执行 Attention，减少中间数据搬运 |
+| MoE | FFN 子层怎样从多组 Expert 中选择部分执行 |
+
+它们可以组合使用，并不是互相替代的技术。比如一个 MoE 模型可以同时使用 RoPE、GQA、KV Cache 和 FlashAttention；其中 MoE 只改变 FFN 的执行结构，另外几项主要作用于 Attention 和推理执行。
+
 ## 3. Expert 到底是什么？
 
 在典型的 Transformer MoE 层中，Expert 通常就是一个独立的 FFN。
@@ -2082,6 +2226,11 @@ Ablation 时若同时改变 Expert 数、Top-K、Expert 宽度、Router 函数�
 ### Transformer 基础结构
 
 1. [Attention Is All You Need](https://arxiv.org/abs/1706.03762) —— Transformer、Self-Attention、Multi-Head Attention 和 Position-wise Feed-Forward Network 的基础论文。
+
+2. [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864) —— RoPE 的位置旋转机制，以及相对位置如何影响 Q/K 点积。
+3. [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245) —— MHA、MQA 和 GQA 的结构关系，以及 GQA 对推理速度和 KV Cache 的影响。
+4. [FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/abs/2205.14135) —— 通过分块和 IO-aware 执行减少显存访问，保持精确 Attention 计算。
+5. [Hugging Face Transformers：KV Cache](https://huggingface.co/docs/transformers/kv_cache) —— KV Cache 的用途、实现类型和推理时的缓存管理。
 
 ### 模型配置与技术报告
 
