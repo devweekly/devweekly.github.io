@@ -351,7 +351,7 @@ Router 可能位于某个 GPU 或按实现分布在多个 GPU 上。它为 Token
 
 实际执行还会考虑通信与计算重叠、Token 分组、批量矩阵乘法、GPU 拓扑、网络带宽等因素。MoE 的计算虽然稀疏，但通信可能很重：如果 Token 被分发到很多不同 GPU，All-to-All 就可能成为推理瓶颈。
 
-这也解释了为什么 MoE 不一定在所有硬件和所有 Batch Size 下都更快。计算量下降，并不自动等于端到端延迟下降。
+MoE 减少了每个 Token 的 FFN 计算量，但路由、Token Dispatch 和 All-to-All 会增加执行成本。端到端速度还取决于 GPU 互联、Batch Size 和 Expert 分布。
 
 ## 12. 不同 MoE 模型的路由方式可能不一样
 
@@ -443,7 +443,7 @@ MoE 的关键价值是把**模型总参数容量**和**每个 Token 实际执行
 | 不同厂商、不同架构的 MoE 模型之间迁移 | 低 | 通常需要结构转换、投影适配或重新训练 |
 | 把一个 Expert 当成独立 HTTP / MCP 服务供其他模型调用 | 可以实现，但不是原生 Expert 复用 | 需要定义输入表示、版本、路由和输出契约；隐藏向量空间不兼容仍然存在 |
 
-最后一种尤其值得注意：把 Expert 包装成服务，只是把调用方式变成了 RPC。它并不会自动解决 hidden state 的语义兼容问题。模型 B 的 hidden state 不能因为通过 HTTP 发送，就自然变成模型 A 能正确处理的输入。
+把 Expert 包装成服务只改变了调用方式。模型 B 发来的 hidden state 仍处于 B 自己的表示空间；通过 HTTP 或 RPC 传输，不会让它自动兼容模型 A 的 Expert。
 
 ### 15.4 如果真想做成“Expert 插件”，应该怎么设计？
 
@@ -524,7 +524,7 @@ expert_output = expert(hidden)
 
 EMO 在预训练目标中加入文档级专家池约束，让同一文档中的 Token 倾向于从共享的 Expert 子集中选择，从而鼓励形成更连贯的模块。研究报告显示，在其模型和实验设置下，只使用一部分 Expert 仍能保持接近完整模型的性能。
 
-这说明 Expert 的可组合性不能只靠事后分析 Router 的选择结果。**如果希望 Expert 真正成为可拆分、可组合的能力模块，训练过程本身就需要考虑模块化目标。**
+仅观察 Router 的选择分布，无法保证 Expert 能独立复用。若希望它成为可拆分、可组合的模块，训练目标就需要约束 Expert 的模块化行为。
 
 ### 16.3 MoErging：共享的是独立模型专家，不一定是原生 MoE FFN
 
@@ -776,7 +776,7 @@ uv run python -c "import torch; print(torch.backends.mps.is_available())"
 
 两者用途不同：training-my-moe 更接近拿来就能跑的完整工程；LLM 101 更像一份带验收条件的实现练习。前者适合先获得一次完整训练经验，后者适合再自己重写一遍核心模块。
 
-最后记住规模边界：Tiny Shakespeare 的 Smoke Test 能证明 Router 和 Expert 确实进入了训练循环，但不能证明模型学到了有用的通用语言能力。等整个流程、梯度和负载统计都理解了，再考虑扩大数据集、上下文长度和模型参数。
+Tiny Shakespeare 的 Smoke Test 只能验证 Router 和 Expert 进入了训练循环，不能证明模型学到了通用语言能力。确认前向计算、梯度和负载统计都正常后，再扩大数据集、上下文长度和模型参数。
 
 ## 19. 能不能像 GDB 一样调试大模型？
 
@@ -1255,7 +1255,7 @@ Hugging Face Transformers 的模型输出通常包含最终输出，例如 Logit
 
 ### 24.2 Qwen3.5 的训练是不是使用 PyTorch？
 
-不能从 Hugging Face 模型卡或权重格式推断这一点。模型仓库说明它提供的是 Hugging Face Transformers 格式的模型权重和配置，并列出 Transformers、vLLM、SGLang、KTransformers 等兼容工具。这说明的是发布产物可以被这些工具使用，不是训练框架的声明。
+模型卡和权重格式不能说明训练框架。仓库列出 Transformers、vLLM、SGLang、KTransformers 等兼容工具，只能证明发布的权重和配置可以由这些工具加载，不能据此判断预训练使用了哪个框架。
 
 如果要回答 Qwen3.5 预训练、后训练分别使用了什么训练基础设施，需要查阅 Qwen 团队公开的训练技术报告或官方说明；没有明确证据时，不应该把 PyTorch 写成已确认事实。
 
@@ -1632,7 +1632,7 @@ Qwen3.5 的模型卡和 Google 的系统工程报告披露了 512 个 Expert、T
 3. **Top-K 不存在统一答案**：公开模型里既有 Top-6、Top-8，也有 Top-10。它们与 Expert 数、Expert 宽度、模型规模和计算预算共同设计。
 4. **训练方法和模型结构需要一起看**：DeepSeek V3/V4 的 Expert Bias、Kimi 的 MuonClip、MiMo 的 MTP，以及 Gemma 对小数据 SFT Router 的处理，解决的是不同阶段、不同层面的训练问题。
 
-特别注意：Gemma 4 文档中“冻结 Router”的建议针对小数据集 LoRA/SFT，不代表预训练时应该冻结 Router。预训练阶段需要让 Router 和 Expert 共同形成有效路由。
+Gemma 4 文档中的“冻结 Router”建议适用于小数据集 LoRA/SFT，不能外推到预训练。预训练时，Router 和 Expert 需要共同学习路由关系。
 
 ### 27.5 Router 应该选 Softmax、Sigmoid，还是 Sqrt(Softplus)？
 
@@ -1801,7 +1801,7 @@ CV 越大，Expert 负载差异通常越大。但不能把 CV 越低简单等同
 
 ### 27.11 如何设计一组真正有意义的 MoE Ablation？
 
-比较 MoE 配置时，最容易犯的错误是一次性改变 Expert 数、Top-K、Expert 宽度、Router 函数和负载均衡方式，最后即使模型效果不同，也无法解释原因。
+Ablation 时若同时改变 Expert 数、Top-K、Expert 宽度、Router 函数和负载均衡方式，即使最终效果发生变化，也无法判断是哪项改动造成的。
 
 第一轮可以先比较三组近似等预算配置：
 
