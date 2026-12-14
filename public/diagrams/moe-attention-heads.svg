@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760" role="img" aria-labelledby="title desc">
+<title id="title">MHA、GQA 和 MQA 的 Query 与 KV Head 对应关系</title><desc id="desc">用八个 Query Heads 对比 MHA 的八组 K/V Heads、GQA 的两组共享 K/V Heads，以及 MQA 的一组共享 K/V Head。</desc>
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#65584D"/></marker>
+<marker id="hot" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#8B5A2B"/></marker>
+<style>
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.k{font-size:11px;letter-spacing:1.5px;fill:#65584D;font-weight:600}
+.h{font-size:25px;font-weight:600}
+.sh{font-size:17px;font-weight:600}
+.t{font-size:13px}
+.s{font-size:11px;fill:#65584D}
+.tiny{font-size:10px;fill:#65584D}
+.panel{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.2}
+.box{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2}
+.blue{fill:#DCE5F4;stroke:#AEBFD8}
+.green{fill:#D8EEE8;stroke:#A8CFC2}
+.accent{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.5}
+.muted{fill:#E8E3DA;stroke:#CFC5B8}
+.line{fill:none;stroke:#65584D;stroke-width:1.8;marker-end:url(#arr)}
+.hotline{fill:none;stroke:#8B5A2B;stroke-width:2;marker-end:url(#hot)}
+.dash{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-dasharray:6 5}
+</style>
+</defs><rect width="1500" height="760" fill="#F9F6EF"/><text class="k" x="48" y="48" text-anchor="start">ATTENTION HEAD LAYOUT</text>
+<text class="h" x="48" y="90" text-anchor="start">Query Heads 可以保持很多个，K/V Heads 不一定要同样多</text>
+<text class="s" x="48" y="122" text-anchor="start">示例固定 8 个 Query Heads，只改变 K/V Head 数量；实际模型的 Head 数和维度由配置决定。</text>
+<rect class="panel" x="36" y="150" width="462" height="520" rx="16"/>
+<rect class="panel" x="519" y="150" width="462" height="520" rx="16"/>
+<rect class="panel" x="1002" y="150" width="462" height="520" rx="16"/>
+<text class="sh" x="64" y="192" text-anchor="start">MHA</text>
+<text class="s" x="64" y="220" text-anchor="start">8 Query Heads · 8 KV Heads</text>
+<text class="s" x="80" y="256" text-anchor="start">Query</text>
+<text class="s" x="344" y="256" text-anchor="start">Key / Value</text>
+<rect class="blue" x="74" y="274" width="110" height="34" rx="10"/><text class="sh" x="129" y="287" text-anchor="middle">Q0</text><text class="s" x="129" y="310" text-anchor="middle"></text>
+<rect class="blue" x="74" y="318" width="110" height="34" rx="10"/><text class="sh" x="129" y="331" text-anchor="middle">Q1</text><text class="s" x="129" y="354" text-anchor="middle"></text>
+<rect class="blue" x="74" y="362" width="110" height="34" rx="10"/><text class="sh" x="129" y="375" text-anchor="middle">Q2</text><text class="s" x="129" y="398" text-anchor="middle"></text>
+<rect class="blue" x="74" y="406" width="110" height="34" rx="10"/><text class="sh" x="129" y="419" text-anchor="middle">Q3</text><text class="s" x="129" y="442" text-anchor="middle"></text>
+<rect class="blue" x="74" y="450" width="110" height="34" rx="10"/><text class="sh" x="129" y="463" text-anchor="middle">Q4</text><text class="s" x="129" y="486" text-anchor="middle"></text>
+<rect class="blue" x="74" y="494" width="110" height="34" rx="10"/><text class="sh" x="129" y="507" text-anchor="middle">Q5</text><text class="s" x="129" y="530" text-anchor="middle"></text>
+<rect class="blue" x="74" y="538" width="110" height="34" rx="10"/><text class="sh" x="129" y="551" text-anchor="middle">Q6</text><text class="s" x="129" y="574" text-anchor="middle"></text>
+<rect class="blue" x="74" y="582" width="110" height="34" rx="10"/><text class="sh" x="129" y="595" text-anchor="middle">Q7</text><text class="s" x="129" y="618" text-anchor="middle"></text>
+<rect class="green" x="332" y="274" width="118" height="34" rx="10"/><text class="sh" x="391" y="287" text-anchor="middle">KV0</text><text class="s" x="391" y="310" text-anchor="middle"></text>
+<rect class="green" x="332" y="318" width="118" height="34" rx="10"/><text class="sh" x="391" y="331" text-anchor="middle">KV1</text><text class="s" x="391" y="354" text-anchor="middle"></text>
+<rect class="green" x="332" y="362" width="118" height="34" rx="10"/><text class="sh" x="391" y="375" text-anchor="middle">KV2</text><text class="s" x="391" y="398" text-anchor="middle"></text>
+<rect class="green" x="332" y="406" width="118" height="34" rx="10"/><text class="sh" x="391" y="419" text-anchor="middle">KV3</text><text class="s" x="391" y="442" text-anchor="middle"></text>
+<rect class="green" x="332" y="450" width="118" height="34" rx="10"/><text class="sh" x="391" y="463" text-anchor="middle">KV4</text><text class="s" x="391" y="486" text-anchor="middle"></text>
+<rect class="green" x="332" y="494" width="118" height="34" rx="10"/><text class="sh" x="391" y="507" text-anchor="middle">KV5</text><text class="s" x="391" y="530" text-anchor="middle"></text>
+<rect class="green" x="332" y="538" width="118" height="34" rx="10"/><text class="sh" x="391" y="551" text-anchor="middle">KV6</text><text class="s" x="391" y="574" text-anchor="middle"></text>
+<rect class="green" x="332" y="582" width="118" height="34" rx="10"/><text class="sh" x="391" y="595" text-anchor="middle">KV7</text><text class="s" x="391" y="618" text-anchor="middle"></text>
+<path class="line" d="M184 291L332 291"/>
+<path class="line" d="M184 335L332 335"/>
+<path class="line" d="M184 379L332 379"/>
+<path class="line" d="M184 423L332 423"/>
+<path class="line" d="M184 467L332 467"/>
+<path class="line" d="M184 511L332 511"/>
+<path class="line" d="M184 555L332 555"/>
+<path class="line" d="M184 599L332 599"/>
+<text class="sh" x="547" y="192" text-anchor="start">GQA</text>
+<text class="s" x="547" y="220" text-anchor="start">8 Query Heads · 2 KV Heads</text>
+<text class="s" x="563" y="256" text-anchor="start">Query</text>
+<text class="s" x="827" y="256" text-anchor="start">Key / Value</text>
+<rect class="blue" x="557" y="274" width="110" height="34" rx="10"/><text class="sh" x="612" y="287" text-anchor="middle">Q0</text><text class="s" x="612" y="310" text-anchor="middle"></text>
+<rect class="blue" x="557" y="318" width="110" height="34" rx="10"/><text class="sh" x="612" y="331" text-anchor="middle">Q1</text><text class="s" x="612" y="354" text-anchor="middle"></text>
+<rect class="blue" x="557" y="362" width="110" height="34" rx="10"/><text class="sh" x="612" y="375" text-anchor="middle">Q2</text><text class="s" x="612" y="398" text-anchor="middle"></text>
+<rect class="blue" x="557" y="406" width="110" height="34" rx="10"/><text class="sh" x="612" y="419" text-anchor="middle">Q3</text><text class="s" x="612" y="442" text-anchor="middle"></text>
+<rect class="blue" x="557" y="450" width="110" height="34" rx="10"/><text class="sh" x="612" y="463" text-anchor="middle">Q4</text><text class="s" x="612" y="486" text-anchor="middle"></text>
+<rect class="blue" x="557" y="494" width="110" height="34" rx="10"/><text class="sh" x="612" y="507" text-anchor="middle">Q5</text><text class="s" x="612" y="530" text-anchor="middle"></text>
+<rect class="blue" x="557" y="538" width="110" height="34" rx="10"/><text class="sh" x="612" y="551" text-anchor="middle">Q6</text><text class="s" x="612" y="574" text-anchor="middle"></text>
+<rect class="blue" x="557" y="582" width="110" height="34" rx="10"/><text class="sh" x="612" y="595" text-anchor="middle">Q7</text><text class="s" x="612" y="618" text-anchor="middle"></text>
+<rect class="green" x="815" y="318" width="130" height="70" rx="10"/><text class="sh" x="880" y="349" text-anchor="middle">KV group 0</text><text class="s" x="880" y="372" text-anchor="middle">shared K / V</text>
+<rect class="green" x="815" y="494" width="130" height="70" rx="10"/><text class="sh" x="880" y="525" text-anchor="middle">KV group 1</text><text class="s" x="880" y="548" text-anchor="middle">shared K / V</text>
+<path class="line" d="M667 291H755V353H815 M667 335H815 M667 379H815 M667 423H755V353H815"/>
+<path class="line" d="M667 467H755V529H815 M667 511H815 M667 555H815 M667 599H755V529H815"/>
+<text class="s" x="750" y="640" text-anchor="middle">每组 4 个 Query Heads 共享一组 K/V</text>
+<text class="sh" x="1030" y="192" text-anchor="start">MQA</text>
+<text class="s" x="1030" y="220" text-anchor="start">8 Query Heads · 1 KV Head</text>
+<text class="s" x="1046" y="256" text-anchor="start">Query</text>
+<text class="s" x="1310" y="256" text-anchor="start">Key / Value</text>
+<rect class="blue" x="1040" y="274" width="110" height="34" rx="10"/><text class="sh" x="1095" y="287" text-anchor="middle">Q0</text><text class="s" x="1095" y="310" text-anchor="middle"></text>
+<rect class="blue" x="1040" y="318" width="110" height="34" rx="10"/><text class="sh" x="1095" y="331" text-anchor="middle">Q1</text><text class="s" x="1095" y="354" text-anchor="middle"></text>
+<rect class="blue" x="1040" y="362" width="110" height="34" rx="10"/><text class="sh" x="1095" y="375" text-anchor="middle">Q2</text><text class="s" x="1095" y="398" text-anchor="middle"></text>
+<rect class="blue" x="1040" y="406" width="110" height="34" rx="10"/><text class="sh" x="1095" y="419" text-anchor="middle">Q3</text><text class="s" x="1095" y="442" text-anchor="middle"></text>
+<rect class="blue" x="1040" y="450" width="110" height="34" rx="10"/><text class="sh" x="1095" y="463" text-anchor="middle">Q4</text><text class="s" x="1095" y="486" text-anchor="middle"></text>
+<rect class="blue" x="1040" y="494" width="110" height="34" rx="10"/><text class="sh" x="1095" y="507" text-anchor="middle">Q5</text><text class="s" x="1095" y="530" text-anchor="middle"></text>
+<rect class="blue" x="1040" y="538" width="110" height="34" rx="10"/><text class="sh" x="1095" y="551" text-anchor="middle">Q6</text><text class="s" x="1095" y="574" text-anchor="middle"></text>
+<rect class="blue" x="1040" y="582" width="110" height="34" rx="10"/><text class="sh" x="1095" y="595" text-anchor="middle">Q7</text><text class="s" x="1095" y="618" text-anchor="middle"></text>
+<rect class="accent" x="1298" y="382" width="130" height="92" rx="10"/><text class="sh" x="1363" y="424" text-anchor="middle">One KV</text><text class="s" x="1363" y="447" text-anchor="middle">shared by all</text>
+<path class="line" d="M1150 291H1220V428H1298 M1150 335H1220V428H1298 M1150 379H1298 M1150 423H1298 M1150 467H1298 M1150 511H1220V428H1298 M1150 555H1220V428H1298 M1150 599H1220V428H1298"/>
+<text class="s" x="1235" y="640" text-anchor="middle">所有 Query Heads 共用一组 K/V</text>
+<text class="s" x="48" y="714" text-anchor="start">三者的 Query Head 数可以相同；差别在于保存和读取多少组 Key / Value。Head 不是 MoE Expert。</text></svg>
