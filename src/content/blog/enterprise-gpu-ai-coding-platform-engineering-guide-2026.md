@@ -34,21 +34,9 @@ GPU 推理服务和 Coding Agent Runtime 不是同一个系统。推理服务管
 
 典型请求经过以下组件：
 
-```mermaid
-flowchart TB
-  DEV[IDE / CLI / Web Workbench] --> ID[Identity and Policy]
-  ID --> AG[Agent Runtime and Durable Session State]
-  AG --> GW[Model Gateway: Routing, Quota, Cache Affinity]
-  GW --> SELF[Self-managed Inference Pool]
-  GW --> API[Managed Frontier Model APIs]
-  AG --> TOOL[Tool Broker and MCP Gateway]
-  TOOL --> BOX[Isolated CPU Sandbox, Git Worktree and CI]
-  SELF --> GPU[GPU Node Pools: B300, B200, H200, MI355X]
-  AG --> OBS[Trace, Audit and Cost Attribution]
-  GW --> OBS
-  SELF --> OBS
-  TOOL --> OBS
-```
+![AI Coding Workbench 的 Agent Runtime、Model Gateway 与 GPU 推理数据面](/diagrams/enterprise-gpu-ai-coding-platform/02-agentic-inference-topology.svg)
+
+独立 HTML 图解：[Agentic Inference 拓扑](/diagrams/enterprise-gpu-ai-coding-platform/02-agentic-inference-topology.html)。这张图只展开模型请求路径；工具执行的授权和返回流程见后文时序图。
 
 Workbench 和 Agent Runtime、数据库、队列、Tool Broker、Sandbox、CI Worker 都可以运行在普通 CPU 节点上。GPU 节点只承担模型推理。Agent 等待测试、构建、用户确认或外部工具返回时，不应该占着 GPU 推理槽位；请求结束后，Session 状态保存在持久化存储中，下一轮模型调用再提交新的推理请求。
 
@@ -66,6 +54,10 @@ Workbench 和 Agent Runtime、数据库、队列、Tool Broker、Sandbox、CI Wo
 ## GPU 选型：不要把 GPU、服务器和机架混成一种单位
 
 采购清单里出现“8 张 B300”，并不能说明这 8 张卡所在节点的网络、NVLink、CPU、存储和功耗配置。单卡显存、8-GPU 节点总显存、机架级 NVLink 域和跨机架网络是不同层级。
+
+![GPU 服务器节点、GB300 NVL72 机架和多机架 RDMA 集群的互联层级](/diagrams/enterprise-gpu-ai-coding-platform/01-gpu-hardware-domains.svg)
+
+独立 HTML 图解：[GPU Hardware Domains](/diagrams/enterprise-gpu-ai-coding-platform/01-gpu-hardware-domains.html)。
 
 | 层级 | 代表产品 | 互联边界 | 常见用途 |
 | --- | --- | --- | --- |
@@ -163,6 +155,10 @@ NVIDIA Topograph 的做法是持续发现集群中的 GPU 和 Fabric 拓扑，�
 
 模型池的数量不宜过多。每多一个模型就多一套权重、镜像、引擎参数、质量评估、容量池和故障处理。先选一个自托管主力和一个托管基线，再按测量结果决定是否增加轻量模型。选择标准是成功任务率、测试通过率、人工修正量、Tool Call 正确率、延迟和成本，而不是单一榜单分数。
 
+![模型请求先经过数据分类、区域和许可证策略，再选择自托管、轻量或高能力模型池](/diagrams/enterprise-gpu-ai-coding-platform/05-model-routing-policy.svg)
+
+独立 HTML 图解：[Model Routing Policy](/diagrams/enterprise-gpu-ai-coding-platform/05-model-routing-policy.html)。容量不足时的托管回退也必须重新通过数据策略检查，不能把路由兜底当成绕过数据边界的通道。
+
 ## 推理栈：先把一个引擎跑稳，再考虑拆分服务
 
 截至 2026 年 12 月 15 日，可作为当前版本基线的开源推理引擎包括：
@@ -179,6 +175,10 @@ NVIDIA Topograph 的做法是持续发现集群中的 GPU 和 Fabric 拓扑，�
 ### KV Cache 和 Agent 上下文复用
 
 Coding Agent 与普通聊天有一个明显区别：一次任务可能连续调用模型很多次，每次都带上 System Prompt、工具定义、历史对话、代码片段和上一次工具结果。上下文不断增长，重复前缀也很多。Agent 的吞吐问题不只是模型每秒能生成多少 Token，还包括 KV Cache 能不能复用、请求有没有被路由到持有缓存的 Worker。
+
+![Model Gateway、请求路由、Prefill/Decode Worker 与 KV Cache 的推理拓扑](/diagrams/enterprise-gpu-ai-coding-platform/02-agentic-inference-topology.svg)
+
+独立 HTML 图解：[Agentic Inference Topology](/diagrams/enterprise-gpu-ai-coding-platform/02-agentic-inference-topology.html)。
 
 NVIDIA Dynamo 的 Agentic Inference 优化包括 KV-aware routing、Prefix/Context Cache 管理，以及 GPU、CPU、NVMe、远端存储之间的缓存层级。对平台而言，先保证 Session 路由稳定和 Prefix Cache 可观测，再测试更复杂的缓存层级。缓存命中必须与质量、租户隔离和数据保留策略一起验证，不能为了命中率共享不该跨租户共享的上下文。  
 资料：[Full-Stack Optimizations for Agentic Inference with NVIDIA Dynamo](https://developer.nvidia.com/blog/full-stack-optimizations-for-agentic-inference-with-nvidia-dynamo)。
@@ -272,6 +272,10 @@ llm-d 1.0 的设计方向包括 Kubernetes 原生部署、KV Cache 感知路由�
 
 参数量只决定权重成本的一部分。长上下文、高并发、Prefix Cache、MoE Expert 布局和量化格式都会改变单个副本的显存需求。模型能加载成功不代表它能以目标并发运行。
 
+![从 Agent Trace、峰值输入输出需求到 Goodput 和 GPU 副本数的容量测算流程](/diagrams/enterprise-gpu-ai-coding-platform/04-capacity-sizing-flow.svg)
+
+独立 HTML 图解：[Capacity Sizing Flow](/diagrams/enterprise-gpu-ai-coding-platform/04-capacity-sizing-flow.html)。
+
 ### 为什么要用真实 Agent Trace
 
 2026 年 11 月发布的论文《Validation-driven Deployment of LLM Inference Platforms for Agentic Workloads》专门研究 Agent 工作负载的推理平台验证。论文报告：回放捕获的真实 Trace，在 P95 Session 输入 Token 负载上与原会话相差不超过 1.18 倍；重新运行 Agent 的 Token 负载则可能达到原来的 4.98 倍。研究中的四个大型 MoE 模型案例还显示，使用公开 Trace 推导的并发和吞吐，可能明显偏离真实捕获工作负载。
@@ -314,6 +318,10 @@ llm-d 1.0 的设计方向包括 Kubernetes 原生部署、KV Cache 感知路由�
 
 Agent Runtime 负责计划和状态流转，Tool Broker 负责把模型要求的动作映射为具体工具权限，Sandbox 才是真正执行命令的地方。不要让模型容器本身拥有开发者的 SSH Key、云凭证或生产数据库权限。
 
+![Coding Agent 从模型请求到 Tool Broker 授权、Sandbox 执行和测试结果回传的时序](/diagrams/enterprise-gpu-ai-coding-platform/03-agent-tool-execution-sequence.svg)
+
+独立 HTML 图解：[Agent Tool Execution Sequence](/diagrams/enterprise-gpu-ai-coding-platform/03-agent-tool-execution-sequence.html)。
+
 建议每个任务使用独立 Git Worktree 或短生命周期 Workspace，执行环境以容器或微 VM 隔离。默认关闭未授权的网络出口；访问 Git、包仓库、数据库或内部 API 通过代理和最小权限身份完成。凭证由 Broker 按任务注入，任务结束后撤销，不放在 Prompt、日志或共享环境变量里。
 
 MCP Server 也要当作受控 API：注册和版本由平台管理，Tool 调用单独鉴权；校验参数 Schema、资源范围、超时和并发；写操作需要幂等键和结果确认。Agent 不能因为 Tool 返回了某段内容，就把它当可信指令。Shell、仓库内容、网页和依赖输出都可能携带 Prompt Injection。
@@ -351,6 +359,10 @@ CCIR 于 2026 年 12 月 14 日发布的 12 月 13 日价格快照，覆盖美�
 | B200 | $8.58 | $7.99 |
 | H200 | $5.40 | $4.39 |
 | H100 | $3.39 | $2.46 |
+
+![B300、B200、H200 和 H100 的 Neocloud 与 Marketplace GPU-hour 中位价格](/diagrams/enterprise-gpu-ai-coding-platform/06-gpu-hour-price-comparison.svg)
+
+独立 HTML 图解：[GPU-hour Price Comparison](/diagrams/enterprise-gpu-ai-coding-platform/06-gpu-hour-price-comparison.html)。
 
 来源：[CCIR Daily GPU Rental Rates](https://ccir.io/rates)。价格是指定地区和产品类别的市场中位数，不是所有云厂商的统一报价；同一型号在不同区域、供给量、网络配置、SLA 和合同期下会有很大差异。
 
@@ -392,6 +404,10 @@ AWS Capacity Blocks 价格页面列出的 P6-B300.48xlarge 为 8×B300，实例�
 | 3. Load & Failure Test | Trace Replay、并发阶梯、冷启动、节点/GPU/NIC 故障 | 达到约定 SLO，故障时能限流、恢复和回滚 |
 | 4. Pilot | 50–100 人试点或按团队逐步开放 | 用户质量反馈、任务成功率和成本达到门槛 |
 | 5. Production | 按模型池和团队逐批扩容，保留托管模型兜底 | 容量、SLO、FinOps、安全和运维值班均已落实 |
+
+![企业 GPU AI Coding 平台从 Workload Discovery 到生产放量的跨团队交付泳道](/diagrams/enterprise-gpu-ai-coding-platform/07-production-rollout-swimlane.svg)
+
+独立 HTML 图解：[Production Rollout Swimlane](/diagrams/enterprise-gpu-ai-coding-platform/07-production-rollout-swimlane.html)。
 
 采购前要取得供应商书面报价和容量承诺，覆盖目标 Region、GPU SKU、节点网络、存储吞吐、私网访问、数据驻留、支持等级、容量预留、故障更换时间和扩容周期。对 B300、GB300 和 Rubin，尤其要确认实际交付的是 8-GPU 节点还是机架级系统，网络是否独占，以及是否有完整的 RDMA 和拓扑信息。
 
