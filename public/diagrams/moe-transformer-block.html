@@ -94,7 +94,9 @@ text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',
 <rect class="green" x="1050" y="498" width="150" height="90" rx="12"/>
 <text class="sh" x="1125" y="533" text-anchor="middle">输出 H_next</text>
 <text class="s" x="1125" y="560" text-anchor="middle">H′ + FFN</text>
-<path class="skip" d="M155 498V470H958V512"/>
+<path class="line" d="M1200 263H1230V460H155V498"/>
+<text class="s" x="700" y="453" text-anchor="middle">H′ 作为输入，继续进入 FFN 子层</text>
+<path class="skip" d="M155 588V620H958V574"/>
 <text class="s" x="555" y="464" text-anchor="middle">Residual：输入 H′ 绕过 FFN，直接加回结果</text>
 <text class="s" x="958" y="606" text-anchor="middle">逐元素相加</text>
 <text class="s" x="640" y="706" text-anchor="middle">这是常见的 Pre-Norm 示意；不同模型会采用 LayerNorm / RMSNorm 及不同的子层排列</text>
