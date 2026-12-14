@@ -204,6 +204,40 @@ Prefill 处理整个输入上下文，通常更偏计算；Decode 逐 Token 生�
 vLLM 0.35.0 的发布说明已加入 Kimi K3.1 Pro 在 NVIDIA Blackwell 与 AMD MI355X 上的服务支持，并提到专用 Decode、DCP 和 Prefill/Decode 分离路径。这是一个重要信号：模型部署能力越来越依赖“模型 × 引擎版本 × GPU 后端 × 量化格式”的组合矩阵，而不是只看模型卡写了能不能运行。  
 来源：[vLLM v0.35.0 Release](https://github.com/vllm-project/vllm/releases)。
 
+## 已公开的企业实践：真正被优化的是整条工作流
+
+公开案例的数字不能直接搬到另一家企业，但可以看到几种正在形成的模式。
+
+### Revolut：主力模型自托管，困难请求仍然升级
+
+Revolut 在公开分享中介绍了面向约 2,000 名工程师的 Coding 模型部署。公开整理资料显示，其默认文本请求由 GLM-5.3 处理，GPU 资源为 56 张 B200，并通过 Model Gateway 做限流和请求路由；图像请求和高难度任务会转交给前沿模型或视觉模型。分享中还提到编码时间和交付周期的改善。
+
+这不是“一个开源模型替代所有模型”。它采用的是默认低成本模型 + 难题升级 + 网关限流的方式。要注意，56×B200 和生产指标来自公开演讲及第三方整理，不是独立审计结果；部署资源也涉及 Together 的推理服务，不应写成 Revolut 自购了 56 张 B200。  
+资料：[Revolut 自托管 GLM 案例整理](https://case-studies.ai/case-studies/engineering-and-research/ER-160-self-hosted-coding-model-revolut/)、[AgentsPulse 对公开演讲的整理](https://agentspulse.github.io/tutorials/glm-for-coding/)。
+
+### Shopify：前沿模型做规划，开放模型接手高 Token 专项工作
+
+Shopify 对 Sidekick 的做法是让前沿模型负责面向商家的交互和任务规划，再把上下文很重、边界清楚的工作交给内部 post-train 并自行 Serving 的开放模型子 Agent。Shopify 举出的 GraphQL 子 Agent 会阅读 API Schema 和文档、编写并执行查询；其输入 Token 与输出 Token 比例约为 40:1。
+
+这说明模型路由可以按任务结构而不只是按“简单/困难”分类。上下文读取量大、输出短、任务可验证的工作，可能更适合专门模型；需要规划和跨任务决策的环节则保留更强的模型。  
+资料：[Shopify：How Shopify turns open models into task experts](https://shopify.engineering/open-model-task-experts)。
+
+### Cognition / Devin：机架级加速器开始按 Agent 工作负载验收
+
+Cognition 在 CoreWeave 上运行 Devin 的训练、强化学习和生产推理，并将集群扩展到数千张 GPU。2026 年 9 月，CoreWeave 宣布 Cognition 成为首批在 Vera Rubin NVL72 上运行生产负载的客户。Cognition 对 SWE-2 工作负载的公开测试称，相比 GB200 NVL72，Token Throughput 最高提升约 4.8 倍。
+
+这里的 4.8 倍是指定 SWE-2 工作负载和 GB200 基线下的客户测试结果，不是所有模型都能获得的提升。更重要的实践是：采购下一代机架之前，先把真实 Agent 工作负载和验收基线准备好；系统交付后马上运行客户侧 Benchmark，而不是只验收 GPU 能否点亮。  
+资料：[CoreWeave：Cognition runs production workloads on Vera Rubin NVL72](https://www.coreweave.com/news/coreweave-delivers-nvidia-vera-rubin-nvl72-performance-at-production-scale-starting-with-cognition)、[NVIDIA：From Training to Production](https://blogs.nvidia.com/blog/coreweave-agentic-ai-vera-rubin/)。
+
+### IBM Research / Red Hat / llm-d：开放模型也需要面向 Agent 的分布式推理
+
+IBM Research 披露了与 Red Hat、llm-d 社区合作的推理实验：在 H100 GPU 上部署 753B 级开放模型，为数千个并发 Coding Agent 提供服务。其公开材料称，相比商业 API，特定工作负载下成本可低 5–10 倍。这个结果是该团队的实验/部署披露，并非适用于任意模型和企业的 TCO 结论。
+
+llm-d 1.0 的设计方向包括 Kubernetes 原生部署、KV Cache 感知路由、分层 KV Cache、多租户流量控制和高可用。它解决的问题是 Agent 请求反复携带长上下文，导致相同前缀被重复 Prefill，而不只是如何把一个模型副本扩成更多 Pod。  
+资料：[IBM Research：How llm-d makes the most of the hardware you already have](https://research.ibm.com/blog/running-open-models-on-h100-gpus-with-llmd)、[Google Cloud：Announcing llm-d 1.0](https://cloud.google.com/blog/topics/ai-infrastructure/llm-d-1-0-an-open-source-stack-for-distributed-inference)。
+
+这些案例不能用于反推本企业的 GPU 数量。它们给出的共同启发是：主模型和专项模型可以分工；Model Gateway 负责路由和限流；Agent 负载要保留 KV Cache 和工具调用特征；高端 GPU 应按真实任务的 Goodput 与成本验收。
+
 ## 2000 名开发者需要多少 GPU：先测负载，再做容量规划
 
 **不能从 2000 个席位直接推导 64、96 或其他固定 GPU 数量。** 开发者人数不等于同时运行的 Agent 数；Agent Session 也不等于 GPU 并发请求。一个 Session 大部分时间可能在读文件、运行测试或等待人工确认，只有模型调用阶段才消耗推理资源。
