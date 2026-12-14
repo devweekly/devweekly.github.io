@@ -21,9 +21,11 @@ text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',
 <rect class="accent" x="700" y="158" width="180" height="62" rx="9"/><text class="t" x="790" y="185" text-anchor="middle">当前位置 i</text><text class="s" x="790" y="205" text-anchor="middle">hᵢ</text>
 <rect class="muted" x="900" y="158" width="180" height="62" rx="9"/><text class="t" x="990" y="185" text-anchor="middle">未来 Token</text><text class="s" x="990" y="205" text-anchor="middle">hᵢ₊₁ ...</text>
 </g>
-<path class="line" d="M790 244V294"/>
+<path class="line" d="M700 244V266H375V294"/>
+<path class="line" d="M700 244V294"/>
+<path class="line" d="M700 244V266H1025V294"/>
 <rect class="blue" x="240" y="294" width="270" height="78" rx="12"/>
-<text class="sh" x="375" y="326" text-anchor="middle">Query projection</text><text class="s" x="375" y="351" text-anchor="middle">Q = H W_Q</text>
+<text class="sh" x="375" y="326" text-anchor="middle">Query projection</text><text class="s" x="375" y="351" text-anchor="middle">Q = H W_Q；取 qᵢ</text>
 <rect class="soft" x="565" y="294" width="270" height="78" rx="12"/>
 <text class="sh" x="700" y="326" text-anchor="middle">Key projection</text><text class="s" x="700" y="351" text-anchor="middle">K = H W_K</text>
 <rect class="green" x="890" y="294" width="270" height="78" rx="12"/>
@@ -48,5 +50,5 @@ text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',
 <text class="s" x="720" y="695" text-anchor="middle">更新后的 token 表示</text>
 <path d="M990 244V270H1220V426H900" fill="none" stroke="#A69B8D" stroke-width="1.7" stroke-dasharray="7 5"/>
 <text class="s" x="1110" y="290" text-anchor="middle">未来位置被 Mask</text>
-<text class="s" x="48" y="716">多头注意力会并行执行多组 Q / K / V 投影；这里仅展开一个 Head、一个 Query 位置的计算。</text>
+<text class="s" x="48" y="738">Q、K、V 都由整组 H 投影得到；这里只取一个 qᵢ 展开计算。多头注意力会并行执行多组投影。</text>
 </svg>
