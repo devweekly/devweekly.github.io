@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU 的三个互联层级：单节点、整机架与跨机架 · Diagram Design</title>
+<meta name="description" content="区分 GPU 服务器内的 NVLink、GB300 NVL72 机架级 scale-up，以及多个节点/机架之间的 RDMA scale-out。">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px;background:#F9F6EF;color:#221C17;font-family:'IBM Plex Mono','Noto Sans SC',sans-serif}
+main{max-width:1280px;margin:0 auto}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#65584D;margin:0 0 10px}
+h1{font-size:26px;line-height:1.3;margin:0 0 10px;font-weight:600}
+.description{font-size:14px;line-height:1.7;color:#65584D;max-width:980px;margin:0 0 28px}
+.diagram-container{width:100%;max-width:100%;min-width:0;overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:1280px}
+footer{border-top:1px solid #CFC5B8;margin-top:20px;padding-top:12px;color:#65584D;font-size:11px}
+@media print{body{padding:0}.diagram-container{overflow:visible}svg{min-width:0}}
+</style>
+</head>
+<body><main>
+<p class="eyebrow">Diagram Design · Builder Weekly</p>
+<h1>GPU 的三个互联层级：单节点、整机架与跨机架</h1>
+<p class="description">区分 GPU 服务器内的 NVLink、GB300 NVL72 机架级 scale-up，以及多个节点/机架之间的 RDMA scale-out。</p>
+<div class="diagram-container"><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="01-gpu-hardware-domains-title 01-gpu-hardware-domains-desc">
+<title id="01-gpu-hardware-domains-title">GPU 的三个互联层级：单节点、整机架与跨机架</title><desc id="01-gpu-hardware-domains-desc">区分 GPU 服务器内的 NVLink、GB300 NVL72 机架级 scale-up，以及多个节点/机架之间的 RDMA scale-out。</desc><defs>
+<filter id="shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/></filter>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+</defs><style><![CDATA[
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.eyebrow{font-size:8px;font-weight:600;letter-spacing:1.4px;fill:#65584D}
+.diagram-title{font-size:24px;font-weight:600;letter-spacing:-.3px}
+.node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#shadow)}
+.focus{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#shadow)}
+.soft-node{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone-label{font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D}
+.node-label{font-size:14px;font-weight:600}
+.node-sub{font-size:11px;font-weight:400;fill:#65584D}
+.node-tech{font-size:9px;fill:#75695F}
+.small-label{font-size:11px;font-weight:500}
+.small-muted{font-size:10px;fill:#65584D}
+.tiny-tech{font-size:8px;fill:#65584D}
+.line{fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#arrow)}
+.line-accent{fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#arrow-accent)}
+.line-dash{fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#arrow)}
+.line-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#arrow-link)}
+.line-plain{fill:none;stroke:#65584D;stroke-width:1.2}
+.chip{fill:#DCE5F4}
+.chip-green{fill:#D8EEE8}
+.chip-amber{fill:#F5E7D4}
+.chip-rose{fill:#F0DDEB}
+.chip-yellow{fill:#F4EFC9}
+.chip-text{font-size:8px;font-weight:600;letter-spacing:.5px}
+.lifeline{stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4}
+.activation{fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8}
+.fragment{fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1}
+.grid{stroke:rgba(34,28,23,.10);stroke-width:.8}
+.axis{stroke:rgba(34,28,23,.28);stroke-width:1}
+.dot-open{fill:#F9F6EF;stroke:#65584D;stroke-width:1.6}
+.dot-fill{fill:#8B5A2B;stroke:#221C17;stroke-width:1}
+.step{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#shadow)}
+.start{fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2}
+.decision{fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4}
+]]></style>
+<rect width="1280" height="720" fill="#F9F6EF"/>
+<text class="eyebrow" x="40" y="48">01 GPU HARDWARE DOMAINS</text>
+<text class="diagram-title" x="40" y="86">GPU 的三个互联层级：单节点、整机架与跨机架</text>
+
+<rect class="zone" x="40" y="150" width="340" height="500" rx="14"/><text class="zone-label" x="60" y="178">NODE SCALE-UP</text>
+<rect class="zone" x="420" y="150" width="400" height="500" rx="14"/><text class="zone-label" x="440" y="178">RACK SCALE-UP</text>
+<rect class="zone" x="860" y="150" width="380" height="500" rx="14"/><text class="zone-label" x="880" y="178">SCALE-OUT FABRIC</text>
+<rect class="focus" x="72" y="335" width="276" height="130" rx="12"/>
+<rect class="chip-amber" x="86" y="347" width="52" height="18" rx="9"/>
+<text class="chip-text" x="112" y="359" text-anchor="middle">GPU</text>
+<text class="node-label" x="210" y="393" text-anchor="middle">HGX / DGX B300</text>
+<text class="node-sub" x="210" y="415" text-anchor="middle">8 × B300 · 2.1 TB GPU Memory</text><text class="node-tech" x="210" y="435" text-anchor="middle">NVLink 5 · 14.4 TB/s aggregate</text>
+<rect class="node" x="452" y="335" width="336" height="130" rx="12"/>
+<rect class="chip-amber" x="466" y="347" width="52" height="18" rx="9"/>
+<text class="chip-text" x="492" y="359" text-anchor="middle">RACK</text>
+<text class="node-label" x="620" y="393" text-anchor="middle">GB300 NVL72</text>
+<text class="node-sub" x="620" y="415" text-anchor="middle">72 GPU · 36 Grace CPU</text><text class="node-tech" x="620" y="435" text-anchor="middle">130 TB/s NVLink · liquid cooling</text>
+<rect class="node" x="894" y="250" width="312" height="110" rx="12"/>
+<rect class="chip-yellow" x="908" y="262" width="69" height="18" rx="9"/>
+<text class="chip-text" x="942.5" y="274" text-anchor="middle">NETWORK</text>
+<text class="node-label" x="1050" y="308" text-anchor="middle">RDMA Fabric</text>
+<text class="node-sub" x="1050" y="330" text-anchor="middle">InfiniBand / RoCE · NIC + Switch</text><text class="node-tech" x="1050" y="350" text-anchor="middle">topology-aware placement</text>
+<rect class="node" x="894" y="448" width="312" height="110" rx="12"/>
+<rect class="chip-yellow" x="908" y="460" width="69" height="18" rx="9"/>
+<text class="chip-text" x="942.5" y="472" text-anchor="middle">CLUSTER</text>
+<text class="node-label" x="1050" y="506" text-anchor="middle">Multi-rack Cluster</text>
+<text class="node-sub" x="1050" y="528" text-anchor="middle">HGX / NVL72 domains connected</text><text class="node-tech" x="1050" y="548" text-anchor="middle">scale-out · failure domains</text>
+<path class="line-accent" d="M348 400 H392 Q400 400 400 392 V218 Q400 210 408 210 H852 Q860 210 860 218 V293 Q860 301 868 301 H894"/>
+<path class="line" d="M788 400 H828 Q836 400 836 392 V338 Q836 330 844 330 H894"/>
+<path class="line" d="M1050 360 V448"/>
+<text class="small-muted" x="615" y="196" text-anchor="middle">两种 scale-up 设计都要单独验收外部网络</text>
+<text class="small-muted" x="1050" y="610" text-anchor="middle">NVLink 域不会自动跨越多个机架</text>
+</svg></div>
+<footer>独立 SVG 版本用于文章正文；HTML 版本保留完整标题、说明和横向滚动查看。</footer>
+</main></body></html>

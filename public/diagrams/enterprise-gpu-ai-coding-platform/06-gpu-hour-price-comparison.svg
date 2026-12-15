@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700" role="img" aria-labelledby="06-gpu-hour-price-comparison-title 06-gpu-hour-price-comparison-desc" id="d-06-gpu-hour-price-comparison-root">
+<title id="06-gpu-hour-price-comparison-title">GPU 租赁市场价格：新卡溢价与旧卡价格带</title><desc id="06-gpu-hour-price-comparison-desc">CCIR 2026-12-13 美国/欧洲 Guaranteed On-Demand 市场中位数，按 USD/GPU-hour 展示 Neocloud 与 Marketplace 两组价格。</desc><defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-06-gpu-hour-price-comparison-root { color: #221C17; font-family: 'IBM Plex Mono','Noto Sans SC',sans-serif; }
+      #d-06-gpu-hour-price-comparison-root .description { font-size:14px;line-height:1.7;color:#65584D;max-width:980px;margin:0 0 28px }
+      #d-06-gpu-hour-price-comparison-root .diagram-container { width:100%;max-width:100%;min-width:0;overflow-x:auto }
+      @media print {
+#d-06-gpu-hour-price-comparison-root .diagram-container { overflow:visible }
+}
+      #d-06-gpu-hour-price-comparison-root text { font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17 }
+      #d-06-gpu-hour-price-comparison-root .diagram-title { font-size:24px;font-weight:600;letter-spacing:-.3px }
+      #d-06-gpu-hour-price-comparison-root .node { fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-06-gpu-hour-price-comparison-shadow) }
+      #d-06-gpu-hour-price-comparison-root .focus { fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#d-06-gpu-hour-price-comparison-shadow) }
+      #d-06-gpu-hour-price-comparison-root .soft-node { fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1 }
+      #d-06-gpu-hour-price-comparison-root .zone { fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1 }
+      #d-06-gpu-hour-price-comparison-root .zone-label { font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D }
+      #d-06-gpu-hour-price-comparison-root .node-label { font-size:14px;font-weight:600 }
+      #d-06-gpu-hour-price-comparison-root .node-sub { font-size:11px;font-weight:400;fill:#65584D }
+      #d-06-gpu-hour-price-comparison-root .node-tech { font-size:9px;fill:#75695F }
+      #d-06-gpu-hour-price-comparison-root .small-label { font-size:11px;font-weight:500 }
+      #d-06-gpu-hour-price-comparison-root .small-muted { font-size:10px;fill:#65584D }
+      #d-06-gpu-hour-price-comparison-root .tiny-tech { font-size:8px;fill:#65584D }
+      #d-06-gpu-hour-price-comparison-root .line { fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#d-06-gpu-hour-price-comparison-arrow) }
+      #d-06-gpu-hour-price-comparison-root .line-accent { fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#d-06-gpu-hour-price-comparison-arrow-accent) }
+      #d-06-gpu-hour-price-comparison-root .line-dash { fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#d-06-gpu-hour-price-comparison-arrow) }
+      #d-06-gpu-hour-price-comparison-root .line-link { fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#d-06-gpu-hour-price-comparison-arrow-link) }
+      #d-06-gpu-hour-price-comparison-root .line-plain { fill:none;stroke:#65584D;stroke-width:1.2 }
+      #d-06-gpu-hour-price-comparison-root .chip { fill:#DCE5F4 }
+      #d-06-gpu-hour-price-comparison-root .chip-green { fill:#D8EEE8 }
+      #d-06-gpu-hour-price-comparison-root .chip-amber { fill:#F5E7D4 }
+      #d-06-gpu-hour-price-comparison-root .chip-rose { fill:#F0DDEB }
+      #d-06-gpu-hour-price-comparison-root .chip-yellow { fill:#F4EFC9 }
+      #d-06-gpu-hour-price-comparison-root .chip-text { font-size:8px;font-weight:600;letter-spacing:.5px }
+      #d-06-gpu-hour-price-comparison-root .lifeline { stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4 }
+      #d-06-gpu-hour-price-comparison-root .activation { fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8 }
+      #d-06-gpu-hour-price-comparison-root .fragment { fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1 }
+      #d-06-gpu-hour-price-comparison-root .grid { stroke:rgba(34,28,23,.10);stroke-width:.8 }
+      #d-06-gpu-hour-price-comparison-root .axis { stroke:rgba(34,28,23,.28);stroke-width:1 }
+      #d-06-gpu-hour-price-comparison-root .dot-open { fill:#F9F6EF;stroke:#65584D;stroke-width:1.6 }
+      #d-06-gpu-hour-price-comparison-root .dot-fill { fill:#8B5A2B;stroke:#221C17;stroke-width:1 }
+      #d-06-gpu-hour-price-comparison-root .step { fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-06-gpu-hour-price-comparison-shadow) }
+      #d-06-gpu-hour-price-comparison-root .start { fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2 }
+      #d-06-gpu-hour-price-comparison-root .decision { fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4 }</style>
+<filter id="d-06-gpu-hour-price-comparison-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/></filter>
+<marker id="d-06-gpu-hour-price-comparison-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="d-06-gpu-hour-price-comparison-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="d-06-gpu-hour-price-comparison-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+</defs><style><![CDATA[
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.eyebrow{font-size:8px;font-weight:600;letter-spacing:1.4px;fill:#65584D}
+.diagram-title{font-size:24px;font-weight:600;letter-spacing:-.3px}
+.node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-06-gpu-hour-price-comparison-shadow)}
+.focus{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#d-06-gpu-hour-price-comparison-shadow)}
+.soft-node{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone-label{font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D}
+.node-label{font-size:14px;font-weight:600}
+.node-sub{font-size:11px;font-weight:400;fill:#65584D}
+.node-tech{font-size:9px;fill:#75695F}
+.small-label{font-size:11px;font-weight:500}
+.small-muted{font-size:10px;fill:#65584D}
+.tiny-tech{font-size:8px;fill:#65584D}
+.line{fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#d-06-gpu-hour-price-comparison-arrow)}
+.line-accent{fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#d-06-gpu-hour-price-comparison-arrow-accent)}
+.line-dash{fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#d-06-gpu-hour-price-comparison-arrow)}
+.line-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#d-06-gpu-hour-price-comparison-arrow-link)}
+.line-plain{fill:none;stroke:#65584D;stroke-width:1.2}
+.chip{fill:#DCE5F4}
+.chip-green{fill:#D8EEE8}
+.chip-amber{fill:#F5E7D4}
+.chip-rose{fill:#F0DDEB}
+.chip-yellow{fill:#F4EFC9}
+.chip-text{font-size:8px;font-weight:600;letter-spacing:.5px}
+.lifeline{stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4}
+.activation{fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8}
+.fragment{fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1}
+.grid{stroke:rgba(34,28,23,.10);stroke-width:.8}
+.axis{stroke:rgba(34,28,23,.28);stroke-width:1}
+.dot-open{fill:#F9F6EF;stroke:#65584D;stroke-width:1.6}
+.dot-fill{fill:#8B5A2B;stroke:#221C17;stroke-width:1}
+.step{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-06-gpu-hour-price-comparison-shadow)}
+.start{fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2}
+.decision{fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4}
+]]></style>
+<rect width="1280" height="700" fill="#F9F6EF"/>
+<text class="eyebrow" x="40" y="48">06 GPU HOUR PRICE COMPARISON</text>
+<text class="diagram-title" x="40" y="86">GPU 租赁市场价格：新卡溢价与旧卡价格带</text>
+<line class="grid" x1="300" y1="160" x2="300" y2="505"/><text class="tiny-tech" x="300" y="535" text-anchor="middle">0</text><line class="grid" x1="433.3333333333333" y1="160" x2="433.3333333333333" y2="505"/><text class="tiny-tech" x="433.3333333333333" y="535" text-anchor="middle">2</text><line class="grid" x1="566.6666666666666" y1="160" x2="566.6666666666666" y2="505"/><text class="tiny-tech" x="566.6666666666666" y="535" text-anchor="middle">4</text><line class="grid" x1="700" y1="160" x2="700" y2="505"/><text class="tiny-tech" x="700" y="535" text-anchor="middle">6</text><line class="grid" x1="833.3333333333333" y1="160" x2="833.3333333333333" y2="505"/><text class="tiny-tech" x="833.3333333333333" y="535" text-anchor="middle">8</text><line class="grid" x1="966.6666666666667" y1="160" x2="966.6666666666667" y2="505"/><text class="tiny-tech" x="966.6666666666667" y="535" text-anchor="middle">10</text><line class="grid" x1="1100" y1="160" x2="1100" y2="505"/><text class="tiny-tech" x="1100" y="535" text-anchor="middle">12</text><line class="axis" x1="300" y1="505" x2="1100" y2="505"/><text class="node-label" x="220" y="210" text-anchor="end">B300</text><line x1="863.3333333333333" y1="205" x2="963.3333333333333" y2="205" stroke="#221c17" stroke-width="1.2" stroke-opacity=".60"/><circle class="dot-open" cx="863.3333333333333" cy="205" r="7"/><circle class="dot-fill" cx="963.3333333333333" cy="205" r="7"/><text class="tiny-tech" x="851.3333333333333" y="209" text-anchor="end">$8.45</text><text class="tiny-tech" x="975.3333333333333" y="209">$9.95</text><text class="node-label" x="220" y="300" text-anchor="end">B200</text><line x1="832.6666666666667" y1="295" x2="872" y2="295" stroke="#221c17" stroke-width="1.2" stroke-opacity=".60"/><circle class="dot-open" cx="832.6666666666667" cy="295" r="7"/><circle class="dot-fill" cx="872" cy="295" r="7"/><text class="tiny-tech" x="820.6666666666667" y="299" text-anchor="end">$7.99</text><text class="tiny-tech" x="884" y="299">$8.58</text><text class="node-label" x="220" y="390" text-anchor="end">H200</text><line x1="592.6666666666666" y1="385" x2="660" y2="385" stroke="#221c17" stroke-width="1.2" stroke-opacity=".60"/><circle class="dot-open" cx="592.6666666666666" cy="385" r="7"/><circle class="dot-fill" cx="660" cy="385" r="7"/><text class="tiny-tech" x="580.6666666666666" y="389" text-anchor="end">$4.39</text><text class="tiny-tech" x="672" y="389">$5.40</text><text class="node-label" x="220" y="480" text-anchor="end">H100</text><line x1="464" y1="475" x2="526" y2="475" stroke="#221c17" stroke-width="1.2" stroke-opacity=".60"/><circle class="dot-open" cx="464" cy="475" r="7"/><circle class="dot-fill" cx="526" cy="475" r="7"/><text class="tiny-tech" x="452" y="479" text-anchor="end">$2.46</text><text class="tiny-tech" x="538" y="479">$3.39</text><text class="eyebrow" x="700" y="570" text-anchor="middle">USD / GPU-HOUR · 0–12 LINEAR SCALE</text>
+<circle class="dot-open" cx="340" cy="620" r="6"/><text class="small-muted" x="356" y="624">Marketplace</text><circle class="dot-fill" cx="520" cy="620" r="6"/><text class="small-muted" x="536" y="624">Neocloud</text>
+<rect class="soft-node" x="760" y="590" width="430" height="62" rx="8"/><text class="small-label" x="780" y="615">AWS P6-B300 Capacity Blocks</text><text class="small-muted" x="780" y="637">$16.146 / GPU-hour · 不同计费产品，未纳入同一价格带</text>
+<text class="small-muted" x="40" y="682">价格快照：2026-12-13；市场中位数，不是供应商统一报价。地区、网络、SLA、租期会改变实际价格。</text></svg>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从试点走向生产：每个阶段都要有独立的退出条件 · Diagram Design</title>
+<meta name="description" content="将平台、推理基础设施和 SRE 的责任放到同一条交付路径上，避免先采购 GPU、后补模型质量和运行治理。">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px;background:#F9F6EF;color:#221C17;font-family:'IBM Plex Mono','Noto Sans SC',sans-serif}
+main{max-width:1280px;margin:0 auto}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#65584D;margin:0 0 10px}
+h1{font-size:26px;line-height:1.3;margin:0 0 10px;font-weight:600}
+.description{font-size:14px;line-height:1.7;color:#65584D;max-width:980px;margin:0 0 28px}
+.diagram-container{width:100%;max-width:100%;min-width:0;overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:1280px}
+footer{border-top:1px solid #CFC5B8;margin-top:20px;padding-top:12px;color:#65584D;font-size:11px}
+@media print{body{padding:0}.diagram-container{overflow:visible}svg{min-width:0}}
+</style>
+</head>
+<body><main>
+<p class="eyebrow">Diagram Design · Builder Weekly</p>
+<h1>从试点走向生产：每个阶段都要有独立的退出条件</h1>
+<p class="description">将平台、推理基础设施和 SRE 的责任放到同一条交付路径上，避免先采购 GPU、后补模型质量和运行治理。</p>
+<div class="diagram-container"><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="07-production-rollout-swimlane-title 07-production-rollout-swimlane-desc">
+<title id="07-production-rollout-swimlane-title">从试点走向生产：每个阶段都要有独立的退出条件</title><desc id="07-production-rollout-swimlane-desc">将平台、推理基础设施和 SRE 的责任放到同一条交付路径上，避免先采购 GPU、后补模型质量和运行治理。</desc><defs>
+<filter id="shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/></filter>
+<marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+</defs><style><![CDATA[
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.eyebrow{font-size:8px;font-weight:600;letter-spacing:1.4px;fill:#65584D}
+.diagram-title{font-size:24px;font-weight:600;letter-spacing:-.3px}
+.node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#shadow)}
+.focus{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#shadow)}
+.soft-node{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone-label{font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D}
+.node-label{font-size:14px;font-weight:600}
+.node-sub{font-size:11px;font-weight:400;fill:#65584D}
+.node-tech{font-size:9px;fill:#75695F}
+.small-label{font-size:11px;font-weight:500}
+.small-muted{font-size:10px;fill:#65584D}
+.tiny-tech{font-size:8px;fill:#65584D}
+.line{fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#arrow)}
+.line-accent{fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#arrow-accent)}
+.line-dash{fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#arrow)}
+.line-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#arrow-link)}
+.line-plain{fill:none;stroke:#65584D;stroke-width:1.2}
+.chip{fill:#DCE5F4}
+.chip-green{fill:#D8EEE8}
+.chip-amber{fill:#F5E7D4}
+.chip-rose{fill:#F0DDEB}
+.chip-yellow{fill:#F4EFC9}
+.chip-text{font-size:8px;font-weight:600;letter-spacing:.5px}
+.lifeline{stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4}
+.activation{fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8}
+.fragment{fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1}
+.grid{stroke:rgba(34,28,23,.10);stroke-width:.8}
+.axis{stroke:rgba(34,28,23,.28);stroke-width:1}
+.dot-open{fill:#F9F6EF;stroke:#65584D;stroke-width:1.6}
+.dot-fill{fill:#8B5A2B;stroke:#221C17;stroke-width:1}
+.step{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#shadow)}
+.start{fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2}
+.decision{fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4}
+]]></style>
+<rect width="1280" height="720" fill="#F9F6EF"/>
+<text class="eyebrow" x="40" y="48">07 PRODUCTION ROLLOUT SWIMLANE</text>
+<text class="diagram-title" x="40" y="86">从试点走向生产：每个阶段都要有独立的退出条件</text>
+
+<rect class="zone" x="150" y="160" width="1080" height="220" rx="10"/><rect class="zone" x="150" y="410" width="1080" height="220" rx="10"/>
+<text class="zone-label" x="50" y="275">PLATFORM</text><text class="zone-label" x="50" y="525">AI INFRA / SRE</text>
+<path class="line-accent" d="M350 285 H365 Q373 285 373 293 V515 Q373 523 381 523 H400"/>
+<path class="line" d="M580 515 H595 Q603 515 603 507 V285 Q603 277 611 277 H630"/>
+<path class="line" d="M810 285 H825 Q833 285 833 293 V515 Q833 523 841 523 H860"/>
+<path class="line" d="M1040 515 H1055 Q1063 515 1063 507 V285 Q1063 277 1071 277 H1090"/>
+<rect class="node" x="170" y="235" width="180" height="100" rx="12"/>
+<rect class="chip-yellow" x="184" y="247" width="76" height="18" rx="9"/>
+<text class="chip-text" x="222" y="259" text-anchor="middle">PLATFORM</text>
+<text class="node-label" x="260" y="293" text-anchor="middle">Trace Discovery</text>
+<text class="node-sub" x="260" y="315" text-anchor="middle">DAU · Prompt · Tokens</text>
+<rect class="focus" x="400" y="465" width="180" height="100" rx="12"/>
+<rect class="chip-yellow" x="414" y="477" width="83" height="18" rx="9"/>
+<text class="chip-text" x="455.5" y="489" text-anchor="middle">INFERENCE</text>
+<text class="node-label" x="490" y="523" text-anchor="middle">Single-node POC</text>
+<text class="node-sub" x="490" y="545" text-anchor="middle">Model × GPU × Engine</text>
+<rect class="node" x="630" y="235" width="180" height="100" rx="12"/>
+<rect class="chip-yellow" x="644" y="247" width="55" height="18" rx="9"/>
+<text class="chip-text" x="671.5" y="259" text-anchor="middle">AGENT</text>
+<text class="node-label" x="720" y="293" text-anchor="middle">Agent Integration</text>
+<text class="node-sub" x="720" y="315" text-anchor="middle">Tool · Sandbox · CI</text>
+<rect class="node" x="860" y="465" width="180" height="100" rx="12"/>
+<rect class="chip-yellow" x="874" y="477" width="52" height="18" rx="9"/>
+<text class="chip-text" x="900" y="489" text-anchor="middle">SRE</text>
+<text class="node-label" x="950" y="523" text-anchor="middle">Load and Fault Test</text>
+<text class="node-sub" x="950" y="545" text-anchor="middle">Goodput · SLO · Recovery</text>
+<rect class="node" x="1090" y="235" width="120" height="100" rx="12"/>
+<rect class="chip-green" x="1104" y="247" width="52" height="18" rx="9"/>
+<text class="chip-text" x="1130" y="259" text-anchor="middle">OPS</text>
+<text class="node-label" x="1150" y="293" text-anchor="middle">Production</text>
+<text class="node-sub" x="1150" y="315" text-anchor="middle">Quotas · DR</text>
+<rect class="soft-node" x="170" y="660" width="1040" height="40" rx="8"/>
+<text class="small-label" x="690" y="685" text-anchor="middle">退出条件：可回放的 Trace → 模型质量与 Goodput → 真实代码任务 → 故障与 SLO → 成本可归因</text>
+</svg></div>
+<footer>独立 SVG 版本用于文章正文；HTML 版本保留完整标题、说明和横向滚动查看。</footer>
+</main></body></html>

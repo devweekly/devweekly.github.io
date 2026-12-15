@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="02-agentic-inference-topology-title 02-agentic-inference-topology-desc" id="d-02-agentic-inference-topology-root">
+<title id="02-agentic-inference-topology-title">Agentic Inference：请求调度与 KV Cache 如何配合</title><desc id="02-agentic-inference-topology-desc">Agent Runtime 持有任务状态；Gateway 统一策略与成本；Router 决定请求落在哪个推理 Worker，并尽量保持 Session 与 Prefix Cache 亲和。</desc><defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-02-agentic-inference-topology-root { color: #221C17; font-family: 'IBM Plex Mono','Noto Sans SC',sans-serif; }
+      #d-02-agentic-inference-topology-root .description { font-size:14px;line-height:1.7;color:#65584D;max-width:980px;margin:0 0 28px }
+      #d-02-agentic-inference-topology-root .diagram-container { width:100%;max-width:100%;min-width:0;overflow-x:auto }
+      @media print {
+#d-02-agentic-inference-topology-root .diagram-container { overflow:visible }
+}
+      #d-02-agentic-inference-topology-root text { font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17 }
+      #d-02-agentic-inference-topology-root .diagram-title { font-size:24px;font-weight:600;letter-spacing:-.3px }
+      #d-02-agentic-inference-topology-root .node { fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-02-agentic-inference-topology-shadow) }
+      #d-02-agentic-inference-topology-root .focus { fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#d-02-agentic-inference-topology-shadow) }
+      #d-02-agentic-inference-topology-root .soft-node { fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1 }
+      #d-02-agentic-inference-topology-root .zone { fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1 }
+      #d-02-agentic-inference-topology-root .zone-label { font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D }
+      #d-02-agentic-inference-topology-root .node-label { font-size:14px;font-weight:600 }
+      #d-02-agentic-inference-topology-root .node-sub { font-size:11px;font-weight:400;fill:#65584D }
+      #d-02-agentic-inference-topology-root .node-tech { font-size:9px;fill:#75695F }
+      #d-02-agentic-inference-topology-root .small-label { font-size:11px;font-weight:500 }
+      #d-02-agentic-inference-topology-root .small-muted { font-size:10px;fill:#65584D }
+      #d-02-agentic-inference-topology-root .tiny-tech { font-size:8px;fill:#65584D }
+      #d-02-agentic-inference-topology-root .line { fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#d-02-agentic-inference-topology-arrow) }
+      #d-02-agentic-inference-topology-root .line-accent { fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#d-02-agentic-inference-topology-arrow-accent) }
+      #d-02-agentic-inference-topology-root .line-dash { fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#d-02-agentic-inference-topology-arrow) }
+      #d-02-agentic-inference-topology-root .line-link { fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#d-02-agentic-inference-topology-arrow-link) }
+      #d-02-agentic-inference-topology-root .line-plain { fill:none;stroke:#65584D;stroke-width:1.2 }
+      #d-02-agentic-inference-topology-root .chip { fill:#DCE5F4 }
+      #d-02-agentic-inference-topology-root .chip-green { fill:#D8EEE8 }
+      #d-02-agentic-inference-topology-root .chip-amber { fill:#F5E7D4 }
+      #d-02-agentic-inference-topology-root .chip-rose { fill:#F0DDEB }
+      #d-02-agentic-inference-topology-root .chip-yellow { fill:#F4EFC9 }
+      #d-02-agentic-inference-topology-root .chip-text { font-size:8px;font-weight:600;letter-spacing:.5px }
+      #d-02-agentic-inference-topology-root .lifeline { stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4 }
+      #d-02-agentic-inference-topology-root .activation { fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8 }
+      #d-02-agentic-inference-topology-root .fragment { fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1 }
+      #d-02-agentic-inference-topology-root .grid { stroke:rgba(34,28,23,.10);stroke-width:.8 }
+      #d-02-agentic-inference-topology-root .axis { stroke:rgba(34,28,23,.28);stroke-width:1 }
+      #d-02-agentic-inference-topology-root .dot-open { fill:#F9F6EF;stroke:#65584D;stroke-width:1.6 }
+      #d-02-agentic-inference-topology-root .dot-fill { fill:#8B5A2B;stroke:#221C17;stroke-width:1 }
+      #d-02-agentic-inference-topology-root .step { fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-02-agentic-inference-topology-shadow) }
+      #d-02-agentic-inference-topology-root .start { fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2 }
+      #d-02-agentic-inference-topology-root .decision { fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4 }</style>
+<filter id="d-02-agentic-inference-topology-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/></filter>
+<marker id="d-02-agentic-inference-topology-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="d-02-agentic-inference-topology-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="d-02-agentic-inference-topology-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+</defs><style><![CDATA[
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.eyebrow{font-size:8px;font-weight:600;letter-spacing:1.4px;fill:#65584D}
+.diagram-title{font-size:24px;font-weight:600;letter-spacing:-.3px}
+.node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-02-agentic-inference-topology-shadow)}
+.focus{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#d-02-agentic-inference-topology-shadow)}
+.soft-node{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+.zone-label{font-size:9px;font-weight:600;letter-spacing:1.5px;fill:#65584D}
+.node-label{font-size:14px;font-weight:600}
+.node-sub{font-size:11px;font-weight:400;fill:#65584D}
+.node-tech{font-size:9px;fill:#75695F}
+.small-label{font-size:11px;font-weight:500}
+.small-muted{font-size:10px;fill:#65584D}
+.tiny-tech{font-size:8px;fill:#65584D}
+.line{fill:none;stroke:#65584D;stroke-width:1.5;marker-end:url(#d-02-agentic-inference-topology-arrow)}
+.line-accent{fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#d-02-agentic-inference-topology-arrow-accent)}
+.line-dash{fill:none;stroke:#65584D;stroke-width:1.3;stroke-dasharray:4,4;marker-end:url(#d-02-agentic-inference-topology-arrow)}
+.line-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;marker-end:url(#d-02-agentic-inference-topology-arrow-link)}
+.line-plain{fill:none;stroke:#65584D;stroke-width:1.2}
+.chip{fill:#DCE5F4}
+.chip-green{fill:#D8EEE8}
+.chip-amber{fill:#F5E7D4}
+.chip-rose{fill:#F0DDEB}
+.chip-yellow{fill:#F4EFC9}
+.chip-text{font-size:8px;font-weight:600;letter-spacing:.5px}
+.lifeline{stroke:#CFC5B8;stroke-width:1;stroke-dasharray:4,4}
+.activation{fill:#DCE5F4;stroke:#AEBFD8;stroke-width:.8}
+.fragment{fill:rgba(34,28,23,.025);stroke:rgba(34,28,23,.30);stroke-width:1}
+.grid{stroke:rgba(34,28,23,.10);stroke-width:.8}
+.axis{stroke:rgba(34,28,23,.28);stroke-width:1}
+.dot-open{fill:#F9F6EF;stroke:#65584D;stroke-width:1.6}
+.dot-fill{fill:#8B5A2B;stroke:#221C17;stroke-width:1}
+.step{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#d-02-agentic-inference-topology-shadow)}
+.start{fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.2}
+.decision{fill:#FFFEFA;stroke:#8B5A2B;stroke-width:1.4}
+]]></style>
+<rect width="1280" height="720" fill="#F9F6EF"/>
+<text class="eyebrow" x="40" y="48">02 AGENTIC INFERENCE TOPOLOGY</text>
+<text class="diagram-title" x="40" y="86">Agentic Inference：请求调度与 KV Cache 如何配合</text>
+
+<rect class="zone" x="40" y="150" width="320" height="480" rx="14"/><text class="zone-label" x="60" y="178">AGENT CONTROL PLANE</text>
+<rect class="zone" x="400" y="150" width="350" height="480" rx="14"/><text class="zone-label" x="420" y="178">MODEL GATEWAY</text>
+<rect class="zone" x="790" y="150" width="450" height="480" rx="14"/><text class="zone-label" x="810" y="178">GPU SERVING PLANE</text>
+<rect class="node" x="80" y="250" width="240" height="110" rx="12"/>
+<rect class="chip-yellow" x="94" y="262" width="62" height="18" rx="9"/>
+<text class="chip-text" x="125" y="274" text-anchor="middle">CLIENT</text>
+<text class="node-label" x="200" y="308" text-anchor="middle">IDE / CLI</text>
+<text class="node-sub" x="200" y="330" text-anchor="middle">提交任务 · 展示 Diff</text>
+<rect class="focus" x="80" y="440" width="240" height="110" rx="12"/>
+<rect class="chip-yellow" x="94" y="452" width="55" height="18" rx="9"/>
+<text class="chip-text" x="121.5" y="464" text-anchor="middle">AGENT</text>
+<text class="node-label" x="200" y="498" text-anchor="middle">Agent Runtime</text>
+<text class="node-sub" x="200" y="520" text-anchor="middle">Session · Checkpoint · Tools</text>
+<rect class="node" x="450" y="250" width="250" height="110" rx="12"/>
+<rect class="chip-blue" x="464" y="262" width="52" height="18" rx="9"/>
+<text class="chip-text" x="490" y="274" text-anchor="middle">API</text>
+<text class="node-label" x="575" y="308" text-anchor="middle">Model Gateway</text>
+<text class="node-sub" x="575" y="330" text-anchor="middle">Auth · Quota · Model Policy</text>
+<rect class="node" x="450" y="440" width="250" height="110" rx="12"/>
+<rect class="chip-blue" x="464" y="452" width="55" height="18" rx="9"/>
+<text class="chip-text" x="491.5" y="464" text-anchor="middle">ROUTE</text>
+<text class="node-label" x="575" y="498" text-anchor="middle">Request Router</text>
+<text class="node-sub" x="575" y="520" text-anchor="middle">Session Affinity · KV-aware</text>
+<rect class="node" x="840" y="250" width="350" height="110" rx="12"/>
+<rect class="chip-amber" x="854" y="262" width="52" height="18" rx="9"/>
+<text class="chip-text" x="880" y="274" text-anchor="middle">GPU</text>
+<text class="node-label" x="1015" y="308" text-anchor="middle">Inference Workers</text>
+<text class="node-sub" x="1015" y="330" text-anchor="middle">Prefill / Decode · vLLM / SGLang</text>
+<rect class="node" x="840" y="440" width="350" height="110" rx="12"/>
+<rect class="chip-green" x="854" y="452" width="55" height="18" rx="9"/>
+<text class="chip-text" x="881.5" y="464" text-anchor="middle">CACHE</text>
+<text class="node-label" x="1015" y="498" text-anchor="middle">KV / Prefix Cache</text>
+<text class="node-sub" x="1015" y="520" text-anchor="middle">HBM → DRAM → NVMe / Remote</text>
+<path class="line" d="M200 360 V440"/>
+<path class="line-link" d="M320 495 H376 Q384 495 384 487 V318 Q384 310 392 310 H450"/>
+<path class="line" d="M575 360 V440"/>
+<path class="line-accent" d="M700 495 H766 Q774 495 774 487 V318 Q774 310 782 310 H840"/>
+<path class="line" d="M1015 360 V440"/>
+<rect class="soft-node" x="80" y="575" width="1110" height="42" rx="8"/>
+<text class="small-label" x="635" y="601" text-anchor="middle">统一关联：Task ID · Trace ID · Model Version · Tokens · TTFT / TPOT · Cost</text>
+<text class="tiny-tech" x="368" y="386" text-anchor="middle">MODEL API</text>
+<text class="tiny-tech" x="758" y="386" text-anchor="middle">ROUTE</text>
+</svg>

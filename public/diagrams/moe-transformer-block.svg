@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="moe-transformer-block-title moe-transformer-block-desc">
+<title id="moe-transformer-block-title">Pre-Norm Transformer Block 的两条残差路径</title>
+<desc id="moe-transformer-block-desc">展示输入 Hidden States 经过 RMSNorm、Self-Attention、残差相加，再经过 RMSNorm、FFN、残差相加，得到下一层 Hidden States 的过程。</desc>
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#65584D"/></marker>
+<marker id="accent-arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#8B5A2B"/></marker>
+<style>
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.k{font-size:11px;letter-spacing:1.6px;fill:#65584D;font-weight:600}
+.h{font-size:25px;font-weight:600}
+.sh{font-size:17px;font-weight:600}
+.t{font-size:14px}
+.s{font-size:12px;fill:#65584D}
+.box{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.4}
+.soft{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.2}
+.blue{fill:#DCE5F4;stroke:#AEBFD8;stroke-width:1.4}
+.green{fill:#D8EEE8;stroke:#A8CFC2;stroke-width:1.4}
+.accent{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.5}
+.line{fill:none;stroke:#65584D;stroke-width:2;marker-end:url(#arr)}
+.aline{fill:none;stroke:#8B5A2B;stroke-width:2;marker-end:url(#accent-arr)}
+.skip{fill:none;stroke:#8B5A2B;stroke-width:2.2;stroke-dasharray:7 5}
+</style>
+</defs>
+<rect width="1280" height="760" fill="#F9F6EF"/>
+<text class="k" x="48" y="48">TRANSFORMER BLOCK · PRE-NORM VIEW</text>
+<text class="h" x="48" y="88">一个 Block 有两条子层路径，也有两条残差连接</text>
+<rect class="soft" x="40" y="125" width="1200" height="250" rx="18"/>
+<text class="k" x="68" y="160">1 · ATTENTION SUBLAYER</text>
+<rect class="box" x="70" y="218" width="170" height="90" rx="12"/>
+<text class="sh" x="155" y="253" text-anchor="middle">输入 H</text>
+<text class="s" x="155" y="280" text-anchor="middle">[B, T, d_model]</text>
+<path class="line" d="M240 263H315"/>
+<rect class="blue" x="315" y="218" width="170" height="90" rx="12"/>
+<text class="sh" x="400" y="253" text-anchor="middle">RMSNorm</text>
+<text class="s" x="400" y="280" text-anchor="middle">规范化子层输入</text>
+<path class="line" d="M485 263H560"/>
+<rect class="blue" x="560" y="218" width="240" height="90" rx="12"/>
+<text class="sh" x="680" y="253" text-anchor="middle">Self-Attention</text>
+<text class="s" x="680" y="280" text-anchor="middle">Q / K / V · 因果 Mask</text>
+<path class="line" d="M800 263H920"/>
+<circle cx="958" cy="263" r="31" fill="#F0E5D8" stroke="#8B5A2B" stroke-width="1.7"/>
+<text class="sh" x="958" y="270" text-anchor="middle">+</text>
+<path class="line" d="M989 263H1050"/>
+<rect class="green" x="1050" y="218" width="150" height="90" rx="12"/>
+<text class="sh" x="1125" y="253" text-anchor="middle">输出 H′</text>
+<text class="s" x="1125" y="280" text-anchor="middle">H + Attention</text>
+<path class="skip" d="M155 218V190H958V232"/>
+<text class="s" x="555" y="184" text-anchor="middle">Residual：输入 H 绕过 Attention，直接加回结果</text>
+<text class="s" x="958" y="326" text-anchor="middle">逐元素相加</text>
+<rect class="soft" x="40" y="405" width="1200" height="250" rx="18"/>
+<text class="k" x="68" y="440">2 · FFN SUBLAYER</text>
+<rect class="green" x="70" y="498" width="170" height="90" rx="12"/>
+<text class="sh" x="155" y="533" text-anchor="middle">输入 H′</text>
+<text class="s" x="155" y="560" text-anchor="middle">上一子层的结果</text>
+<path class="line" d="M240 543H315"/>
+<rect class="box" x="315" y="498" width="170" height="90" rx="12"/>
+<text class="sh" x="400" y="533" text-anchor="middle">RMSNorm</text>
+<text class="s" x="400" y="560" text-anchor="middle">规范化子层输入</text>
+<path class="line" d="M485 543H560"/>
+<rect class="accent" x="560" y="498" width="240" height="90" rx="12"/>
+<text class="sh" x="680" y="533" text-anchor="middle">Dense FFN / MoE FFN</text>
+<text class="s" x="680" y="560" text-anchor="middle">逐 Token 变换向量</text>
+<path class="line" d="M800 543H920"/>
+<circle cx="958" cy="543" r="31" fill="#F0E5D8" stroke="#8B5A2B" stroke-width="1.7"/>
+<text class="sh" x="958" y="550" text-anchor="middle">+</text>
+<path class="line" d="M989 543H1050"/>
+<rect class="green" x="1050" y="498" width="150" height="90" rx="12"/>
+<text class="sh" x="1125" y="533" text-anchor="middle">输出 H_next</text>
+<text class="s" x="1125" y="560" text-anchor="middle">H′ + FFN</text>
+<path class="line" d="M1200 263H1230V460H155V498"/>
+<text class="s" x="700" y="453" text-anchor="middle">H′ 作为输入，继续进入 FFN 子层</text>
+<path class="skip" d="M155 588V620H958V574"/>
+<text class="s" x="555" y="464" text-anchor="middle">Residual：输入 H′ 绕过 FFN，直接加回结果</text>
+<text class="s" x="958" y="606" text-anchor="middle">逐元素相加</text>
+<text class="s" x="640" y="706" text-anchor="middle">这是常见的 Pre-Norm 示意；不同模型会采用 LayerNorm / RMSNorm 及不同的子层排列</text>
+</svg>

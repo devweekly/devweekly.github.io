@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700" role="img" aria-labelledby="moe-design-workflow-title moe-design-workflow-desc">
+  <title id="moe-design-workflow-title">MoE 架构设计与训练决策顺序</title>
+  <desc id="moe-design-workflow-desc">从目标与预算出发，逐步确定 Expert 粒度、路由与负载均衡、分布式拓扑、Kernel 和可观测性，再用受控消融确定最终配置。</desc>
+  <defs>
+    <filter id="moe-design-workflow-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/>
+    </filter>
+    <marker id="moe-design-workflow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/>
+    </marker>
+    <marker id="moe-design-workflow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/>
+    </marker>
+    <style><![CDATA[
+    text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+    .eyebrow{font-size:8px;font-weight:600;letter-spacing:1.4px;fill:#65584D}
+    .diagram-title{font-size:23px;font-weight:600;letter-spacing:-.3px}
+    .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2;filter:url(#moe-design-workflow-shadow)}
+    .focus{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.6;filter:url(#moe-design-workflow-shadow)}
+    .soft-node{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+    .group{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.1}
+    .node-label{font-size:14px;font-weight:600}
+    .node-sub{font-size:12px;font-weight:400;fill:#65584D}
+    .group-label{font-size:14px;font-weight:600}
+    .small-label{font-size:12px;font-weight:500}
+    .small-muted{font-size:12px;fill:#65584D}
+    .tiny-tech{font-size:10px;fill:#65584D}
+    .line{fill:none;stroke:#65584D;stroke-width:1.6;marker-end:url(#moe-design-workflow-arrow)}
+    .line-accent{fill:none;stroke:#8B5A2B;stroke-width:1.8;marker-end:url(#moe-design-workflow-arrow-accent)}
+    .line-plain{fill:none;stroke:#65584D;stroke-width:1.4}
+    .chip{fill:#DCE5F4;stroke:none}
+    .chip-green{fill:#D8EEE8;stroke:none}
+    .chip-amber{fill:#F5E7D4;stroke:none}
+    .chip-text{font-size:11px;font-weight:600}
+    .number{font-size:12px;font-weight:600;fill:#8B5A2B}
+  ]]></style>
+  </defs>
+  <rect width="1280" height="700" fill="#F9F6EF"/>
+  
+  <text class="eyebrow" x="40" y="48">MOE DESIGN WORKFLOW</text>
+  <text class="diagram-title" x="40" y="82">先定预算，再定路由，最后用训练结果验证架构</text>
+  <path class="line" d="M640 150 V174"/>
+  <path class="line" d="M640 236 V260"/>
+  <path class="line" d="M640 322 V346"/>
+  <path class="line" d="M640 408 V432"/>
+  <path class="line" d="M640 494 V518"/>
+  <path class="line-accent" d="M640 580 V604"/>
+  <rect class="node" x="260" y="88" width="720" height="62" rx="12"/>
+  <circle class="chip" cx="296" cy="119" r="16"/><text class="number" x="296" y="123" text-anchor="middle">1</text>
+  <text class="node-label" x="340" y="115">定义目标、训练数据与硬件预算</text>
+  <text class="node-sub" x="340" y="136">质量目标 · Token 规模 · GPU / 网络资源</text>
+  <rect class="node" x="260" y="174" width="720" height="62" rx="12"/>
+  <circle class="chip" cx="296" cy="205" r="16"/><text class="number" x="296" y="209" text-anchor="middle">2</text>
+  <text class="node-label" x="340" y="201">确定总参数容量与每 Token 计算预算</text>
+  <text class="node-sub" x="340" y="222">Total Params · Active Params · FLOPs / Token</text>
+  <rect class="node" x="260" y="260" width="720" height="62" rx="12"/>
+  <circle class="chip" cx="296" cy="291" r="16"/><text class="number" x="296" y="295" text-anchor="middle">3</text>
+  <text class="node-label" x="340" y="287">选择 Expert 粒度和 MoE 层分布</text>
+  <text class="node-sub" x="340" y="308">N · K · d_ff · Shared Expert · Dense / MoE Pattern</text>
+  <rect class="node" x="260" y="346" width="720" height="62" rx="12"/>
+  <circle class="chip" cx="296" cy="377" r="16"/><text class="number" x="296" y="381" text-anchor="middle">4</text>
+  <text class="node-label" x="340" y="373">选择 Router Score、Top-K 与 Load Balancing</text>
+  <text class="node-sub" x="340" y="394">Softmax / Sigmoid · Group Routing · Aux Loss / Bias</text>
+  <rect class="node" x="260" y="432" width="720" height="62" rx="12"/>
+  <circle class="chip" cx="296" cy="463" r="16"/><text class="number" x="296" y="467" text-anchor="middle">5</text>
+  <text class="node-label" x="340" y="459">设计 DP / TP / PP / EP / CP 并行拓扑</text>
+  <text class="node-sub" x="340" y="480">GPU 互联 · Expert Placement · All-to-All 通信域</text>
+  <rect class="node" x="260" y="518" width="720" height="62" rx="12"/>
+  <circle class="chip" cx="296" cy="549" r="16"/><text class="number" x="296" y="553" text-anchor="middle">6</text>
+  <text class="node-label" x="340" y="545">实现 Kernel，并建立路由与系统观测指标</text>
+  <text class="node-sub" x="340" y="566">Grouped GEMM · Dispatch / Combine · Load / Step Time</text>
+  <rect class="focus" x="260" y="604" width="720" height="62" rx="12"/>
+  <circle class="chip-amber" cx="296" cy="635" r="16"/><text class="number" x="296" y="639" text-anchor="middle">7</text>
+  <text class="node-label" x="340" y="631">执行受控 Ablation，用质量和真实训练成本定案</text>
+  <text class="node-sub" x="340" y="652">Validation · Throughput · Communication · Expert Utilization</text>
+
+</svg>

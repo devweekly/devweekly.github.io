@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefill、Decode 与 KV Cache 的读写过程 · Diagram Design</title><meta name="description" content="Prefill 处理整段 Prompt 并建立每层 K/V 缓存，Decode 复用历史 K/V 并追加新 Token 的缓存。">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;padding:32px 24px;background:#F9F6EF;color:#221C17;font-family:'IBM Plex Mono','Noto Sans SC',sans-serif}main{max-width:1440px;margin:0 auto}.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#65584D;margin:0 0 10px}h1{font-size:26px;line-height:1.3;margin:0 0 10px;font-weight:600}.description{font-size:14px;line-height:1.7;color:#65584D;max-width:1000px;margin:0 0 28px}.diagram-container{width:100%;overflow-x:auto}svg{display:block;width:100%;height:auto;min-width:960px}footer{border-top:1px solid #CFC5B8;margin-top:20px;padding-top:12px;color:#65584D;font-size:11px}@media print{body{padding:0}.diagram-container{overflow:visible}svg{min-width:0}}</style>
+</head><body><main><p class="eyebrow">Diagram Design · Builder Weekly</p><h1>Prefill、Decode 与 KV Cache 的读写过程</h1><p class="description">Prefill 处理整段 Prompt 并建立每层 K/V 缓存，Decode 复用历史 K/V 并追加新 Token 的缓存。</p><div class="diagram-container"><svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" role="img" aria-labelledby="title desc">
+<title id="title">Prefill、Decode 与 KV Cache 的读写过程</title><desc id="desc">Prefill 处理整段 Prompt 并建立每层 K/V 缓存，Decode 复用历史 K/V 并追加新 Token 的缓存。</desc>
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#65584D"/></marker>
+<marker id="hot" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0 0L9 3.5L0 7Z" fill="#8B5A2B"/></marker>
+<style>
+text{font-family:'IBM Plex Mono','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#221C17}
+.k{font-size:11px;letter-spacing:1.5px;fill:#65584D;font-weight:600}
+.h{font-size:25px;font-weight:600}
+.sh{font-size:17px;font-weight:600}
+.t{font-size:13px}
+.s{font-size:11px;fill:#65584D}
+.tiny{font-size:10px;fill:#65584D}
+.panel{fill:#F1EDE4;stroke:#CFC5B8;stroke-width:1.2}
+.box{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2}
+.blue{fill:#DCE5F4;stroke:#AEBFD8}
+.green{fill:#D8EEE8;stroke:#A8CFC2}
+.accent{fill:#F0E5D8;stroke:#8B5A2B;stroke-width:1.5}
+.muted{fill:#E8E3DA;stroke:#CFC5B8}
+.line{fill:none;stroke:#65584D;stroke-width:1.8;marker-end:url(#arr)}
+.hotline{fill:none;stroke:#8B5A2B;stroke-width:2;marker-end:url(#hot)}
+.dash{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-dasharray:6 5}
+</style>
+</defs><rect width="1400" height="820" fill="#F9F6EF"/><text class="k" x="48" y="48" text-anchor="start">AUTOREGRESSIVE INFERENCE · KV CACHE</text>
+<text class="h" x="48" y="90" text-anchor="start">Prompt 一次处理，后续只追加新 Token 的 K/V</text>
+<rect class="panel" x="40" y="126" width="1320" height="292" rx="16"/>
+<text class="k" x="68" y="164" text-anchor="start">1 · PREFILL</text>
+<text class="sh" x="68" y="198" text-anchor="start">把整段 Prompt 送入模型</text>
+<rect class="blue" x="68" y="226" width="150" height="62" rx="10"/><text class="sh" x="143" y="253" text-anchor="middle">Token 0</text><text class="s" x="143" y="276" text-anchor="middle">position 0</text>
+<rect class="blue" x="232" y="226" width="150" height="62" rx="10"/><text class="sh" x="307" y="253" text-anchor="middle">Token 1</text><text class="s" x="307" y="276" text-anchor="middle">position 1</text>
+<rect class="blue" x="396" y="226" width="150" height="62" rx="10"/><text class="sh" x="471" y="253" text-anchor="middle">Token 2</text><text class="s" x="471" y="276" text-anchor="middle">position 2</text>
+<rect class="blue" x="560" y="226" width="150" height="62" rx="10"/><text class="sh" x="635" y="253" text-anchor="middle">Token 3</text><text class="s" x="635" y="276" text-anchor="middle">position 3</text>
+<path class="line" d="M710 257L760 257"/>
+<rect class="box" x="760" y="212" width="210" height="90" rx="10"/><text class="sh" x="865" y="253" text-anchor="middle">Transformer</text><text class="s" x="865" y="276" text-anchor="middle">causal attention</text>
+<path class="line" d="M970 257L1012 257"/>
+<rect class="green" x="1012" y="194" width="305" height="126" rx="10"/>
+<text class="sh" x="1164" y="226" text-anchor="middle">KV Cache</text>
+<rect class="box" x="1036" y="246" width="52" height="48" rx="10"/><text class="sh" x="1062" y="266" text-anchor="middle">K0V0</text><text class="s" x="1062" y="289" text-anchor="middle"></text>
+<rect class="box" x="1094" y="246" width="52" height="48" rx="10"/><text class="sh" x="1120" y="266" text-anchor="middle">K1V1</text><text class="s" x="1120" y="289" text-anchor="middle"></text>
+<rect class="box" x="1152" y="246" width="52" height="48" rx="10"/><text class="sh" x="1178" y="266" text-anchor="middle">K2V2</text><text class="s" x="1178" y="289" text-anchor="middle"></text>
+<rect class="box" x="1210" y="246" width="52" height="48" rx="10"/><text class="sh" x="1236" y="266" text-anchor="middle">K3V3</text><text class="s" x="1236" y="289" text-anchor="middle"></text>
+<text class="s" x="1164" y="344" text-anchor="middle">每一层分别保存自己的 K 和 V</text>
+<text class="s" x="68" y="366" text-anchor="start">Prompt 中所有位置可并行计算；因果 Mask 决定每个位置能读取哪些历史位置。</text>
+<rect class="panel" x="40" y="446" width="1320" height="310" rx="16"/>
+<text class="k" x="68" y="484" text-anchor="start">2 · DECODE</text>
+<text class="sh" x="68" y="518" text-anchor="start">每轮通常只处理刚生成的一个新 Token</text>
+<rect class="accent" x="68" y="558" width="190" height="80" rx="10"/><text class="sh" x="163" y="594" text-anchor="middle">New Token 4</text><text class="s" x="163" y="617" text-anchor="middle">Q₄ / K₄ / V₄</text>
+<path class="line" d="M258 598L310 598"/>
+<rect class="box" x="310" y="558" width="240" height="80" rx="10"/><text class="sh" x="430" y="594" text-anchor="middle">Attention</text><text class="s" x="430" y="617" text-anchor="middle">Q₄ 读取历史 K / V</text>
+<path class="line" d="M550 598L610 598"/>
+<rect class="green" x="610" y="542" width="340" height="112" rx="10"/>
+<text class="sh" x="780" y="576" text-anchor="middle">已有 KV Cache</text>
+<rect class="box" x="642" y="592" width="54" height="40" rx="10"/><text class="sh" x="669" y="608" text-anchor="middle">K0V0</text><text class="s" x="669" y="631" text-anchor="middle"></text>
+<rect class="box" x="702" y="592" width="54" height="40" rx="10"/><text class="sh" x="729" y="608" text-anchor="middle">K1V1</text><text class="s" x="729" y="631" text-anchor="middle"></text>
+<rect class="box" x="762" y="592" width="54" height="40" rx="10"/><text class="sh" x="789" y="608" text-anchor="middle">K2V2</text><text class="s" x="789" y="631" text-anchor="middle"></text>
+<rect class="box" x="822" y="592" width="54" height="40" rx="10"/><text class="sh" x="849" y="608" text-anchor="middle">K3V3</text><text class="s" x="849" y="631" text-anchor="middle"></text>
+<path class="hotline" d="M163 638V696H1010V638"/>
+<rect class="accent" x="1010" y="558" width="290" height="80" rx="10"/><text class="sh" x="1155" y="594" text-anchor="middle">Append K₄ / V₄</text><text class="s" x="1155" y="617" text-anchor="middle">供下一轮 Decode 复用</text>
+<text class="s" x="700" y="726" text-anchor="middle">历史 K/V 不再重复计算；新 Token 仍要经过模型每一层，并读取该层对应的缓存。</text></svg></div><footer>独立 SVG 版本可直接用于文章、README 和静态站点。</footer></main></body></html>
