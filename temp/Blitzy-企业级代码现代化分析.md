@@ -1649,3 +1649,359 @@ OpenRewrite、codemod 和编译器做确定性工作；Claude / Codex / OpenHand
 5. [OpenAI：Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) — AGENTS.md、工程知识库、执行计划、worktree、运行时观测和 Agent feedback loop。
 6. [Google Research：Accelerating code migrations with AI](https://research.google/blog/accelerating-code-migrations-with-ai/) — 静态分析定位、AI 生成修改、自动验证和分批 review。
 7. [Sourcegraph Architecture](https://sourcegraph.com/docs/admin/architecture) — 大型代码搜索、索引、代码导航和 Deep Search 的架构。
+
+
+---
+
+# 第三部分：百万行级遗留 C++ 与 Mainframe COBOL 现代化案例
+
+前面的方案如果只用普通 Java 服务或中型仓库作例子，很容易低估真正的遗留系统现代化难度。百万行级 C++ 和 Mainframe COBOL 是更有代表性的压力测试：代码跨越几十年，构建和运行环境复杂，业务规则没有完整规格，系统边界也不等于仓库边界。
+
+两类系统的困难并不相同：
+
+- **大型 C++**：编译语义、宏与模板、ABI、内存所有权、并发、平台差异、构建变体和隐式头文件依赖。源码能够解析，不代表理解了实际编译出来的程序。
+- **Mainframe COBOL**：业务规则和运行时语义。程序通过 COPYBOOK、CALL、CICS、DB2、VSAM、JCL、调度器和数据文件连接；业务流程往往横跨在线事务和夜间批处理。
+
+以下区分客户公开案例、厂商自述和学术工业经验报告。厂商公布的节省比例、准确率和生产效果不等于独立审计结论。
+
+## 19. 大型 C++：现代化不是简单升级语法标准
+
+### 案例 C++-1：Microsoft Windows——数亿行代码迁移到 Clang/LLVM 工具链
+
+Microsoft 在 2026 年公开介绍了其大规模迁移工程：Windows 代码库达到数亿行规模，迁移目标之一是增加 Clang/LLVM 工具链支持；同一套迁移工程还覆盖 CodeQL、PREfast、Roslyn 等静态分析问题修复，以及服务从 x86 转向 ARM。
+
+这不是把 Windows 从 C++ 翻译成另一种语言，而是一个跨超大型代码库的一致性变更问题：
+
+1. 从代表性样本中识别代码模式和例外。
+2. Agent 根据样本形成候选迁移知识库，而不是直接对全部文件生成修改。
+3. Reviewer 检查修复是否正确、最小化、符合文件约定并且可维护。
+4. 少量领域专家审核迁移规则和知识库，而不是逐条人工审阅所有重复修改。
+5. Agent 按统一规则批量应用变更；Reviewer 的新发现继续反馈到规则库。
+6. 编译器、静态分析、测试和形式化验证提供可信度依据。
+
+Microsoft 还披露了 C/C++ 向 Rust 现代化的演进：早期生成代码不能编译，随后虽然能编译但不能正确运行或通过测试，再到约 30,000 行需要人工指导的可运行转换，最终才进入大规模自动化阶段。其经验是按**功能（feature）**迁移，而不是按文件或代码行迁移，因为功能可以用端到端场景验证。
+
+**对 Blitzy 类产品的启示：**
+
+- Migration Knowledge Base 必须是一等对象：规则、适用范围、反例、样本、验证结果和版本都要留档。
+- 专家审核规则和例外，不是机械审核数万条相同改动。
+- C++ 任务边界不能只按目录或文件划分，应优先使用 build target、library、binary、feature 和 ABI 边界。
+- 涉及 Rust 或 ABI 变化时，内存所有权、线程安全、异常边界、FFI 和生命周期必须成为显式验收项，不能以“编译通过”代替行为等价。
+
+来源：[Microsoft — Cheap code, precious trust: Code modernization at scale（2026-10-26）](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/)
+
+### 案例 C++-2：Philips——长期演进的 C/C++ 产品族与自动化测试代码迁移
+
+Schuts 等人在 2022 年发表的工业经验报告，记录了 Philips 真实产品族中的大型 C/C++ 测试代码迁移。报告指出，复杂高科技产品由大量相互作用、但相对独立演进的组件组成；一个产品族经过数十年演进达到百万行代码并不罕见。
+
+这项工作针对的是测试代码维护迁移，而不是整个产品源代码改写。其价值在于展示大型 C/C++ 变更怎样通过专用分析和转换自动化降低风险：
+
+- 先自动化分析，确认目标维护涉及的实际代码模式和边界，避免靠人工抽样阅读后推断全貌。
+- 再自动化源代码转换，并允许反复执行、比较和修正规则，直到结果符合预期。
+- 把一次性维护任务中的规则固化为脚本和元编程工具，而不是依赖人工在数千处重复修改。
+- 报告认为，与假设中的纯人工方式相比，这种方法有助于减少错误和返工；同时也指出，定制脚本不一定能直接复用于其他项目，团队需要掌握新的元编程技能。
+
+这篇报告没有给出可套用到所有项目的统一提速百分比，也不是“AI 自动重写百万行 C++”的案例。它证明的是：**大型遗留代码维护应该先把变更模式变成可执行分析和转换，再扩大自动化范围。**
+
+**对 Blitzy 类产品的启示：**
+
+- C++ 现代化必须有 Transformation DSL / Rule Engine，不要把所有机械变更交给 LLM。
+- 支持 dry-run、变更预览、可重复执行、幂等性、反向检查和规则版本。
+- 规则绑定编译配置和目标平台；同一份头文件可能在不同宏、编译选项和目标平台下表现不同。
+- 对一次性迁移任务，允许生成项目专属转换器，不要为了通用性强行抽象万能转换器。
+
+来源：[Schuts et al., Large-scale semi-automated migration of legacy C/C++ test code, Software: Practice and Experience, 2022](https://doi.org/10.1002/spe.3082)
+
+### C++-3：百万行 C++ 应按风险类型拆分，而不是一次性重写
+
+| 变更类型 | 典型例子 | 首选手段 | 必须验证 |
+|---|---|---|---|
+| 工具链迁移 | GCC/Clang/MSVC 升级、Clang-cl | 构建矩阵、静态规则、Agent 修复 | 全目标编译、ABI、平台差异、性能 |
+| 语言标准升级 | C++03/11/14 到 C++17/20/23 | clang-tidy、clang-modernize、规则化转换 | overload resolution、模板实例化、异常和性能 |
+| API / Library 替换 | 自研容器、旧 STL、第三方库升级 | 符号和调用点分析、适配层、批量转换 | API 契约、内存布局、序列化、二进制兼容 |
+| 内存安全 | 裸指针、所有权不清、越界和 use-after-free | 静态分析、Sanitizer、局部 RAII 改造 | 生命周期、并发、错误路径、压力测试 |
+| C++ 到 Rust | 低层模块、解析器、独立服务 | 先定义 FFI/协议边界，再按 feature 迁移 | differential tests、FFI 安全、吞吐和尾延迟 |
+| 架构拆分 | 巨型 library 拆模块、进程隔离、服务化 | 依赖图、运行时 trace、契约先行 | 数据一致性、时序、故障语义、部署回滚 |
+
+需要特别注意：C++ 的 AST 不是完整程序事实。预处理宏、模板实例化、编译参数、目标平台和条件编译会改变实际程序。只用 Tree-sitter 扫描源码，最多建立语法级索引；要做可信的跨模块迁移，还需要 compilation database（如 compile_commands.json）、Clang tooling / clangd、链接信息、构建系统和运行时证据。
+
+### C++ 项目应怎样建立代码知识图谱
+
+不能只建立“文件 A 引用文件 B”的浅层关系。至少需要：
+
+- Repository / Revision / Build Configuration：仓库、提交和编译配置。
+- Build Target / Library / Executable：真实构建单元。
+- Translation Unit：在具体编译参数下编译的源文件实例。
+- Header / Macro / Template：头文件、宏定义、模板声明和实例化。
+- Symbol / Type / Function / Class：符号、类型、函数和类。
+- Call / Include / Instantiate / Link：调用、包含、模板实例化和链接关系。
+- ABI Surface：导出符号、公共头文件、结构体布局、虚函数表和 FFI 边界。
+- Runtime Evidence：调用频率、热点、异常、崩溃、Sanitizer 和生产 trace。
+
+关系必须带条件。比如“A.h includes B.h”是源码关系；“Translation Unit X 在宏 M 和编译选项 O 下实例化 Template T”才是更接近实际编译事实的关系。不能把不同 build variant 合并成一个貌似确定的图。
+
+**建议的 C++ 分析链路：**
+
+1. 从 CMake、Bazel、Meson、Make、MSBuild 等构建系统采集目标和配置。
+2. 尽可能生成并保存 compilation database；无法生成的项目，先建立构建适配器，不要假设所有文件都能独立编译。
+3. 用 Clang AST / clangd 获取语义信息；Tree-sitter 用于快速语法扫描、粗粒度分类和不完整代码的容错索引。
+4. 用 clang-tidy、Clang Static Analyzer、编译器诊断、CodeQL 等形成可追溯 findings。
+5. 对关键路径补充 Sanitizer、fuzzing、benchmark 和运行时 trace。
+6. 将迁移任务关联到 build target 和 feature，按依赖关系安排顺序。
+7. 每次改动后在真实构建配置中重新编译，并对关键行为运行 differential / regression tests。
+
+## 20. Mainframe COBOL：代码行数只是表面，业务流程才是迁移单位
+
+### 案例 COBOL-1：汽车制造商——15 million lines COBOL + IDMS，先解决逆向工程瓶颈
+
+Thoughtworks 公布的客户案例涉及一家未公开名称的汽车制造商。其销售核心系统运行超过三十年，包含约 **1,500 万行 COBOL**，并集成 IDMS。企业计划重建核心系统并迁移到微服务架构，项目遇到的主要瓶颈不是新代码开发，而是逆向工程速度和 SME（Subject Matter Expert）资源不足。
+
+公开案例给出的过程数据：
+
+- 原先逆向工程每 10,000 行平均需要六周，由两名全职人员工作并由 SME 审核。
+- 早期纯生成式 AI 产出的材料没有达到业务分析师要求，技术 SME 对其准确度评价约为 60%。
+- Thoughtworks 将 AST 与生成式 AI 结合，提取 packages、classes、functions 等逻辑单元，并通过知识图谱表达关系。
+- PoC 中，原本需要两名员工四周以上完成的材料，缩短到数小时。
+- 生产化后，每 10,000 行模块的逆向工程时间从六周降到约两周，减少约三分之二。
+- 厂商将全部 1,500 万行推算为潜在节省 60,000 人日。这个数字是项目规模上的预测，不是已经审计确认的最终实际节省。
+
+这个案例揭示了一个经常被忽略的事实：**在 COBOL 现代化中，第一阶段最有价值的产物可能不是新语言代码，而是可供业务人员和架构师使用的系统规格。**
+
+对 Blitzy 类产品的启示：
+
+- 逆向工程产物必须是可审查的结构化对象，而不是生成一篇自然语言总结就算完成。
+- 每个业务规则应指向具体 paragraph、section、COPYBOOK、数据字段、调用关系和证据位置。
+- 知识图谱需要表达数据流和业务流程，而不只是程序调用关系。
+- SME 时间应该用于确认业务含义、异常规则和目标设计，而不是逐页阅读低质量文档。
+
+来源：[Thoughtworks — How AI/works accelerated mainframe modernization from weeks to hours](https://www.thoughtworks.com/clients/mainframe-modernization-ai)
+
+### 案例 COBOL-2：Toyota——AWS 披露的 40 million+ 行 COBOL 转 Java 项目
+
+AWS 在 2026 年公开材料中称，Toyota 使用 AWS Transform 将超过 **4,000 万行 COBOL 转换为 Java**，整体工作量减少约 50%，发现和规划阶段的时间减少约 75%。AWS 还披露了早期探索阶段：使用 Amazon Q agents 为约 400 个 COBOL 程序、约 375,000 行代码生成文档，耗时约五小时，AWS 报告文档准确率最高约 90%。
+
+两个阶段必须区分：
+
+1. **理解阶段**：约 400 个程序、37.5 万行代码，目标是快速形成文档和初始系统认知。
+2. **大规模转换阶段**：超过 4,000 万行 COBOL 到 Java，属于另一阶段、另一规模的现代化工作。
+
+这些数字来自 AWS 的产品和客户案例宣传，公开材料没有提供足够的独立审计数据、完整测试覆盖率、生产缺陷统计或长期运维成本，因此不应把“转换完成”直接等同于“业务等价且长期运行稳定”。
+
+对 Blitzy 类产品的启示：
+
+- 必须区分 Discovery、Conversion、Production Validation 三种完成状态。
+- 转换行数不是最重要的 KPI；应记录通过行为等价验证的程序、批处理作业、业务场景和交易量。
+- COBOL 到 Java 的转换应明确是语法/结构转换，还是业务架构重构。前者更容易自动化，后者必须重新确认事务边界、数据模型和运行语义。
+- 不能把文档生成准确率当成代码转换正确率。
+
+来源：[AWS — re:Invent 2024 recap for the Automotive Industry](https://aws.amazon.com/blogs/industries/aws-reinvent-2024-recap-for-the-automotive-industry/)；[CIO Dive — AWS Transform and Toyota modernization](https://www.ciodive.com/news/aws-transform-ai-legacy-workloads/804198/)
+
+### 案例 COBOL-3：ING Bank——1.5 million lines COBOL/CICS/DB2/JCL，约 2 billion transactions 验证
+
+SoftwareMining 公布的 ING Bank 案例涉及约 **150 万行 COBOL、CICS、DB2 和 JCL**，通过其转换技术迁移到 Java。该公司称，转换后的应用经过约 **20 亿笔交易**的功能等价验证，并于 2022 年 2 月在 Linux 上投入生产。
+
+这个案例值得关注的不是“COBOL 变 Java”，而是验证规模。对银行核心系统，静态代码相似度和单元测试通过远远不够；必须用足够大的业务交易集合证明关键业务行为一致。
+
+但该数据来自迁移工具供应商发布的客户成功案例，不是银行或第三方审计机构发布的完整验证报告。公开信息没有详细列出交易场景覆盖、差异分布、性能对比和上线后的缺陷数据。
+
+对 Blitzy 类产品的启示：
+
+- 支持批量交易回放（transaction replay），对输入、输出、数据库状态变化和副作用进行比较。
+- 验证对象应是业务交易和状态迁移，而不是只看程序返回值。
+- 对账规则覆盖金额精度、舍入、日期边界、利息计算、排序、文件输出和错误码。
+- 生产切换明确回滚点、数据同步方式、双跑窗口和差异处理责任人。
+
+来源：[SoftwareMining — ING Bank Mainframe Modernization](https://softwaremining.com/news/ING-Bank-Mainframe-Modernization.jsp)
+
+### 案例 COBOL-4：Itaú Unibanco——一个字段变化为什么影响数百个程序
+
+Cognition 在 2026 年公布的案例称，Itaú Unibanco 为响应企业税号由纯数字改为字母数字的政府要求，需要在 COBOL 系统中修改相关字段。表面上只是一个字段类型和长度语义的调整，实际却涉及数百个程序和约 20 种字段变体。
+
+案例描述的关键点：
+
+- 银行专家先使用专门的 Mainframe 工具跟踪字段在运行时如何跨程序流动，而不是简单搜索变量名。
+- 迁移团队把列宽、COMP 存储格式、字段命名规范等 COBOL 约束写成 playbook。
+- Agent 根据规则执行跨程序修改。
+- Cognition 称该项目比政府规定的期限提前三个月完成，涉及数百个程序、20 种字段变体，并报告没有生产错误。
+
+这属于 Cognition 自己公布的客户案例，外部公开材料尚不足以独立核验全部结果。不过它说明了 COBOL 的典型问题：**字段的业务含义、物理表示和跨程序传播路径是三件不同的事。**
+
+一个字段可能在 COPYBOOK 中定义，在多个程序中被重新定义或搬运，在 DB2 表中对应另一种类型，在 JCL 文件或下游接口中又有不同长度约束。仅靠文本搜索和全局替换，很容易漏掉 REDEFINES、数值存储格式、文件布局和外部接口。
+
+对 Blitzy 类产品的启示：
+
+- 建立跨 COPYBOOK、程序、DB2 schema、文件布局、JCL 和外部接口的数据血缘。
+- 字段迁移任务区分逻辑类型、物理编码、长度、精度、符号位、COMP/COMP-3 等存储表示。
+- 对每个字段变体建立独立迁移规则和覆盖报告。
+- 运行时数据流证据与静态分析结果交叉验证。
+
+来源：[Cognition — How Devin Is Modernizing COBOL at Fortune 500 Companies（2026-04-08）](https://cognition.com/blog/how-devin-is-modernizing-cobol-at-fortune-500-companies)
+
+### 案例 COBOL-5：Deluxe——早期失败与后续迁移，说明 Discovery 是项目成败前提
+
+Open Mainframe Project 在 2026 年的技术分析中引用了 Deluxe Corporation 的迁移经历：该公司早期尝试退役 Mainframe 的计划失败，公开分析将重要原因归结为未文档化系统和 SME 知识不足，导致迁移范围无法在项目早期被准确掌握。之后，公司重新推进云迁移，并在约 12 个月内完成；该分析称其使用了 OpenAI、Anthropic 和 GitHub 的 Agent 工具进行代码重写、文档生成和测试用例再生成。
+
+这个案例的价值不在于某个模型的代码生成能力，而在于前后两次尝试的差异：
+
+- 早期先设定迁移目标，但没有充分掌握系统边界和业务依赖。
+- 后续把系统理解、文档、代码转换和测试生成纳入同一迁移过程。
+- AI 可以帮助恢复知识、生成候选代码和测试，但无法替代系统边界确认和业务验收。
+
+12 个月的周期来自公开报道，公开资料没有给出足以完整复现项目的代码行数、交易量、逐阶段缺陷率或独立审计报告，因此不应把它作为同规模 COBOL 项目的工期基准。
+
+来源：[Open Mainframe Project — Beyond the COBOL-to-Java](https://openmainframeproject.org/blog/beyond-the-cobol-to-java-a-technical-look-at-ai-mainframe-modernization/)；该文引用的背景报道：[CIO — Deluxe Corporation beats the odds with mainframe migration](https://www.cio.com/article/4191656/deluxe-corporation-beats-the-odds-with-mainframe-migration.html)
+
+## 21. COBOL 的代码知识图谱必须包含运行环境和批处理链路
+
+对 COBOL 来说，单纯的 Source Code Index 远远不够。真正需要分析的对象至少包括：
+
+| 对象 | 要采集的内容 | 为什么重要 |
+|---|---|---|
+| COBOL Program | PROGRAM-ID、SECTION、PARAGRAPH、PERFORM、CALL | 建立程序内部控制流和跨程序调用 |
+| COPYBOOK | 字段定义、层级、REDEFINES、OCCURS、条件编译 | 数据结构经常在多个程序间共享 |
+| JCL | JOB、EXEC、DD、PROC、参数和数据集 | 批处理程序的真实执行入口和顺序 |
+| Scheduler | 作业依赖、日历、窗口、重跑规则 | JCL 本身通常不包含完整调度语义 |
+| CICS | Transaction、Program、Map、COMMAREA、Channel/Container | 在线事务入口和事务上下文 |
+| DB2 | Table、View、Index、SQL、Cursor、Commit | 业务状态和事务边界 |
+| VSAM / Dataset | 文件组织、record layout、key、编码 | 批处理输入输出和持久化数据 |
+| MQ / IMS / External API | 消息结构、队列、事务和外部调用 | 系统边界与异步业务流程 |
+| Runtime Evidence | job log、SMF、CICS trace、SQL trace、文件统计 | 静态调用关系不等于真实执行路径 |
+| Business Calendar | 日终、月末、年末、节假日和 cut-off | 金融批处理的时间语义 |
+
+必须把静态事实和运行时事实分开存储。例如：
+
+- PROGRAM-A CALL PROGRAM-B 是静态调用证据。
+- JOB-X 在某业务日成功执行 PROGRAM-A，随后产生 DATASET-Y 是运行时执行证据。
+- “PROGRAM-A 是月末结息流程的一部分”则是业务语义，需要从调度、代码、交易样本和 SME 确认中建立证据链。
+
+不能因为两个程序在静态图上存在调用关系，就推断它们在生产中每次都会一起执行。
+
+## 22. COBOL 的行为等价验证：不能只比较 Java 与 COBOL 的返回值
+
+Mainframe 系统通常包含批处理和在线事务两种运行模式，验证方式不同。
+
+### Batch：输入文件到输出文件的完整比较
+
+对一个 JCL Job，至少记录：
+
+- 输入数据集、文件布局、编码、排序和记录数。
+- 执行顺序、程序版本、参数、环境变量和业务日期。
+- DB2 读写、文件输出、临时数据集和 return code。
+- 输出文件的记录数、关键字段、汇总金额、排序、错误记录和控制总数。
+- 作业重跑、checkpoint/restart 和部分失败后的恢复行为。
+
+测试时在隔离环境中对同一组输入分别运行旧系统和新系统，比较输出和状态变化。不能只比较最终文件字节：如果文件包含时间戳、随机序号或非业务字段，需要定义字段级比较器；但也不能为了测试通过随意忽略金额、排序或状态差异。
+
+### Online：事务语义和并发行为
+
+对 CICS / DB2 在线事务，至少验证：
+
+- 输入消息或交易请求与输出响应。
+- COMMAREA / Channel / Container 数据语义。
+- DB2 更新、锁、隔离级别、commit / rollback。
+- 重复请求、超时、重试和幂等性。
+- 多事务并发时的顺序、竞争和死锁行为。
+- 外部消息、文件和其他系统调用产生的副作用。
+
+旧系统和新系统双跑时，不能让两边同时对真实外部系统产生副作用。需要使用影子环境、只读镜像、可控的副作用拦截器或事务隔离方案。
+
+### 金融业务的比较器
+
+金融系统应建立领域级比较器，而不只是 JSON diff：
+
+- 金额与利息：精度、舍入模式、币种、负数、溢出和边界值。
+- 日期：时区、闰年、月末、节假日、cut-off、跨日批处理。
+- 账户状态：冻结、关闭、休眠、冲正、部分成功。
+- 交易顺序：排序稳定性、同时间戳、多笔同金额交易。
+- 数据输出：总账、分户账、对账文件和监管报表。
+- 错误处理：reject code、return code、异常记录和重跑规则。
+
+差异不能一律归为 bug，也不能一律当作允许差异。每个差异都必须归类为：旧系统缺陷是否需要保留、目标系统有意改变、环境差异、比较器误报，或尚未解释的行为偏差。未解释的差异不能通过自动化门禁。
+
+## 23. 百万行 C++ 与 COBOL 应采用不同的专用工作流
+
+同一 Agent 平台可以共用 Control Plane、任务状态、审计、Artifact 和验证框架，但不能假设两类项目使用同一套解析器、知识模型和验收方法。
+
+| 能力 | 百万行 C++ | Mainframe COBOL |
+|---|---|---|
+| 主要事实来源 | Build system、compile commands、AST、linker、runtime trace | COBOL、COPYBOOK、JCL、CICS、DB2、Scheduler、job log |
+| 关键分析单位 | Build target、translation unit、symbol、ABI、feature | Program、COPYBOOK、Job、Transaction、Dataset、Business flow |
+| 主要隐式依赖 | 宏、模板、头文件、ABI、平台和编译选项 | COPYBOOK、JCL 参数、调度器、文件布局、事务和数据状态 |
+| 常用工具 | Clang tooling、clang-tidy、CodeQL、Sanitizer、fuzzer | IBM IDz / z/OS 分析工具、COBOL parser、DB2 catalog、JCL 分析、运行时 trace |
+| 典型迁移 | 工具链、标准升级、库替换、内存安全、C++→Rust | COBOL→Java、平台迁移、字段变化、批处理拆分、服务化 |
+| 关键验收 | 多配置构建、ABI、差分测试、性能、内存安全 | 交易回放、批处理对账、数据库状态、文件输出、事务和重跑语义 |
+| 任务边界 | Feature / Build target / Library / ABI boundary | Business process / Job chain / Transaction / Data domain |
+| 最大风险 | 相同源码在不同构建条件下语义不同 | 字段变化跨越多个程序、数据格式和运行流程 |
+
+## 24. 平台应增加的两个专用 Adapter
+
+### C++ Modernization Adapter
+
+1. Build System Adapter：CMake、Bazel、Make、Meson、MSBuild。
+2. Compilation Database Collector：保存每个 target / platform / configuration 的编译参数。
+3. Clang Semantic Index：AST、类型、模板实例化、宏展开和符号引用。
+4. ABI Analyzer：导出符号、结构布局、虚函数、动态库边界和 FFI。
+5. Static Analysis Adapter：clang-tidy、Clang Static Analyzer、CodeQL。
+6. Runtime Validation Adapter：ASan、UBSan、TSan、fuzzing、benchmark 和 crash trace。
+7. Transformation Engine：确定性 AST rewrite、clang-tidy fix-it、自定义规则和 Agent 生成的局部补丁。
+
+### Mainframe Modernization Adapter
+
+1. Source Adapter：COBOL、COPYBOOK、JCL、PROC、BMS、PL/I（如项目存在）。
+2. Mainframe Metadata Adapter：DB2 catalog、CICS 资源、IMS、VSAM、Dataset 和 Scheduler。
+3. Static Analysis：程序调用、字段引用、数据流、SQL、文件布局和作业依赖。
+4. Runtime Evidence Adapter：Job log、CICS trace、SMF、DB2 trace、交易样本。
+5. Business Rule Extractor：规则、条件、例外、计算、日期语义和证据位置。
+6. Batch / Online Replay：批处理输入输出对比和在线事务影子回放。
+7. Data Migration Validator：编码、字段精度、数据转换、记录数、控制总数和对账。
+8. Cutover / Rollback Planner：双跑、数据同步、切换窗口、回退条件和责任边界。
+
+Mainframe 连接器应通过受控的只读采集和受审计的执行代理工作，不能把生产凭证交给 Agent。生产级变更仍由企业既有发布和变更管理体系控制。
+
+## 25. 从零开始时，第一批试点不应该选“全系统重写”
+
+百万行项目第一阶段的目标应该是证明平台能可靠回答问题、生成可验证的变更，而不是展示 Agent 一次生成多少代码。
+
+**C++ 试点：**
+
+- 选择一个构建边界清楚、测试可运行、外部 ABI 相对稳定的 library。
+- 先完成 build graph、compile database、AST 和调用关系索引。
+- 选择一类明确迁移，例如编译器升级、静态分析告警修复或一个旧 API 替换。
+- 用确定性工具处理机械转换，Agent 处理例外和修复。
+- 对所有目标平台和配置运行构建、测试、ABI 和性能验证。
+- 验证失败后能定位到规则、文件、符号和具体 build configuration。
+
+**COBOL 试点：**
+
+- 选择一个有完整 JCL、输入输出文件和可回放数据的 batch job chain，或一个边界明确的 CICS transaction。
+- 先解析程序、COPYBOOK、JCL、DB2 和调度依赖，生成业务流程和数据血缘。
+- 与 SME 一起确认关键业务规则，特别是金额、日期、异常和重跑语义。
+- 建立旧系统 golden run 和新系统 differential harness。
+- 先做文档、字段变更或局部确定性转换，不急于把整个业务流程重写成微服务。
+- 验证 job 输出、DB 状态、交易结果和副作用都可比较，且能在隔离环境安全重跑。
+
+只有当试点证明索引准确性、规则复用率、验证能力和恢复机制，才扩大到多个业务域或整个系统。
+
+## 26. 更新后的核心判断
+
+百万行 C++ 和 COBOL 项目让 Blitzy 类产品的真正竞争力更清楚了：
+
+1. **不是上下文窗口大小，而是可验证的系统事实。** 需要理解 build configuration、运行时路径、数据流和业务流程。
+2. **不是 Agent 数量，而是规则复用和任务分解。** 少量专家定义规则，Agent 批量应用，反馈持续修正规则。
+3. **不是代码生成速度，而是 Judge 的覆盖能力。** 没有构建、差分测试、交易回放、数据对账和回滚能力，自动化越快，风险扩散越快。
+4. **不是一次性知识图谱，而是随代码和运行状态持续更新的证据系统。** 每条关系必须有 revision、来源、时间和可信等级。
+5. **不是所有遗留系统都应该迁移到云或微服务。** 现代化决策应按业务价值、风险、运行特征和成本选择 retain、rehost、replatform、refactor、rearchitect 或 replace。
+
+对百万行级系统，最合理的产品承诺不是“几周重写整个系统”，而是：**在不破坏现有生产行为的前提下，持续降低系统理解成本、缩短可控变更周期，并让每一项自动化改动都能被追溯、验证和回滚。**
+
+### 本部分参考资料
+
+1. [Microsoft — Cheap code, precious trust: Code modernization at scale（2026-10-26）](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/)
+2. [Schuts et al. — Large-scale semi-automated migration of legacy C/C++ test code（2022）](https://doi.org/10.1002/spe.3082)
+3. [Thoughtworks — How AI/works accelerated mainframe modernization from weeks to hours](https://www.thoughtworks.com/clients/mainframe-modernization-ai)
+4. [AWS — re:Invent 2024 recap for the Automotive Industry](https://aws.amazon.com/blogs/industries/aws-reinvent-2024-recap-for-the-automotive-industry/)
+5. [CIO Dive — AWS Transform modernizes Toyota legacy workloads](https://www.ciodive.com/news/aws-transform-ai-legacy-workloads/804198/)
+6. [SoftwareMining — ING Bank Mainframe Modernization](https://softwaremining.com/news/ING-Bank-Mainframe-Modernization.jsp)
+7. [Cognition — How Devin Is Modernizing COBOL at Fortune 500 Companies（2026-04-08）](https://cognition.com/blog/how-devin-is-modernizing-cobol-at-fortune-500-companies)
+8. [Open Mainframe Project — Beyond the COBOL-to-Java](https://openmainframeproject.org/blog/beyond-the-cobol-to-java-a-technical-look-at-ai-mainframe-modernization/)
+9. [CMU Software Engineering Institute — Incremental Modernization for Legacy Systems](https://www.sei.cmu.edu/library/incremental-modernization-for-legacy-systems/)
