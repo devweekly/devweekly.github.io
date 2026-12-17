@@ -6,14 +6,15 @@
 
 ## 阅读路线
 
-本文分为四部分，按实际项目的工作顺序组织：
+本文分为五部分，按实际项目的工作顺序组织：
 
 1. **产品与技术路线（第 1–10 节）**：Blitzy 的定位、公开能力、竞品，以及 Claude 和开源组件能覆盖哪些环节。
 2. **自建平台的工程设计（第 11–24 节）**：从代码发现、系统规格、任务规划到 Agent 执行、验证和安全隔离。
 3. **大型 C++ 与 Mainframe COBOL（第 25–32 节）**：真实案例、专用分析模型、迁移边界和验证方式。
 4. **迁移项目怎么落地（第 33–38 节）**：关键阶段、必需资料、旧系统基线、Readiness Gate 和实施顺序。
+5. **开源项目组合（第 39 节）**：哪些组件可以直接复用，哪些设计值得借鉴，以及哪些核心能力仍需自己实现。
 
-后两部分解决的是同一个问题的不同侧面：第三部分说明大型遗留系统有哪些特殊技术约束；第四部分把这些约束放进一套可执行的项目流程。实际项目不应从代码转换开始，而应先确认系统边界、运行行为和业务规则。
+第三、四部分说明大型遗留系统的技术约束和项目流程；第五部分把这些要求映射到可用的开源项目。不要把项目清单当成采购清单：每个组件只应承担它擅长的职责，系统级证据模型、迁移计划和行为验证仍需要统一设计。
 
 
 
@@ -2442,3 +2443,258 @@ C++ 和 COBOL 可以共用任务调度、审计、证据存储、Artifact 管理
 5. [AWS — Getting mainframe reverse engineering right at scale](https://aws.amazon.com/blogs/migration-and-modernization/getting-mainframe-reverse-engineering-right-at-scale/)
 6. [SoftwareMining — ING Bank Mainframe Modernization](https://softwaremining.com/news/ING-Bank-Mainframe-Modernization.jsp)
 7. [Open Mainframe Project — Beyond the COBOL-to-Java](https://openmainframeproject.org/blog/beyond-the-cobol-to-java-a-technical-look-at-ai-mainframe-modernization/)
+
+
+---
+
+# 第五部分：自己构建 Blitzy 类平台，开源项目应该怎样组合
+
+开源项目已经覆盖了这类平台的大部分底层能力：源码解析、符号索引、代码搜索、静态分析、批量重构、Agent 执行、工作流持久化、隔离运行和测试编排。真正缺少的不是再造一个 parser 或 agent framework，而是把这些组件组合成一套有统一数据模型、可追溯证据和独立验收能力的现代化流水线。
+
+选择项目时要先分清三件事：
+
+- **直接采用**：组件有明确边界和稳定接口，接入后可以承担一项具体工作。
+- **借鉴设计**：项目解决的问题相近，但不适合原样嵌入；可以参考其数据结构、执行模型或扩展机制。
+- **自己实现**：属于产品的核心差异化能力，不能指望一个通用开源仓库替你完成。
+
+本节按职责筛选项目。项目能力和许可信息按 2026 年 12 月公开仓库及文档核对；实际引入前仍要固定版本、检查传递依赖，并对企业分发方式做许可证审查。
+
+## 39.1 代码发现与索引：Tree-sitter、SCIP、Zoekt 各做一层
+
+不要寻找一个工具同时完成文本搜索、语法解析、符号解析和跨语言调用图。这几类能力的分析成本和准确性要求不同，分开组合更合理。
+
+| 项目 | 适合承担的工作 | 不应该让它承担的工作 |
+|---|---|---|
+| [Tree-sitter](https://github.com/tree-sitter/tree-sitter) | 多语言语法解析、增量语法树、快速文件结构扫描；适合建立统一的语法层 | 不能仅凭 CST 得到可靠的类型解析、重载解析、跨模块调用关系或完整编译语义 |
+| [SCIP](https://github.com/scip-code/scip) | 作为语言无关的符号索引协议，统一定义、引用、实现关系；已有 scip-clang、scip-java、scip-typescript、scip-python 等 indexer | SCIP 是协议和索引格式，不是一个能自动解析所有语言的完整引擎 |
+| [Zoekt](https://github.com/sourcegraph/zoekt) | 多仓库文本/正则搜索、快速定位代码和配置，提供 API 供其他服务调用 | 不能替代语义索引；找到文本匹配不等于找到真实调用关系 |
+| [Joern](https://github.com/joernio/joern) | 将选定语言转换为 Code Property Graph，查询 AST、控制流、数据流和调用关系；尤其适合复杂代码路径和安全分析 | 不应把它当成所有语言、所有运行环境的通用事实库；它的图和查询体系有自己的分析模型 |
+| [ast-grep](https://github.com/ast-grep/ast-grep) | 基于 Tree-sitter AST 做结构化搜索、规则检查和模式替换，适合编写轻量 codemod | 复杂的类型语义、ABI 和运行时行为仍需专门工具验证 |
+| [Semgrep CE](https://github.com/semgrep/semgrep) | 多语言规则匹配、常见缺陷扫描、项目规范检查和候选修复定位 | CE 的跨函数、跨文件数据流能力有边界，不应作为高保证安全分析的唯一依据 |
+
+这几项不是互相替代的关系：
+
+- Tree-sitter 回答“这个文件的语法结构是什么”。
+- SCIP 回答“这个符号在哪里定义、在哪里引用”。
+- Zoekt 回答“包含这个文本或模式的代码在哪里”。
+- Joern 回答“代码属性图中是否存在满足条件的控制流或数据流路径”。
+- ast-grep / Semgrep 回答“哪些代码符合某条结构或规则模式”。
+
+SCIP 已经列出多个语言 indexer，包括 C/C++、Java、TypeScript、Python 等；这比自行定义一个私有符号索引协议更值得优先考虑。对于尚无可靠 indexer 的语言，可以自行增加 adapter，把解析结果输出成 SCIP 或内部统一模型。SCIP 的价值是统一交换格式，不是消除语言差异。
+
+Zoekt 应使用仍在维护的 [Sourcegraph 版本](https://github.com/sourcegraph/zoekt)，不要从旧的 Google Zoekt 仓库开始；Google 原仓库已归档，项目 README 也明确指向 Sourcegraph 维护的主仓库。
+
+## 39.2 C++：Clang 是语义分析核心，其他工具围绕它补足
+
+C++ 不建议以 Tree-sitter 作为唯一解析器。它适合快速扫描，但在模板、宏、重载、条件编译和真实构建配置面前，语法树不等于编译器看到的程序。
+
+建议以 LLVM/Clang 工具链为主：
+
+| 项目 | 用法 | 采用建议 |
+|---|---|---|
+| [Clang LibTooling](https://clang.llvm.org/docs/LibTooling.html) | 基于真实编译参数读取 AST，开发项目专用分析器和语义转换器 | **核心依赖**。先接入构建系统和 compilation database |
+| [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) | 静态检查、诊断、已有规则的自动修复、自定义检查 | **直接采用**。大量常见 C++ 迁移无需从零写规则 |
+| [libabigail](https://sourceware.org/libabigail/) | 生成和比较 ABI corpus，分析函数、类型、变量和声明等 ABI 差异 | **直接采用**。对动态库、SDK 和插件接口非常重要 |
+| [Coccinelle](https://github.com/coccinelle/coccinelle) | 用语义补丁描述结构化代码模式，批量处理大型 C/C++ 代码树 | **选择性采用**。Linux 内核风格的重复变更尤其值得参考 |
+| [ast-grep](https://github.com/ast-grep/ast-grep) | 对规则明确、无需完整类型信息的变更做轻量批量替换 | **辅助工具**，不代替 Clang |
+| [AFL++](https://github.com/AFLplusplus/AFLplusplus) / Clang Sanitizers | fuzzing、内存错误、未定义行为和边界条件验证 | **验证层采用**，不是迁移分析器 |
+
+这里有一个不可绕开的前置条件：**必须拿到真实的编译配置。** Clang tooling 需要 compilation database 或等价的构建参数。如果一个仓库有多个平台、编译器和 feature variant，就需要为每个有效配置建立索引。否则，类型、宏展开和模板实例化可能对应错误的构建环境。
+
+推荐的 C++ 工作链路是：
+
+1. 从 CMake/Bazel/Make/MSBuild 采集 build target 和配置。
+2. 生成 compilation database，并记录无法由标准构建流程描述的特殊编译单元。
+3. 用 Clang LibTooling 建立 AST、类型、模板实例化和符号关系。
+4. 用 SCIP 输出可被平台统一消费的定义和引用索引。
+5. 用 libabigail 对公共 ABI 做版本比较。
+6. 用 clang-tidy、Coccinelle 或自定义 LibTooling recipe 执行确定性转换。
+7. 用 Sanitizer、fuzzer、回归测试和性能基线验证变更。
+
+不要让 Agent 直接批量编辑所有 C++ 文件。更稳妥的方式是让 Agent 根据样本和编译器诊断提出迁移规则，由工具执行规则化变更，再把无法匹配的例外交给 Agent 处理。
+
+## 39.3 Java 与其他业务语言：OpenRewrite 是最值得复用的迁移引擎
+
+[OpenRewrite](https://github.com/openrewrite/rewrite) 是一个成熟的开源自动重构生态，重点是可重复执行的 recipe，而不是一次性让 LLM 改写源码。它提供解析器和基础 recipe，覆盖 Java、Kotlin、Groovy、JavaScript/TypeScript、Python、C# 等语言；Java 项目可以通过 Maven 或 Gradle 插件执行 recipe。
+
+适合用它做：
+
+- JDK 和框架版本升级；
+- Spring、ORM、日志、序列化等 API 迁移；
+- 依赖升级及安全修复；
+- 多仓库一致性重构；
+- 企业内部编码规范和 API 替换规则。
+
+它值得借鉴的地方不只是 parser，而是 **Recipe 的组织方式**：
+
+- 每条 recipe 有明确的适用范围和前置条件。
+- 执行结果可以 review、重复运行和测试。
+- 复杂迁移可以由多个小 recipe 组合。
+- 迁移知识可以随项目积累，而不是留在某次 Agent 会话中。
+
+但不要把 OpenRewrite 当成 C++ 或 COBOL 的通用迁移器。它目前列出的语言支持不包括这两个方向。不同语言应有自己的 transformation adapter；平台统一的是规则元数据、执行记录和验证接口。
+
+## 39.4 COBOL / Mainframe：可复用的组件有，但完整分析链仍需自己补
+
+COBOL 开源生态的成熟度与 Java/C++ 不在同一水平。当前能直接找到的项目可以覆盖部分解析、编译、主机连接和集成测试，但不能把它们等同于一套完整的 Mainframe Reverse Engineering 工具。
+
+| 项目 | 能做什么 | 关键限制 |
+|---|---|---|
+| [ProLeap COBOL Parser](https://github.com/uwol/proleap-cobol-parser) | 基于 ANTLR4 解析 COBOL，生成 AST 和 ASG；项目说明其测试覆盖 NIST 测试套件，并用于银行和保险代码分析 | EXEC SQL、EXEC CICS、EXEC SQLIMS 等嵌入语句主要以文本形式提取，不等于已经理解 DB2/CICS 语义 |
+| [GnuCOBOL](https://github.com/OCamlPro/gnucobol) | COBOL 编译器和运行时，可把 COBOL 转成 C 再由本机 C 编译器编译；适合兼容子集的编译和本地测试 | 不能模拟完整 z/OS、CICS、DB2、IMS、JCL、VSAM 和主机调度器语义，也不能据此证明目标 Java 系统与主机等价 |
+| [Zowe CLI](https://github.com/zowe/zowe-cli) | 通过主机 API 和插件访问 z/OS 数据集、Job、日志及相关资源；Node.js SDK 适合接入自己的采集服务 | 它是连接和自动化接口，不是 COBOL/JCL 解析器，也不会自动恢复业务规则 |
+| [Galasa](https://github.com/galasa-dev/galasa) | 开源深度集成测试框架，包含 z/OS、Kubernetes、Docker、HTTP 等管理器，可编排跨环境测试；其 SimPlatform 提供模拟银行主机应用练习环境 | 它负责测试编排和生命周期，不负责把 COBOL 转换成 Java |
+| [IBM Z Open Editor](https://ibm.github.io/zopeneditor-about/Docs/introduction) | 可作为 COBOL、JCL、PL/I、Assembler、CICS、IMS、DB2 编辑器语言服务和导航能力的参考 | 应区分编辑器扩展、语言服务与可独立复用的解析库；引入前需单独核实组件源码和许可范围 |
+
+这里最重要的不是工具数量，而是明确缺口：
+
+1. ProLeap 可以给 COBOL 提供 AST/ASG，但嵌入式 SQL/CICS 语句仍需要专门分析。
+2. JCL、PROC、Scheduler 的依赖关系需要独立解析和关联。作业调度器的日历、触发条件和重跑语义也要从实际环境采集。
+3. DB2、CICS、IMS、VSAM、MQ 和 BMS 需要各自的元数据 adapter，不能指望 COBOL parser 自动理解它们。
+4. 生产运行证据要通过受控接口采集。静态 CALL 关系不能替代实际 Job 执行记录和交易 trace。
+
+因此，COBOL 方向可以先以 ProLeap 建立语法和基础语义层，用 Zowe CLI 获取可访问的主机资料，再通过自己实现的 JCL/CICS/DB2/VSAM adapter 建立跨资产关系。Galasa 用于构建自动化的端到端验证。GnuCOBOL 只用于适用的本地编译和测试，不要将它当作主机仿真器。
+
+许可也需要单独关注：ProLeap 是 MIT；Zowe CLI 和 Galasa 的相关仓库采用 EPL-2.0；GnuCOBOL 项目的编译器与运行时组件涉及 GPL/LGPL 许可，商业产品集成或分发前应让法务核实具体组件和链接方式。
+
+## 39.5 Agent 和长任务：OpenHands、LangGraph、Temporal 不要混成一个层
+
+Agent Framework 解决的是模型如何规划和调用工具；长任务 Workflow Engine 解决的是任务如何跨进程故障、长时间等待和多次重试仍然保持状态。代码现代化平台两者都可能需要，但职责要分开。
+
+| 项目 | 主要定位 | 在现代化平台中的位置 |
+|---|---|---|
+| [OpenHands Software Agent SDK](https://github.com/OpenHands/software-agent-sdk) | Python、TypeScript 和 REST 接口构建软件工程 Agent；支持本地 workspace，也支持 Docker/Kubernetes 等临时 workspace | 适合作为代码分析、变更、命令执行和 Agent Server 的起点 |
+| [LangGraph](https://github.com/langchain-ai/langgraph) | 有状态 Agent 图、checkpoint、暂停恢复、人机协作和跨会话持久化 | 适合把一个复杂分析或迁移任务内部的推理步骤明确建模 |
+| [Temporal](https://github.com/temporalio/temporal) | Durable Execution，保存 Workflow 的执行历史；Worker 崩溃后可由其他 Worker 根据历史恢复 | 适合管理整个现代化项目的长周期任务、重试、审批等待、超时和恢复 |
+
+推荐的职责划分：
+
+- **Temporal 管项目流程**：例如发现、解析、业务确认、试点、批量转换、验证、Cutover。它负责任务状态、重试、超时、人工事件和恢复。
+- **OpenHands SDK 执行代码工作**：把它作为一个可替换的 Agent Worker，输入一个有边界的任务，返回 patch、命令输出、测试报告和结构化结果。
+- **LangGraph 按需加入**：当一个 Agent 任务内部确实需要复杂状态图、多个分析节点或 checkpoint 时再用。简单的单 Agent 分析不必为了“多 Agent”引入它。
+
+不建议让 Temporal 和 LangGraph 同时成为同一层级的主流程引擎，否则会出现两个状态机都在管理重试、暂停和恢复的问题。项目级流程只有一个权威状态源；Agent 内部的 checkpoint 不应取代项目任务记录。
+
+OpenHands SDK 也不代表必须采用 OpenHands 全套产品。可以只借用 SDK、Agent Server、workspace 和 event 模型，前端、租户、审批、迁移数据模型和 Provider Adapter 仍由平台自己控制。
+
+## 39.6 执行隔离：OpenSandbox、gVisor 和 Firecracker
+
+迁移任务会运行构建脚本、测试脚本、安装依赖和模型生成的命令。遗留仓库的构建脚本还可能读取环境变量、执行网络请求或启动任意进程。不要让 Agent 在持有生产凭证的宿主机上直接执行这些内容。
+
+| 项目 | 定位 | 使用方式与限制 |
+|---|---|---|
+| [OpenSandbox](https://github.com/opensandbox-group/OpenSandbox) | 面向 AI 应用的通用 Sandbox 平台，提供多语言 SDK、统一 API 和 Docker/Kubernetes runtime | 适合统一 Agent workspace 的创建、销毁和执行接口；需要按部署配置继续加强隔离策略 |
+| [gVisor](https://github.com/google/gvisor) | 通过用户态 application kernel 隔离不可信 workload | 可作为容器执行层的额外隔离，适合共享 Linux 宿主机；仍需网络、文件和资源策略 |
+| [Firecracker](https://github.com/firecracker-microvm/firecracker) | 基于 KVM 的轻量 microVM，提供比共享内核容器更强的虚拟化边界 | 适合高风险、多租户执行环境；需要 Linux/KVM 条件，不是普通 macOS 主机上可以直接运行的通用方案 |
+
+可以从 OpenSandbox 起步；对高风险任务，再考虑 Kubernetes runtime class、gVisor 或 microVM。Firecracker 官方明确要求 KVM，生产部署还要求 jailer、seccomp、资源限制和持续补丁维护。不能只启动一个 Firecracker 进程就宣称有完整安全边界。
+
+无论选哪种 sandbox，都应遵循以下规则：
+
+- 仓库凭证、生产账号、云密钥留在控制面或 credential broker，不写入 workspace。
+- 默认禁止出站网络，按依赖下载、包仓库和测试服务做精确 allowlist。
+- 每个任务使用独立 workspace、临时凭证和资源配额。
+- 记录每条命令、文件变更、网络访问和工具调用。
+- Agent 只能操作分配的仓库和分支，不能直接接触生产发布凭证。
+
+## 39.7 一套实际可落地的组合
+
+如果目标是先做一个可运行的 MVP，而不是一开始就搭建庞大的平台，我会采用下面这套组合：
+
+| 层次 | 建议组件 | 自己需要补的部分 |
+|---|---|---|
+| Repository & Search | Git worktree、Zoekt | 多仓库/分支生命周期、访问控制、增量索引 |
+| Syntax & Symbol Index | Tree-sitter、SCIP 及对应 indexer | 版本绑定、缺失语言 adapter、索引状态和质量度量 |
+| Semantic Analysis | C++ 用 Clang；跨语言局部分析用 Joern；COBOL 用 ProLeap | JCL、CICS、DB2、VSAM、Scheduler 关联模型 |
+| Transformation | C++ 用 Clang/clang-tidy；Java 用 OpenRewrite；轻量模式用 ast-grep | 企业迁移 Rulebook、规则审核、反例和回滚 |
+| Agent Execution | OpenHands SDK 或自建 Agent Worker | Provider Adapter、工具权限、任务输入输出契约 |
+| Durable Workflow | Temporal | 迁移状态机、任务 DAG、审批和恢复策略 |
+| Sandbox | OpenSandbox；高风险场景叠加 gVisor 或 Firecracker | 网络策略、凭证代理、租户隔离和审计 |
+| Validation | 原有测试、Galasa、libabigail、Sanitizer/fuzzing | 旧系统回放、领域比较器、行为差异分类 |
+| System of Record | PostgreSQL + 对象存储 | 资产、证据、规则、任务、决策、验证结果的统一模型 |
+
+数据库第一版不必急着上图数据库。可以先用 PostgreSQL 保存类型化节点、关系、证据和版本信息，常用查询用关系索引和递归查询完成；只有在实际查询性能和图遍历需求证明有必要后，再为特定关系投影到图数据库。Joern 本身的 CPG 数据结构可以用于代码属性分析，不意味着整个企业系统的业务知识都应该塞进它的图模型。
+
+**统一资产模型应当由平台自己定义。** 至少要能表达：
+
+- Repository / Revision / Build Configuration；
+- Program / File / Symbol / Type / API；
+- Job / Job Step / Dataset / Transaction；
+- Database Table / Column / Message / External System；
+- Business Capability / Business Rule / Requirement；
+- Migration Task / Rule Version / Test Case / Evidence / Decision。
+
+每个关系都要记录来源、适用版本、采集时间和证据类型。静态分析发现的关系、运行时观测到的关系、模型推断的关系、SME 确认的业务关系不能混在一起。
+
+## 39.8 开发顺序：先把一条链路做完整，不要同时集成所有项目
+
+可以用一个 Java 服务和一个 C++ library 先验证代码索引与转换，再用一个真实 COBOL Job chain 检验 Mainframe Adapter。实施顺序建议如下：
+
+**阶段 A：代码理解 MVP**
+
+- 接入 Git worktree、Zoekt 和 Tree-sitter。
+- 引入 SCIP，至少完成一种语言的定义/引用索引。
+- 用 PostgreSQL 保存 Repository、Revision、File、Symbol、Reference 和 Evidence。
+- 先实现“某个接口有哪些调用方”“某个符号在哪些仓库被引用”“某个构建目标依赖哪些库”等可验证查询。
+
+**阶段 B：专用语言 Adapter**
+
+- C++ 接入 compilation database、Clang AST、clang-tidy 和 ABI 比较。
+- Java 接入 OpenRewrite recipe。
+- COBOL 接入 ProLeap，先支持 COBOL/COPYBOOK 和 CALL 关系；随后逐步补 JCL、Scheduler、CICS、DB2 和 VSAM。
+- 为每个 Adapter 建立解析覆盖率、失败样本和 fixture 测试。
+
+**阶段 C：迁移规则与验证**
+
+- 建立 Rulebook：规则、适用范围、前置条件、排除条件、样本、版本、执行结果和 reviewer。
+- 支持 dry-run、patch preview、幂等执行和回滚。
+- 在执行任何批量迁移前，先建好旧系统 Golden Test 和 Differential Harness。
+
+**阶段 D：Agent 和长任务**
+
+- 使用 OpenHands SDK 或自己的 Worker 执行有限任务。
+- Temporal 管理端到端迁移状态。
+- 每个任务绑定代码 revision、分析证据、允许修改范围、工具权限和验收标准。
+- Agent 输出 patch 和结构化证据；不要让它直接修改主分支或签署自己的验证结果。
+
+**阶段 E：安全和规模化**
+
+- 接入 OpenSandbox，按风险选择容器、gVisor 或 microVM。
+- 加入租户边界、凭证代理、网络 allowlist、资源限制和完整审计。
+- 通过多个真实项目验证增量索引、并行任务冲突、失败恢复和验证成本。
+
+## 39.9 哪些东西不应该自己重写，哪些必须自己做
+
+可以直接复用的东西包括：解析器、编译器前端、代码搜索引擎、符号索引协议、已有重构 recipe、Agent SDK、工作流引擎和 sandbox runtime。除非它们无法满足具体要求，否则不要重新造一套。
+
+但以下能力应由平台自己掌握：
+
+1. **系统资产模型**：把仓库、构建、部署、数据库、Job、交易和外部系统放进同一套可版本化模型。
+2. **Evidence Model**：任何系统结论都能回到具体源码、配置、运行记录、测试或 SME 确认。
+3. **迁移规则库**：能版本化、审查、复用、验证和回滚，不依赖某个模型的一次性判断。
+4. **Migration Planner**：依据真实依赖和业务边界生成任务 DAG，处理冲突、前置条件和失败恢复。
+5. **Behavior Judge**：用旧系统基线、交易回放、数据对账、契约和性能约束判断迁移结果。
+6. **Readiness Gate**：决定一个模块是否有足够资料进入试点、批量转换或生产切换。
+7. **企业治理**：租户隔离、权限、审计、凭证管理、数据保留和生产变更边界。
+
+最终的技术选型不应该是“把开源项目装得越多越好”。判断标准是：某个组件是否能提供可重复的事实、稳定的输出接口和可以独立验证的结果。
+
+**一套值得做的开源组合是：Tree-sitter + SCIP + Zoekt 建代码索引，Clang / OpenRewrite / ProLeap 做语言专用分析与转换，OpenHands SDK 执行 Agent 任务，Temporal 管理长周期流程，OpenSandbox 提供隔离环境，Galasa 和差分验证体系负责验收。** 其余组件按项目语言和实际瓶颈增加，不要在 MVP 阶段一次性引入全部依赖。
+
+### 本章主要项目与文档
+
+- [Tree-sitter](https://github.com/tree-sitter/tree-sitter)：增量解析和语法树。
+- [SCIP](https://github.com/scip-code/scip)：语言无关的代码索引协议及 indexer 列表。
+- [Zoekt](https://github.com/sourcegraph/zoekt)：多仓库代码搜索。
+- [Joern](https://github.com/joernio/joern)：Code Property Graph 分析平台。
+- [ast-grep](https://github.com/ast-grep/ast-grep)：结构化代码搜索和重写。
+- [Semgrep CE](https://github.com/semgrep/semgrep)：规则驱动的静态分析。
+- [Clang LibTooling](https://clang.llvm.org/docs/LibTooling.html)、[clang-tidy](https://clang.llvm.org/extra/clang-tidy/)：C++ AST 工具和自动修复。
+- [libabigail](https://sourceware.org/libabigail/)、[Coccinelle](https://github.com/coccinelle/coccinelle)：ABI 分析与语义补丁。
+- [OpenRewrite](https://github.com/openrewrite/rewrite)：多语言自动重构 recipe。
+- [ProLeap](https://github.com/uwol/proleap-cobol-parser)、[GnuCOBOL](https://github.com/OCamlPro/gnucobol)：COBOL 解析、编译与运行时。
+- [Zowe CLI](https://github.com/zowe/zowe-cli)、[Galasa](https://github.com/galasa-dev/galasa)：Mainframe 访问和集成测试。
+- [OpenHands Software Agent SDK](https://github.com/OpenHands/software-agent-sdk)、[LangGraph](https://github.com/langchain-ai/langgraph)、[Temporal](https://github.com/temporalio/temporal)：Agent 执行与持久化工作流。
+- [OpenSandbox](https://github.com/opensandbox-group/OpenSandbox)、[gVisor](https://github.com/google/gvisor)、[Firecracker](https://github.com/firecracker-microvm/firecracker)：隔离执行环境。
+- [AFL++](https://github.com/AFLplusplus/AFLplusplus)：覆盖引导的模糊测试。
+
