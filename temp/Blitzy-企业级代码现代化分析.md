@@ -2,19 +2,20 @@
 
 > 研究日期：2026-12-17  
 > 状态：技术与市场分析  
-> 范围：Blitzy 的产品定位、公开技术路线、竞品，以及用 Claude 或开源组件构建类似能力的工程方案。
+> 范围：Blitzy 的产品定位与技术路线、Claude Code 和 Codex 的现代化实践、开源组件组合，以及自建企业级代码现代化平台的工程方案。
 
 ## 阅读路线
 
-本文分为五部分，按实际项目的工作顺序组织：
+本文分为六部分，按从产品判断到工程落地的顺序组织：
 
 1. **产品与技术路线（第 1–10 节）**：Blitzy 的定位、公开能力、竞品，以及 Claude 和开源组件能覆盖哪些环节。
-2. **自建平台的工程设计（第 11–24 节）**：从代码发现、系统规格、任务规划到 Agent 执行、验证和安全隔离。
+2. **自建平台的工程设计（第 11–24 节）**：代码发现、上下文管理、任务规划、Agent 执行、验证和安全隔离。
 3. **大型 C++ 与 Mainframe COBOL（第 25–32 节）**：真实案例、专用分析模型、迁移边界和验证方式。
 4. **迁移项目怎么落地（第 33–38 节）**：关键阶段、必需资料、旧系统基线、Readiness Gate 和实施顺序。
 5. **开源项目组合（第 39 节）**：哪些组件可以直接复用，哪些设计值得借鉴，以及哪些核心能力仍需自己实现。
+6. **Anthropic 与 OpenAI 的工程实践（第 40–46 节）**：大仓库 Harness、官方现代化插件、Codex ExecPlan、独立验证和成熟度模型。
 
-第三、四部分说明大型遗留系统的技术约束和项目流程；第五部分把这些要求映射到可用的开源项目。不要把项目清单当成采购清单：每个组件只应承担它擅长的职责，系统级证据模型、迁移计划和行为验证仍需要统一设计。
+Anthropic 的资料分别覆盖大仓库中的代码导航、Claude Code 配置和可执行的现代化流程；OpenAI 的 Cookbook 则把 COBOL 迁移落实为一个有范围、有设计、有验证的试点。它们的共同点不是让 Agent 一次性重写系统，而是把工作固化为上下文、计划、证据、变更和验证工件。
 
 
 
@@ -2698,3 +2699,322 @@ OpenHands SDK 也不代表必须采用 OpenHands 全套产品。可以只借用 
 - [OpenSandbox](https://github.com/opensandbox-group/OpenSandbox)、[gVisor](https://github.com/google/gvisor)、[Firecracker](https://github.com/firecracker-microvm/firecracker)：隔离执行环境。
 - [AFL++](https://github.com/AFLplusplus/AFLplusplus)：覆盖引导的模糊测试。
 
+
+
+---
+
+# 第六部分：Anthropic 与 OpenAI 的工程实践，怎样融合成自己的现代化平台
+
+前五部分分别讨论了产品路线、自建架构、C++ / COBOL 特殊问题、项目实施和开源组件。Anthropic 与 OpenAI 最近公开的材料，进一步把这套方法落到了两个具体层面：
+
+- Anthropic 展示了怎样让 coding agent 在大型代码库里保持上下文准确，以及怎样用官方插件把发现、规则、计划、转换和验证串起来。
+- OpenAI 的 Codex Cookbook 展示了怎样围绕一个真实业务流程组织现代化工作，让 ExecPlan 和几份明确的文档成为工程师与 Agent 共同遵守的执行契约。
+
+两条路线可以组合。前者更接近可运行的 Agent Harness 和工作流实现；后者更强调项目范围、架构设计和验收材料。值得复用的是它们共同采用的工程约束，而不是某个产品的命令名称。
+
+## 40. 六份资料各自解决什么问题
+
+| 资料 | 主要内容 | 在自建平台中的用途 | 阅读时的边界 |
+|---|---|---|---|
+| Anthropic：How Claude Code works in large codebases（2026-05-14） | 大仓库导航、上下文分层、LSP、Hooks、Skills、Plugins、MCP、Subagents 和组织管理 | 设计 Agent Harness、代码导航和上下文治理 | 来自 Anthropic 的企业部署经验，不是适用于所有仓库的硬性标准 |
+| Claude Code：Large codebases 文档 | 启动目录、CLAUDE.md 分层、排除无关上下文、Read deny、代码智能插件、sparse worktree、跨目录授权和路径级 Skills | 参考具体配置机制和边界条件 | 属于 Claude Code 产品配置文档；自建平台应借鉴概念，不应将配置字段当作跨 Agent 标准 |
+| Anthropic：The Code Modernization Playbook（PDF，27 页） | 现代化三支柱、适用场景、价值、工具评估、组织准备度、阶段推进和成熟度模型 | 制定现代化策略、投资理由和成熟度路线 | 属于厂商 Playbook。示例场景和 ROI 数字不等同于独立审计的客户成果 |
+| Claude Code：Code modernization 方案页 | 依赖映射、增量重构、自动化测试、安全更新和文档生成等产品能力定位 | 理解 Anthropic 当前的产品能力和生态定位 | 产品介绍页，不提供可复现的验证数据 |
+| Anthropic 官方 Code Modernization Plugin README | 命令、Agent 角色、规则提取、审批点、独立验证、安全策略、公开仓库试测和 Apache 2.0 许可 | 可直接阅读、试运行和 fork 的现代化工作流参考 | README 中的结果是插件开发期间对公开代码库的测试，不是客户生产系统的独立审计 |
+| OpenAI：Modernizing your Codebase with Codex（2025-11-19） | 用 COBOL 投资组合系统做单流程试点，采用 ExecPlan、系统概览、目标设计、验证计划和 parity test | 设计每个迁移切片的项目工件和执行方式 | 是 Codex CLI 的 Cookbook 示例，不是通用平台实现，也不代表示例代码已达到生产级完整度 |
+
+这几份资料的证据价值不一样。产品页和 Playbook 用于理解厂商方法与产品定位；Claude Code 文档用于配置 Claude 自身；官方插件的 README 和源码可供工程团队拆解实现；Codex Cookbook 则是一个具体项目如何落地的操作示范。引用时应保留这种区别。
+
+## 41. 大仓库 Agent 的关键不是建一个巨型索引，而是做好 Harness
+
+Anthropic 在 2026 年 5 月发布的大仓库实践文章，说明 Claude Code 的常规代码导航方式是遍历当前文件系统、读取文件、搜索文本并跟随引用，不要求每个仓库先建立集中式 embedding 索引。
+
+这并不是说 RAG 或代码索引没有价值。文章指出的问题是：当代码每天都在变化，异步 embedding pipeline 可能在索引更新前就已经过期，Agent 得到的上下文可能指向被重命名、删除或替换的符号。另一方面，实时文件导航也有局限：Agent 必须知道从什么目录和什么模块开始；模糊的大范围搜索仍然会消耗大量上下文。
+
+对企业平台，建议采用以下原则：
+
+- **Working tree 是当前执行的事实来源。** Agent 操作的仓库、分支和 commit 必须明确；不能让 Agent 根据一份没有版本信息的历史摘要修改代码。
+- **索引负责缩小范围，不负责替代源码。** Zoekt、SCIP、LSP、代码属性图和业务知识索引用于发现候选对象、分析影响和查询跨仓库关系。真正编辑前，要回到指定 revision 的源码和构建配置核实。
+- **索引必须有失效机制。** commit、依赖、生成代码或构建参数变化后，相关关系要重新计算；无法重新分析的部分标记为 stale / partial，不得静默展示为最新事实。
+- **Embedding 是补充检索。** 它适合从业务描述找到可能相关的文件、需求和文档，不适合证明调用关系、类型关系或数据血缘。
+
+### 41.1 上下文配置采用分层，而不是无限膨胀的根目录文件
+
+Anthropic 的实践把常用 Harness 分成五个扩展点，并用 LSP 和 Subagents 补足：
+
+| 机制 | 应承担的职责 | 在现代化平台中的对应物 |
+|---|---|---|
+| CLAUDE.md / AGENTS.md | 仓库级和目录级工程约定、入口说明、关键陷阱 | Project Context / Repository Instructions |
+| Hooks | 自动执行检查、加载上下文、记录工作中的新发现 | Lifecycle Hooks / Policy Checks |
+| Skills | 按任务加载领域知识和可重复操作步骤 | Migration Skill / Domain Playbook |
+| Plugins | 发布经过验证的 Skills、Hooks 和工具配置 | Organization Extension Marketplace |
+| MCP | 连接代码搜索、数据目录、工单、CI 和内部 API | Tool Gateway / MCP Server |
+| LSP / Code Intelligence | 定义、引用、类型错误和符号导航 | Language Intelligence Adapter |
+| Subagents | 分离只读探索、实施、测试和独立审核 | Role-based Worker / Agent Pool |
+
+根目录指令只保留所有任务都必须知道的内容：系统入口、目录地图、如何运行基础检查、禁止事项和详细资料的位置。模块特有的测试命令、数据库规则、业务约束和部署方法放在子目录说明或 path-scoped rules 中。不要把所有业务域文档都加载进每次 Agent 会话。
+
+Skills 按需加载。例如，只有任务涉及 COBOL 金额计算时，才加载 packed decimal、字段布局和舍入规则；只有任务修改 C++ 公共接口时，才加载 ABI 和 FFI 验收步骤。这样既减少上下文噪声，也让专门知识能够在不同项目中复用。
+
+Hooks 应负责确定性工作。格式化、lint、凭证扫描、测试触发和禁区检查不应依赖 Agent 记住某条 prompt。会话结束 Hook 可以把本次工作暴露的新约定整理成更新建议，但不能未经审核就自动改写组织级规范。
+
+Plugins 是组织内部分发已验证做法的方式。平台团队维护一套受控的 Skills、Hooks、语言服务和 MCP 配置，项目团队按版本安装，而不是各自复制不同版本的 prompt。
+
+MCP 连接内部工具；LSP 提供语言级精确符号信息。对大规模 C++，LSP 不是锦上添花：仅靠 grep 搜索 getValue、process 这样的通用名称，很容易把上下文浪费在无关重载和不同语言的同名符号上。
+
+### 41.2 Subagent 应先探索，再编辑
+
+Anthropic 文章中的一个实际模式是：先启动只读 Subagent 对子系统做分析，结果写入文件，再由主 Agent 根据完整报告实施修改。这样探索阶段读取的大量源码不会一直占据主会话上下文，也让实施 Agent 能依据结构化结论工作。
+
+对现代化平台，可采用如下分工：
+
+- Explorer：只读扫描模块、构建、调用、数据流和接口。
+- Rule Extractor：输出带源码位置的业务规则，不直接修改代码。
+- Rule Referee：独立复核规则的证据和表述。
+- Business Reviewer：确认规则的业务含义、例外和适用范围。
+- Planner：把已确认规则转换成 Migration DAG 和 ExecPlan。
+- Implementer：只在分配的 worktree 中修改。
+- Verifier：独立构建、运行、比较，不能读取实施 Agent 自己填写的“通过”标记作为证据。
+
+一个跨多个 package 的修改通常应在一个一致的计划和设计约束下进行，避免不同 Agent 对共享接口做出互相冲突的决定；可以在统一计划下并行执行互不冲突的子任务。
+
+### 41.3 Sparse worktree 和局部授权是大仓库的性能与安全工具
+
+Claude Code 的 large-codebases 文档提供了几个可以借鉴的机制：
+
+- 从子目录启动会限制默认可访问范围，并只加载相应层级的项目指令。
+- worktree.sparsePaths 允许新 worktree 只 checkout 当前 package、共享依赖和必要配置。
+- symlinkDirectories 可避免把体积很大的依赖目录复制到每个 worktree。
+- additionalDirectories 或 --add-dir 用于显式授权访问兄弟目录或另一仓库。
+- claudeMdExcludes 和 Read deny rules 用于排除不相关说明、构建产物、生成代码和 vendored 依赖。
+- per-directory Skills 只在相关目录任务中被发现，减少跨项目干扰。
+
+这些配置有适用边界。例如 Claude Code 的项目 settings 并不像 CLAUDE.md 一样自动从父目录继承；worktree 创建后工作目录可能切换到 worktree 根目录，因此需要的 settings 必须实际存在于 worktree 中。不能只复制配置示例而不理解它的加载路径。
+
+对自建平台，应将这些能力抽象为 Workspace Manifest：本任务的 source revision、稀疏目录、共享依赖、允许读取的外部目录、允许修改的路径、构建命令和测试命令都成为任务输入的一部分。
+
+### 41.4 Harness 要随模型能力变化而维护
+
+指令、Hooks 和 Skills 可能是在补偿模型或工具的某种局限。模型升级后，原来有效的规则可能变得多余，甚至限制模型做跨文件改造。Anthropic 建议企业定期检查 CLAUDE.md 和技能配置；其提出的三到六个月可以作为盘点提醒，也应在模型大版本、Agent Runtime 或仓库结构变化后提前评估。
+
+平台需要记录 Harness 版本：规则文件、Skill、Plugin、MCP 工具、模型版本、权限策略和测试标准都要版本化。否则同一任务在两个时间点执行，即使源码一样，也无法解释为什么结果不同。
+
+## 42. Anthropic 官方 Code Modernization Plugin：一条可以拆解的端到端工作流
+
+Anthropic 在 anthropics/claude-plugins-official 中发布了 Code Modernization Plugin。它不是只有一组 prompt，而是一个命令驱动的工作流：每一步都能单独运行、检查和中断，后续步骤从持久化工件中恢复状态。
+
+README 声明其中 commands、agents 和 workflows 采用 Apache 2.0 许可。对自建平台，这比从空白 prompt 开始更有参考价值：可以实际阅读命令、Agent 定义、脚本和报告生成方式，再决定哪些部分适合 fork，哪些需要替换成自己的工具或业务模型。
+
+### 42.1 工作流从 Intent 和 Preflight 开始
+
+插件首先记录用户希望做什么、迁移目标是什么、哪些范围不允许碰。随后 Preflight 会问几项只有项目人员能够回答的问题：当前输入是整个系统还是一个切片、构建和测试能否在当前环境运行、是否存在自定义构建步骤、过去是否尝试过迁移，以及哪些内容不能修改。
+
+Preflight 不只是问问题，还会检查源码是否完整，并尝试执行最小构建验证。它先确认“这个仓库能否被当前环境理解和验证”，再开始大规模分析。
+
+| 步骤 | 插件命令 | 产物和目的 |
+|---|---|---|
+| 0 | modernize | 记录用户意图到 INTENT.md |
+| 1 | modernize-preflight | 系统边界、环境、构建和资料完整性检查 |
+| 2 | modernize-assess | 资产、复杂度、技术债和安全评估 |
+| 3 | modernize-map | 依赖、数据流、入口和业务流程地图 |
+| 4 | modernize-extract-rules | 提取带源码引用的业务规则 |
+| 4b | modernize-review | 由人确认、修正规则 |
+| 5 | modernize-brief | 形成需要批准的分阶段迁移计划 |
+| 6 | uplift / transform / reimagine | 执行不同类型的现代化 |
+| 7 | modernize-verify | 独立执行验证并形成证明结果 |
+| 8 | modernize-harden | 安全检查和可审核的修复补丁 |
+
+插件还提供 modernize-status 查询当前阶段和下一步命令。它把用户的原始目标保存在 Intent 文件中，后续任务不用反复询问同一批问题。
+
+### 42.2 它把三种现代化目标分开处理
+
+官方插件把转换任务分成三类，值得直接沿用这一分类：
+
+- **Uplift**：技术栈不变，升级到受支持的新版本，例如 Java 8 到当前 LTS，或 .NET Framework 到现代 .NET。重点是识别目标版本真实影响了哪些代码路径，而不是机械替换依赖版本。
+- **Transform**：将一个模块迁移到另一种技术，例如 COBOL 到 Java、PHP 到 Python。旧系统继续保留，通过同输入新旧执行和差分比较证明行为。
+- **Reimagine**：改变系统架构，例如把单体拆为服务、重新设计数据模型和 API。先形成从旧系统证据中提取的规格，再审查目标架构，最后生成服务骨架和可执行验收测试。
+
+如果一个版本升级需要重写绝大部分代码，它就不再是普通 Uplift；反过来，如果只是把系统搬到另一运行环境而不改代码，也不应强行套用代码生成流程。Rehost、Replace 等路径仍然需要资产和依赖分析，但不一定需要代码转换器。
+
+### 42.3 业务规则应成为可审查的测试卡片
+
+插件将业务规则写成 Given / When / Then，并要求每条规则指向 file:line。第二个 Agent 负责复核规则与源码证据是否对应。规则可以按 Standard 或 Thorough 深度提取：前者以较低成本覆盖较大的代码范围，后者尽量把每个业务决策独立成规则，成本也随之增加。
+
+这个设计有两个优点：
+
+1. 规则不是一篇没有出处的业务总结，而是能够定位到具体代码和决策条件的工件。
+2. 规则可以被后续测试引用。迁移完成后，不只知道“测试总数是 800”，还知道每条 P0 业务规则对应哪项实际执行的测试。
+
+但插件也承认模型每次抽取的结果可能不同。因此，BUSINESS_RULES.md 应被视作经过证据复核和业务确认的分析结果，不是稳定的自动生成文件。一个规则是否正确，最终仍需业务 SME 确认。
+
+### 42.4 计划批准和源码保护必须先于构建
+
+modernize-brief 输出分阶段方案，包含迁移顺序、模块范围和退出条件。插件规定，在批准 Brief 前不生成目标实现代码。
+
+在文件布局上，插件将输入源码放在 legacy，分析文档写到 analysis/<name>，目标代码写到 modernized。--source 通过链接指向原始仓库而不是复制整个仓库，避免百万行项目为了分析再复制一份。配置层面再通过权限规则禁止编辑 legacy 路径。
+
+这一做法值得纳入平台的默认工作区设计：源代码只读、分析制品和目标代码分开、执行和构建在独立工作区。还要注意，工具级文件访问规则不一定能约束自行编写的 shell 脚本，所以执行脚本必须受 sandbox 和网络策略约束，不能把一条 deny rule 当成完整安全控制。
+
+### 42.5 Verify 必须重新取证，不能复用实施 Agent 的结论
+
+插件最有价值的部分是 modernize-verify。它不信任实施步骤留下的“已通过”文字，而是重新运行检查并从报告计算每个模块的结论。
+
+其验证约束包括：
+
+- 删除旧构建产物，干净执行完整测试，并从测试 runner 报告统计真正执行的数量；
+- 旧代码和新代码在相同输入下运行，对文件、响应或状态结果进行比较；
+- 必须声明时间戳、自动生成 ID 等字段的 mask 规则，不能临时忽略差异；
+- 增加新边界和异常输入，检查原测试集以外的行为；
+- 故意引入一处代码错误，测试必须变红；
+- 故意改变一处比较输出，差分比较器必须能够检测到；
+- 确认 P0 规则对应的是实际运行过的测试，而不是只存在于测试目录中的函数；
+- 对源码是否被改变进行独立检查。
+
+插件把验证结果分为 PROVEN、PARTLY PROVEN 和 NOT PROVEN。如果旧系统无法在可控环境运行，只能拿历史输出比较，就应明确标成 PARTLY PROVEN，而不是声称已完成新旧系统的完整等价验证。每次 Verify 都根据当次证据重新计算，不继承上次绿色结果。
+
+### 42.6 复用官方插件时，评估多 Agent 成本和安全边界
+
+官方 README 提到，规则提取会按模块拆分任务并为规则安排独立复核，Thorough 模式的 Agent 数量会显著增加。它给出的估算跨度较大，取决于业务逻辑密度。平台不应默认对百万行项目全量启动 Thorough extraction；更合理的是按模块、风险和业务关键级别设置预算。
+
+同时要检查插件的 telemetry、网络访问、权限和脚本行为。README 说明该插件发送聚合使用计数，并提供插件级和环境变量级关闭方式。企业应按自己的治理要求核对安装版本、遥测设置和代码执行权限。不要因为仓库来自官方组织就跳过安全审查。
+
+## 43. OpenAI Codex Cookbook：用 ExecPlan 固化每个迁移切片的工程约定
+
+OpenAI 在 2025 年 11 月发布的 Codex Modernization Cookbook，使用 COBOL 投资组合系统做示例。它没有从“让 Codex 重写所有 COBOL”开始，而是先选一个范围明确的业务流程，再围绕 ExecPlan 组织任务。
+
+这种做法适合补充现有 Migration DAG：DAG 描述多个任务之间的机器依赖关系，ExecPlan 则让人和 Agent 能够理解某个试点的范围、背景、步骤、决定和验收方法。
+
+### 43.1 四份文件是试点的共同工作台
+
+Cookbook 为每个 Pilot 定义四份主要文件：
+
+| 文件 | 作用 | 应覆盖的内容 |
+|---|---|---|
+| pilot_execplan.md | 整个试点的执行基准 | 范围、目标、分阶段步骤、依赖、验证、进度、Decision Log、意外发现 |
+| pilot_overview.md | 当前系统如何完成业务流程 | COBOL 程序、COPYBOOK、JCL Job / Step、数据集和数据库、输入输出、业务流程 |
+| pilot_design.md | 目标实现设计 | 服务/模块边界、批处理或 API 入口、目标数据模型、接口契约 |
+| pilot_validation.md | 如何证明新旧行为一致 | 场景、共同输入数据、执行步骤、文件/表/响应比较、差异处理 |
+
+如果新系统要提供 API，Cookbook 进一步建立 OpenAPI 文件；如果有可运行的目标实现，则建立 parity test。这样，API 契约、实现和测试计划可以引用同一个目标设计，而不是让 Agent 分别生成互相不一致的文档。
+
+### 43.2 五个阶段让试点从发现走到可重复的模式
+
+Cookbook 的阶段可以概括为：
+
+**Phase 0 — 建立 AGENTS.md 和 PLANS.md。** 前者定义 Agent 在仓库里的基本约定，后者定义 ExecPlan 的结构、什么时候更新，以及一份合格计划必须包含什么。文档不应写成庞大的流程手册，重点是形成可执行的工作契约。
+
+**Phase 1 — 选择一个 Pilot 并写 ExecPlan。** 让 Agent 提出一到两个候选流程，列出涉及的 COBOL 程序、COPYBOOK、JCL 成员和业务场景，再由项目负责人选定。好的 Pilot 足够真实，能够暴露数据布局、日期、金额和调度问题；但它必须有可控边界。
+
+**Phase 2 — Inventory and Discovery。** 生成 Overview / Modernization Technical Report，记录当前程序、Job、数据集和数据表，以及业务流程和已知技术风险。业务负责人确认生产中真正执行哪些作业、SLA、运营约束和责任归属。不能只让 Agent 根据目录结构推断运行范围。
+
+**Phase 3 — Design, Spec and Validation Plan。** 明确目标服务、数据模型、批处理或 API 入口、旧字段如何映射到新类型，以及 parity 如何执行。对 COBOL，尤其要说明 packed decimal、EBCDIC 字段和日期等语义如何转换。OpenAPI 等规范成为代码生成和测试的共同契约。
+
+**Phase 4 — Implement and Compare。** 目标代码引用原 COBOL paragraph 和 COPYBOOK，便于工程师追溯实现来源。旧系统和新系统用相同输入执行，比较文件、表和其他输出；每次差异修复后更新 ExecPlan 的进度、决策和结果。
+
+**Phase 5 — Turn the Pilot into a Factory。** 把已完成试点的 ExecPlan、Overview、Design 和 Validation 文件整理成模板，供其他业务流程复制。形成可复用迁移 pattern，而不是每个团队重新发明 prompt。
+
+Cookbook 示例没有把目标实现的骨架代码当成可直接上线的系统。它明确指出，生成的模型、Repository 和 Service 只是第一版构件，还需要接上实际运行环境。这个边界应保留，不能将“生成了 service class”报告为“迁移完成”。
+
+### 43.3 ExecPlan 是持久化工程状态，不是聊天摘要
+
+计划应持续记录：
+
+- 当前范围与退出条件；
+- 已完成和未完成工作；
+- 关键假设、意外发现和未知问题；
+- 架构决定及其理由；
+- 对应设计、接口和测试文件；
+- 每一阶段实际执行的命令和结果。
+
+当 Agent 被重启、上下文压缩或更换模型时，新任务从 ExecPlan 和其他工件恢复。聊天记录只能作为辅助审计资料，不能是唯一的项目状态来源。
+
+## 44. 将 Claude Plugin 与 Codex ExecPlan 合并成一条平台工作流
+
+两种实现方式有不同重心：
+
+- Claude 官方插件偏向命令驱动：每一步有固定入口、脚本、Agent 和报告，用户通过 status 查看进度。
+- Codex Cookbook 偏向工件驱动：ExecPlan 和四份项目文件定义工作范围，Agent 按文档执行并持续更新。
+
+平台不必二选一。可以让 Workflow Engine 管步骤状态，让 ExecPlan 作为每个 Pilot 的可读计划，让插件式 Harness 提供技能、工具和角色，再由独立 Judge 根据机器证据给出结论。
+
+| 统一阶段 | Harness / Agent 工作 | 主要持久化工件 | 放行依据 |
+|---|---|---|---|
+| Intent & Preflight | 确认目标、迁移类型、范围、环境、限制和资料来源 | INTENT.md、PREFLIGHT.md | 仓库边界和执行条件明确 |
+| Assessment | 识别技术资产、复杂度、风险和可选路径 | ASSESSMENT.md、资产清单 | 未识别资产和环境缺口已登记 |
+| Map & Overview | 解析入口、调用、数据流、Job 和业务流程 | pilot_overview.md、拓扑和证据 | 关键流程可追溯到源码与运行证据 |
+| Rule Recovery | 提取 Given / When / Then 规则，复核引用，业务 SME 确认 | BUSINESS_RULES.md、规则清单 | P0 规则确认，未知规则明确标注 |
+| Design & Brief | 形成目标架构、数据模型、API / Batch 契约和迁移方案 | pilot_design.md、ADR、ExecPlan | 方案获得项目批准 |
+| Pilot Build | 在隔离 worktree 内执行 Uplift / Transform / Reimagine | 目标代码、patch、build logs | 目标代码可构建，变更范围符合计划 |
+| Independent Verify | 干净重建、真实测试、新旧比较、mutation / canary 检查 | pilot_validation.md、VERIFICATION.md | 没有未解释的关键差异，证据足以支持结论 |
+| Harden & Cutover | 安全检查、运行手册、双跑、数据同步和回退演练 | Security Findings、Cutover / Rollback Plan | 生产变更流程和回退条件明确 |
+| Factory | 复用规则、技能、转换器、比较器和模板 | Rulebook、Skills、Templates、Metrics | 下一条迁移切片能复用已验证资产 |
+
+所有阶段都应使用同一组 ID 关联：Project ID、System ID、Revision、Pilot ID、Rule ID、Task ID、Attempt ID、Artifact ID、Validation ID。这样一个业务规则可以反查到源码、设计决策、迁移任务和测试结果；一个失败测试也能定位到受影响的规则和迁移切片。
+
+## 45. Playbook 的三个支柱、成熟度模型和投资判断
+
+Anthropic 的 Code Modernization Playbook 提出三个互相关联的现代化支柱：
+
+1. **Architecture transformation**：改变系统边界、部署和事务结构，例如拆分单体或分离批处理与在线能力。
+2. **Technology stack modernization**：更新语言、框架、数据库、运行时和基础设施。
+3. **Development practice evolution**：建立持续集成、自动测试、IaC、GitOps 和可审计的交付流程。
+
+这三项不应被理解为每个项目都必须同时进行。一个项目可以只做 JDK 升级，不碰架构；也可以先将系统搬到新基础设施，暂时保留语言和部署结构；更复杂的项目才需要把数据、服务边界和交付方式一起调整。
+
+Playbook 同时提醒，Lift-and-shift 可能只是把旧系统的问题搬到新的基础设施，并没有解决架构、工具和开发方式上的约束。这个判断值得保留，但也不能反过来把所有迁移都做成微服务重写：是否需要架构改造，应由业务目标、事务边界、弹性要求和运营能力决定。
+
+### 45.1 四个成熟度层级可以映射到 Readiness
+
+| 成熟度 | 典型状态 | 对应能力 |
+|---|---|---|
+| Ad hoc | 出故障或监管期限迫近才处理；资料散落；知识集中在少数专家手中 | 先做资产发现、责任人确认和行为基线 |
+| Planned | 有资产清单、预算和年度项目，但不同项目各自设计、各自验证 | 建立统一迁移分类、ExecPlan 和试点模板 |
+| Systematic | 专门团队、明确指标、持续资产清单、业务规则和依赖地图、自动化测试 | 建立 Rulebook、Adapter、差分验证和可复用工作流 |
+| Optimized | 能持续发现现代化机会、估算影响、复用迁移模式并在治理边界内执行常规更新 | 在多项目持续运行后再考虑自动化组合管理和后台现代化 |
+
+这个成熟度模型是 Anthropic Playbook 提供的管理视角，不是经过独立验证的量化标准。特别是 Optimized 阶段所描述的自动化能力，应看作长期目标，而不是安装 Agent 后就自然拥有的能力。
+
+### 45.2 现代化 ROI 应建立在项目自己的基线上
+
+Playbook 从四个角度讨论收益：
+
+- **速度与规模**：交付周期、构建和发布频率、实现一个变更需要多少跨团队协调。
+- **风险下降**：安全漏洞、过期依赖、单点故障、恢复时间和监管缺口。
+- **知识保存**：业务规则覆盖、关键流程文档、专家依赖程度、新工程师上手时间。
+- **财务影响**：维护成本、基础设施和许可成本、迁移投入、运营成本及创新预算。
+
+Anthropic Playbook 中提到的维护工作比例、市场价值和行业调查数字只能作为讨论线索，不能直接拿来当作本企业项目的 ROI 输入。文档和代码转换节省的时间，必须以项目实际数据衡量。
+
+建议在试点前记录维护工时、构建时长、缺陷与事故、发布频率、依赖升级周期、测试执行时间、专家参与时长和基础设施成本。试点后用相同口径比较，并把模型费用、Agent 执行成本、人工 review、环境建设和双跑成本也计入。
+
+### 45.3 先选低风险但能暴露真实问题的 Pilot
+
+Playbook 建议先从批处理报表、独立计算引擎、外围集成服务等边界明确的模块开始。这类任务复杂度要足以检验代码分析和自动化能力，但故障不应直接影响核心业务。
+
+对 Mainframe 项目，试点应能够暴露实际困难：隐式日期处理、packed decimal、EBCDIC / ASCII 转换、VSAM record layout、Job chain、CICS 事务重建和未文档化规则。不能只挑一个简单 COBOL 算术函数来证明整个主机迁移方案可行。
+
+Anthropic Playbook 给出的 Week 1–2、Week 3–4、Week 5–8、Month 3+ 是示例路线，不应作为项目工期承诺。真正的阶段出口条件应是资料、旧系统执行能力、规则确认和验证证据，而不是日历到了第八周。
+
+## 46. 最终建议：把三种实践变成平台的三个层次
+
+如果自己构建平台，可以按以下方式吸收材料：
+
+**第一层：Harness。** 采用精简的仓库和目录规则、按需 Skills、确定性 Hooks、MCP 工具、LSP 代码导航和只读 Explorer。它解决 Agent 如何在大仓库中找到正确上下文、遵循项目约定和使用内部工具。
+
+**第二层：Modernization Workflow。** 参考 Anthropic 插件的 Preflight、Assessment、Map、Rule Extraction、Review、Brief、Build、Verify、Harden，建立可中断、可恢复、有明确审批点的工作流。Uplift、Transform 和 Reimagine 要采用不同计划与验收方法。
+
+**第三层：Project Artifacts and Judge。** 采用 Codex 的 ExecPlan、Overview、Design、Validation 四份文件，把每个 Pilot 的范围、业务流程、目标架构和 parity 方法写清楚。最后由独立 Verifier 重新运行检查，给出有证据支持的结论。
+
+平台不要让模型替代技术判断。模型可以提出迁移路径、发现例外、生成候选规则、编写代码和测试；系统事实由解析器、构建工具和运行记录提供；业务含义由 Owner 确认；质量结论由独立验证器计算；生产变更仍然走组织自己的发布和风险流程。
+
+更值得追求的目标不是让一个 Agent 在一个对话里完成一百万行代码的重写，而是让一个迁移切片能够反复、可审计地完成：从资料和证据开始，经过规则确认和设计批准，生成可 review 的变更，再用旧系统行为验证它。这样的切片积累多了，才会形成真正的 Modernization Factory。
+
+### 本部分参考资料
+
+1. [Anthropic — How Claude Code works in large codebases: Best practices and where to start（2026-05-14）](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start)
+2. [Claude Code Documentation — Set up Claude Code in a monorepo or large codebase](https://code.claude.com/docs/en/large-codebases)
+3. [Anthropic — The Code Modernization Playbook（PDF）](https://resources.anthropic.com/hubfs/Code%20Modernization%20Playbook.pdf)
+4. [Anthropic — Code modernization](https://claude.com/solutions/code-modernization)
+5. [Anthropic — Code Modernization Plugin README](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-modernization/README.md)
+6. [OpenAI — Modernizing your Codebase with Codex（2025-11-19）](https://developers.openai.com/cookbook/examples/codex/code_modernization)
+7. [OpenAI Cookbook — COBOL Legacy Benchmark Suite](https://github.com/sentientsergio/COBOL-Legacy-Benchmark-Suite)
