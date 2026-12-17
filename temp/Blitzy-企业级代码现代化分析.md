@@ -1653,6 +1653,20 @@ OpenRewrite、codemod 和编译器做确定性工作；Claude / Codex / OpenHand
 
 ---
 
+\n
+## 阅读路线
+
+本文分为四部分，按实际项目的工作顺序组织：
+
+1. **产品与技术路线（第 1–10 节）**：Blitzy 的定位、公开能力、竞品，以及 Claude 和开源组件能覆盖哪些环节。
+2. **自建平台的工程设计（第 11–24 节）**：从代码发现、系统规格、任务规划到 Agent 执行、验证和安全隔离。
+3. **大型 C++ 与 Mainframe COBOL（第 25–32 节）**：真实案例、专用分析模型、迁移边界和验证方式。
+4. **迁移项目怎么落地（第 33–38 节）**：关键阶段、必需资料、旧系统基线、Readiness Gate 和实施顺序。
+
+后两部分解决的是同一个问题的不同侧面：第三部分说明大型遗留系统有哪些特殊技术约束；第四部分把这些约束放进一套可执行的项目流程。实际项目不应从代码转换开始，而应先确认系统边界、运行行为和业务规则。
+
+---
+
 # 第三部分：百万行级遗留 C++ 与 Mainframe COBOL 现代化案例
 
 前面的方案如果只用普通 Java 服务或中型仓库作例子，很容易低估真正的遗留系统现代化难度。百万行级 C++ 和 Mainframe COBOL 是更有代表性的压力测试：代码跨越几十年，构建和运行环境复杂，业务规则没有完整规格，系统边界也不等于仓库边界。
@@ -1664,7 +1678,7 @@ OpenRewrite、codemod 和编译器做确定性工作；Claude / Codex / OpenHand
 
 以下区分客户公开案例、厂商自述和学术工业经验报告。厂商公布的节省比例、准确率和生产效果不等于独立审计结论。
 
-## 19. 大型 C++：现代化不是简单升级语法标准
+## 25. 大型 C++：现代化不是简单升级语法标准
 
 ### 案例 C++-1：Microsoft Windows——数亿行代码迁移到 Clang/LLVM 工具链
 
@@ -1750,7 +1764,7 @@ Schuts 等人在 2022 年发表的工业经验报告，记录了 Philips 真实�
 6. 将迁移任务关联到 build target 和 feature，按依赖关系安排顺序。
 7. 每次改动后在真实构建配置中重新编译，并对关键行为运行 differential / regression tests。
 
-## 20. Mainframe COBOL：代码行数只是表面，业务流程才是迁移单位
+## 26. Mainframe COBOL：代码行数只是表面，业务流程才是迁移单位
 
 ### 案例 COBOL-1：汽车制造商——15 million lines COBOL + IDMS，先解决逆向工程瓶颈
 
@@ -1851,7 +1865,7 @@ Open Mainframe Project 在 2026 年的技术分析中引用了 Deluxe Corporatio
 
 来源：[Open Mainframe Project — Beyond the COBOL-to-Java](https://openmainframeproject.org/blog/beyond-the-cobol-to-java-a-technical-look-at-ai-mainframe-modernization/)；该文引用的背景报道：[CIO — Deluxe Corporation beats the odds with mainframe migration](https://www.cio.com/article/4191656/deluxe-corporation-beats-the-odds-with-mainframe-migration.html)
 
-## 21. COBOL 的代码知识图谱必须包含运行环境和批处理链路
+## 27. COBOL 的代码知识图谱必须包含运行环境和批处理链路
 
 对 COBOL 来说，单纯的 Source Code Index 远远不够。真正需要分析的对象至少包括：
 
@@ -1876,7 +1890,7 @@ Open Mainframe Project 在 2026 年的技术分析中引用了 Deluxe Corporatio
 
 不能因为两个程序在静态图上存在调用关系，就推断它们在生产中每次都会一起执行。
 
-## 22. COBOL 的行为等价验证：不能只比较 Java 与 COBOL 的返回值
+## 28. COBOL 的行为等价验证：不能只比较 Java 与 COBOL 的返回值
 
 Mainframe 系统通常包含批处理和在线事务两种运行模式，验证方式不同。
 
@@ -1918,7 +1932,7 @@ Mainframe 系统通常包含批处理和在线事务两种运行模式，验证�
 
 差异不能一律归为 bug，也不能一律当作允许差异。每个差异都必须归类为：旧系统缺陷是否需要保留、目标系统有意改变、环境差异、比较器误报，或尚未解释的行为偏差。未解释的差异不能通过自动化门禁。
 
-## 23. 百万行 C++ 与 COBOL 应采用不同的专用工作流
+## 29. 百万行 C++ 与 COBOL 应采用不同的专用工作流
 
 同一 Agent 平台可以共用 Control Plane、任务状态、审计、Artifact 和验证框架，但不能假设两类项目使用同一套解析器、知识模型和验收方法。
 
@@ -1933,7 +1947,7 @@ Mainframe 系统通常包含批处理和在线事务两种运行模式，验证�
 | 任务边界 | Feature / Build target / Library / ABI boundary | Business process / Job chain / Transaction / Data domain |
 | 最大风险 | 相同源码在不同构建条件下语义不同 | 字段变化跨越多个程序、数据格式和运行流程 |
 
-## 24. 平台应增加的两个专用 Adapter
+## 30. 平台应增加的两个专用 Adapter
 
 ### C++ Modernization Adapter
 
@@ -1958,7 +1972,7 @@ Mainframe 系统通常包含批处理和在线事务两种运行模式，验证�
 
 Mainframe 连接器应通过受控的只读采集和受审计的执行代理工作，不能把生产凭证交给 Agent。生产级变更仍由企业既有发布和变更管理体系控制。
 
-## 25. 从零开始时，第一批试点不应该选“全系统重写”
+## 31. 从零开始时，第一批试点不应该选“全系统重写”
 
 百万行项目第一阶段的目标应该是证明平台能可靠回答问题、生成可验证的变更，而不是展示 Agent 一次生成多少代码。
 
@@ -1982,7 +1996,7 @@ Mainframe 连接器应通过受控的只读采集和受审计的执行代理工�
 
 只有当试点证明索引准确性、规则复用率、验证能力和恢复机制，才扩大到多个业务域或整个系统。
 
-## 26. 更新后的核心判断
+## 32. 更新后的核心判断
 
 百万行 C++ 和 COBOL 项目让 Blitzy 类产品的真正竞争力更清楚了：
 
@@ -2005,3 +2019,424 @@ Mainframe 连接器应通过受控的只读采集和受审计的执行代理工�
 7. [Cognition — How Devin Is Modernizing COBOL at Fortune 500 Companies（2026-04-08）](https://cognition.com/blog/how-devin-is-modernizing-cobol-at-fortune-500-companies)
 8. [Open Mainframe Project — Beyond the COBOL-to-Java](https://openmainframeproject.org/blog/beyond-the-cobol-to-java-a-technical-look-at-ai-mainframe-modernization/)
 9. [CMU Software Engineering Institute — Incremental Modernization for Legacy Systems](https://www.sei.cmu.edu/library/incremental-modernization-for-legacy-systems/)
+
+---
+
+# 第四部分：遗留系统现代化的关键步骤、必需资料与 Readiness Gate
+
+前面几部分讨论了平台能力、工程架构，以及 C++ 和 COBOL 的特殊问题。本部分回到项目本身：一个企业决定迁移遗留系统时，先做什么、需要拿到哪些资料、如何判断是否具备开始转换的条件？
+
+这里最容易犯的错误，是把“源码已经导入平台”当成“系统已经完成发现”。源码只是系统的一部分。真正运行的系统还包括构建参数、部署配置、数据库结构、调度器、外部接口、生产数据、操作规程，以及员工长期积累但没有写进文档的业务知识。
+
+迁移项目的第一项工作不是生成新代码，而是建立一份能被核对的现状记录：系统由什么组成、在什么条件下运行、处理什么业务、依赖哪些外部系统，以及怎样判断新旧行为是否一致。
+
+## 33. 一次迁移应该经过哪些阶段
+
+建议把现代化拆成十个阶段。阶段可以迭代，但不能把后面的代码转换当成前面发现工作的替代品。
+
+| 阶段 | 主要工作 | 应形成的交付物 | 进入下一阶段前要回答的问题 |
+|---|---|---|---|
+| 1. Estate Discovery | 盘点应用、仓库、构建单元、运行环境、数据库、接口和负责人 | System Inventory、Repository Inventory、依赖清单 | 我们知道系统的边界和资产范围吗？ |
+| 2. Behavior Baseline | 在旧环境构建、运行并记录关键行为 | Golden Tests、交易样本、批处理基线、性能基线 | 我们能重复运行旧系统并得到可比较的结果吗？ |
+| 3. Reverse Engineering | 分析调用、数据流、作业链、接口和运行时路径 | Architecture Map、Call Graph、Data Lineage、Job Flow | 我们知道关键功能实际经过哪些程序和数据吗？ |
+| 4. Business Rule Recovery | 从代码、数据、测试、日志和 SME 访谈中恢复业务规则 | Business Rule Inventory、规则证据、待确认问题 | 重要规则是否有证据和业务负责人确认？ |
+| 5. Migration Assessment | 明确目标、约束、保留范围和迁移策略 | Target Architecture、ADR、风险清单、成本与收益假设 | 迁移目标是否明确，哪些行为允许改变？ |
+| 6. Migration Slicing | 按 feature、业务流程、Job chain、Build target 或 ABI 边界拆分 | Migration DAG、任务规格、验收条件 | 每个工作包是否有明确边界、依赖和回退办法？ |
+| 7. Pilot | 选一条完整但范围可控的路径做端到端试点 | 可运行的目标模块、转换规则、差分验证报告 | 这条技术路线能否在真实约束下完成并验证？ |
+| 8. Bulk Transformation | 按已验证的规则批量转换，处理例外 | 代码变更、规则版本、执行记录、例外清单 | 批量执行是否可重复、可追踪、可恢复？ |
+| 9. System Validation | 功能、数据、接口、性能、安全、运维和故障恢复验证 | 验证报告、差异清单、性能报告、缺陷记录 | 尚未解释的行为差异是否已经清零或得到正式处置？ |
+| 10. Cutover | 双跑或影子运行、数据同步、切换、监控和回退 | Cutover Plan、Rollback Plan、运行手册、签署记录 | 出现问题时能否停止切换并恢复服务？ |
+
+### 哪些阶段最关键
+
+十个阶段都需要，但风险通常集中在四处：
+
+**Behavior Baseline。** 如果旧系统没有可重复的输入、输出和状态记录，新系统即使通过了自己生成的测试，也无法证明保留了旧系统行为。测试覆盖率高不等于测试覆盖了真正的生产行为。
+
+**Reverse Engineering。** 代码调用图不是系统全貌。C++ 还要看构建配置和链接边界；COBOL 还要看 JCL、调度器、COPYBOOK、数据库、文件和在线事务。静态关系必须与运行时证据对照。
+
+**Business Rule Recovery。** 代码表达的是实现，不一定表达业务意图。某些看起来多余的判断可能是历史监管要求、客户例外或生产事故后的补丁。没有业务证据就删除，可能把多年积累的规则一并删掉。
+
+**System Validation。** 编译成功只证明代码满足编译器要求；单元测试通过只证明已执行的测试通过。金融和核心业务系统还要验证交易结果、数据库状态、批处理输出、金额精度、时间边界、并发和恢复行为。
+
+因此，项目管理不能只统计转换了多少文件、多少行代码或多少个程序。至少还要统计：已确认的业务流程数量、关键接口覆盖率、可回放交易比例、通过差分验证的场景比例、未解释差异数量，以及能够安全回退的迁移切片数量。
+
+## 34. 项目必须收集哪些资料
+
+资料清单应按用途组织，而不是只发一份“请提供源代码”的邮件。每项资料都应记录来源、版本或时间范围、完整性、负责人，以及它支持哪些分析或验证任务。
+
+### 34.1 所有项目都需要的资料
+
+| 资料类别 | 具体内容 | 用途 |
+|---|---|---|
+| 源码与版本 | 所有相关仓库、分支、tag、submodule、历史版本、内部 fork 和补丁 | 确认分析对象和变更历史 |
+| 构建与依赖 | 构建脚本、依赖锁定文件、编译器/SDK 版本、第三方库、生成代码步骤 | 重现真实构建 |
+| 部署与运行环境 | OS、Runtime、容器镜像、启动参数、环境变量、配置中心、网络和权限 | 理解代码运行条件 |
+| 系统接口 | API、消息、文件交换、数据库访问、批量导入导出、外部服务 | 识别系统边界和兼容要求 |
+| 数据模型 | DDL、数据字典、字段定义、索引、约束、数据保留和编码规则 | 理解数据含义和迁移风险 |
+| 测试资料 | 单元、集成、系统、回归、性能、故障注入测试及测试数据 | 建立可重复的验证集 |
+| 生产行为 | 脱敏日志、调用统计、交易样本、批处理执行记录、错误记录 | 区分实际使用路径与理论路径 |
+| 业务资料 | 业务流程、规则手册、产品说明、监管要求、例外处理和业务日历 | 恢复业务语义 |
+| 运维资料 | 监控、告警、值班手册、备份恢复、灾备、SLA、容量和故障处理流程 | 确保迁移后可运行 |
+| 安全资料 | 身份认证、授权矩阵、服务账号、密钥使用方式、加密、审计和数据分类 | 保持安全边界 |
+| 人员与责任 | 系统 Owner、业务 SME、技术负责人、运维和数据负责人 | 确认问题由谁解释和签署 |
+
+需要特别核对源码仓库和生产部署是否一致。实际环境可能存在未合并的生产补丁、手工配置、运行时生成代码、供应商二进制组件、只在生产环境存在的参数，或者已经停止维护但仍被调用的外部接口。
+
+如果这些差异没有登记，平台分析的只是仓库里的系统，不是生产中的系统。
+
+### 34.2 C++ 项目额外需要的资料
+
+C++ 的一个关键特点是：同一份源码在不同宏定义、编译参数、目标平台和构建配置下，可能形成不同的程序。因此，交付一个 Git 仓库并不足以支持可信的语义分析。
+
+至少应收集：
+
+- **Build System**：CMake、Bazel、Make、Meson、MSBuild，以及自定义构建脚本。
+- **Compilation Database**：尽可能提供每个编译单元的完整编译命令，例如 `compile_commands.json`。还要记录无法纳入 compilation database 的特殊构建步骤。
+- **Compiler Toolchain**：GCC、Clang、MSVC 的具体版本、编译选项、语言标准、链接器和 SDK。
+- **宏与条件编译**：宏定义来源、平台宏、feature flags、生成头文件和预处理配置。
+- **第三方依赖**：库版本、源码或二进制来源、静态/动态链接方式、补丁和许可证。
+- **ABI 与接口契约**：公共头文件、导出符号、结构体布局、虚函数接口、插件接口、FFI 和下游二进制消费者。
+- **平台矩阵**：Windows/Linux、x86/ARM、Debug/Release、不同编译器和优化级别。
+- **测试和运行数据**：测试框架、测试数据、crash dump、Sanitizer 结果、fuzzing corpus、benchmark 和生产热点。
+
+其中有三项不能用普通文本索引替代：
+
+1. **Compilation Database** 决定一个 translation unit 在什么编译条件下成立。缺少它，AST 结果可能不对应任何真实构建。
+2. **ABI Contract** 决定动态库、插件和下游程序能否继续协作。源代码层面看起来兼容，不代表二进制兼容。
+3. **Runtime Evidence** 用来确认哪些路径在真实环境中执行，以及性能和并发约束在哪里。
+
+对于 C++，迁移工作包通常应围绕 Build target、Library、Executable、Feature 或 ABI boundary，而不是简单按目录或文件切分。
+
+### 34.3 Mainframe COBOL 项目额外需要的资料
+
+COBOL 系统的源码往往只是运行链路的一部分。一个业务流程可能从调度器触发 JCL，执行多个程序，读取 VSAM 或顺序文件，访问 DB2，再向 MQ 或其他系统发送结果。在线交易则可能经过 CICS、程序、Map、DB2 和外部服务。
+
+建议按以下清单采集：
+
+| 资料 | 必须包含的内容 | 常见遗漏及影响 |
+|---|---|---|
+| COBOL Source | PROGRAM-ID、COPY、CALL、SQL、文件定义、编译选项 | 只有主程序，缺少被调用程序和构建参数 |
+| COPYBOOK | 完整版本、嵌套关系、REDEFINES、OCCURS、条件编译 | 字段布局不完整，无法确认真实记录结构 |
+| JCL / PROC | JOB、EXEC、DD、PROC、INCLUDE、参数、数据集 | 只拿到 COBOL，缺少实际执行入口和输入输出 |
+| Scheduler | Job dependency、日历、窗口、重跑和依赖条件 | JCL 不一定包含完整调度语义 |
+| CICS | Transaction、Program、Map、COMMAREA、Channel/Container、资源定义 | 在线入口和事务上下文缺失 |
+| DB2 | DDL、Catalog、表、索引、View、Stored Procedure、SQL、权限 | 只拿到 SQL，没有实际 schema 和数据约束 |
+| VSAM / Dataset | KSDS/ESDS/RRDS、Record Layout、Key、编码和文件属性 | 无法正确解释物理记录 |
+| IMS / MQ | DB/TM、PSB、PCB、交易定义、Queue 和 Message Format | 外部数据和事务链路断开 |
+| BMS | Map 定义、屏幕字段和输入输出映射 | 在线交互字段无法完整追踪 |
+| Runtime Evidence | Job Log、SMF、CICS Trace、DB2 Trace、文件统计 | 静态依赖不能证明生产执行情况 |
+| Business Calendar | 日终、月末、年末、节假日、Cut-off 和结算周期 | 日期边界和批处理时序错误 |
+| Operations Manual | Job Restart、Recovery、Rerun、异常处理和人工干预 | 迁移后无法复现原有恢复能力 |
+
+几个容易被低估的细节：
+
+- **COPYBOOK 不只是公共头文件。** 它定义了记录和字段的物理布局。REDEFINES、OCCURS、COMP、COMP-3、符号位和字段对齐都会影响数据解释。
+- **JCL 不等于完整的批处理流程。** 作业调度器可能定义日历、依赖、重跑条件、资源窗口和人工确认步骤。只解析 JCL 会漏掉一部分真实运行规则。
+- **DB2 DDL 不等于数据语义。** 还需要字段字典、精度、编码、索引、访问模式、锁和事务行为。
+- **Job Restart 是业务能力的一部分。** 不能只迁移正常路径，还要理解部分失败后从哪里恢复、哪些数据已经提交、哪些输出需要清理。
+- **业务日历不能简单替换成系统日期。** 月末、节假日、跨时区、Cut-off 和特殊结算日都可能影响计算和执行顺序。
+
+### 34.4 哪些资料最容易被遗漏，却经常决定项目成败
+
+除了源码、设计文档和测试，下面这些资料值得专门向生产、运维和业务团队索取：
+
+- 历史生产输入和输出样本（必须按数据安全要求脱敏或在受控环境处理）。
+- 历史交易记录和交易回放数据。
+- Job 执行历史、失败记录、重跑记录和人工干预记录。
+- 生产性能数据、容量峰值、批处理窗口和资源竞争情况。
+- 数据对账记录、差异处理记录和月末/年末报表。
+- Incident、Problem、Change 和历史缺陷记录。
+- 已知限制、临时补丁、人工绕行流程和未解决问题。
+- 已废弃功能、低频功能以及仍然被外部消费者使用的旧接口。
+
+历史缺陷尤其有价值。某段代码可能看起来多余，实际是为了规避某个生产数据问题；某个特殊日期判断可能来自监管要求；某个重复校验可能是历史事故后的保护措施。没有事故记录和业务解释，模型很容易把这些处理当成可以清理的技术债。
+
+## 35. 先建立旧系统行为基线，再讨论新系统是否正确
+
+遗留系统经常缺少完整测试。解决办法不是等测试补齐后再启动项目，而是先围绕关键业务路径建立一套可重复执行的行为基线，并逐步扩大覆盖范围。
+
+基线至少包括四类证据：
+
+1. **输入**：请求、交易、文件、参数、业务日期和运行配置。
+2. **输出**：响应、文件、消息、报表和外部调用。
+3. **状态变化**：数据库记录、账户状态、余额、流水、队列和文件状态。
+4. **运行条件**：程序版本、编译配置、数据版本、执行顺序、时间窗口和环境参数。
+
+每条基线记录都应能追溯到旧系统版本和执行环境。否则，几个月后重跑时，无法判断差异来自新代码还是旧基线已经变化。
+
+### 35.1 C++ Baseline
+
+对于 C++，至少保留：
+
+- 目标平台、编译器版本、编译选项和构建目标。
+- 单元、集成和系统测试结果。
+- 对外 API 的输入输出和错误行为。
+- ABI、导出符号和结构布局基线。
+- 关键路径性能、吞吐量和尾延迟。
+- 异常、边界值、并发和资源耗尽场景。
+- Sanitizer、fuzzing 和 crash trace 的已知结果。
+
+如果目标是编译器或标准升级，必须在相同配置矩阵下比较；如果目标涉及 C++ 到 Rust 或 ABI 变化，则要明确哪些接口保持兼容，哪些接口允许改变。
+
+### 35.2 COBOL Batch Baseline
+
+对于一个 JCL Job 或 Job chain，建议保存：
+
+- 输入 Dataset、文件布局、编码、排序和记录数。
+- 业务日期、运行参数、程序版本和执行顺序。
+- DB2 读取和更新范围。
+- 中间 Dataset、输出文件和消息。
+- 输出记录数、金额汇总、控制总数、错误记录和 Return Code。
+- 失败时的 checkpoint、restart、rerun 和人工处理步骤。
+
+同一组输入在隔离环境中分别运行旧系统和新系统，比较文件、数据库状态和外部副作用。不能只做字节级 diff：时间戳、流水号等非业务字段可能需要专门比较器；但金额、排序、账户状态和控制总数不能为了让测试通过而随意忽略。
+
+### 35.3 COBOL Online Baseline
+
+对于 CICS / DB2 在线事务，至少保留：
+
+- 请求、响应和交易类型。
+- COMMAREA 或 Channel/Container 的字段语义。
+- DB2 更新、锁、隔离级别、Commit 和 Rollback。
+- 重复请求、超时、重试和幂等行为。
+- 并发交易的顺序、竞争和死锁情况。
+- MQ、文件和外部系统调用产生的副作用。
+- 异常路径、拒绝码和部分成功行为。
+
+旧系统和新系统双跑时，不能让两个系统同时对真实外部系统产生副作用。应采用隔离环境、只读数据镜像、消息拦截器或可控的副作用模拟机制。
+
+### 35.4 差异如何处理
+
+差分测试的目的不是要求新旧系统在所有字段上字节完全相同，而是找出并解释行为变化。每个差异应归入以下类别：
+
+| 差异类型 | 处理方式 |
+|---|---|
+| 旧系统的既定业务行为 | 新系统必须保留，除非项目明确批准改变 |
+| 旧系统缺陷 | 由业务 Owner 决定保留还是修复，记录决策 |
+| 目标系统有意改变 | 写入 ADR 或业务变更记录，并有对应验收 |
+| 环境或数据差异 | 修正比较条件后重新执行 |
+| 比较器误报 | 修正比较器并保留理由 |
+| 尚未解释的行为差异 | 不得作为已验证通过的迁移结果 |
+
+金融业务比较器还应覆盖金额精度、舍入模式、币种、利息计算、闰年、月末、节假日、Cut-off、交易顺序、冲正、冻结、关闭账户和监管报表等领域规则。
+
+**未解释的差异不是“测试噪声”，而是尚未完成的调查。**
+
+## 36. 实际案例说明了哪些步骤不能省
+
+下面的案例分别覆盖代码迁移、系统逆向工程、主机转换和行为验证。案例数据的证据等级不同，不能把厂商披露的数字当作独立审计结果。
+
+### 36.1 Microsoft：大规模 C/C++ 迁移先沉淀规则，再批量应用
+
+Microsoft 介绍的 Windows 大型代码库迁移实践强调，先从代表性样本中识别模式和例外，形成候选迁移规则，再由 Reviewer 和领域专家审核规则，随后才批量执行。对重复模式，专家审规则比逐条人工审查数万处相同改动更有效。
+
+其 C/C++ 到 Rust 的经验也说明，生成代码、编译通过、测试通过和具备规模化迁移能力是不同阶段。团队按 feature 迁移，而不是简单按文件或代码行迁移，因为 feature 可以通过端到端行为验证。
+
+**项目启示：** 规则库必须保存适用范围、反例、样本、版本和验证结果；任务边界应优先选择可验证的功能，而不是机械按目录切分。
+
+来源：[Microsoft — Cheap code, precious trust: Code modernization at scale](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/)
+
+### 36.2 Philips：先分析变更模式，再编写可重复执行的转换工具
+
+Philips 的工业研究记录了长期演进的 C/C++ 产品族中，测试代码从旧框架迁移到 GoogleTest 的半自动化实践。迁移涉及测试框架调用、断言、头文件、测试入口和构建配置等变化。研究采用自动化分析和转换脚本处理重复模式，并通过反复执行和检查修正规则。
+
+这不是整个产品源代码由 AI 自动重写的案例，也没有提供可以套用到所有项目的统一提速比例。它的价值在于说明：对大规模、重复性代码维护，先把变更模式转化为可执行规则，再批量应用，通常比人工逐处修改更容易控制。
+
+来源：[Schuts et al. — Large-scale semi-automated migration of legacy C/C++ test code](https://doi.org/10.1002/spe.3082)
+
+### 36.3 Thoughtworks：COBOL 现代化的瓶颈可能是逆向工程，而不是编码
+
+Thoughtworks 公布的一家汽车制造商案例涉及约 1,500 万行 COBOL 和 IDMS。案例称，早期每 10,000 行代码的逆向工程约需六周；引入 AST、生成式 AI 和知识图谱后，生产化流程将这一时间降到约两周。
+
+该案例还报告了更大规模的潜在节省估算，但这类全量推算不是审计确认的实际节省。更值得关注的是工作方法：把源码拆成可分析的逻辑单元，再将关系组织成知识图谱，供业务分析师和 SME 审核。
+
+**项目启示：** 第一阶段应交付可追溯的系统规格和业务规则，不要把“生成目标语言代码”作为唯一成果。
+
+来源：[Thoughtworks — Mainframe modernization](https://www.thoughtworks.com/clients/mainframe-modernization-ai)
+
+### 36.4 CGI / 美国国防部：转换流程需要中间表示、反复重构和完整回归
+
+CGI 公布的美国国防部 Mainframe 现代化案例涉及一个运行超过五十年的系统，包含约 130 万行 COBOL，并有 C 代码和主机环境依赖。项目采用分阶段方式：先将 COBOL 转换到中间翻译表示并生成 Java，再清理生成代码中的 COBOL 风格结构，反复执行自动重构、回归测试和客户审查，最后迁移到 AWS GovCloud。
+
+CGI 报告转换了 1,260,679 行 COBOL 和 10,078 行 C，并称性能测试超过生产峰值五倍以上。这些数字来自服务商案例材料；公开页面没有提供完整的独立审计数据和全部业务验证明细。
+
+**项目启示：**
+
+- 中间表示可以把源语言解析和目标语言生成解耦，便于定位转换问题。
+- 语法转换完成不代表目标代码已经适合长期维护，仍需重构和架构整理。
+- 回归测试、客户审查和性能测试贯穿整个转换过程，不能集中到项目末尾。
+
+来源：[CGI — Automated refactoring of a Department of Defense system from mainframe to AWS](https://www.cgi.com/us/en-us/case-study/federal-government/automated-refactoring-department-defense-system-mainframe-aws)
+
+### 36.5 AWS CardDemo：只分析 COBOL 会遗漏真正的主机依赖
+
+AWS 的 Mainframe Reverse Engineering 示例使用 CardDemo 展示主机系统分析。示例包含 COBOL、JCL、Assembler、BMS 等多种资产，公开材料列出约 314 个文件、59,327 行代码，并报告提取了 153 条业务规则和 10 个业务功能。
+
+这个示例说明，主机现代化不能只把 COBOL 文件交给通用代码分析工具。COPYBOOK、JCL、Assembler、BMS 和运行配置都可能影响系统行为。AWS 的材料还指出，通用 AI 工具若只覆盖 COBOL，会留下其他主机资产的分析缺口。
+
+这些数字是 AWS 示例项目的披露，不代表任意生产主机系统都能在相同时间和准确率下完成逆向工程。
+
+**项目启示：** Mainframe Adapter 必须覆盖多种资产类型；分析报告要列出未识别文件、未解析语句和未覆盖依赖，不能只给出成功解析的部分。
+
+来源：[AWS — Getting mainframe reverse engineering right at scale](https://aws.amazon.com/blogs/migration-and-modernization/getting-mainframe-reverse-engineering-right-at-scale/)
+
+### 36.6 ING Bank：交易回放比代码相似度更接近业务验收
+
+SoftwareMining 公布的 ING Bank 案例涉及约 150 万行 COBOL，以及 CICS、DB2 和 JCL。供应商称迁移后的 Java 系统经过约 20 亿笔交易的功能等价验证，并于 2022 年投入生产。
+
+这类数字来自供应商案例资料，公开信息没有完整列出交易场景覆盖、差异分布、性能对比和独立审计结果。它仍然说明了一个重要方向：核心业务迁移的验证对象应该是交易和状态变化，而不只是程序文本或返回值。
+
+**项目启示：** 建立交易回放、数据库状态比较、金额与日期比较器，并明确双跑期间如何隔离外部副作用。
+
+来源：[SoftwareMining — ING Bank Mainframe Modernization](https://softwaremining.com/news/ING-Bank-Mainframe-Modernization.jsp)
+
+### 36.7 Deluxe：没有系统知识，迁移范围就无法可靠估算
+
+Open Mainframe Project 的技术分析引用了 Deluxe Corporation 的主机现代化经历。公开报道描述其早期迁移尝试遇到系统文档不足、业务 SME 知识分散等问题；后续推进时，把系统理解、文档恢复、代码改造和测试生成放进同一工作流程。
+
+公开资料不足以复现其完整技术细节，也不能据此推导所有类似项目的工期。但这个案例提醒项目团队：在系统边界和业务依赖没有弄清楚前，迁移计划本身就可能建立在错误假设上。
+
+来源：[Open Mainframe Project — Beyond the COBOL-to-Java](https://openmainframeproject.org/blog/beyond-the-cobol-to-java-a-technical-look-at-ai-mainframe-modernization/)
+
+## 37. Readiness Assessment：如何判断项目已经具备转换条件
+
+Readiness 不应由一个模型给出“准备好了”的结论。它应由可检查的资料、证据和验证结果组成，并区分“已采集”“已解析”“已确认”和“已验证”。
+
+建议为每项资产记录以下字段：
+
+| 字段 | 含义 |
+|---|---|
+| asset_id / category | 资产唯一标识和类别 |
+| source | 来源系统、仓库、目录或负责人 |
+| version | Git commit、文件版本、schema 版本或采集时间范围 |
+| completeness | 完整性及缺失范围 |
+| parse_status | 是否成功解析，解析失败的范围和原因 |
+| evidence_status | 是否有运行时、测试或业务证据支持 |
+| owner | 对该资产负责的技术或业务人员 |
+| dependencies | 关联的程序、模块、Job、接口和迁移任务 |
+| risk | 缺失或不确定性带来的风险 |
+| last_verified_at | 最近一次核验时间 |
+
+### 37.1 Readiness 不应只有一个总分
+
+建议拆成五个门槛：
+
+| Gate | 通过条件 | 不通过时的处理 |
+|---|---|---|
+| G1 — Discovery Ready | 资产范围、仓库、运行环境、外部接口和责任人基本明确；未识别资产有记录 | 继续发现，不进入大规模转换 |
+| G2 — Behavior Ready | 关键业务路径有可重复输入、输出和状态基线 | 补充交易样本、生产数据和旧系统执行能力 |
+| G3 — Business Ready | 关键业务规则有证据、Owner 和确认状态；未知规则明确标注 | 安排 SME 核实，不允许模型自行补全 |
+| G4 — Migration Ready | 目标架构、迁移切片、依赖、验收和回滚策略明确 | 修订 ADR、任务 DAG 和迁移边界 |
+| G5 — Production Ready | 功能、数据、性能、安全、运维、灾备和切换方案通过验证 | 不切生产，保留旧系统运行路径 |
+
+不同迁移切片可以处于不同 Gate。比如一个独立 C++ library 已通过 G4，另一个依赖主机批处理的模块仍停留在 G2。不要用项目平均分掩盖关键业务链路的缺口。
+
+### 37.2 Readiness 文件示例
+
+可以用 YAML 管理采集和审核状态。下面是结构示例，不是某个项目的真实数据：
+
+```yaml
+project:
+  id: core-modernization
+  source_revision: "<git-commit-or-release>"
+  assessment_date: "YYYY-MM-DD"
+
+assets:
+  source_code:
+    status: verified
+    completeness: 1.0
+    evidence:
+      - repository: application-core
+        revision: "<commit>"
+      - repository: batch-programs
+        revision: "<commit>"
+    owner: "<technical-owner>"
+
+  build_and_runtime:
+    status: partial
+    completeness: 0.85
+    missing:
+      - "Production-only compiler flags"
+      - "Legacy scheduler configuration"
+    owner: "<platform-owner>"
+
+  interfaces:
+    status: verified
+    completeness: 0.95
+    missing:
+      - "One low-frequency downstream file consumer"
+    owner: "<integration-owner>"
+
+  business_rules:
+    status: in_review
+    confirmed: 42
+    unconfirmed: 7
+    unsupported_claims: 3
+    owner: "<business-owner>"
+
+  behavior_baseline:
+    status: partial
+    scenarios_total: 120
+    scenarios_replayable: 96
+    unexplained_differences: 4
+    owner: "<test-owner>"
+
+gates:
+  discovery_ready: true
+  behavior_ready: false
+  business_ready: false
+  migration_ready: false
+  production_ready: false
+
+open_risks:
+  - id: R-001
+    description: "Monthly batch has no reproducible production input set"
+    impact: high
+    mitigation: "Create a masked replay dataset and validate control totals"
+    owner: "<owner>"
+```
+
+示例中的 completeness 数值只是项目团队的记录方式。它不能替代对关键资产的检查：如果缺失的是一个低频但影响结算的 Job，整体 95% 完整率也不能说明项目已经安全。
+
+### 37.3 资产完成度和业务覆盖率要分开计算
+
+建议至少维护三组指标：
+
+- **资产覆盖率**：已发现、已采集、已解析的仓库、程序、Job、接口、表和配置占已知范围的比例。
+- **业务覆盖率**：已识别并由 Owner 确认的业务流程、规则、异常路径和交易场景比例。
+- **验证覆盖率**：可以在受控环境重放并完成差分比较的场景比例。
+
+这三组指标不能合并成一个数字。资产解析率很高，不代表业务规则完整；业务规则确认充分，也不代表有足够的交易样本验证新系统。
+
+## 38. 实施顺序：先证明系统可理解、可验证，再扩大自动化
+
+如果要构建 Blitzy 类平台，第一阶段不建议先做一个能同时改写 C++、COBOL、Java 的通用 Coding Agent。优先把以下能力做扎实：
+
+1. **System Discovery**：仓库、构建、运行环境、接口、数据和外部依赖采集。
+2. **Evidence-backed Reverse Engineering**：静态关系、运行时证据和业务解释分开保存，结论可定位到源文件、符号、配置、日志或测试。
+3. **Behavior Baseline**：建立可重复的旧系统执行环境、测试样本、交易回放和差分比较器。
+4. **Business Rule Recovery**：规则有来源、适用范围、例外、Owner 和确认状态；不确定内容明确标注。
+5. **Migration Planning**：按 Feature、Build target、Job chain、Transaction 或 Data domain 切分，记录依赖、验收和回滚条件。
+6. **Deterministic Transformation**：优先使用 AST rewrite、OpenRewrite、clang-tidy fix-it、专用 COBOL 转换器等确定性手段处理重复规则。
+7. **Agent-assisted Changes**：让 Agent 处理语义判断、例外分析、局部重构和测试补充，但所有改动都进入受控执行环境。
+8. **Independent Validation**：验证系统不依赖实施 Agent 自己的文字总结，保存实际命令、退出码、日志、测试报告和差异。
+9. **Controlled Cutover**：双跑、数据同步、监控、回退和责任边界都在上线前演练。
+
+C++ 和 COBOL 可以共用任务调度、审计、证据存储、Artifact 管理和验证编排；但解析器、领域模型、迁移规则和验收器必须由语言及运行环境专用 Adapter 提供。
+
+最终判断可以归结为一句话：
+
+**不要把“源码收集完成”当成“系统理解完成”，也不要把“代码转换完成”当成“现代化完成”。**
+
+项目真正具备迁移条件，意味着团队已经知道系统在生产中如何运行、关键业务规则是什么、依赖关系在哪里，并且有办法证明目标系统保留了必须保留的行为。剩下的代码转换才是可以规模化自动化的工程工作。
+
+### 本部分参考资料
+
+1. [Microsoft — Cheap code, precious trust: Code modernization at scale](https://commandline.microsoft.com/agentic-software-engineering-large-scale-code-migration-language-modernization-spec-driven-development/)
+2. [Schuts et al. — Large-scale semi-automated migration of legacy C/C++ test code](https://doi.org/10.1002/spe.3082)
+3. [Thoughtworks — Mainframe modernization](https://www.thoughtworks.com/clients/mainframe-modernization-ai)
+4. [CGI — Automated refactoring of a Department of Defense system from mainframe to AWS](https://www.cgi.com/us/en-us/case-study/federal-government/automated-refactoring-department-defense-system-mainframe-aws)
+5. [AWS — Getting mainframe reverse engineering right at scale](https://aws.amazon.com/blogs/migration-and-modernization/getting-mainframe-reverse-engineering-right-at-scale/)
+6. [SoftwareMining — ING Bank Mainframe Modernization](https://softwaremining.com/news/ING-Bank-Mainframe-Modernization.jsp)
+7. [Open Mainframe Project — Beyond the COBOL-to-Java](https://openmainframeproject.org/blog/beyond-the-cobol-to-java-a-technical-look-at-ai-mainframe-modernization/)
