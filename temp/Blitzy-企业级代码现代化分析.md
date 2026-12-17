@@ -2765,6 +2765,10 @@ OpenHands SDK 也不代表必须采用 OpenHands 全套产品。可以只借用 
 
 可以直接复用的东西包括：解析器、编译器前端、代码搜索引擎、符号索引协议、已有重构 recipe、Agent SDK、工作流引擎和 sandbox runtime。除非它们无法满足具体要求，否则不要重新造一套。
 
+这里还有两个值得直接试用和拆解的工程样本。Anthropic 的 Code Modernization Plugin 采用 Apache 2.0 许可，可以作为命令、Agent、脚本和报告的参考实现；建议先在一个公开或低风险仓库中运行完整流程，再决定哪些命令和验证脚本可以 fork。OpenAI Codex Cookbook 则没有提供完整的平台框架，但其 ExecPlan、Overview、Design、Validation 四份文件和 COBOL 单流程试点非常适合复制为项目模板。前者偏可运行工作流，后者偏项目组织方法，两者互补。
+
+需要注意，Anthropic 插件自测中的 PROVEN / PARTLY PROVEN / NOT PROVEN 是其脚本根据所执行证据计算的结论，不是对所有输入行为的形式化证明。Fork 时应保留证据来源、未运行测试和比较器限制，不要只保留绿色状态展示。
+
 但以下能力应由平台自己掌握：
 
 1. **系统资产模型**：把仓库、构建、部署、数据库、Job、交易和外部系统放进同一套可版本化模型。
