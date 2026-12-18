@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/claude-science-easier-to-use-and-share
 date_evidence: "Official page metadata: Published 2026-12-15."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
