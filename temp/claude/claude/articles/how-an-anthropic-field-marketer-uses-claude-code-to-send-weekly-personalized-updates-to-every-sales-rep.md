@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-an-anthropic-field-marketer-uses-claude-code-to-send-weekly-personalized-updates-to-every-sales-rep
 date_evidence: "Page publication metadata: 2026-08-24."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -66,6 +66,12 @@ Below, I share tips and tricks inspired by my own experience working with Claude
 3. Pilot with a small, committed group. We ran our first tests with a handful of account executives who we knew would be willing to spend the time on providing us feedback and improving the report over time, helping us detect errors or offer suggestions on how to expand or personalize coverage.
 4. Use feedback to improve your prompt, fold in each correction as an explicit rule. The marketing briefing became useful when the recipients started sharing feedback with us and each correction became an explicit rule for Claude.
 
-Claude automated a manual process that used to take me hours each Sunday, but with this project, my team and I have gained something much better than time: our output is now more 
+Claude automated a manual process that used to take me hours each Sunday, but with this project, my team and I have gained something much better than time: our output is now more
+# How an Anthropic field marketer uses Claude Code to send weekly personalized updates to every sales rep | Claude by Anthropic
+URL: https://claude.com/resources/articles/how-an-anthropic-field-marketer-uses-claude-code-to-send-weekly-personalized-updates-to-every-sales-rep
+Published: 2026-08-24
+Author: Adam Ward
 
-[Showing characters 0 to 9620. Call web_fetch_exa with this URL and offset=9620 to read more.]
+personal, more useful, and more measurable. What marketing process can you improve with Claude?
+
+© 2026 Anthropic PBC
