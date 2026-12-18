@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/the-founders-playbook-building-a
 parent_guide_url: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-04-23)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -109,7 +109,99 @@ Choosing between Chat, Claude Cowork, and Claude Code
 | Writing, testing, or shipping software | Claude Code | Codebase access, diffs, git, dev environments |
 
 The three share the same Claude underneath; what changes is the workspace around it.
+# Idea stage - The founder's playbook: Building an AI-native startup | Claude by Anthropic
+URL: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup/idea-stage
 
+### Defining and pressure-testing the problem hypothesis
 
+Your own domain expertise and up-front research have already generated a hypothesis. The first job is to sharpen it until it's actually testable. Claude is particularly useful here for forcing specificity: who exactly has this problem, how often, how severely, and what do they currently do about it? A problem statement that can't answer those questions precisely isn't ready to validate.
 
-[Showing characters 0 to 9698. Call web_fetch_exa with this URL and offset=9698 to read more.]
+- Exercise: Work with Claude to sharpen your problem statement until it's a testable hypothesis. For example, "Contract review takes too long" is not meaningfully testable. But "In-house legal teams at mid-market companies spend 3+ days per contract review cycle because redlines are managed across email threads rather than a single version-controlled document" is very testable.
+
+Your next move is to ask Claude to argue against your idea, and to find disconfirming evidence that refutes your hypothesis. This can surface negative market signals, failed competitors, customer behavior patterns, and structural obstacles that a supportive synthesis would have quietly deprioritized.
+
+The goal is to arrive at customer discovery having already stress-tested your assumptions against the strongest available counterarguments so that informational user interviews are genuinely open-ended rather than a search for confirmation.
+
+Note: Using Claude as structured devil's advocate is a core use case at every stage of the AI startup life cycle.
+
+### Market research and mapping the competitive landscape
+
+#### Sizing up your competitors
+
+There's a startup-specific phenomenon called competitor neglect: the tendency to focus so intensely on your own vision and execution that you systematically underweight what others are doing in the same space. Fortunately, AI offers the antidote: ask Claude to make the most compelling argument for why a competitor in this solution space would succeed while you do not.
+
+Claude can analyze why their approach is actually better, why customers would choose them, why your potential differentiators may not be as defensible as you think.
+
+- Exercise: Ask Claude to map your competitive landscape by tier: direct competitors, indirect competitors, potential acquirers, and adjacent players who could move into your space. Then ask it to argue for why each tier poses a genuine threat to your success, not just the version of the threat that's easiest to dismiss.
+
+#### Market research
+
+Claude Code can synthesize customer reviews across G2, Capterra, Reddit, and the App Store to surface recurring complaints and unmet needs. Bonus: doing this is essentially free qualitative research on your competitors' customers.
+
+- Exercise: Direct Claude Cowork to synthesize competitor reviews across your key sources and identify the top complaints that existing solutions haven't resolved. If your hypothesis addresses one or more of them, that's strong evidence of problem-solution fit. If it doesn't, that's worth knowing too.
+
+Claude Cowork can also extract relevant information and figures from dense industry reports, analyst filings, and market research documents; next, these clean, synthesized inputs become ideal context for Claude's analysis work.
+
+- Exercise: Build TAM/SAM/SOM models from publicly available data and pressure-test the assumptions behind them. Identify whether the market is expanding, consolidating, or mature; this context influences how you think about timing and differentiation. Map the buyer landscape: who holds budget, who influences decisions, and whether those are the same person.
+
+#### Trend analysis
+
+Finally, use Claude to listen for early indicators that tell you whether you're entering at the right moment. Track subreddits and LinkedIn groups where conversations about your problem are already happening and the exact language users reach for when describing their issues. Ask Claude to identify analogous markets where a similar problem was solved, and extract what worked and what didn't. Surface regulatory, technological, or demographic trends that could accelerate or threaten the opportunity.
+
+- Exercise: Ask Claude to identify three external trends—regulatory, technological, or demographic—that could significantly affect your market in the next two years, and to assess whether each one is a tailwind or a headwind for your specific hypothesis.
+
+Note: The market research and competitive mapping work in this section isn't a one-time exercise. You are going to continue making discoveries and evolving your thinking through the MVP and Launch stages, so it's important to repeat these exercises whenever your hypothesis evolves.
+
+### Plan and design customer discovery
+
+The quality of what you learn by talking to potential users for your product is determined by (1) the quality of the questions you ask and (2) whether you are posing these to the right people. Claude is particularly helpful for conducting customer discovery, including who to talk to, what to ask, and how to make sense of what you hear.
+
+#### Who to talk to
+
+A precise target profile is infinitely more valuable than a long contact list, including specific job titles, company types, team structures, and seniority levels most likely to experience the problem acutely. From there, identify where those people are actually reachable—the communities, events, LinkedIn groups, and Slack workspaces where they congregate—and build a prioritization framework for who to reach out to first based on how close they are to the problem.
+
+#### What to ask
+
+With your targets defined, use Claude to build the interview framework itself: the right questions, in the right order, structured to surface what people actually do rather than what they think they would do. A rookie founder mistake is asking a generic, open-ended question about the future ("would you use something like this?") instead of specifically querying the relevant past ("tell me about the last time you dealt with this problem.")
+
+Claude can flag where your draft questions are leading the respondent, too broad, or otherwise likely to generate noise instead of signal. Claude can also help you in designing follow-up questions to probe deflections or drill down on vague answers to important questions.
+
+If your hypothesis involves more than one persona, Claude can also design different question sets for each. A finance manager and a CFO have different relationships to the same problem, and a single interview framework will flatten that distinction.
+
+- Exercise: Draft your interview questions by hand first, ask Claude to audit them. Ask it specifically to flag any question that is leading, future-facing, too broad, or likely to produce a socially desirable answer rather than an honest one. Then ask it to suggest a follow-up probe for the two or three moments in the interview most likely to generate deflection.
+
+#### Post-interview analysis
+
+After each conversation, use Claude to debrief: feed it your notes and ask it to identify what confirmed your hypothesis, what challenged it, and what was genuinely surprising. Once you've gathered a batch of interviews, run your full set of interview notes through Claude Cowork to surface recurring themes, contradictions, and the strongest signals in both directions. Then take that synthesized output back to Claude and ask it to flag where your own read of the data might be pattern-matching to what you want to hear rather than what's actually there.
+
+- Exercise: After every five interviews, direct Claude Cowork to synthesize your notes and produce two lists: the evidence that supports your hypothesis, and the evidence that challenges it. If the first list is significantly longer than the second, ask Claude whether that asymmetry reflects what's actually in the data—or what you were hoping to find.
+
+### Customer outreach and scheduling
+
+Use Claude Cowork to automate the operational lift around building a contact list, running outreach, and scheduling user interviews.
+
+Claude Cowork can use the target profile you defined with Claude (including job titles, company types, and seniority levels) to research and compile a structured list of prospects enriched with LinkedIn profiles and verified contact information. It then drafts personalized outreach emails at scale, tailoring each one to the individual's role and context.
+
+As responses come in, it connects to Gmail and Google Calendar via MCP to manage the thread, handle scheduling requests, and get interviews on the calendar. The workflow continues as Claude Cowork generates follow-up drafts on a defined cadence (a day-seven follow-up for contacts who haven't responded, for instance) and updates your tracking sheet as each step completes so you always know where every prospect stands in the pipeline.
+
+- Exercise: Give Claude Cowork your validated interview target profile and ask it to build a prospect list, draft a personalized outreach sequence, and set up a tracking sheet with columns for outreach status, follow-up cadence, and interview completion. Then let it run the coordination while you focus on preparing for the conversations themselves.
+
+### Design your final solution concept
+
+You've done the validation work: the problem is real, you know who has it, and you have a solution concept that the evidence supports. Use Claude to develop and challenge your solution concept from every angle: What are the gaps? What alternatives exist? What would have to be true for this solution to work at scale? This is an important reality checkpoint: does this design actually address the problem the validation process revealed, and not the problem you originally assumed going in?
+
+- Exercise: Present your solution concept to Claude and ask it to identify the three assumptions your design depends on most heavily. Then ask what would have to be true for each assumption to hold, and what the consequences are if any one of them doesn't.
+
+### Build a lightweight prototype with Claude Code
+
+Now for the fun part: with a validated hypothesis and a stress-tested solution concept, you're finally ready to build something.
+
+This is the moment in the Idea stage where Claude Code enters the picture. Even if you've been tinkering all along, now is the point where you generate your official lightweight prototype: the minimum surface area needed to put your idea in front of a real human and get a genuine reaction.
+
+You're not building a real-world product (yet); you're constructing a functional sample of your idea to use in customer and investor conversations. Real users reacting to something they can actually touch will tell you things that a dozen problem-solution discovery interviews couldn't. Before, you were establishing that the problem you're solving is real; now, you are asking potential users to engage with the proposed solution.
+
+- Exercise: Define the single core interaction your solution depends on. Direct Claude Code to build only that. When you have it, put it in front of five people from your validated target profile and ask them to try it out. What you learn in those five conversations determines whether you keep building, or go back to the drawing board.
+
+Reaching the end of the Idea stage is a giant leap ahead in the AI startup race because now you're not betting on a hunch; you're executing against evidence. Now comes the MVP stage, where the founder's guiding question goes from "Is this worth building?" to "What exactly should we build first?" and AI's primary role shifts from research partner to construction crew.
+
+© 2026 Anthropic PBC
