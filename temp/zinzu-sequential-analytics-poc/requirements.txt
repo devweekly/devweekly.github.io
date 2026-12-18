@@ -1,0 +1,4 @@
+# Add these packages in the Snowflake Notebook Packages panel when needed.
+requests
+pandas
+snowflake-ml-python
