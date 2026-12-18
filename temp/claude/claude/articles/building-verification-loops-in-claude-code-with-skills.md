@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills
 date_evidence: "Page publication metadata: 2026-07-22."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -154,6 +154,27 @@ You can skip chaining when the steps are independent enough that you sometimes w
 
 Once the chain is solid for your own changes, the same procedure can run on every PR. A teammate's change passes the same gates yours did, whether they remembered to invoke the chain or not. The infrastructure is the same kind of thing as the chain you already wrote, one step further along: the same skills, the same rubrics, the same standards, applied without depending on the author's diligence.
 
-This is where verification stops being personal infrastructure and becomes team infrastructure. The check you wrote down to save 
+This is where verification stops being personal infrastructure and becomes team infrastructure. The check you wrote down to save
+# Building verification loops in Claude Code with skills | Claude by Anthropic
+URL: https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills
+Published: 2026-07-22
+Author: Delba de Oliveira
 
-[Showing characters 0 to 9693. Call web_fetch_exa with this URL and offset=9693 to read more.]
+yourself two minutes a week is now saving everyone two minutes a week, on every change. Hold off on PR-wide gates while the chain is still in flux; every adjustment becomes a team-visible event.
+
+Once you have the process down, you’re ready to expand your loop engineering. The verification loop creation process is consistent, no matter what you’re automating or in what environment:
+
+1. Pick the manual follow-up you did most often this week.
+2. Try out the built-in /verify skill first and see if it helps your process.
+3. Write the procedure in plain English, the way you'd hand it to a new teammate on day one.
+4. Hand it to skill-creator, or drop the markdown file in .claude/skills/ yourself.
+5. Invoke it on a new task and confirm the check runs as part of the output, iterate if needed.
+6. Experiment with skill chaining to create an end-to-end verification flow.
+
+The more you can encode for Claude to follow, the more often Claude's response will land closer to what you want on the very first try. The corrections you no longer have to fiddle with now free up your attention for the individual and exclusive work that no skill can write down for you.
+
+Get started with verification loops in Claude Code.
+
+This article was written by Delba de Oliveira, a member of the Claude Code team.
+
+© 2026 Anthropic PBC
