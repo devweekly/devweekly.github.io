@@ -1,11 +1,11 @@
 ---
-title: "Introducing artifacts for legal work with Claude | Claude by Anthropic"
+title: "Introducing artifacts for legal work"
 published: 2026-10-28
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/introducing-artifacts-for-legal-work
 date_evidence: "Page publication metadata: 2026-10-28."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -46,6 +46,39 @@ Artifacts enable collaboration inside and outside the organization. A legal team
 
 We partnered with legal tech companies and law firms to build artifacts for legal professionals. Each artifact is in the gallery for legal professionals to discover, test, and adapt to their work:
 
-- AI Governance Benchmark built by Goodwin (opens in new tab) benchmarks a company's approach to 
+- AI Governance Benchmark built by Goodwin (opens in new tab) benchmarks a company's approach to AI governance to surface potential gaps.
+- Harvey Intake built by Harvey (opens in new tab) gives business users one place in Claude to send legal questions and requests, answering routine ones from Legal’s own guidance in Harvey and routing the rest to a lawyer, whose reply comes back in Claude.
+- Obligations Checker built by Foley & Lardner (opens in new tab) reviews agreements for the obligations of both parties and helps validate expectations pre-closing and track expectations post-closing.
+- Subpoena Response Tool built by PwC (opens in new tab) turns your team's precedents, standard objections and templates into automated, audit-ready first drafts so lawyers can focus on the complex issues while responding faster.
 
-[Showing characters 0 to 3708. Call web_fetch_exa with this URL and offset=3708 to read more.]
+We are excited to see legal tech companies, law firms, legal aid organizations create and share their own artifacts, and have more artifacts coming from Legora and Orrick.
+
+Scott Stevenson, Co-Founder and CEO, Spellbook
+
+> “At Accenture, Claude is helping us transform the way our legal teams work. We're excited about the opportunity to reimagine legal workflows and unlock new ways for our legal professionals to support our business.”
+
+Mindy Lok, Legal Chief Technology Officer, Chief Intellectual Property Officer, Accenture
+
+> “Anthropic has invested heavily in building the best models for legal work. We build agents on Claude because it is best in class in our internal benchmarks and we're excited to continue pushing the frontier in legal with Anthropic.”
+
+## Access to Justice and the Legal Ambassadors Program
+
+The gallery includes nine access-to-justice artifacts, five of which were built by nonprofit and public interest organizations we supported with Claude credits:
+
+- Criminal Charge Reality Check built by Zealous (opens in new tab) takes a criminal charge and shows defense teams the sentencing range, public data on how those cases usually end, and standard playbooks for release. New York only.
+- Immigration Papers Reader built by Mobile Pathways (opens in new tab) turns a client’s immigration paperwork into a plain-language first read of key dates and missing documents.
+- Rent Ledger Reviewer built by Rising for Justice (opens in new tab) helps attorneys find errors in a landlord’s rent ledger when preparing an eviction case. Based on D.C. law.
+- Record-Sealing Screener built by Rising for Justice (opens in new tab) helps attorneys assess whether a client’s criminal record is eligible for sealing. Based on D.C. law.
+- Record Clearance built by The Access Project (opens in new tab) helps legal aid teams work out whether a client’s record can be cleared under their state’s rules.
+
+This builds on the Oxford Justice Innovators Programme, our 12-month program with the Oxford Institute of Technology and Justice and Microsoft that supports up to 10 innovators expanding access to justice.
+
+We are also launching the Legal Ambassadors Program, a community for legal professionals who build with Claude to share their work and learn from each other. Join the waitlist (opens in new tab).
+
+## Getting started
+
+Legal teams can browse the gallery (opens in new tab) in Claude or start from our Claude for Legal (opens in new tab) page.
+
+To plan a rollout for your organization, talk to our sales team or work with one of our implementation partners, including Accenture, AnswerRocket, Caylent, Deloitte, KPMG, Lazer, Perficient, phData, Protiviti, Provectus, PwC, Sia Partners, and Tenex. For more information on each of these partners, see our partner directory (opens in new tab).
+
+© 2026 Anthropic PBC
