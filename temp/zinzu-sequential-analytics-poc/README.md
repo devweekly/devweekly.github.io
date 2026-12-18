@@ -51,7 +51,7 @@
 - Network Rule 只允许访问指定 host:443；不要使用宽泛的通配域名。
 - API Key 通过 Snowflake Secret 保存，不能写入 Notebook、环境变量示例或 Git。
 
-将 EAI 和 Secret 绑定到 Notebook 后，Notebook 使用：
+将 EAI 和 Secret 绑定到 Notebook 后，按 Snowsight 提示重新启动 Notebook Session，使外部访问配置生效。Notebook 使用：
 
     import streamlit as st
     api_key = st.secrets["openai_api_key"]
