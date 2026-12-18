@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
 date_evidence: "Page publication metadata: 2026-09-14."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -119,6 +119,14 @@ My advice to engineering teams is, whether you build or buy, assume your archite
 
 Instrument your services to act as Claude’s eyes and ears. It allows Claude to hill-climb and fix problems incrementally much better and faster than we could manually. In particular, ensure that the same number of CI jobs coming in equals the same going out.
 
-Keep state out of the process from the start. I’d also avoid running any critical service as a single instance unless you can measure it 
+Keep state out of the process from the start. I’d also avoid running any critical service as a single instance unless you can measure it
+# Agentic coding is straining CI. Here’s how we scaled test impact analysis at Anthropic | Claude by Anthropic
+URL: https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic
+Published: 2026-09-14
+Author: Sachin Malhotra
 
-[Showing characters 0 to 9663. Call web_fetch_exa with this URL and offset=9663 to read more.]
+and any canary changes. CI is evolving too quickly to proceed any other way.
+
+I’ve also written how we accelerated CI on call using Claude Tag.
+
+© 2026 Anthropic PBC
