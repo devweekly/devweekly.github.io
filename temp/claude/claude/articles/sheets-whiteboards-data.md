@@ -1,11 +1,11 @@
 ---
-title: "Claude Whiteboards, Claude Sheets, and Claude Data | Claude by Anthropic"
+title: "Introducing Claude Whiteboards, Claude Sheets, and Claude Data"
 published: 2026-11-10
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/sheets-whiteboards-data
 date_evidence: "Page publication metadata: 2026-11-10."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -35,6 +35,21 @@ Claude Dashboards (opens in new tab) launched in beta in October, enabling teams
 
 - Create certified definitions of metrics. Your data team can certify the queries everyone should use, so you don’t end up building or working on dashboards with conflicting data. Charts built on these metrics carry a "certified" badge showing they’re certified.
 - Craft stories from data. You can work with Claude in Claude Data to draft data stories or narrated videos from your metrics, for you to review before sharing.
-- Share current numbers with everyone. With live sharing, your colleagues can see up-to-date numbers when they open a shared dashboard, even if they don’t have access to the connectors that keep that data current. Viewers 
+- Share current numbers with everyone. With live sharing, your colleagues can see up-to-date numbers when they open a shared dashboard, even if they don’t have access to the connectors that keep that data current. Viewers see the results of the queries you’ve approved, and can’t run others with your access.
+- Match your look-and-feel. Design systems are now supported in Claude Data.
+- Get faster loading with caching. Previously, every dashboard would reload on every load. Now, dashboards support caching, and refresh cadences can be set on a per-dashboard basis.
+- Track changes over time. Claude Data now has tracked changes, so you can see who has made edits and roll back to a specific version if needed.
 
-[Showing characters 0 to 3690. Call web_fetch_exa with this URL and offset=3690 to read more.]
+Our partners for Claude Data include Amplitude, Mixpanel, Omni, PostHog, Sigma, and ThoughtSpot.
+
+## Work in your other tools, too
+
+Starting today, interactive connectors (opens in new tab) can open as full apps beside your conversation or in full screen, so you can work in tools like Adobe, Atlassian, Box, and Notion yourself, or ask Claude to make changes with you.
+
+## Getting started
+
+Claude Whiteboards, Sheets, and Data work on web, desktop, and mobile. Claude Data needs a data connector, such as a warehouse or CRM.
+
+For admins: On Team plans, all three are on by default. On Enterprise plans, Claude Whiteboards and Sheets are off by default, and Claude Data turns on by default on November 20, 2026. You can change these anytime in Organization settings > Artifacts.
+
+© 2026 Anthropic PBC
