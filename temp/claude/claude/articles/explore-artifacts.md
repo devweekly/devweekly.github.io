@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/explore-artifacts
 date_evidence: "Official page metadata: Published 2026-12-09."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
