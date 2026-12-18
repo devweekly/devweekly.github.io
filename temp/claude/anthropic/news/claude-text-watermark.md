@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/claude-text-watermark
 date_evidence: "Published Aug 14, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -82,6 +82,51 @@ No. The watermarking applies to Claude and its outputs. It doesn’t identify an
 
 ## Why are you watermarking Claude’s outputs?
 
-We’re implementing watermarking to comply with the EU AI Act. Anthropic, along with several other major AI 
+We’re implementing watermarking to comply with the EU AI Act. Anthropic, along with several other major AI
+model providers and around 190 total signatories, signed the EU Code of Practice on Transparency of AI-Generated Content in July 2026. This requires AI system providers to use methods of “marking” AI-generated text. We’re applying watermarking globally at launch because we don't yet have a durable way to scope it by region. However, we will continue to evaluate different approaches, and will share updates when we have them.
 
-[Showing characters 0 to 9552. Call web_fetch_exa with this URL and offset=9552 to read more.]
+## Other questions
+
+### How do I check if a piece of text was written by Claude?
+
+We are releasing a detection API in private preview. It is currently available to eligible organizations as required under EU law (such as regulators, law enforcement, media, fact-checkers, independent researchers, educational organizations, and EU civil society groups). It is also available to select enterprises that are similarly obligated to verify watermarking for their own compliance with the Act. We plan to expand access to the detection API over time. You can register interest in access here.
+
+### What about images and other files?
+
+When Claude produces a file of a supported type (such as a .png, .jpg, or .svg), it will attach a content credential in the form of a small, cryptographically signed note in the file’s metadata, saying that the file was made or processed with Claude. This is an open industry standard called C2PA—the same used by camera manufacturers and in photo-editing software to record where an image came from. Any C2PA-aware tool can read it; we’ll be providing our own where you can drop a file and check.
+
+This metadata label is very different from a watermark. Nothing in the file changes—it is not embedded or hidden. As with text, the credential only says Claude was involved in producing the file; it doesn’t include any identifying information.
+
+### Can’t someone just edit the text to get around the watermarking?
+
+To some extent, yes. Light editing probably won’t remove the watermark completely; a complete rewrite where every word is replaced will. In the latter case, of course, it’s arguable whether the text can any longer be described as AI-generated.
+
+### What does a watermark actually prove?
+
+A watermark can only determine that Claude was likely involved with the content at some point. It cannot distinguish “Claude wrote this” from “Claude heavily edited this.”
+
+### Do watermarks apply to translations?
+
+Yes. A translation produced by Claude carries a watermark, because in this case every word is chosen by Claude.
+
+### What about older Claude models?
+
+The EU law includes a transition period for Anthropic models launched before August 2, 2026, and we’re working to add watermarking for those models as well. This will be rolled out over the coming months.
+
+### How does this differ from AI detection software, like Pangram?
+
+AI detection software uses a different method, because the companies that provide it don’t have our key. Among other things, those services look at aspects of the text like the subtle (and not-so-subtle) “tells” that often appear in AI’s phrasing. For example, AI models appear to be fond of the construction “this isn’t [X], it’s [Y]”, and use the word “quietly” a lot more than you might expect. Picking up on these patterns is fundamentally different from checking for a watermark.
+
+### Does this change who owns a given output, or who is legally responsible for it?
+
+No. A watermark only helps test whether Claude might have produced or processed the content. It doesn’t say anything about ownership or authorship, and doesn’t change a user’s rights under our terms. We only apply the watermark when Claude was involved in processing the content or file.
+
+ Updated Sep 1, 2026: Provided up to date information on the watermarking detection API. 
+
+## Footnotes
+
+ 01 Or, you might say, nubilous—which is also a synonym for “obscure.”
+
+ 02 Pi is technically predictable, but any run of digits from somewhere in the middle of pi is indistinguishable from a run of rolls of a ten-sided die. Also, set aside the fact that the dice in Monopoly go from 1 to 6 whereas a digit of pi can be from 0 to 9; the analogy isn’t perfect.
+
+© 2026 Anthropic PBC
