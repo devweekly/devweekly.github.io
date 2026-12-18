@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform
 date_evidence: "Published September 8, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -87,6 +87,69 @@ Effort tells Claude “how hard to work.” At low effort Claude generally reach
 
 Cost-versus-performance across effort levels on a single model can vary. For example, Claude Fable 5 scores 11.5% at low effort for $5.35 per task on FrontierCode Diamond (the hardest 50 tasks). At max effort, Fable 5 gets 30.9% for $19.00 per task; changing effort raises the score about 2.7x (+19 points) for about 3.5x the cost (Figure 4).
 
-On Claude Fable 5.1, Humanity's Last Exam (without tools) shows a steep curve with a diminishing last step. It scores about 53% at low effort for about $0.30 per question and about 61% at max effort for about $2.23; the last step up to max adds about half a point for 46% more cost. The gain inside the 
+On Claude Fable 5.1, Humanity's Last Exam (without tools) shows a steep curve with a diminishing last step. It scores about 53% at low effort for about $0.30 per question and about 61% at max effort for about $2.23; the last step up to max adds about half a point for 46% more cost. The gain inside the
+# Reducing cost and improving performance with Claude Platform | Claude by Anthropic
+URL: https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform
+Published: 2026-09-08
+Author: Lance Martin
 
-[Showing characters 0 to 9656. Call web_fetch_exa with this URL and offset=9656 to read more.]
+benchmark's run-to-run noise, so you pay more for no measurable gain.
+
+Figure 4. Fable 5 performance vs cost across effort levels on FrontierCode Diamond.
+
+Effort can be miscalibrated in either direction:
+
+- Assuming higher is always better. High effort can cause over- thinking. Claude spends more time deliberating than the task warrants, which adds cost / latency and can degrade answer quality. Deliberation only helps while there's still evidence to find.
+- Biasing to low effort. Set too low, Claude stops before it has enough evidence. It makes fewer tool calls, so it may answer from the first search result instead of the third. It thinks less on hard steps and skips the check it would normally run on its own. The answer looks finished, but it's built on partial information.
+
+### How to fix it
+
+There are some useful ways to calibrate effort:
+
+- Test stronger models at lower effort. A stronger model at low effort can be cheaper than a weaker model working hard (high effort). For example, on CursorBench 3.2, Claude Fable 5.1 at low effort matches the performance of Fable 5 at high effort at a third of the cost (Figure 5). Two things make the newer model cheaper: at low effort it does less work per task, and Fable 5.1's prompt-cache reads are priced at $0.25 per million tokens versus $1.00 for Fable 5. Even at Fable 5's prices, Fable 5.1 at low effort would cost about 40% less.
+
+Figure 5. Fable 5 vs. Fable 5.1 across effort levels on CursorBench 3.2.
+
+- Understand your task shape. Measuring application performance across a sweep of effort levels is a useful way to understand the cost-performance tradeoff for your particular task. On a non-saturated evaluation, a flat performance-cost curve across effort levels suggests that the task is not bound by thinking compute; increasing effort is not beneficial.
+
+This calibration often involves running an evaluation across models and effort levels. In Claude Code, `/claude-api hillclimb` performs this search for you: it splits your evaluation into train and test sets, proposes configuration changes, and reads failing train examples to fix what it finds.
+
+We ran it on a customer support benchmark, starting from Opus 4.8 at its default (high) effort. The hillclimber first tried Opus 5 at low effort, applying prompt-audit to remove mandatory tool-call rituals, scratchpad steps, and contradictory rules. That cleared the Opus 4.8 baseline at 98.9% train accuracy and cut cost to 2.6 cents per ticket.
+
+Figure 6. Hillclimbing improves cost and performance by updating model choice, effort, and prompt.
+
+It then stepped down to Sonnet 5 at low effort, which was cheaper still at 1 cent per ticket, but accuracy fell to 88.9%. Reading the failing train tickets, Claude added routing rules and a refund-cap cross-reference to the prompt, bringing Sonnet 5 back to 98.9% at the same cost.
+
+On the 14 held-out tickets the search never saw, the final configuration scored 90.5% against the original setup's 78.6%, at about one fifth the cost.
+
+## Automating cost reduction
+
+Prompt caching, instructions, and effort are common levers for reducing cost. Our documentation covers even more. To run a holistic cost audit of application code that uses the Claude API, we've added `/claude-api cost-optimize`: it profiles where your spend goes, applies cost reductions, and, if you provide an evaluation, shows how savings trade off with performance.
+
+`cost-optimize` starts by finding where your tokens go: from your organization's usage and cost reports if you have a Claude Admin API key, from the usage object on each API response if your application logs it, or, failing both, by reading your request-building code and estimating.
+
+It then ranks the available savings, starting with prompt caching, trimming what each request carries (including a prompt-audit), bounding output, and batching unattended work. If you supply an evaluation, it goes further and computes cost and performance across effort levels and model choices.
+
+We ran this on four public benchmarks, starting with Opus 5.5 as a baseline (Figure 7):
+
+- LegalBench (~67% lower cost): `cost-optimize` finds an opportunity to cache part of the prompt, sets low effort, and processes tasks via the lower cost Batch API. Thinking tokens dropped by ~84%, accuracy moved by less than a point, and cost dropped by ~67%.
+- tau2-bench retail (~73% lower cost): `cost-optimize` found that ~93% of the prompt could be cached, reducing spend by ~73% with no change in the pass rate.
+- OfficeQA Pro (~72% lower cost): `cost-optimize` applied the Batch API and trimmed oversized documents to their most relevant sections, reducing cost by ~72% with no significant change in the score.
+- SWE-bench Verified (~24% lower cost): `cost-optimize` found that prompt caching was already applied, so savings came from setting effort to medium and constraining the agent's output to a few concise sentences. Together, these reduced cost ~24%.
+
+Figure 7 | Cost and performance change across benchmarks with /claude-api cost-optimize.
+
+## Getting started
+
+Start with `/claude-api prompt-audit` when you've migrated to a frontier Claude model and want to check your existing prompts against it. It scans the prompts, skills, and tool descriptions in your working directory. This can be application code that calls the Claude API or Claude Code's configuration (CLAUDE.md, skills). It removes common anti-patterns that hobble frontier models.
+
+Reach for `/claude-api cost-optimize` when your application uses the Claude API and you want a cost audit. It profiles token spend and then tests different levers: it applies prompt-audit, but also checks for ways to lower cost via prompt caching, batching unattended work, or bounding output. If you provide an evaluation, it measures the effort and model selection trade-offs.
+
+Finally, use `/claude-api hillclimb` for an iterative search over cost and performance. Given an evaluation, Claude splits it into train and test sets, then proposes updates to your application that aim to reduce cost while maintaining baseline performance. Claude reads the failing train cases to guide the search, and the final configuration is scored on the held-out test set.
+
+To learn more:
+
+- See our documentation, here
+- See our cookbook, here
+
+© 2026 Anthropic PBC
