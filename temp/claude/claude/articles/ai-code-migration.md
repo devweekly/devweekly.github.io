@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/ai-code-migration
 date_evidence: "Page publication metadata: 2026-07-16."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -105,6 +105,143 @@ Jarred created his rulebook by chatting with Claude, forming a policy for each a
 
 #### Dependency map
 
-You need to understand file dependencies to effectively break up workstreams for a parallel migration so you know which files to migrate first and which files to contain in the same batch. Some languages and codebases have explicit manifests that make this easy, but for legacy codebases and many popular languages like C/C++ and Python, these dependencies need to be 
+You need to understand file dependencies to effectively break up workstreams for a parallel migration so you know which files to migrate first and which files to contain in the same batch. Some languages and codebases have explicit manifests that make this easy, but for legacy codebases and many popular languages like C/C++ and Python, these dependencies need to be
+discovered and mapped.
 
-[Showing characters 0 to 9691. Call web_fetch_exa with this URL and offset=9691 to read more.]
+Claude Code can deploy agents to create and run a deterministic script to produce this map. The prompt in the migration kit uses a workflow to create a review-and-fix loop. Note: The starter kit is a generalized template of the process laid out in this post — it's not what these specific ports ran on.
+
+#### Gap inventory and skeptic reviewers
+
+The new language has different requirements from the old language that must be met. For Zig to Rust the difference was manual memory management (C and C++ work the same way). For example:
+
+Zig
+
+```text
+fn readConfig(allocator: std.mem.Allocator) ![]u8 {
+    const buf = try allocator.alloc(u8, 1024);
+    // ...fill buf...
+    return buf; // caller must free this — but only the comment says so
+}
+
+// A caller that forgets 'defer allocator.free(buf)' still compiles — the leak only surfaces at runtime.
+```
+
+Rust
+
+```text
+fn read_config() -> Vec<u8> { 
+let buf = vec![0u8; 1024]; 
+// ...fill buf... 
+buf // ownership moves to the caller; memory is freed automatically 
+} 
+// Use it after it's moved? Free it twice? Neither compiles. 
+// Forget to free it? There's no free call to forget — drop is automatic.
+```
+
+For Python to TypeScript the gap was interfaces and contracts. Python doesn’t require a contract declaring what shape of object it will accept or what it returns, but TypeScript does. For example:
+
+Python
+
+```python
+def register(handler):
+    handler.setup()
+    return handler.run({"retries": 3})
+
+# Any object with .setup() and .run() works here. Which objects actually get passed in? Read the whole codebase to find out.
+```
+
+```typescript
+interface RunResult { ok: boolean } 
+
+interface Handler 
+{ setup(): void; 
+run(opts: { retries: number }): Promise<RunResult>; 
+} 
+
+function register(handler: Handler): Promise<RunResult> { 
+handler.setup(); 
+return handler.run({ retries: 3 }); } 
+
+// The contract must be written down before this compiles
+```
+
+Both Jarred and Mike created gap inventory files capturing this implicit knowledge. Jarred inventoried these gaps up front, which is what we do here, while Mike chose to translate first and then create the gap inventory by auditing afterwards. You may need to do both.
+
+Check out this sample Claude Code prompt to create a gap inventory file.
+
+### Step 2 — Stress-test the rules
+
+This step involves a mini-migration that serves as a “shakedown cruise” for the larger migration.
+
+In this step, Jarred used one agent to translate three files using the rulebook, one agent to translate three files “like a senior Rust engineer,” and one agent to use the diff to create new translation rules. At this stage he caught two critical issues that would have created numerous issues if fanned out across all 1,448 files.
+
+The prompt may look something like this.
+
+This type of stress test only works for structure-preserving migrations, where two translations of the same file are comparable line by line. If your rulebook is a redesign — like Mike's — the equivalent test is attacking the design document directly with adversarial reviewers, then validating it with a disposable end-to-end run.
+
+Regardless, throw out any translated files. The goal is to refine the rules, not make incremental progress.
+
+### Step 3 — Translate everything
+
+For the remaining steps, you run the same multi-agent loop architecture: implement, review, and fix.
+
+You can offload implementer work to smaller models and keep reviewers on larger ones. For example, Mike used Claude Sonnet when he fanned out 12 subagents for the main migration.
+
+The work queue should be mechanical. A batch script decides what’s done by checking whether the translated file exists on disk, then slices the pending files into batches for the implementer agents. Because the queue is rebuilt from disk every time, the migration is resumable by construction.
+
+At this stage, agents can be overly cautious with how much work they do. The fix can be a blunt, emphatic prompt instruction with context that the compiler will catch mistakes in the next step.
+
+Anything the translator can’t execute confidently gets flagged with // TODO(port): to be dealt with in step 4. From here on, the to-do lists write themselves: the compiler enumerates the errors, the smoke tests find the crashes, the suite reports the failures.
+
+Two adversarial reviewers evaluate the work of the implementers using separate contexts and disagreement between reviewers goes to a third agent. When a reviewer keeps catching the same mistake across files, the fix isn't per-file. You add one sentence to the rulebook and regenerate the affected batch. The rulebook keeps growing through this step; the code never gets hand-patched against it.
+
+One important design decision to note in this step is where the compiler sits. Mike ran the TypeScript compiler inside every loop, because it checks a unit in seconds. Jarred banned the compiler from the loop entirely and deferred it to the next step, because cargo takes minutes.
+
+At this step, much of the heavy lifting has been done and the prompts start to get shorter.
+
+### Steps 4, 5, 6 — Compile, run, and match behavior
+
+These three steps share the same loop architecture and need progressively less human judgment, so we cover them together.
+
+Step 4, for example, may often dissolve into step 3 depending on the language and size of the migration.
+
+Depending on the size and difficulty of the compiler step, agents may not run this at all. Jarred executed this with an orchestrator script that invoked the compiler once across the whole workspace. “Fixer agents” then ran through the error list in parallel with adversarial review. The build runs again, rinse and repeat.
+
+Reviewing the error list is helpful to catch systemic issues that may require adjustments. For example, Jarred ran into thousands of Rust module errors that surfaced after fixing cyclic imports that Zig's lazy compilation tolerated. He fixed the loop by encoding logic to classify which dependence to delete, move, or restructure the boundary.
+
+Step 5 also has a mechanical source of truth similar to the compiler error list: crashes from the smoke test. Again, the loop fix was to group issues into categories, in this case grouping causes by root cause that are reviewed by adversarial subagents.
+
+Step 6 and the end of our story is comparing the programs’ behavior across the two codebases.
+
+Our files have now been translated, compiled, and smoke tested. Now it's time to shard them and run the test suite (from the prerequisite stage) against them. Tackle failures with "fixer agents" that review the failed tests against both codebases. Adversarial reviewers check their fixes.
+
+The next stage in this loop is a build daemon, which is the only process allowed to rebuild the binary. Fixers write patches; the daemon batches them, rebuilds once, re-runs the affected tests, and feeds the results back. This serializes the most expensive operation instead of letting multiple agents trigger it independently.
+
+When the same failure repeats across many tests, the fix moves upstream: you amend the rule that produced the bug and regenerate only the files that rule touched.
+
+Mike's approach matters here, because many developers won't have a built-out or ported test suite. Mike had Claude create a small script to run 7 real-world scenarios against both the new port and the original Python codebase, and diffed the results. Each failing scenario got its own fix agent, and the loop ran until all seven passed.
+
+Then he went one step further. Claude designed its own end-to-end test suite and ran it autonomously overnight, fixing what broke and re-running four nights in a row. As a result, it caught the paper cuts no scenario list would have predicted.
+
+The lesson is that a missing test suite doesn't block this step. If you can't inherit a referee, have Claude build one. Your original codebase is the ground truth either way.
+
+## Code migrations best practices
+
+Every run taught us something the previous one didn't. It’s a safe bet your next migration will teach you things this guide can't. But a few practices held up across every project:
+
+- Don't follow this guide blindly. Each migration is different. Treat this as a starting point, and plan your specific migration with Claude before committing to it.
+- Don’t focus on individual failures. Individual failures are the loop's job. Fixer agents burn those down. Your attention belongs on the patterns.
+- Make review adversarial and verification mechanical. Adversarial review allows for longer running tasks and is often worth the token consumption. Let scripts — a compiler, a diff, a test suite — be the referee.
+- Don't use the largest model for everything. Token spend concentrates in your loops, so design them deliberately. Smaller models handle the high-volume implementation fan-out well; save your largest model for reviewers and for anything that writes rules other agents will follow.
+- Front-load the human hours. The rulebook and the stress test are the most time-consuming. Everything after is mostly queues burning down.
+- Make the work queue mechanical and resumable. Done should mean "the output file exists on disk."
+
+## Review loop results, not code
+
+Jarred’s Bun migration is now in production, although every migration has tradeoffs. For example, about 4% of the Rust code sits inside "unsafe" blocks, mostly single-line pointer operations at C/C++ boundaries.
+
+But the new codebase is measurably better. Every memory leak the team's tooling can detect has been fixed: one benchmark of 2,000 repeated builds dropped from 6,745 MB of memory to 609. The binary is 19% smaller on Linux and Windows. And cross-language optimization made it 2–5% faster across HTTP serving and real-world workloads like next build and tsc.
+
+Consider whether it’s time to re-run the math of your long deferred migration. Pick the codebase you've been tolerating and ask Claude what the migration process looks like for it.
+
+© 2026 Anthropic PBC
