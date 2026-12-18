@@ -5,7 +5,7 @@ source: claude.com
 content_type: guide
 source_url: https://claude.com/resources/articles/a-field-guide-to-claude-fable-finding-your-unknowns
 date_evidence: "Page publication metadata: 2026-07-06."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -145,6 +145,35 @@ One of the most important parts of shipping something is getting buy-in and appr
 
 - "Package the prototype, the spec, and the implementation notes into a single doc I can drop in Slack to get buy-in. Lead with the demo GIF."
 
-### 
+###
+Quizzes
 
-[Showing characters 0 to 9668. Call web_fetch_exa with this URL and offset=9668 to read more.]
+After a long working session, Claude might have accomplished a lot more than I realized. Reading the code diffs can only give me a light understanding of what happened, since much of the behavior will depend on existing code paths.
+
+Asking Claude to quiz me about the change after giving me a bunch of context helps me understand what happens. I only merge after I pass the quiz perfectly.
+
+- “I want to make sure I understand everything that's happened in this change. Give me an HTML report on the changes for me to read and understand with context, intuition, what was done, etc. and a quiz at the bottom on the changes that I must pass.”
+
+## How this comes together: launching Fable
+
+The launch video for Fable was edited end-to-end using Claude Code. This was a new domain for me and I’m by no means an expert.
+
+So I started with what I did know. I knew that Claude could use code to edit videos and transcribe them, but I wasn’t sure if it was accurate enough. I then asked Claude to explain to me how transcription like Whisper worked, and whether I would be able to accurately cut out things like ums or large pauses using ffmpeg.
+
+I wanted Claude to create a UI that was timed with the words I was saying, but wasn’t sure it was possible so I asked Claude to create a prototype video using Remotion and a transcription to see if it would work.
+
+Finally, the video itself looked a bit muted, which I knew was the result of color grading but I didn’t really know what color grading was. My first pass attempt was to try and get Claude to do a few variations to pick, but I realized that I didn’t know what “good” looked like when it came to color grading. So instead, I asked Claude to teach me about color grading to discover my unknowns.
+
+## Matching the Map and Territory
+
+The better models get, the more you can achieve with the right approach. When a long-horizon task comes back wrong, it's likely you need to spend more time defining your unknowns or creating an implementation plan that allows for you and Claude to adapt through them.
+
+Every explainer, brainstorm, interview, prototype, and reference is a cheap way to find out what you didn't know before it gets expensive to fix.
+
+So start your next project by asking Claude to help you find your unknowns.
+
+For the context side of working with Fable-generation models, see the new rules of context engineering.
+
+This article was written by Thariq Shihipar, member of technical staff, Anthropic.
+
+© 2026 Anthropic PBC
