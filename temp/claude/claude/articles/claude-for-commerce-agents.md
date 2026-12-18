@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/claude-for-commerce-agents
 date_evidence: "Page publication metadata: 2026-09-02."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -108,6 +108,20 @@ Ashley Nader, Staff Product Manager
 
 Willem Avé, Head of Product
 
-Sherri Haymond, Executive 
+Sherri Haymond, Executive
+# Building commerce agents with Claude | Claude by Anthropic
+URL: https://claude.com/resources/articles/claude-for-commerce-agents
+Published: 2026-09-02
+Author: Jack Forestell, Chief Product, Strategy Officer
 
-[Showing characters 0 to 9618. Call web_fetch_exa with this URL and offset=9618 to read more.]
+Vice President, Global Head of Digital Commercialization
+
+## Getting started
+
+The blueprint is available today. Contact our sales team to learn more, schedule a demonstration, or discuss how to implement for your organization.
+
+1. Fork the repository at github.com/anthropics/commerce-agents.
+2. Read the engineering deep-dive at claude.com/blog/the-anatomy-of-effective-commerce-agents.
+3. See the vertical demos and request a working session at claude.com/solutions/commerce.
+
+© 2026 Anthropic PBC
