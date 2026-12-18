@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/claude-for-the-legal-industry/pr
 parent_guide_url: https://claude.com/resources/guides/claude-for-the-legal-industry
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-05-12)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -103,6 +103,16 @@ Lawyers have different areas of expertise and focus. These plugins expand beyond
 - Product Legal. The connective tissue between a Product Review Doc and a launch. Reviews launches against your framework, checks marketing claims for substantiation, triages "can we do this?" questions, and learns what actually blocks a launch at your company.
 - Regulatory Legal. Watches regulatory feeds, filters by your materiality threshold, diffs new rules against your policy library, tracks gaps and comment deadlines, and drafts proposed policy updates for review.
 - AI Governance Legal. Triages AI use cases against your governance tiers, runs impact assessments, reviews vendor AI terms, and checks whether your AI policy has kept pace with your practice. Ships with a policy-starter skill that drafts a firm AI policy from published model policies.
-- IP Legal. 
+- IP Legal.
+# Product overview - Claude for the legal industry | Claude by Anthropic
+URL: https://claude.com/resources/guides/claude-for-the-legal-industry/product-overview
 
-[Showing characters 0 to 9738. Call web_fetch_exa with this URL and offset=9738 to read more.]
+Trademark clearance, FTO triage, cease-and-desist drafting and response, DMCA takedowns, OSS compliance, IP clause review, invention intake screening, and portfolio tracking. Loud guardrails on anything that needs a specialist.
+- Litigation Legal. Matter intake, portfolio tracking, legal holds, demand letters, subpoena triage, chronologies, depo prep, privilege logs, claim charts, and brief drafting. Adapts to in-house, firm associate, or solo practice.
+- Law Student. Socratic drilling that won't give you the answer, because the point is learning. Case briefing, outlining, IRAC grading, bar prep with jurisdiction distinctions.
+- Legal Clinic. Client intake, deadline tracking, case memos, and supervisor review queues. Supervisors set a pedagogy dial per practice area that controls how much the plugin does versus how much the student does. Built within ABA Formal Op. 512.
+- Legal Builder Hub. Finds, reviews, installs, and updates community-built legal skills from registries like Lawvable, with a security review, license gate, and freshness check on every install. The trust layer for the open legal skills ecosystem.
+
+Each role can run as a plugin in Cowork and the Microsoft 365 add-ins for desktop use with a human in the loop. Lawyers stay in the workflow, reviewing and approving the agent's outputs before anything moves downstream.
+
+© 2026 Anthropic PBC
