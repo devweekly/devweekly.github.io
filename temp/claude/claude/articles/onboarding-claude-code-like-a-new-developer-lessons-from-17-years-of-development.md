@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development
 date_evidence: "Page publication metadata: 2026-04-28."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -99,6 +99,11 @@ For open source projects, building and maintaining a context layer carries parti
 
 You wouldn't hand a new hire a 700,000-line codebase and expect results on day one. You'd find them a contained project, walk them through it, and expand their scope as their understanding grew.
 
-As Brendan 
+As Brendan
+learned, the context you build with Claude works the same way.
 
-[Showing characters 0 to 9682. Call web_fetch_exa with this URL and offset=9682 to read more.]
+Once knowledgeable enough about a codebase, engineers can work across branches and time points. Claude, given sufficient context and direction, can do the same.
+
+*Dario Amodei, co-founder of Anthropic, was previously a member of the MacCoss Lab.
+
+© 2026 Anthropic PBC
