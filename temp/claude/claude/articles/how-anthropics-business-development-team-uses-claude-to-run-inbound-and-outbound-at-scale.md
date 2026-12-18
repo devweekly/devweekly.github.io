@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-anthropics-business-development-team-uses-claude-to-run-inbound-and-outbound-at-scale
 date_evidence: "Page publication metadata: 2026-08-07."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -91,7 +91,15 @@ Below are some tips for business development teams on getting started with Claud
 - Write feedback back into the skills. When you dismiss a hook or correct a draft, have Claude record the reason in the skill so it doesn’t make the same mistake again.
 
 My best advice? Just start experimenting. The more context and tools you give it, the more you can get done.
+# How Anthropic's business development team uses Claude to run inbound and outbound at scale | Claude by Anthropic
+URL: https://claude.com/resources/articles/how-anthropics-business-development-team-uses-claude-to-run-inbound-and-outbound-at-scale
+Published: 2026-08-07
+Author: John Albert
 
+Watch John demo these skills during our Claude for Business Development Representatives (opens in new tab) webinar.
 
+Get started with Claude (opens in new tab) today.
 
-[Showing characters 0 to 9636. Call web_fetch_exa with this URL and offset=9636 to read more.]
+All UI mockups in this article are depicted with synthetic data and do not represent real companies or individuals.
+
+© 2026 Anthropic PBC
