@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-anthropic-uses-claude-cybersecurity
 date_evidence: "Page publication metadata: 2026-05-12."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -95,6 +95,21 @@ There's a concept in AI research called " the bitter lesson"—the observation t
 
 "Early in CLUE's development, the team debated how much to constrain Claude's investigation paths," says Bow. "The SOAR-era instinct said: build playbooks, define every step, make the process deterministic. But we kept noticing something. When we gave Claude latitude to explore—access to tools and a goal, rather than a rigid sequence—it often took investigation paths we wouldn't have prescribed. Sometimes those paths surfaced context we'd have missed."
 
-The key is giving Claude boundaries (what tools it can use, what data it can access) while leaving 
+The key is giving Claude boundaries (what tools it can use, what data it can access) while leaving
+the strategy open. This insight shapes where they're taking CLUE next.
 
-[Showing characters 0 to 9726. Call web_fetch_exa with this URL and offset=9726 to read more.]
+From reactive to proactive: Today, CLUE responds to alerts. An event fires, Claude investigates. But the architecture supports something more ambitious: continuous exploration. Instead of waiting for detection rules to trigger, Claude agents could actively hunt for suspicious patterns—anomalies that don't match any rule the team has written, behaviors that look normal individually but unusual in aggregate.
+
+Learning from itself: The team stores every investigation transcript. That corpus is becoming a knowledge base Claude can query for patterns in how past investigations unfolded. Over time, CLUE develops organizational memory that no human analyst could maintain.
+
+Embracing non-determinism: Traditional security tooling treats inconsistency as a bug. CLUE treats it as a feature. The same alert might get investigated differently on different days, and that's fine—sometimes the second path finds something the first missed. The team is experimenting with running multiple investigation strategies in parallel and comparing results.
+
+"The bitter lesson for security operations? We spent years building systems that encoded how humans investigate. The next generation of tools should give models the capability to investigate and let them find better approaches than we would have prescribed," Bow adds.
+
+Check out our best practices for preparing your security program for AI-accelerated offense.
+
+Get started with Claude Code today. Stay tuned for more stories in the "How Anthropic uses Claude" series.
+
+*These results were generated using Claude Sonnet and Opus models.
+
+© 2026 Anthropic PBC
