@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/claude-corps
 date_evidence: "Published Jun 11, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -127,6 +127,40 @@ CEO, Code for America
 
 Sophia DiSalvo
 
-Wellbeing and 
+Wellbeing and
+# Introducing Claude Corps \ Anthropic
+URL: https://www.anthropic.com/news/claude-corps
+Published: 2026-06-11
+Author: Jennifer Blatz
 
-[Showing characters 0 to 9609. Call web_fetch_exa with this URL and offset=9609 to read more.]
+Collaborative AI Director, YMCA of Greater Cincinnati
+
+> “ PCV unlocks economic opportunity and climate resilience for small businesses and workers in underestimated communities, and therefore any AI use must have unshakeable ethical foundations. Claude Corps fellows will help strengthen our predictive underwriting models and improve the accuracy of our LLM-powered survey tools. The learnings that emerge will help frontier labs and impact firms alike center human agency.”
+
+Bulbul Gupta
+
+CEO, Pacific Community Ventures
+
+> “ This initiative gives us the chance to embed engineering talent alongside teams serving people in war and crisis to drive meaningful transformation. From streamlining operations to building AI-powered services that reach people faster and more effectively, Claude Corps fellows can help us rethink how humanitarian organizations deliver impact at scale at the last mile.”
+
+Jeannie Annan
+
+Chief Research and Innovation Officer, International Rescue Committee
+
+> “ Sound Off exists to leverage technology to scale care to thousands who wouldn’t otherwise engage. Looking to tech first is in our bones—all the more vital as philanthropic dollars stay finite. We’ve invested in AI since these models emerged. Working with Claude Corps to enhance our pace of software development, automate organizational management, and broadly support our small team—all the while holding costs flat—is a tremendous opportunity for us to impact veterans’ mental health.”
+
+William Negley
+
+Founder and CEO, Sound Off
+
+## Applications and timeline
+
+Fellowship applications are open today, and will close on July 17th for the first cohort of 100, which begins in October 2026. Applications are open on a rolling basis for the next two cohorts, which begin in March 2027 and August 2027. Anyone over 18 with under two years of full-time work experience is welcome to apply, regardless of educational background. The only requirements are that you’re authorized to work in the US, are comfortable working with Claude, and are willing to relocate if necessary. (Relocation support is available as needed.)
+
+Host organization applications are also open today for all cohort start dates. For more information about criteria for hosting and what’s involved, see the Claude Corps website.
+
+## What’s next
+
+Our ambition is for this program to scale far beyond 1,000 fellows, as we’ve outlined above. We'll be rigorously measuring the extent to which host organizations have advanced their missions, as well as how fellows develop their skills and career prospects, to understand how Claude Corps should evolve. We plan to open-source some of the core technology and infrastructure that enables this program to work, so that others can build out similar initiatives towards what could be a large-scale nationwide effort. And, we’d like to build a model that can be replicated in other countries outside the US.
+
+© 2026 Anthropic PBC
