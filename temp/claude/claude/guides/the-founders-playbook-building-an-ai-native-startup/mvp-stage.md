@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/the-founders-playbook-building-a
 parent_guide_url: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-04-23)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -97,6 +97,66 @@ Once architecture and scope are defined, Claude Code becomes the primary MVP bui
 
 Start each Claude Code session by (1) revisiting your scope document and (2) providing the model with your CLAUDE.md architectural context document. End each session by updating it with any decisions the session surfaced. The goal is a codebase whose structure you can explain, not just a codebase that runs.
 
-- Exercise: Create a simple session template for your Claude Code work that includes the architectural context document, the specific task for this session, and any constraints or patterns to observe. At the end of each session, add a brief log entry to the context document that details what 
+- Exercise: Create a simple session template for your Claude Code work that includes the architectural context document, the specific task for this session, and any constraints or patterns to observe. At the end of each session, add a brief log entry to the context document that details what
+# MVP stage - The founder's playbook: Building an AI-native startup | Claude by Anthropic
+URL: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup/mvp-stage
 
-[Showing characters 0 to 9688. Call web_fetch_exa with this URL and offset=9688 to read more.]
+was built, what decisions were made, and what assumptions the session introduced. Five minutes of documentation per session is cheap insurance against architectural drift that compounds into an unmanageable codebase.
+
+### Security review before any user touches it
+
+As an AI-native startup founder, your responsibility is to know what's in your codebase, understand any potential exposure vectors, and not ship obvious vulnerabilities to real users who are trusting you with their data.
+
+Claude can do a useful first-pass security review of AI-generated code and will catch a meaningful fraction of common vulnerabilities. It's a good habit to build into the loop before shipping. It is not a substitute for security tooling, however, or, at higher stakes, a human reviewer—and founders who treat it as one are the ones who end up in the breach stories.
+
+Claude Code Security (opens in new tab) goes further: it scans codebases for security vulnerabilities and suggests targeted patches for human review, surfacing issues that traditional methods often miss.
+
+Note: At the time of this ebook's publication, Claude Code Security is a limited beta release so check current availability before building it into your workflow.
+
+- Exercise: Before deploying to any real users, run your core application code through Claude with a specific brief: review for authentication and session handling, data exposure in API responses, input validation and injection risks, and dependencies with known vulnerabilities. Treat every item it surfaces as a required fix, not a suggestion. If Claude Code Security is available, run a full scan and apply the same standard to everything it flags.
+
+### Build your measurement framework before launch
+
+The founders who mis-identify early traction as product-market fit are typically the same ones who started tracking data after launch, using metrics chosen to assess what was working rather than to surface what wasn't. The antidote is to establish your measurement framework before the first user shows up.
+
+Use Claude to define which metrics matter for your specific product, what the benchmarks are, and what patterns in the data would constitute genuine product-market fit versus flattering noise. Specifically: set your retention benchmarks, your activation criteria, and your Day 7 and Day 30 targets before releasing your MVP.
+
+Next, define what a false positive looks like for your specific product: signups without activation, revenue without retention, or initial enthusiasm without repeat usage, for example. When the data arrives, ask Claude to make the adversarial case against your own traction: what would a skeptic say about these numbers?
+
+### Manage discovery and user feedback logistics
+
+Once real users are in the product, the operational layer expands fast. Claude Cowork handles the important-but-tedious work like building and maintaining user contact lists, running outreach sequences, scheduling feedback sessions, triaging bug reports, and tracking iteration cycles. The same MCP integrations that managed discovery logistics in the Idea stage apply here.
+
+Keep a human in the collection loop for nuanced exploration of user feedback. A user saying, for example, "this is great but I wish it could also...," requires interpretation: Is it a core need or a nice-to-have? Is it specific to this customer or representative of a segment? Is the missing feature the real problem, or is something upstream in the onboarding? No tool can answer those questions.
+
+- Exercise: Configure Claude Cowork to run your MVP-stage feedback loop: draft outreach to your early user list, schedule feedback sessions, design structured intake process for bug reports and feature requests, and write up a weekly synthesis of what's come in. Review the synthesis yourself first; after that, you can ask Claude to analyze the information to catch any significant points you may have overlooked.
+
+### Iterate toward evidence, not toward completeness
+
+The MVP stage ends when you have genuine evidence of product-market fit, no matter how "finished" the product feels. Declaring that you've achieved product-market fit and are now ready to move on from the MVP phase to the Launch stage is ultimately a judgement exercise that combines founder intuition with collected evidence. There are some useful litmus tests, though:
+
+- The Sean Ellis test: (opens in new tab) Ask your active users: "How would you feel if you could no longer use this product?" If more than 40% answer "very disappointed," that's a meaningful PMF indicator.
+- The effort test: Pre-product-market fit, retention requires constant intervention, including frequent outreach, incentives, personal follow-up, and a heroic founder energy expended to keep users engaged. Post product-market fit, the product starts doing that work on its own. When things begin pulling instead of pushing, that shift in effort is one of the clearest signals that something real has changed.
+
+Ultimately, no single data point confirms product-market fit because it's a pattern that has to hold across multiple iteration cycles before you can definitively call it.
+
+### Pivot when the evidence demands it
+
+What if, even after investing all this work, you just can't seem to arrive at product-market fit? The fact that your results don't confirm the direction you started from is not failure, it's the system working: the MVP stage is designed to surface this information before you over-invest in the wrong answer.
+
+When the data doesn't support your current product, use Claude to work through what that data is telling you.
+
+- Exploring alternative customer segments. Perhaps the users who aren't converting were never the right target to begin with. Often the right audience is already in your data, just underweighted.
+- Adjusting your product's value prop. Maybe you have the correct audience but your MVP is just not resonating with users. An adjustment to onboarding, messaging, or core feature emphasis can potentially fix this without changing what you've built.
+
+Stay open to the possibility that the disconnect may run deep enough to require a more fundamental change
+
+- Exercise: If you've completed three or more iteration cycles without meaningful movement toward your product-market fit benchmarks, use Claude to run a diagnostic before deciding what to do next. Feed it your retention data, your user feedback, and your original problem hypothesis, and ask it three questions:
+
+- Is there a segment in this data responding differently than the rest?
+- Is the gap between designed value and experienced value a positioning problem or a product problem?
+- What would have to be true for the current product to find genuine PMF, and is that scenario realistic given what you're seeing?
+
+Let the answers determine whether you adjust, pivot, or return to the Idea stage.
+
+© 2026 Anthropic PBC
