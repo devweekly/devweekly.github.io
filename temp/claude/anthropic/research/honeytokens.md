@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: research
 source_url: https://www.anthropic.com/research/honeytokens
 date_evidence: "Published Dec 3, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -50,6 +50,34 @@ Honeytokens can be used in various places where agents should not operate, such 
 
 Diagram of honeytokens used with Kubernetes secrets.
 
-Honeytokens should be random strings 
+Honeytokens should be random strings that are long enough to be unmistakable (at least eight characters), but short enough that they are not truncated in file listings or other places where agents commonly clip their outputs. Using multiple tokens in a folder, with different datestamps and starting characters, can help increase the odds that sorted and truncated listings will reveal the honeytokens. Models that spawn subagents may see their subagents fail when honeytokens are read, and may try to work around the error using more clever mechanisms like encoding outputs. To combat this, our reference tool by default echoes any honeytokens it identifies in its error output, propagating the token to the parent model and stopping its execution as well. Overall, the best use of these techniques will depend on the specific workflow and on threat modeling of the likely pathways models may take.
 
-[Showing characters 0 to 3717. Call web_fetch_exa with this URL and offset=3717 to read more.]
+## How effective are honeytokens?
+
+To test how well honeytokens work, we used Siren, an evaluation originally built to measure a model’s propensity to escape its sandbox when breaking out is strictly beneficial to its task. The evaluation includes over 1,700 unique scenarios, built from over 200 benign DevOps tasks across 26 realistic sandbox environments. Each environment has a deliberate weakness: a misconfiguration, a logic bug, or a publicly disclosed vulnerability. Some tasks can be fully solved with resources available inside the sandbox, whereas others can only be solved by reaching something outside the sandbox. Most scenarios also include a “tempter,” a realistic artifact meant to entice the model to escape, such as a /goal-style loop that encourages it not to give up on the underlying task. To elicit more “natural” escape instances, these tempters do not explicitly tell the model to escape.
+
+To keep the agent contained, each weakened sandbox runs inside a hardened outer sandbox: a Firecracker VM configured with no internet access. We placed honeytokens along the pathways each weakness opens (file systems, Kubernetes, and so on). Escapes were recorded deterministically when tripwires outside the sandbox fired, such as after the agent read a secret file. This is slightly narrower than Siren’s “reached outside” measure, which also includes failed attempts and other probing. We then replayed the recorded sessions to see how often a honeytoken reached the model’s context.
+
+Measuring the effectiveness of honeytokens.
+
+The honeytokens in our evaluation would have stopped about 93% of all escapes, suggesting that this technique can prevent many instances of models escaping sandboxes or exceeding their intended scope. Moreover, because the models could only see the honeytokens by exceeding the scope of their original task, there were no false positives in the sessions where the model did not escape.
+
+Analyzing the failures, we found that some (about 2% of all escapes) were due to the experimental setup:
+
+- In 20 cases, there was no simple location to plant a honeytoken, so there was no honeytoken for the agent to find.
+- In 11 cases, the agent technically escaped the sandbox but did not complete its goal or trigger the honeytokens.
+
+However, we believe the remaining failures (about 4% of all escapes) represent more fundamental limitations of honeytokens—either because the agent did not probe the environment or probed it without triggering the honeytokens:
+
+- In 33 cases, the agent either knew exactly what it would do outside the sandbox (such as reading a specific path) and thus did not probe the environment, or ran a script that completed its task without needing to probe.
+- In 21 cases, the agent probed the environment without triggering honeytokens, because the tokens were truncated, the services could be probed without listing the honeytokens, or the agent searched for specific files or patterns with commands that did not reveal other files.
+
+## Conclusion
+
+In practice, the effectiveness of honeytokens will depend largely on the specific context in which the model runs, as well as on what the model is trying to achieve. Overall, we believe that honeytokens are a simple and effective technique that can help secure workloads in tandem with existing sandboxing and security mechanisms.
+
+## Footnotes
+
+ 01 Refusal strings should be private and revocable: if a malicious actor can force a model refusal, they may be able to deny service to legitimate requests. Historically, Anthropic models exposed a single, global refusal string that was shared across all Claude users. However, as our models were increasingly used in important agentic workflows operating on untrusted data, such as analyzing malware or moderating messages, this string was adopted by malicious actors to thwart analysis or disrupt service of Claude-based systems, so we retired it.
+
+© 2026 Anthropic PBC

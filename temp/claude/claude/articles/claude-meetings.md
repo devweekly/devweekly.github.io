@@ -1,11 +1,11 @@
 ---
-title: "Introducing Claude Meetings, now in beta | Claude by Anthropic"
+title: "Introducing Claude Meetings"
 published: 2026-11-12
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/claude-meetings
 date_evidence: "Page publication metadata: 2026-11-12."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -49,6 +49,10 @@ Before you add Claude or turn on auto-join, make sure everyone on your calls is 
 
 ## Getting started
 
-Claude joins when someone adds it or has auto-join on. Support is currently available for Google Meet, with other platforms coming soon. On Team plans, inviting Claude to your meetings is available by default, and an admin can turn it off. On Enterprise plans, an admin turns it on for all or part of the organization. While it’s in beta, it isn’t available to some organizations, including those with zero data retention (ZDR), 
+Claude joins when someone adds it or has auto-join on. Support is currently available for Google Meet, with other platforms coming soon. On Team plans, inviting Claude to your meetings is available by default, and an admin can turn it off. On Enterprise plans, an admin turns it on for all or part of the organization. While it’s in beta, it isn’t available to some organizations, including those with zero data retention (ZDR), HIPAA-ready configuration, or customer-managed encryption keys (CMEK).
 
-[Showing characters 0 to 3669. Call web_fetch_exa with this URL and offset=3669 to read more.]
+During the beta, Claude’s notes and transcripts are free on Team and Enterprise plans. So are its answers in your calls, unless an answer uses one of your connected tools, which counts toward your plan’s usage. The docs, whiteboards, (opens in new tab) and other artifacts Claude makes in a call are free through February 10, 2027.
+
+Setup steps are in the Help Center.
+
+© 2026 Anthropic PBC
