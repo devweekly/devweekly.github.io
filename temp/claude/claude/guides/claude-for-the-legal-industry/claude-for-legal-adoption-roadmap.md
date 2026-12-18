@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/claude-for-the-legal-industry/cl
 parent_guide_url: https://claude.com/resources/guides/claude-for-the-legal-industry
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-05-12)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -121,6 +121,26 @@ How does Claude Cowork access local files? Cowork only reads files in folders th
 
 Is our data used to train Claude's models? No. Anthropic does not train on inputs or outputs from Enterprise Plan accounts using Claude.ai or Cowork.
 
-What 
+What
+# Claude for legal adoption roadmap - Claude for the legal industry | Claude by Anthropic
+URL: https://claude.com/resources/guides/claude-for-the-legal-industry/claude-for-legal-adoption-roadmap
 
-[Showing characters 0 to 9704. Call web_fetch_exa with this URL and offset=9704 to read more.]
+retention controls are available? Enterprise plans support custom data retention, including zero-retention configurations, for both Claude.ai conversations and Cowork sessions.
+
+Do you support Zero Data Retention (ZDR)? ZDR is available on the Claude Platform (API) and Claude Code for approved customers. Claude.ai and Claude Cowork are stateful products—conversation history, Projects, and Cowork sessions require server-side storage to function—so ZDR does not apply there. Enterprise plans for those surfaces support custom retention windows configurable down to 30 days, and Anthropic does not train on customer data on any surface.
+
+What identity and access controls do you support? Enterprise plans include SSO via SAML, SCIM for user provisioning, role-based access controls, and admin-managed plugin marketplaces for both surfaces.
+
+What certifications do you hold? Anthropic is ISO/IEC 42001:2023 certified for responsible AI management and SOC 2 Type II audited. Additional documentation is available at trust.anthropic.com (opens in new tab).
+
+How does Claude Cowork integrate with our document management system? Cowork connects to iManage, NetDocuments, Box, and more document management systems through MCP connectors. The connectors authenticate as the end user and respect entitlements at the matter and folder level, so Cowork only sees what the user already has access to.
+
+How is attorney-client privilege protected? Privilege protection rests on access control and data handling. Connectors in Cowork honor the access controls already configured in your DMS or matter management system. Anthropic does not train on customer data, and Enterprise plans support custom retention. Firms working with privileged content typically pair this with firm-defined policies on which matters and document types can be processed.
+
+How do we set firm-wide policies and guardrails? Plugins, skills, and connectors can be provisioned through admin-managed marketplaces in both Claude.ai and Claude Cowork rather than installed per user. This gives IT a single place to control which workflows are available and which approval steps are required before output moves downstream.
+
+Who are the subprocessors? A current list of Anthropic subprocessors is published at trust.anthropic.com (opens in new tab) and updated as the list changes.
+
+Learn more in our Claude Cowork Enterprise Admin Guide (opens in new tab).
+
+© 2026 Anthropic PBC
