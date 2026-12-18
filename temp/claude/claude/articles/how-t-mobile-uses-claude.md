@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-t-mobile-uses-claude
 date_evidence: "Official page metadata: Published 2026-12-17."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
