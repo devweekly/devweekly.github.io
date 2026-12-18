@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/2026-us-midterms
 date_evidence: "Published Oct 14, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -70,7 +70,18 @@ Building on these findings and our own, we've added new classifiers to better id
 Our threat intelligence and enforcement teams review flagged activity and take action when they confirm a violation, including banning accounts. We also routinely share examples of unintended model actions or behavior we've observed during our evaluations and internal use of Claude.
 
 ### What we've found
+Our recent threat intelligence report reflects a broader shift in election-related abuse trends. Political, state-aligned, and commercial actors are now incorporating AI into nearly every aspect of their influence operations, from planning and content creation to building platforms used to disseminate a message. Because we see these early stages of an operation happening on Claude, we often have a chance to stop these efforts before they ever reach the public.
 
+Our teams have continued to investigate and prevent coordinated abuse around elections, including the US midterms. In one case, foreign-based operators of a fake news site used Claude to produce US midterm coverage favoring Russian, Iranian, and North Korean narratives. We've also observed threat actors seeking to exploit the election for financial gain, using Claude to produce fabricated news and other content designed to attract American audiences and generate advertising revenue. We banned the accounts involved in these cases and improved our ability to detect this type of abuse.
 
+### Looking ahead
 
-[Showing characters 0 to 9705. Call web_fetch_exa with this URL and offset=9705 to read more.]
+More people are turning to Claude for information about this year’s elections than ever before. We have a responsibility to make sure the answers they get are accurate and balanced, and that Claude isn’t used to undermine the democratic process. We’ll continue to invest in making Claude more evenhanded, preventing and addressing misuse, and being transparent in our actions. This work will be critical in the upcoming US midterms and extends to elections around the world as well. In the coming months, we also hope to share a more comprehensive look at how people used Claude throughout the election cycle, with the goal of strengthening our election-related evaluations and safeguards.
+
+## Footnotes
+
+ 01 We took a random sample of 250,000 US Claude.ai consumer conversations from September 21 to 27, 2026 and analyzed them in a privacy-preserving way. 
+
+ 02 This figure was generated from a separate analysis of 250,000 Claude.ai conversations, which were reviewed against our election integrity policy.
+
+© 2026 Anthropic PBC
