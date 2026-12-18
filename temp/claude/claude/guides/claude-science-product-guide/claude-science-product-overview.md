@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/claude-science-product-guide/cla
 parent_guide_url: https://claude.com/resources/guides/claude-science-product-guide
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-07-01)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -130,6 +130,32 @@ A separate reviewer agent reads each session's transcript while the primary agen
 
 ### Plans before actions, permissions you can see
 
-Claude Science drafts each task as a step-by-step plan and waits for approval before executing; the plan stays visible as a checklist and can be edited or scoped down while work runs. Whenever an agent needs to reach a new website, open a folder, or run code, the same approval card appears—allow it once, for this project, or always—and every decision can be reviewed or revoked from a single permissions screen. An OS-level sandbox with 
+Claude Science drafts each task as a step-by-step plan and waits for approval before executing; the plan stays visible as a checklist and can be edited or scoped down while work runs. Whenever an agent needs to reach a new website, open a folder, or run code, the same approval card appears—allow it once, for this project, or always—and every decision can be reviewed or revoked from a single permissions screen. An OS-level sandbox with
+# Claude Science product overview - Claude Science product guide | Claude by Anthropic
+URL: https://claude.com/resources/guides/claude-science-product-guide/claude-science-product-overview
 
-[Showing characters 0 to 9687. Call web_fetch_exa with this URL and offset=9687 to read more.]
+deny-by-default network egress sits underneath, and a human-approval broker gates code execution, network grants, host file access, deletions, MCP tools, remote compute, and skill persistence.
+
+### Built-in biosecurity safeguards
+
+Biology is a dual-use domain, and Claude Science ships with safeguards specific to it: biosecurity rules are written unconditionally into every agent's system prompt, a per-turn bio trajectory classifier runs in the binary and cannot be disabled, and the product completed external red-teaming and Anthropic Safeguards review before public release. These sit on top of the runtime sandbox and approval broker as an additional layer for organizations whose risk and compliance teams will ask exactly this question.
+
+## Working with results
+
+Scientists iterate on outputs in plain language. Click directly on a figure to drop an annotation, or just ask: drop the gridlines, make the axis log scale, switch to a colorblind-safe palette, or run it again without the outliers. The agent reads the exact code that produced the artifact and edits surgically rather than regenerating something that looks roughly right. Every version is saved with its provenance intact. From any point a scientist can fork the session to explore two approaches in parallel without losing the original thread.
+
+Built-in scientific renderers display protein structures, DNA sequences, multiple sequence alignments, genome tracks, and small molecules natively, alongside spreadsheets, interactive HTML, PDFs, notebooks, and live LaTeX and Markdown for manuscript editing.
+
+## MCP connectors and extensions
+
+Claude Science is MCP-native: any MCP server—data warehouses, ELNs, ticketing, and internal services—connects, and tools the rest of the organization already uses work here, too.
+
+Scientific databases: Basecamp Research, Phylo, protocols.io, ToolUniverse, Open Targets, Wiley, Clarivate, Owkin
+
+Lab and partner tools: Benchling, Modal, SandboxAQ, Revvity Signals, Boltz, Inductive Bio, Latch Bio, Synthesize Bio, Helix, 10x Genomics, Medidata, BioRender
+
+### When to use a skill vs. a connector
+
+Use a connector when the answer lives in the organization's own systems, such as an ELN, a CTMS, or a regulatory document repository, and entitlements matter. Use a scientific data skill when the answer lives in the public record and the value is in querying it precisely, reproducibly, and in combination with other sources. Most real questions use both: Claude pulls the internal context through a connector, grounds it against public reference data through a skill, and returns an analysis the scientist can verify line by line.
+
+© 2026 Anthropic PBC
