@@ -1,11 +1,11 @@
 ---
-title: "Best practices for getting started with Claude Cowork | Claude by Anthropic"
+title: "Best practices for getting started with Claude Cowork"
 published: 2026-06-03
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/best-practices-for-getting-started-with-claude-cowork
 date_evidence: "Page publication metadata: 2026-06-03."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -103,6 +103,22 @@ First time opening the app? Here’s how to get started:
 2. Give Claude something to work with. Drop in a few files, point it at a folder on your computer, or connect an app you frequently use (Slack, Gmail, Notion, CRM, etc). The difference between a mediocre Claude Cowork output and a great one is almost never your prompt, but whether you're providing enough rich context for Claude to work with.
 3. Tell Claude the outcome you want. Describe the deliverable you want at the end and provide any necessary context.
 4. Start with a real task you know well. You'll see immediately where it's strong, where it needs context from you, and you already know what "good" looks like for it.
-5. Make Claude ask you questions before it starts. This is the single most 
+5. Make Claude ask you questions before it starts. This is the single most useful habit I’ve built. Include this as part of your prompt: Before we begin, repeat my ask back to me so we're aligned, then ask me as many clarifying questions as you have.
 
-[Showing characters 0 to 9675. Call web_fetch_exa with this URL and offset=9675 to read more.]
+This surfaces things you didn't think to specify, like which time period are we looking at, what does "good" mean here, or what edge cases do you know that Claude doesn't. The trap is assuming Claude already knows what's obvious to you. Answering five questions up front costs you 30 seconds. Finding those same gaps afterwards costs you time and tokens, and it's a pain to fix.
+
+Still not sure what to hand off? Ask Claude. Claude has memory and can search your past conversations, so you can ask it which tasks you do most often and which ones to try in Claude Cowork.
+
+### When I still reach for chat
+
+I still use chat extensively to talk through a positioning problem, pressure-test an idea before I commit to it, or to ask random questions like why my dog keeps licking the bed.
+
+The point isn't that chat is the "old" thing. Chat is for when the output is a thought in your head, and Claude Cowork is for when the output is something you’ll hand to someone else.
+
+## Go build something
+
+Pick one repetitive task you do every week, try using Claude Cowork for it, and see what comes back. The first few tasks might feel a little awkward, but after a few tries you'll quickly go from "how do I use this" to "what do I hand it next."
+
+This article was written by Austin Lau, on the growth team at Anthropic, and expresses his opinions, usage patterns, and advice on Claude Cowork.
+
+© 2026 Anthropic PBC

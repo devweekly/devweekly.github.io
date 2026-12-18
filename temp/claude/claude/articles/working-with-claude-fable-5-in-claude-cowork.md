@@ -1,11 +1,11 @@
 ---
-title: "Working with Claude Fable 5 in Claude Cowork | Claude by Anthropic"
+title: "Working with Claude Fable 5 in Claude Cowork"
 published: 2026-07-16
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/working-with-claude-fable-5-in-claude-cowork
 date_evidence: "Page publication metadata: 2026-07-16."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -68,6 +68,42 @@ One thing to note about chats with lots of context: in order to stay caught up, 
 
 ## Delegate larger, more complex jobs to Claude Fable 5
 
-You may be used to breaking a task into parts and prompting Claude for each one. Claude Fable 5 needs far fewer of those intermediate prompts, so you can 
+You may be used to breaking a task into parts and prompting Claude for each one. Claude Fable 5 needs far fewer of those intermediate prompts, so you can delegate complete jobs in Claude Cowork.
 
-[Showing characters 0 to 9704. Call web_fetch_exa with this URL and offset=9704 to read more.]
+You should still write out the steps yourself when the process matters to you, for example if a metric has to be calculated the exact same way each time. But if the outcome is what matters, describe the goal and let Claude do the rest. A step-by-step prompt can also limit it to the steps you thought of; a goal gives it room to find a better path.
+
+Delegating in Claude Cowork means handing Claude a decision you would normally make yourself. Here are three ways you can do that:
+
+- Delegate the approach: Give Claude the material and describe the outcome you want, for example, "Here is last quarter's customer feedback. Find out why cancellations rose and what we should change." There may be several reasonable ways through that folder, and the right one depends on what's in the feedback. That's a choice Claude Fable 5 makes well: it reads everything, picks an approach, and checks its conclusion against the feedback before bringing it to you. You can judge the answer without needing to specify the details of how it gets there. 
+- Delegate the procedure: A skill teaches Claude a procedure your team uses—how you build a report, format a deck, run an analysis. You don't need to say which skills to use or in what order. Say "put together the quarterly review the way we always do it," and Claude Fable 5 picks the right skills at the right moment. 
+- Delegate the timing: For work you want repeated, describe the outcome and Claude will set up the schedule and turn it into a recurring task: "I want to start every Monday knowing what changed in the pipeline and what needs a decision."
+
+Bring Claude Fable 5 harder work than you're used to giving AI, even work you assumed wasn't possible. Even if the work is messy or unclear, or could take hours or days to finish. Describe it and see whether the model can work at that level. Pick an outcome you're responsible for and say how you'd judge it, then let Claude propose the steps to get there. Some of this work may turn into a scheduled task that runs on its own. Claude can save the procedure as a skill and put it on a schedule, working through the tools you're already connected to.
+
+## Review Claude’s thought process
+
+Part of what lets Claude Fable 5 carry long work is that it knows how to set and follow a plan well. In Claude Cowork, you can see that plan while Claude works: the panel beside the conversation lists what it intends to do, then the files it's reading and writing and the tools and skills it's using.
+
+That panel is your chance to catch problems and redirect early. A mistake you'd otherwise find in the finished output instead shows up as one wrong step in the plan. You can correct the plan in one sentence and Claude adjusts without starting over.
+
+When the work is finished, review it the way you would a colleague's: open the files Claude produced and read them. If something appears off, the record of the run is still in the conversation. Scroll back through the steps Claude listed as it worked, including the files it read and the tools it used, and expand its thinking to see the reasoning behind a decision. Or ask directly: "Where did this figure come from?" and Claude will point you to the source.
+
+Start with work you know how to verify, like the first draft of next quarter’s plan for your team. If you know the priorities well, you can quickly tell if Claude’s pass holds up. Delegate bigger jobs as the results prove reliable.
+
+## Invest in your Claude Cowork setup
+
+A more capable model raises the value of each connection you’ve made, from the folders you’ve shared to the tools your team works in. Here are our recommendations for giving Claude Fable 5 the context it needs to do its best work:
+
+- Connect your tools: Connect Claude to the tools you use daily first, like your email, calendar, documents, or your team's chat. Each connection widens what Claude can do without you copying things in. Claude Fable 5 is good at deciding when a tool is worth using: with your tools connected, it notices when the answer is in your calendar or a chat thread and goes to get it, instead of waiting to be pointed there.
+- Tune the writing to your voice: Each new model arrives with its own writing defaults: voice, length, and phrases it reaches for first in its outputs. You may notice Claude Fable 5 has certain defaults, such as more terse or hard to follow writing style in longer sessions. Voice, tone, and style can easily be customized; you can tailor them to your preferences by prompting or adding them to your project instructions. For example, you can add something like "use plain, straightforward, direct language." If you use memory, check occasionally what Claude has saved about your writing preferences. For documents where you want a specific voice, use connectors or existing files to have Claude read through your past writing and save what it finds as a skill it can call on the next time you do similar work. We've found Claude Fable 5 follows standing instructions more closely than earlier models, and is better at using saved material when needed.
+- Revisit what you set up for earlier models: Saved instructions, like Skills and memory files, written for an earlier model often carry corrections that model needed. Carried forward, old corrections can constrain a new model. Ask Claude Fable 5 to do an audit: 'Go through my skills and saved memory. Which still fit, and which were written for an older model?'
+
+## What comes next
+
+As frontier intelligence continues to evolve, Claude Cowork will become increasingly capable, enabling even longer running work and unlocking additional knowledge work use cases. Learning how to prompt, manage context, check Claude’s work, and delegate tasks will help you take advantage of all Claude Fable 5 and future models have to offer.
+
+This article was written by Josefina Albert on Anthropic’s Education team.
+
+Get started with Claude Cowork today.
+
+© 2026 Anthropic PBC

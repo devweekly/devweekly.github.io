@@ -1,11 +1,11 @@
 ---
-title: "What 1,000 small business owners taught us about AI | Claude by Anthropic"
+title: "What 1,000 small business owners taught us about AI"
 published: 2026-09-10
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/what-1-000-small-business-owners-taught-us-about-ai
 date_evidence: "Page publication metadata: 2026-09-10."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -75,6 +75,30 @@ What closed the gap was time on the keyboard with someone nearby to help; specif
 
 To many, getting started with Claude Cowork was the hardest part; it’s a new way of working that incorporates AI and Agents into common small business tools, like Microsoft 365, PayPal, Intuit QuickBooks, and more, and like picking up any new tool, there is often a steep learning curve. Still, once they actually set up Claude Cowork and implemented their first workflow (i.e., building a virtual chief-of-staff or automating payroll), the impact was near instant.
 
-At our last stop, the CEO of a 30-person manufacturer told me, "You were able to help me do the things I was scared of doing" 
+At our last stop, the CEO of a 30-person manufacturer told me, "You were able to help me do the things I was scared of doing" with AI. For most, a few hours of guided practice was all it took to get the hang of taking AI adoption beyond using a chatbot and actually running multi-step tasks.
 
-[Showing characters 0 to 9666. Call web_fetch_exa with this URL and offset=9666 to read more.]
+To help get you started, we recommend installing Claude for Small Business (available on any paid plan!) and asking Claude to “help me get onboarded onto the small business plug-in.”
+
+## Lesson 5: Small business owners want to learn from their peers
+
+Every room on this tour was filled by a local partner. Chambers of commerce, regional AI hubs, and economic development organizations invited their members.
+
+After the build session, the most-cited highlight in the exit surveys was hearing how other owners had solved the same problem, and attendees asked for a shared repository of peer use cases more often than any product feature. Owners grouped up by industry, traded numbers, and asked for the attendee list so they could keep comparing notes.
+
+Roughly one in five attendees was already a consultant or educator teaching other small businesses, and several owners have become one since. For instance, Pat Miller runs Small Business Owners Community, a nationwide solopreneur group and a daily podcast he says could not exist without Claude Cowork handling production; he now teaches Claude to other solo founders.
+
+After our Birmingham workshop, Carrie Rollwagen, an SVP at the 35-person web firm Infomedia, built a two-hour internal Claude training that has filled four times and moved staff from administrative work into creative roles without shrinking the team.
+
+The most effective teacher for a small business owner is another small business owner using AI to tackle similar challenges.
+
+## What's next
+
+The Claude SMB Tour was both inspirational and eye-opening; business owners were excited and empowered by AI, while simultaneously lacking the resources and community necessary to adopt it at scale. We know there’s a need, and we know we can’t do it alone, so we launched the Claude SMB Trainer Program, a new initiative to bring Claude workshops to small and medium-sized business communities across the United States.
+
+We’re kicking off the program with two sessions in San Francisco and New York City focused on giving community and AI partner organizations the tools necessary to help others learn AI fluency best practices (inspired by our SMB-focused course) and hands-on learning.
+
+This fall, part two of the Claude SMB Tour visited a new slate of cities and collected even more feedback and learnings from small businesses and entrepreneurs to improve our product. To join a hands-on session near you, find a Claude SMB workshop (opens in new tab).
+
+We can’t wait to see you on the road!
+
+© 2026 Anthropic PBC
