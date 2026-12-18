@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/getting-started-with-loops
 date_evidence: "Page publication metadata: 2026-06-30."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -166,6 +166,12 @@ Once you have an idea, run the loop, observe the results like where it stalls or
 
 For more information, read the Claude Code docs on running agents in parallel, as well as the loop, schedule, goal, and dynamic workflows pages. To make your checks repeatable across sessions, see building verification loops in Claude Code with skills.
 
-This article was written by Delba de Oliveira and 
+This article was written by Delba de Oliveira and
+# Loop engineering: Getting started with loops | Claude by Anthropic
+URL: https://claude.com/resources/articles/getting-started-with-loops
+Published: 2026-06-30
+Author: Delba de Oliveira, Michael Segner
 
-[Showing characters 0 to 9681. Call web_fetch_exa with this URL and offset=9681 to read more.]
+Michael Segner
+
+© 2026 Anthropic PBC
