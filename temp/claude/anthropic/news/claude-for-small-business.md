@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/claude-for-small-business
 date_evidence: "Published May 13, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -128,6 +128,18 @@ Thank you to the Greater Cleveland Partnership and the National Talent Collabora
 
 As a public benefit corporation, part of Anthropic's mission is to make sure the gains from AI reach all people and communities, especially those who have historically been last in line for new technology. Small business owners—and the local institutions that fund and advise them—are exactly that audience. So alongside Claude for Small Business, we're investing in partnerships that put Claude directly in the hands of small business owners and the organizations that help them grow.
 
-We believe AI can meaningfully expand what's possible for the smallest businesses, including solo entrepreneurs. Together with Workday and the Local Initiatives Support Corporation (LISC), we're supporting the Workday Foundation Solopreneurship Accelerator Program, which in 2026 will equip an initial cohort of 15 aspiring solopreneurs with seed funding from the Workday Foundation, Claude credits from Anthropic, and an AI-first entrepreneurship curriculum developed 
+We believe AI can meaningfully expand what's possible for the smallest businesses, including solo entrepreneurs. Together with Workday and the Local Initiatives Support Corporation (LISC), we're supporting the Workday Foundation Solopreneurship Accelerator Program, which in 2026 will equip an initial cohort of 15 aspiring solopreneurs with seed funding from the Workday Foundation, Claude credits from Anthropic, and an AI-first entrepreneurship curriculum developed
+# Introducing Claude for Small Business \ Anthropic
+URL: https://www.anthropic.com/news/claude-for-small-business
+Published: 2026-05-13
+Author: Brian Ludviksen
 
-[Showing characters 0 to 9677. Call web_fetch_exa with this URL and offset=9677 to read more.]
+by LISC.
+
+Small businesses also depend on an enabling environment, including access to capital. That's why we're partnering with three Community Development Financial Institutions (CDFIs) that are deploying AI in their own operations and services: Accion Opportunity Fund, Community Reinvestment Fund USA, and Pacific Community Ventures. With Claude credits and hands-on technical support from our team, these CDFIs are building tools that help more small businesses get funded. Pacific Community Ventures, for example, is using Claude to power its Radiant Data Hub—a shared resource for a network of CDFIs—to collect and synthesize voice-based feedback from its small business clients and their workers to improve products and services.
+
+### Getting started
+
+To learn more about Claude for Small Business and access the AI Fluency for Small Business course, get started here.
+
+© 2026 Anthropic PBC
