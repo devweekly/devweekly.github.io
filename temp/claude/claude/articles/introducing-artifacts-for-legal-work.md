@@ -1,0 +1,51 @@
+---
+title: "Introducing artifacts for legal work with Claude | Claude by Anthropic"
+published: 2026-10-28
+source: claude.com
+content_type: article
+source_url: https://claude.com/resources/articles/introducing-artifacts-for-legal-work
+date_evidence: "Page publication metadata: 2026-10-28."
+content_status: partial
+captured_at: 2026-12-18
+---
+
+Author: John Sarihan, Co-Founder, Crosby
+
+Introducing artifacts for legal work with Claude | Claude by Anthropic
+
+# Introducing artifacts for legal work
+
+Claude for Legal now includes ready-to-use artifacts for legal work that teams can adapt with their own data and connectors, and share across the business.
+
+Today, we’re introducing ready-to-use artifacts that legal professionals can adapt to how their teams work and share with colleagues across the business. Since we launched Claude for Legal in May, the most common requests from legal teams have been for simpler setup and easier ways to work with colleagues.
+
+Artifacts are interactive tools, such as trackers and dashboards, that teams can use and share in Claude. Our new legal gallery includes artifacts for specific tasks, such as reviewing a stack of contracts, tracking regulatory changes, and taking in legal requests from the business. Each artifact opens with an example, so legal professionals can see how the work comes together before adding their own data and connectors. Each answer or output has a link to its source.
+
+We are also funding public interest groups building artifacts for access-to-justice work and legal education programs teaching tomorrow’s lawyers to build with Claude, and we are starting a Legal Ambassadors Program so legal professionals can learn from each other.
+
+## What’s in the gallery
+
+With these artifacts, a legal professional brings their own documents and sources, Claude completes the first pass, and a lawyer applies their judgment to the results. They cover the work legal teams raised with us most often:
+
+- Cite check compares a legal document with its sources and flags quotes that don’t match, wrong page numbers, and sources that don’t support the claim.
+- Jurisdiction survey matrix compares a legal topic, such as data breach notice rules, across states or countries in one table, with links to the underlying law.
+- Matter board turns engagement letters, emails, or spreadsheets into one board of open matters, showing the owner, next step, and next deadline.
+- Playbook deviation board compares contracts with your company’s standard terms, flags each clause that differs, and sends it to the person who approves exceptions.
+- Regulatory horizon scan maps upcoming regulations on a timeline, based on your company’s business and where it operates, and ranks them by impact with links to the sources.
+- Tabular review builds a table from a set of contracts, showing the terms you ask about, such as severance or non-competes, with links to the exact language.
+
+## Tailored to how teams work and shared with guardrails
+
+Every legal team works differently and artifacts work best when they’re connected to the systems legal teams already use. Legal professionals can ask Claude to tailor artifacts to their team and use connectors to bring in their playbooks or research sources, so nobody has to upload documents manually.
+
+Since we launched Claude for Legal, we’ve added more than 60 legal connectors, including Bloomberg Law, Filevine, Ivo, Legora, and Patlytics. See our legal directory (opens in new tab) for the complete list.
+
+Artifacts enable collaboration inside and outside the organization. A legal team can work on an artifact with colleagues across the business or with clients and partners, with sharing settings that ensure privacy and support ethical walls between teams.
+
+## Opening the gallery to legal tech and law firms
+
+We partnered with legal tech companies and law firms to build artifacts for legal professionals. Each artifact is in the gallery for legal professionals to discover, test, and adapt to their work:
+
+- AI Governance Benchmark built by Goodwin (opens in new tab) benchmarks a company's approach to 
+
+[Showing characters 0 to 3708. Call web_fetch_exa with this URL and offset=3708 to read more.]
