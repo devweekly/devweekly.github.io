@@ -1,11 +1,11 @@
 ---
-title: "How and when to use subagents in Claude Code | Claude by Anthropic"
+title: "How and when to use subagents in Claude Code"
 published: 2026-04-07
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/subagents-in-claude-code
 date_evidence: "Page publication metadata: 2026-04-07."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -157,6 +157,88 @@ For more on CLAUDE.md files, see Customizing Claude Code for your codebase: sett
 
 For complex multi-step workflows that run repeatedly, skills provide a reusable interface. Define a skill once in .claude/skills/, then invoke it with /skill-name or let Claude load it automatically when a task matches its description.
 
-Skills differ from 
+Skills differ from CLAUDE.md files in scope. CLAUDE.md files are always loaded and shape every interaction. A skill is loaded on demand, either because it was invoked explicitly or because Claude matched the current task to the skill's description field. That makes skills the right place for workflows that should be available but not applied to every prompt.
 
-[Showing characters 0 to 9733. Call web_fetch_exa with this URL and offset=9733 to read more.]
+Skills fit well when:
+
+- Certain actions get run regularly
+- Different team members need access to the same complex operation
+- Standardizing how certain tasks are performed across the team matters
+
+Here’s an example of a deep-review skill for comprehensive code review:
+
+In the code snippet above, /deep-review triggers a three-part subagent analysis on demand. Because the description mentions reviewing staged changes before commits, Claude can also reach for this skill automatically when that context comes up.
+
+A skill is a directory, not a single file. Alongside `SKILL.md,` it can hold templates Claude fills in, example outputs showing the expected format, or scripts Claude executes as part of the workflow. The legacy `.claude/commands/` format was a single flat file, so everything had to live in the prompt itself.
+
+For more on using skills with Claude Code, see our Claude Code skills docs.
+
+### Hooks
+
+Hooks are user-defined shell commands, HTTP endpoints, or LLM prompts that execute automatically at specific points in Claude Code's lifecycle. Hooks can automate subagent workflows based on events. Hooks trigger on specific actions and run subagent tasks without manual invocation.
+
+Hooks are the right tool when:
+
+- Every commit should be reviewed automatically before it's created
+- Security checks should run without anyone remembering to ask
+- CI-like quality gates belong in the local development process
+
+Here is an example of a Stop hook that blocks Claude from ending its turn until a test is passed:
+
+And the script at `.claude/hooks/check-tests.sh`:
+
+When Claude finishes its turn, the Stop event fires. The script runs the test suite—if tests fail, it returns JSON with `decision: "block"` and a `reason`. Claude Code reads that, doesn't let Claude stop, and feeds the reason back into the conversation as instruction to keep working. The `stop_hook_active` guard at the top prevents infinite loops: if Claude is already continuing because of a previous stop-hook block, the script lets it exit.
+
+Hooks represent the most automated approach to subagent orchestration. Conversational invocation or CLAUDE.md instructions are the better starting point; hooks come later, as workflows mature.
+
+For complete hooks configuration, see Claude Code power user customization: how to configure hooks or our Claude Code hooks docs.
+
+## Practical patterns for using subagents
+
+The following patterns demonstrate subagent direction applied to common scenarios.
+
+### Research before implementing
+
+When adding a feature to unfamiliar code, delegating research to a subagent first keeps the implementation discussion informed rather than exploratory, for example:
+
+A synthesized summary arrives instead of twenty files of raw context, and the implementation discussion starts from a solid foundation.
+
+### Parallel modifications
+
+When the same pattern needs updating across multiple files, parallel subagents finish faster and maintain focus, for example:
+
+Three subagents working in parallel complete in roughly the time one would take. Each focuses on its file without context from the others creating confusion or inconsistency.
+
+### Independent review
+
+After implementing something complex, verification from a subagent that hasn't been influenced by the implementation journey catches what familiarity obscures, for example:
+
+The review subagent evaluates the code without knowing what tradeoffs were considered, what approaches were rejected, or what assumptions were made. This outside perspective surfaces issues the main conversation might miss.
+
+### Pipeline workflow
+
+For multi-stage tasks, chaining subagents with explicit handoffs between phases keeps each stage focused, for example:
+
+Using a pipeline workflow, each stage in the task receives focused context. The design subagent isn't distracted by implementation concerns, the implementation subagent works from a clean spec, and the testing subagent evaluates the result independently.
+
+## When shouldn’t you use subagents?
+
+While subagents are a useful feature, subagents carry overhead. Each one spins up its own context, consumes tokens, and adds a layer of indirection between the developer and the work. They're worth that cost when context isolation, parallelism, or a fresh perspective actually helps.
+
+For smaller or tightly sequential tasks, sticking to the main conversation is usually simpler, for example:
+
+- Sequential, dependent work. When step two needs the full output of step one, and step three needs both, a single session handling the chain is usually cleaner than a relay of subagents passing state through files.
+- Same-file edits. Two subagents editing the same file in parallel is a recipe for conflict. In this scenario, keep tightly coupled changes in one context window.
+- Small tasks. For a quick fix or a focused question, the overhead of delegation outweighs the benefit. Just prompt or ask in your main conversation.
+- Too many specialist agents. It's tempting to define a custom subagent for everything, but flooding Claude with options makes automatic delegation less reliable. Most teams settle on a handful of well-scoped agents rather than a sprawling roster.
+- Work that needs agents to coordinate with each other. Subagents report back to the main conversation but can't talk to one another. For tasks where subagents need to communicate, use agent teams. With agent teams, subagents coordinate across separate sessions rather than within one, which makes them heavier and more expensive. For more guidance on when to use subagents vs Agent Teams, check out our Claude Code agent teams docs.
+
+The signals described earlier (i.e., needing a second opinion, a lack of dependencies between sub-tasks, and extensive research) make it clear when delegation to a subagent is worth it.
+
+## Start conversational, automate later
+
+Subagents deliver their full value when used deliberately. The automatic invocation Claude provides is helpful, but knowing when to delegate research, parallelize work, and request a fresh perspective produces better results than leaving it to chance.
+
+When using subagents, start with conversational prompts. Notice which requests keep occurring and build automation as those patterns clarify. The goal is to make subagent delegation effortless, so your attention stays on the work that matters.
+
+© 2026 Anthropic PBC
