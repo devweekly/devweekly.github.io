@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/best-practices-for-computer-and-browser-use-with-claude
 date_evidence: "Page publication metadata: 2026-05-13."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -736,3 +736,218 @@ Both nudges are light-touch context injections, not system-prompt rewrites. They
 When something misbehaves and you're not sure whether the problem is your harness, your screenshots, or the model, three side utilities in the reference implementation are worth reaching for before you start adding logging:
 
 - Trajectory viewer (streamlit run viewer/app.py). Loads a recorded trajectory and lets you step through the agent's turns with screenshots, thinking, tool calls, and usage per step. Best for answering "what did the model actually see, and what
+did it decide?" after a failed run.
+- Tool debug panel (uvicorn debug.server:app --reload). A small web UI that lets you exercise each tool individually: take a screenshot, capture click coordinates, type, scroll, zoom. Useful for confirming that your capture pipeline and coordinate scaling are actually producing what you expect.
+- Localization playground (uvicorn localize.server:app --reload --port 8001). Upload any image and ask the model to point at a target. Renders the predicted coordinates back on your image at both display and native resolution. This is the fastest way to diagnose whether a click miss is a resize bug, a coordinate-scaling bug, or a genuine model error. This is especially useful when a customer reports bad clicks and you want to reproduce the failure in isolation.
+
+None of these are required to build a working integration; they're debugging aids for when the default feedback loop (log, re-run, squint at transcripts) isn't fast enough.
+
+## Improving reliability: teaching Claude
+
+Instead of iterating on text prompts until Claude gets a workflow right, you can show it the correct behavior directly. Record yourself performing the task, capturing screenshots, actions, and optionally voice narration at each step, then replay that demonstration as context when Claude executes the same workflow. The recording becomes a reusable specification Claude can follow, adapting to differences in the live UI state.
+
+We use this pattern internally in Claude in Chrome (where we call it "Teach Mode") and are sharing it here because the underlying approach is broadly useful for anyone building computer use or browser use products. It helps in two ways: improving reliability on workflows Claude can mostly handle but occasionally gets wrong, and unlocking entirely new workflows that Claude can't complete from a text prompt alone. The core idea (capture a demonstration, feed it back as context) is straightforward to implement and adapts well to both browser and desktop environments.
+
+### The core concept: show, don't tell
+
+Traditional prompt engineering asks users to describe what they want in words, then iterate when the AI misunderstands. This pattern inverts that: users demonstrate the task while the system records their actions, screenshots, and (optionally) voice narration. During playback, Claude receives the full demonstration as context and follows the same sequence of steps, adapting to any differences in the current UI state.
+
+The key insight is that playback isn't strict replay. Claude uses the demonstration as a guide while reasoning about the live environment. If a button has moved or a menu has been reorganized, Claude can find the equivalent element in the current UI rather than blindly clicking at recorded coordinates.
+
+### The data model
+
+The fundamental unit is a “workflow step”, a single action captured during recording. Each step bundles what was done, where it happened, and what the screen looked like:
+
+```python
+from dataclasses import dataclass, field
+from typing import Literal, Optional
+
+@dataclass
+class WorkflowStep:
+    action: Literal["click", "type", "navigate", "scroll", "select"]
+    description: str                         # Human-readable, e.g. "Click the Submit button"
+    timestamp: float
+    selector: Optional[str] = None           # CSS selector or XPath
+    coordinates: Optional[dict] = None       # {"x": int, "y": int}
+    url: Optional[str] = None
+    screenshot: Optional[str] = None         # Base64-encoded screenshot
+    viewport_dimensions: Optional[dict] = None  # {"width": int, "height": int}
+    speech_transcript: Optional[str] = None  # Voice narration, if captured
+    value: Optional[str] = None              # For type actions
+
+@dataclass
+class SavedWorkflow:
+    id: str
+    name: str                                # e.g. "Submit expense report"
+    steps: list[WorkflowStep] = field(default_factory=list)
+    description: Optional[str] = None        # AI-generated summary of the workflow
+    start_url: Optional[str] = None
+    created_at: float = 0.0
+    usage_count: int = 0
+```
+
+Capturing both selectors and coordinates is intentional: selectors are more robust to layout changes, but coordinates provide a visual fallback Claude can use when selectors break. Viewport dimensions are stored so coordinates can be scaled when the playback environment differs from the recording environment.
+
+### Recording: what to capture
+
+At minimum, capture click events, keyboard input, navigation changes, and a screenshot at each action. For each click, generate a human-readable description (from aria-labels, text content, or via a quick Claude call) and annotate the screenshot with a visual marker at the click position:
+
+```python
+def on_click(event):
+    step = WorkflowStep(
+        action="click",
+        selector=generate_selector(event.target),
+        coordinates={"x": event.client_x, "y": event.client_y},
+        url=current_url(),
+        description=generate_description(event.target),
+        timestamp=now(),
+        viewport_dimensions=get_viewport_size(),
+    )
+    # Annotate screenshot with a circle at the click position
+    screenshot = capture_screenshot()
+    step.screenshot = annotate_with_circle(screenshot, event.client_x, event.client_y)
+    workflow_steps.append(step)
+```
+
+The annotation (a colored circle at the click location) serves two purposes: it helps users verify the recording captured the right element, and during playback it shows Claude exactly where the action occurred. Your playback prompt should clarify that these markers are recording artifacts, not part of the live UI.
+
+### Playback: constructing the prompt
+
+This is the most important piece. When a user triggers a saved workflow, you construct a message to Claude containing three things: the user's intent, a context block explaining the demonstration format, and the recorded screenshots.
+
+The context block tells Claude how to interpret annotated screenshots and how to adapt when the live UI differs:
+
+```python
+def generate_playback_context(steps: list[WorkflowStep]) -> str:
+    steps_description = "\n".join(
+        f"Step {i+1}: {step.description}"
+        for i, step in enumerate(steps)
+    )
+
+    return f"""<demonstration_context>
+The user has recorded a demonstration showing how to perform this task.
+
+RECORDED STEPS:
+{steps_description}
+
+ABOUT THE SCREENSHOTS:
+- Each screenshot shows the screen state when an action was taken
+- BLUE CIRCLES mark where the user clicked — these are recording annotations
+- The blue highlighting is NOT part of the actual interface
+- Your own screenshots will NOT have these markers
+
+HOW TO USE THIS DEMONSTRATION:
+1. Review all steps and screenshots to understand the complete workflow
+2. Take your own screenshot to see the CURRENT page state
+3. The blue highlights show which element to interact with — find it in your current view
+4. Follow the same sequence of actions, adapting to any differences
+5. If the UI has changed significantly, use judgment to find equivalent elements
+</demonstration_context>"""
+```
+
+Then assemble the full message with the user's prompt, the context block, and each step's screenshot as an image:
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()
+
+content = [
+    {"type": "text", "text": user_prompt},
+    {"type": "text", "text": generate_playback_context(workflow.steps)},
+]
+
+for i, step in enumerate(workflow.steps):
+    if step.screenshot:
+        content.append({"type": "text", "text": f"[Step {i+1}: {step.description}]"})
+        content.append({
+            "type": "image",
+            "source": {"type": "base64", "media_type": "image/jpeg", "data": step.screenshot},
+        })
+
+response = client.beta.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=4096,
+    betas=["computer-use-2025-11-24"],
+    messages=[{"role": "user", "content": content}],
+    tools=[{
+        "type": "computer_20251124",
+        "name": "computer",
+        "display_width_px": 1280,
+        "display_height_px": 720,
+    }],
+)
+```
+
+### Playback modes
+
+Not every workflow needs the same level of adherence to the recorded demonstration. Some workflows are too long, consuming a significant amount of input tokens which ultimately degrades latency and increases cost. Consider supporting a strictness parameter that you include in the context prompt:
+
+Strict: follow steps exactly; stop and report if the UI has changed too much. Good for compliance-sensitive workflows where the exact sequence matters.
+
+Adaptive: use the demonstration as a guide but adapt to UI changes. This is the best default for most use cases — it handles minor layout shifts, updated button labels, and reorganized menus gracefully.
+
+‍ Goal-oriented: focus on the end result; treat the recorded steps as hints rather than instructions. Useful when the UI changes frequently but the goal stays the same. Use a model to summarize the recorded demonstration, using strategies similar to the one described in the next section, then pass that summary to the CU model.
+
+### Example: end-to-end expense report workflow
+
+Here's what a saved workflow looks like in practice. The workflow captures five steps: navigating to the expense form, selecting an expense type, choosing "Travel" from the dropdown, entering an amount, and clicking Submit.
+
+```python
+expense_workflow = SavedWorkflow(
+    id="wf_abc123",
+    name="Submit Expense Report",
+    start_url="https://expenses.company.com/new",
+    steps=[
+        WorkflowStep(
+            action="navigate",
+            url="https://expenses.company.com/new",
+            description="Navigate to new expense form",
+            timestamp=1700000000,
+        ),
+        WorkflowStep(
+            action="click",
+            selector="#expense-type-dropdown",
+            coordinates={"x": 400, "y": 200},
+            description="Click on expense type dropdown",
+            timestamp=1700000001,
+        ),
+        WorkflowStep(
+            action="click",
+            selector="[data-value='travel']",
+            coordinates={"x": 400, "y": 280},
+            description='Select "Travel" expense type',
+            timestamp=1700000002,
+        ),
+        WorkflowStep(
+            action="type",
+            selector="#amount-input",
+            value="150.00",
+            description="Enter expense amount",
+            timestamp=1700000003,
+        ),
+        WorkflowStep(
+            action="click",
+            selector="#submit-expense-btn",
+            coordinates={"x": 1150, "y": 420},
+            description="Click the Submit button",
+            speech_transcript="Now I'll click submit to send the report for approval",
+            timestamp=1700000004,
+        ),
+    ],
+)
+```
+
+When a user later says "Submit my expense report for the team lunch ($85.50)", the playback service constructs a prompt with the demonstration context, all five annotated screenshots, and the specific values from the new request. Claude sees exactly where to click, what sequence to follow, and adapts the amounts and descriptions to match the current task. If your workflow is too long for this approach to be practical due to input token count, then consider first compacting the workflow before using it as an example. See the following section for tips on managing context.
+
+## Getting started with computer and browser use
+
+These practices reflect our current best understanding of what makes computer use integrations reliable in production. They apply to the Claude 4.6 model family and Opus 4.7, and will be updated as new models and techniques emerge.
+
+As your integration matures, the patterns that matter most will depend on your specific environment, target applications, and reliability requirements.‍
+
+Get started with the computer use documentation, check out our new demo implementation of these best practices, or revisit the original computer use research post for background on how these capabilities were built and where they're headed.
+
+Acknowledgements: This article & corresponding demo were written by Lucas Gonzalez and Luca Weihs. The authors would like to thank Molly Vorwerck, Javier Rando, Maya Nielan, Gabe Mulley, and Brigit Brown for their contributions.
+
+© 2026 Anthropic PBC
