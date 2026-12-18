@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/claude-opus-4-8
 date_evidence: "Published May 28, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -119,6 +119,18 @@ Not only that, but we plan to release a new class of model with even higher inte
 
 ## Availability
 
-Claude Opus 4.8 is available everywhere today. Pricing for regular usage is unchanged from Opus 4.7: $5 per million input tokens and $25 per million output tokens. Pricing for fast mode is $10 per million input tokens and $50 per million output 
+Claude Opus 4.8 is available everywhere today. Pricing for regular usage is unchanged from Opus 4.7: $5 per million input tokens and $25 per million output tokens. Pricing for fast mode is $10 per million input tokens and $50 per million output
+# Introducing Claude Opus 4.8 \ Anthropic
+URL: https://www.anthropic.com/news/claude-opus-4-8
+Published: 2026-05-28
+Author: Tom Pritchard
 
-[Showing characters 0 to 9579. Call web_fetch_exa with this URL and offset=9579 to read more.]
+tokens. Developers can use `claude-opus-4-8` via the Claude API.
+
+## Footnotes
+
+- Terminal-Bench 2.1: We reported scores for all models using the Terminus-2 public harness. GPT-5.5’s reported score with the Codex CLI harness is 83.4%.
+- OSWorld-Verified: We made changes to how we run the OSWorld-Verified evaluation in order to more accurately reflect the model’s performance in the real world, and have updated the Opus 4.7 score to 82.3%. Read more about the updates in the System Card.
+- Finance Agent v2: Gemini 3.5 Flash scores 57.9% on Finance Agent v2, a significant improvement over Gemini 3.1 Pro.
+
+© 2026 Anthropic PBC
