@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/distillation-defenses
 date_evidence: "Published Oct 12, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -59,6 +59,29 @@ We run this two-stage classifier on our most capable generally available models 
 
 The system we use is constantly being improved. We expect that attackers will find ways around these safeguards, and we are actively monitoring for successful extraction attempts. Whenever we observe a new technique that appears to evade our defenses, we update our safeguards quickly. These fixes have already cut off several new attack techniques, such as asking Claude to translate its earlier reasoning into another language, or asking it to write it out in tags alongside its answer.
 
-Making repeated attempts difficult. It’s often possible for us to detect when a specific account is being used for distillation. Users who continually try to extract reasoning from Claude 
+Making repeated attempts difficult. It’s often possible for us to detect when a specific account is being used for distillation. Users who continually try to extract reasoning from Claude
+face stricter usage limits, and when we detect repeated and persistent attempts at distillation, we ban the associated accounts. Additionally, since September 24, we have resumed charging for requests that are blocked by our safeguards before Claude responds, in the specific areas (including distillation) where they have a <0.1% false positive rate. These measures make attempts to circumvent our defenses more challenging for attackers.
 
-[Showing characters 0 to 9661. Call web_fetch_exa with this URL and offset=9661 to read more.]
+### How well our new methods work
+
+Overall, we believe that our new distillation defenses reliably prevent many more attempts to distill our frontier models. On our most capable generally available models, our two-stage classifier now catches all of the distillation techniques we described in our September report.
+
+To measure the effectiveness of our system, we estimate how many tokens of Claude’s reasoning distillers have extracted on our own platform. After introducing the classifier, the number of reasoning tokens extracted by distillers is consistently 10 to 100 times lower than it was before, as shown in the chart below. This adds to the impact of our preserved thinking changes. We’ve used these defenses to ban tens of thousands of accounts associated with distillation, often in less than two hours after such an account begins a distillation campaign.
+
+Once our new safeguards were fully implemented, the reasoning that distillers could extract from Claude on our own platform fell by a factor of 10 to 100+. On some days, the number of reasoning tokens distillers could extract was too small to measure.
+
+We don’t yet know how long these gains will last. We expect that distillation will remain a cat-and-mouse game, and that we’ll need to continue iterating on our defenses over time. And while we’re confident these measures work, we have yet to see a highly sophisticated and persistent attempt to circumvent them.
+
+There are also trade-offs inherent in our techniques. In February, we wrote that we were working to make distillation harder without affecting the experience for legitimate users. We haven’t met this goal completely: preserved thinking has required some developers to update their integrations, our classifiers can (in fewer than 0.1% of cases) misidentify or block benign requests, and we now charge users for those blocked requests.
+
+### Distillation is a problem for every developer and platform
+
+In spite of the trade-offs, we believe these measures are clearly worth the cost. Preventing distillation is important both for our national security and for ensuring that powerful models, especially publicly available ones, are released with adequate safeguards.
+
+We’ve gone to great lengths to prevent our models from being misused by bad actors. But preventing illicit distillation requires work and buy-in from all frontier model developers. Our efforts would be undermined if attackers could easily access similarly capable models that lack similarly robust anti-distillation safeguards, as Zhipu did for GLM-5.3.
+
+Distillers distribute traffic across Anthropic’s API, third-party cloud platforms, and other inference providers. For that reason, platforms—as well as developers—have a role to play in reducing distillation. They can materially slow down distillation by quickly detecting and disrupting abuse, and by offboarding fraudulent accounts.
+
+The incentives in the industry often cut the other way. Defenses are expensive, and illicit distillers are still paying customers. Against that backdrop, it would be easy for companies to do nothing, or not enough. We’re publishing our methods to show that there’s a workable alternative.
+
+© 2026 Anthropic PBC
