@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/ai-ci-cd-on-call
 date_evidence: "Page publication metadata: 2026-08-18."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -113,6 +113,35 @@ Other resolution paths that Claude Tag helps my team with are:
 
 ## Verification, communication, and handoff
 
-Claude uses many of the same MCP Connectors and tools that it did for its investigation to verify the fix worked as intended. As part of the standing instructions in oncall.md, it writes a 
+Claude uses many of the same MCP Connectors and tools that it did for its investigation to verify the fix worked as intended. As part of the standing instructions in oncall.md, it writes a
+# How Claude Tag serves as Anthropic’s first responder for CI/CD failures | Claude by Anthropic
+URL: https://claude.com/resources/articles/ai-ci-cd-on-call
+Published: 2026-08-18
+Author: Sachin Malhotra
 
-[Showing characters 0 to 9675. Call web_fetch_exa with this URL and offset=9675 to read more.]
+post-mortem to lessons.md and for the handoff SITREP.
+
+To communicate the full picture across multiple incidents, we created an agent called ci-weather. It compiles information from each incident Slack channel, build metrics, merge queue stats, and deploy lag. Then it posts a newsroom-style report to one public channel anyone in the company can read. Now, our engineers can reference that channel rather than pinging us when they are trying to determine if they should hold their merges or if they’re trying to answer “what’s wrong with CI?”.
+
+One honest note: we needed to iterate the report format several times. Claude can one-shot a skill that generates a status report, but what makes it readable is team-specific taste. It's human communication, not plumbing.
+
+Finally, while Claude keeps a journal for itself in lessons.md, we also want to produce handoff reports for humans as well every Monday. Claude produces daily and weekly summaries so one member of the team can pick up where the other left off.
+
+## From monitoring incidents to monitoring an incident response system
+
+Our software engineers on average ship 8x as much code per quarter as they did from 2021 to 2025. And while we have kept the quality bar high (every PR has a named human owner, every change requires approval to merge, every change goes through the same set of CI gates), the only way to keep up with agentic coding is agentic CI.
+
+Claude has absorbed the tedious parts of my job, the after-hours disruptions and the incident comms, while allowing me to focus on the medium and long term architectural changes that truly move the needle for system reliability.
+
+The best part of what we have built is that it doesn’t feel scattered. Our on-call processes live in Slack, but now Claude has joined the channel.
+
+How to get started:
+
+- You’ll need a Claude Team or Claude Enterprise plan
+- The organization owner needs to add Claude to the on call Slack channel via Claude Tag
+- The org owner also needs to help connect Claude in the on-call Slack channel to the appropriate connectors, GitHub repo, and set up Claude Code Remote.
+- Add Claude to your incident channel and instruct it to monitor for incidents and immediately triage
+
+This article was written by Sachin Malhotra, technical member of Anthropic staff with contributions from Michael Segner, Anthropic staff.
+
+© 2026 Anthropic PBC
