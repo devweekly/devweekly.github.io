@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="zinzu-architecture-title zinzu-architecture-desc">
 <title id="zinzu-architecture-title">Zinzu Sequential Analytics conceptual architecture</title>
 <desc id="zinzu-architecture-desc">A conceptual reconstruction from public product descriptions: source tables are mapped to a common event shape, grouped into per-entity timelines, matched against a sequence pattern, and returned as inspectable journeys and SQL. The optional Ask AI path sends selected event sequences to an AI destination whose exact provider and endpoint are not publicly specified.</desc>
