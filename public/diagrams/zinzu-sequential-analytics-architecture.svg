@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="zinzu-architecture-title zinzu-architecture-desc">
+<title id="zinzu-architecture-title">Zinzu Sequential Analytics conceptual architecture</title>
+<desc id="zinzu-architecture-desc">A conceptual reconstruction from public product descriptions: source tables are mapped to a common event shape, grouped into per-entity timelines, matched against a sequence pattern, and returned as inspectable journeys and SQL. The optional Ask AI path sends selected event sequences to an AI destination whose exact provider and endpoint are not publicly specified.</desc>
+<defs>
+ <marker id="za-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#65584D"/></marker>
+ <marker id="za-accent-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#8B5A2B"/></marker>
+ <pattern id="za-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#221C17" opacity=".10"/></pattern>
+</defs>
+<rect width="1200" height="720" fill="#F9F6EF"/>
+<rect width="1200" height="720" fill="url(#za-dots)" opacity=".38"/>
+<rect x="28" y="74" width="1144" height="492" rx="14" fill="#F1EDE4" fill-opacity=".52" stroke="#8C7D6E" stroke-opacity=".46" stroke-width="1.2" stroke-dasharray="6 5"/>
+<rect x="48" y="62" width="270" height="25" rx="4" fill="#F9F6EF"/>
+<text x="58" y="79" font-family="Geist Mono,monospace" font-size="11" font-weight="600" letter-spacing="1.3" fill="#65584D">CUSTOMER SNOWFLAKE ACCOUNT</text>
+<text x="1138" y="79" text-anchor="end" font-family="Geist Mono,monospace" font-size="10" fill="#75695F">CONCEPTUAL MODEL — NOT INTERNAL IMPLEMENTATION</text>
+<!-- Connectors are drawn before the nodes. -->
+<path d="M270 275 H340" fill="none" stroke="#65584D" stroke-width="2" marker-end="url(#za-arrow)"/>
+<path d="M575 275 H642" fill="none" stroke="#65584D" stroke-width="2" marker-end="url(#za-arrow)"/>
+<path d="M895 275 H963" fill="none" stroke="#8B5A2B" stroke-width="2.2" marker-end="url(#za-accent-arrow)"/>
+<path d="M458 423 V375 H765 V356" fill="none" stroke="#65584D" stroke-width="1.6" marker-end="url(#za-arrow)"/>
+<path d="M1070 356 V430" fill="none" stroke="#65584D" stroke-width="1.5" marker-end="url(#za-arrow)"/>
+<path d="M1070 527 V599" fill="none" stroke="#8B5A2B" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#za-accent-arrow)"/>
+<!-- Nodes -->
+<g>
+ <rect x="65" y="210" width="205" height="130" rx="12" fill="#FFFEFA" stroke="#CFC5B8" filter="drop-shadow(0 2px 4px rgba(34,28,23,.08))"/>
+ <rect x="83" y="228" width="75" height="18" rx="9" fill="#DCE5F4"/>
+ <text x="120" y="241" text-anchor="middle" font-family="Geist Mono,monospace" font-size="9" font-weight="600" fill="#221C17">INPUT</text>
+ <text x="83" y="273" font-family="Geist,'Noto Sans SC',sans-serif" font-size="19" font-weight="600" fill="#221C17">Source tables</text>
+ <text x="83" y="298" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Orders · Payments · Events</text>
+ <text x="83" y="318" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Customer / device / session keys</text>
+</g>
+<g>
+ <rect x="340" y="210" width="235" height="130" rx="12" fill="#FFFEFA" stroke="#CFC5B8" filter="drop-shadow(0 2px 4px rgba(34,28,23,.08))"/>
+ <rect x="358" y="228" width="105" height="18" rx="9" fill="#D8EEE8"/>
+ <text x="410" y="241" text-anchor="middle" font-family="Geist Mono,monospace" font-size="9" font-weight="600" fill="#221C17">NORMALIZE</text>
+ <text x="358" y="273" font-family="Geist,'Noto Sans SC',sans-serif" font-size="18" font-weight="600" fill="#221C17">Common event shape</text>
+ <text x="358" y="298" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Map source rows at query time</text>
+ <text x="358" y="318" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Group by event owner, order by time</text>
+</g>
+<g>
+ <rect x="642" y="190" width="253" height="166" rx="12" fill="#F1E5D8" stroke="#8B5A2B" stroke-width="1.8" filter="drop-shadow(0 2px 4px rgba(34,28,23,.10))"/>
+ <rect x="660" y="208" width="106" height="18" rx="9" fill="#8B5A2B"/>
+ <text x="713" y="221" text-anchor="middle" font-family="Geist Mono,monospace" font-size="9" font-weight="600" fill="#FFFEFA">SEQUENCE CORE</text>
+ <text x="660" y="258" font-family="Geist,'Noto Sans SC',sans-serif" font-size="20" font-weight="600" fill="#221C17">Pattern matcher</text>
+ <text x="660" y="284" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Order · repetition · time gaps</text>
+ <text x="660" y="304" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Any-order patterns · missing events</text>
+ <text x="660" y="332" font-family="Geist Mono,monospace" font-size="10" fill="#8B5A2B">timeline × entity → matches</text>
+</g>
+<g>
+ <rect x="963" y="210" width="174" height="146" rx="12" fill="#FFFEFA" stroke="#CFC5B8" filter="drop-shadow(0 2px 4px rgba(34,28,23,.08))"/>
+ <rect x="981" y="228" width="81" height="18" rx="9" fill="#F4EFC9"/>
+ <text x="1021" y="241" text-anchor="middle" font-family="Geist Mono,monospace" font-size="9" font-weight="600" fill="#221C17">OUTPUT</text>
+ <text x="981" y="273" font-family="Geist,'Noto Sans SC',sans-serif" font-size="18" font-weight="600" fill="#221C17">Matches</text>
+ <text x="981" y="298" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Entity IDs + matched paths</text>
+ <text x="981" y="318" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Grouped by pattern / cycles</text>
+</g>
+<g>
+ <rect x="340" y="423" width="235" height="104" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+ <rect x="358" y="441" width="92" height="18" rx="9" fill="#DCE5F4"/>
+ <text x="404" y="454" text-anchor="middle" font-family="Geist Mono,monospace" font-size="9" font-weight="600" fill="#221C17">AUTHORING</text>
+ <text x="358" y="485" font-family="Geist,'Noto Sans SC',sans-serif" font-size="18" font-weight="600" fill="#221C17">Query builder</text>
+ <text x="358" y="506" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Visual pattern / filters</text>
+</g>
+<g>
+ <rect x="963" y="430" width="174" height="97" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+ <text x="981" y="461" font-family="Geist,'Noto Sans SC',sans-serif" font-size="17" font-weight="600" fill="#221C17">Journey view</text>
+ <text x="981" y="485" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Timestamp · source row</text>
+ <text x="981" y="505" font-family="Geist,'Noto Sans SC',sans-serif" font-size="12" fill="#65584D">Copy SQL · inspect detail</text>
+</g>
+<text x="608" y="410" font-family="Geist Mono,monospace" font-size="10" fill="#65584D">PATTERN DSL</text>
+<text x="1093" y="395" text-anchor="end" font-family="Geist Mono,monospace" font-size="10" fill="#65584D">INSPECT</text>
+<rect x="720" y="599" width="417" height="82" rx="12" fill="#FFFEFA" stroke="#8B5A2B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="740" y="615" width="74" height="17" rx="8.5" fill="#F0DDEB"/>
+<text x="777" y="627" text-anchor="middle" font-family="Geist Mono,monospace" font-size="9" font-weight="600" fill="#221C17">OPTIONAL</text>
+<text x="740" y="651" font-family="Geist,'Noto Sans SC',sans-serif" font-size="17" font-weight="600" fill="#221C17">Ask AI · selected event sequences</text>
+<text x="740" y="670" font-family="Geist,'Noto Sans SC',sans-serif" font-size="11" fill="#65584D">AI destination and retention terms are not specified.</text>
+<text x="1093" y="581" text-anchor="middle" font-family="Geist Mono,monospace" font-size="10" fill="#8B5A2B">EGRESS</text>
+</svg>
