@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: research
 source_url: https://www.anthropic.com/conjectures
 date_evidence: "Published Dec 17, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -89,6 +89,107 @@ These conjectures build on the work of generations of scientists. As we’ve bee
 
 ### Johns Hopkins University
 
-> These conjectures represent the product of applying a high-level understanding of molecular biology to the vastness of life’s diversity, which we life scientists seldom consider with the same level of depth that we reserve for the ‘classic model organisms,’ like E. coli, yeast, and humans. Not all of these 
+> These conjectures represent the product of applying a high-level understanding of molecular biology to the vastness of life’s diversity, which we life scientists seldom consider with the same level of depth that we reserve for the ‘classic model organisms,’ like E. coli, yeast, and humans. Not all of these
+# Introducing Claude Conjectures \ Anthropic
+URL: https://www.anthropic.com/conjectures
+Published: 2026-12-17
+Author: Stephen Fried Johns Hopkins University
 
-[Showing characters 0 to 11997. Call web_fetch_exa with this URL and offset=11997 to read more.]
+cases surprised me, but some of its observations made me do a double-take and think: huh, that would be really cool if it were true; let’s test it out.
+
+Stephen Fried Johns Hopkins University
+
+#### Conjectures
+
+- Eukaryote-like tubulins of a marine bacterium may fold without the chaperonin CCT
+- Copepod proteins with mirrored cysteine spacing may fold into exceptionally long β-hairpins held by disulfide ladders
+- Membrane proteins from bacteria lacking the signal recognition particle may still need it when heterologously expressed
+
+#### Copepod proteins with mirrored cysteine spacing may fold into exceptionally long β-hairpins held by disulfide ladders
+
+#### Membrane proteins from bacteria lacking the signal recognition particle may still need it when heterologously expressed
+
+In eukaryotes, CCT folds α- and β-tubulin, and five cofactors assemble them into dimers. The bacterium transcribes both tubulin genes. Solid lines mark observed components and steps, and dashed lines mark those proposed or not found.
+
+In this 250-residue Tigriopus californicus protein, the intervals (in residues) between cysteines (C) along one half, or arm, recur in reverse along the other. Arcs join equal intervals, and chain ends are shortened. Folding the observed sequence (solid) in half into the proposed hairpin (dashed) would pair all 18 cysteines, as in its AlphaFold model (bottom, residues 40–250). Known folds appear at left.
+
+SRP typically docks on ribosomal protein uL29 and recognizes a nascent protein’s hydrophobic first transmembrane helix for membrane insertion. In SRP-lacking bacteria, this helix is still hydrophobic, but slow translation or membrane-bound mRNA could make SRP dispensable, whereas in a heterologous host the same protein may insert poorly without SRP. Solid lines mark observations, and dashed lines mark proposals.
+
+#### Researchers
+
+- Stephen Fried, Associate Professor of chemistry and biophysics
+- Jonathan Ouyang, JHU undergraduate majoring in biophysics
+
+### Institute of Evolutionary Biology (IBE) at CSIC-UPF, Spain
+
+> Science is often driven by serendipity: noticing an unusual pattern, making an unexpected connection, or following a lead that takes our research in an entirely new direction. As scientists, we often experience these moments through conversations with colleagues, looking at the same data from different perspectives. I find it particularly exciting that Claude has the potential to become a powerful new contributor to this creative aspect of scientific discovery, encouraging us to explore questions that we might not have considered otherwise.
+
+Rosa Fernández Institute of Evolutionary Biology (IBE) at CSIC-UPF, Spain
+
+#### Conjectures
+
+- Widespread retrotransposition may have scattered conserved genes from ancestral linkage groups in several invertebrate lineages
+- Spiders and horseshoe crabs may assemble BTB–zinc-finger mRNAs by trans-splicing exons from different chromosomes
+
+Three example genes remain linked in starfish and many other animals and retain ancient introns, whose positions are shared among distantly related animals. In glass sponges, intronless copies on other chromosomes would have replaced many originals. Dashes mark proposed steps and lost originals.
+
+Trans-splicing joins first exons (gold) to a nearby last exon (blue) in fly lola, whereas it would often join BTB (gold) and zinc-finger (orange) exons from different chromosomes in spiders and horseshoe crabs. Solid lines mark observations, and dashed lines mark proposals.
+
+#### Researchers
+
+- Members of the Metazoa Phylogenomics and Genome Evolution Lab, led by Rosa Fernández, CSIC Tenured Scientist
+
+### Indiana University Bloomington
+
+> Although the mechanism remains to be established experimentally, this provides a strong starting point for investigating fundamental questions about how these novel RNA elements replicate and are maintained. We see this project as an excellent opportunity to evaluate and inform AI-generated hypotheses with biochemical and structural experiments.
+
+Keerthi Gottipati Indiana University Bloomington
+
+#### Conjecture
+
+- Many obelisks, viroid-like RNAs of bacteria, may have a stem-loop promoter within their Oblin-1 gene
+
+#### Many obelisks, viroid-like RNAs of bacteria, may have a stem-loop promoter within their Oblin-1 gene
+
+Bacterial RNA polymerase normally initiates transcription at DNA promoters (top). In Streptococcus sanguinis (bottom), most long, linear minus (noncoding) strands begin and end beside a predicted stem-loop in the obelisk’s Oblin-1 gene. The rod-shaped circular genome (plus strand) is shown open, and dashes mark proposed features, including copying by host RNA polymerase.
+
+#### Researchers
+
+- Kay Choi, PhD, Principal Investigator of the Choi Lab, focused on structure and function of viral RNA
+- Keerthi Gottipati, PhD, Co-investigator of the Choi Lab
+
+### University of Chicago
+
+> One of the powers of Claude and AI in general is that it’s possible to go through mountains of papers and datasets and rapidly identify patterns that may have otherwise been overlooked. We have been working with Anthropic researcher Chew Chai, an excellent scientist we have collaborated with previously, and this contributed to our enthusiasm for the project. It’s encouraging that Anthropic is interested in working with researchers and we are hopeful that a strong collaboration could lead to exciting scientific discoveries.
+
+Amy Herbert University of Chicago
+
+#### Conjecture
+
+- Most olfactory receptors in sharks may belong to a largely overlooked GPR139-like family
+
+#### Most olfactory receptors in sharks may belong to a largely overlooked GPR139-like family
+
+This family may encode odor receptors, and it exceeds the classical odor-detecting receptors on olfactory neurons in gene number per genome (usually, across sharks, rays, and chimaeras) and in shark nose expression. The classical receptors comprise vomeronasal type 2 receptors (V2Rs) and three other families. Solid lines mark observations, dashed lines mark proposals, and symbols do not represent counts.
+
+#### Researchers
+
+- Amy Herbert, PhD, Assistant Professor in the Department of Organismal Biology and Anatomy
+- Matthew McCoy, PhD, Director of Computational Biology at Phinomics Inc. and Pathways to Independence Instructor in the Department of Organismal Biology and Anatomy
+- Sophia Kelly, PhD candidate in the Integrative Biology Program
+
+## How to apply
+
+We’re offering grants to researchers who want to explore a conjecture. Scientists can apply for these grants with a form found alongside each conjecture on the catalog website. Applicants must be affiliated with an academic or nonprofit institution and must have its approval to apply. They must also have access to Claude through either Claude Enterprise or Team Plan, including the Claude Team plan for scientists.
+
+Each accepted project will get an initial award of $120,000 in cash—which includes up to $20,000 for indirect costs—and an additional $100,000 in Claude credits through our AI for Science program. Grantees who share their progress publicly within six months (for example, in a paper, preprint, or publicly available dataset) can apply for additional funding. If a grantee’s institution requires less for indirect costs, the balance may be repurposed toward research. The cash award is for research on the conjecture and, at the lab’s discretion, for its other research, within our grant terms.
+
+Labs design and run their own experiments, and all results belong to them. We have no say over what they publish, although we ask that grantees share their results publicly—including null results—within six months. Researchers who have already been working on a closely related idea, or have related unpublished data, are also encouraged to apply.
+
+Applications are open today, and there’s no fixed deadline. One grant will be awarded per conjecture. Labs can apply for more than one award, but Anthropic may limit the number of applications per researcher or organization. We’ll start reviewing applications in the first week of January and aim to respond quickly. For full details, read the grant program terms.
+
+Researchers who want Claude’s help with these conjectures should also apply to our Life Sciences Verification Program, which gives verified organizations access to Claude Mythos, Opus, and Sonnet models with safeguards adapted for biological research.
+
+Finally, for scientists who are interested in collaborating with us to pursue their own ideas, we’re reopening our guest investigators program, in which researchers spend eight to 12 weeks working directly with our scientists and Claude on a project they propose.
+
+© 2026 Anthropic PBC
