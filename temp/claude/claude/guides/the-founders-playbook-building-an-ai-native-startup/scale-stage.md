@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/the-founders-playbook-building-a
 parent_guide_url: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-04-23)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -97,6 +97,54 @@ As you scale, buyers need reassurance that your product and your organization ca
 
 The first step is to convert institutional knowledge into a system that scales. Use Claude to draft and maintain the written infrastructure that enterprise procurement expects to see, including product documentation, support playbooks, and SLAs.
 
-In parallel, direct Claude Code to audit and harden the codebase against the specific reliability and security standards that enterprise contracts require, and to build out the technical support infrastructure that Discord-based community support never had to provide: logging, monitoring, 
+In parallel, direct Claude Code to audit and harden the codebase against the specific reliability and security standards that enterprise contracts require, and to build out the technical support infrastructure that Discord-based community support never had to provide: logging, monitoring,
+# Scale stage - The founder's playbook: Building an AI-native startup | Claude by Anthropic
+URL: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup/scale-stage
 
-[Showing characters 0 to 9687. Call web_fetch_exa with this URL and offset=9687 to read more.]
+incident response tooling, and the observability layer that makes SLAs actually enforceable.
+
+Claude Cowork then runs the operational layer of enterprise support itself: ticket routing, escalation workflows, documentation updates triggered by product changes, renewal tracking, and the reporting cadences that enterprise customer success relies on. Together, these three give a small team the support posture of a much larger organization, which is exactly what signing a multi-year enterprise contract requires you to demonstrate.
+
+- Exercise: Pick your three most demanding prospects or identify three ideal customers for your product that you'd love to sign. Ask Claude to produce a gap analysis: what documentation, SLAs, and support infrastructure would an enterprise procurement team at each of these accounts expect to see before signing a multi-year contract, and where do you currently fall short? Use the output to sequence the technical and documentation work across Claude Code and Claude Cowork.
+
+### Build a real GTM function
+
+Founder hustle got you this far, but scaling your startup requires creating and implementing an actual go-to-market strategy. AI can help you build, then and run, that complete GTM engine.
+
+Claude can assist with building foundational GTM resources from scratch: market segmentation, messaging architecture, analyst relations strategy, sales playbooks, and the investor-facing metrics narratives that matter once you're talking to public investors, enterprise buyers, and Wall Street analysts. Each of these audiences has its own vocabulary and evaluates you against its own standards; Claude's job is to translate your product's value props into a product marketing approach that's relevant for each audience segment.
+
+Now, Claude Cowork can become your tactical execution layer: content pipelines, outbound sequences, analyst briefing logistics, newsroom and PR cadences, CRM hygiene, pipeline reporting, and the many recurring cycles that turn GTM strategy into actual commercial motion.
+
+Where the GTM motion requires product marketing infrastructure—interactive demo environments, integration documentation, sandbox tenants, API references, technical one-pagers—Claude Code can build it for you. Buyers expect to evaluate your product technically and, in the Scale phase, a Loom video and a sales deck no longer suffice. This is also the infrastructure that lets your GTM motion run asynchronously: a well-built demo environment closes deals while you're in board meetings.
+
+### Turning domain expertise and institutional knowledge into AI context
+
+Many ultra-lean startup founders are building highly specific apps or tools for a real-world problem they experience or observe first-hand in a particular sector. Agentic AI now makes it possible for founders who have never written a line of code to use their domain expertise to build products that solve sophisticated problems. Claude, Claude Code, and Claude Cowork each play a part in converting founder knowledge into compounding product specificity.
+
+Using Claude to capture, organize, and refine founder knowledge puts domain expertise somewhere the product can reach. Through extended conversations, projects, and memory, a founder can share everything they know—industry jargon, regulatory gotchas, edge cases, frustrations, reasons why the obvious answers to this problem don't work—into a structured, searchable context. Skills (opens in new tab) can then codify recurring workflows (e.g., "how I audit a commercial lease," "how I triage a patient intake form") into reusable routines Claude runs the same way every time. Over months, this becomes a proprietary knowledge substrate that no generalist AI can match.
+
+Externalizing your domain knowledge with Claude becomes invaluable for encoding industry-specific edge cases into your product: a generalist AI medical billing tool breaks on 340B drug program claims, for example, but yours has specific logic for them. Claude Code helps you translate common frustrations experienced by other professionals in your field into validation logic, prompt refinements, or an MCP integration with a niche industry system your competitors haven't heard of. As a result, your app or tool's depth and breadth both continually compound in a way that competitors simply can't replicate.
+
+- Exercise: Identify one edge case a generic competitor would definitely get wrong in your vertical. Work with Claude Code to build a dedicated test case for it (not a unit test) based on a scenario you've actually seen. Every time a similar edge case surfaces, add it. Your test suite becomes a map of your moat.
+
+### Compound accumulated user data into a defensible advantage
+
+As users interact with your product, they generate behavioral signals (i.e., which outputs they accept and which they reject), which informs the product roadmap. Over time, you'll learn the specific patterns, preferences, and edge cases of your particular user base. This is what we mean by compounding value: each improvement makes the product more useful, which drives more usage, which creates more feedback, which drives more improvement.
+
+This data is time-locked, context-specific, and impossible for a copycat to recreate: you simply can't buy the behavioral fingerprint of thousands of users who've been refining their workflows inside your product.
+
+Claude can help audit whatever user interaction data you've collected, identify the highest-signal behavioral patterns within it, and design the feedback loop that turns ongoing usage into systematic model improvement.
+
+- Exercise: Feed Claude a summary of your product's interaction data: what you've been collecting, how long you've been collecting it, and what you know about how users engage with your product over time. Ask it to identify the three highest-signal behavioral patterns in that data and design a feedback loop that turns each one into a systematic model improvement. Then ask it to help you draft a one-page moat narrative to inform product marketing: the story of how your data flywheel works, how long it's been spinning, and why a well-resourced competitor starting today couldn't replicate it in under two years.
+
+### Create workflow lock-in
+
+Compounding data network effects make your product harder to replicate, but user workflow lock-in makes your product harder to leave. The longer users run your product inside their daily operations, the more deeply it gets embedded in how they actually work. They've built automations on top of it, trained people to use it, and connected it to their data sources and other tools. The prompts they've developed, the workflows they've refined, and the outputs they've standardized have all been shaped around what your product does and how it does it. At this point, switching goes from product decision to full scale operational project.
+
+The first step in creating workflow lock-in is asking Claude to map your current customer base by integration depth. For each customer segment, identify what workflows they've built on top of your product and which integrations they depend on. This shows where your product is sticking, and where it needs to go deeper.
+
+The more integrations you offer, the more surface area a customer has to construct workflows that rely on your product. Claude Code helps you quickly spin up native integrations with the data pipelines, project management tools, and other systems that your target users depend on. Claude Code can also build the APIs, webhooks, and SDKs that let customers not just use your product, but build on top of it—the deepest form of lock-in
+
+- Exercise: Ask Claude to help you build a workflow integration audit for your top ten customers. For each one, document the automations they've built, the integrations they depend on, the team workflows that run through your product, and your estimate of their switching cost. Then ask Claude to identify the patterns across the group: what types of integration create the deepest lock-in for your specific product, and what you could build or enable to deepen integration for customers who are currently at the surface.
+
+© 2026 Anthropic PBC
