@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/claude-for-the-legal-industry
 date_evidence: "Page publication metadata: 2026-05-12."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -98,6 +98,71 @@ Legal work looks different depending on the seat you're in. We're releasing 12 p
 - Privacy Legal reviews DPAs against your playbook, triages PIAs and DPIAs, prepares DSAR responses within statutory timelines, and flags gaps between written policy and actual practice.
 - Product Legal runs launch reviews against your internal framework, checks marketing claims for substantiation, and answers risk questions from teams across the business.
 - Regulatory Legal monitors regulatory developments, filters them to your materiality threshold, compares new rules against your policy library, and tracks gaps and comment deadlines.
-- AI 
+- AI
+# Claude for the legal industry | Claude by Anthropic
+URL: https://claude.com/resources/articles/claude-for-the-legal-industry
+Published: 2026-05-12
+Author: Gerrit Beckhaus, Partner, Co-Head
 
-[Showing characters 0 to 9677. Call web_fetch_exa with this URL and offset=9677 to read more.]
+Governance Legal triages AI use cases against your governance tiers, runs impact assessments, reviews vendor AI terms, and can draft a starting AI policy.
+- IP Legal conducts trademark clearance and freedom-to-operate triage, drafts and responds to cease-and-desist letters, handles DMCA takedowns and open-source compliance, and screens invention disclosures.
+- Litigation Legal manages matter intake and portfolio tracking, legal holds, demand letters, subpoena triage, chronologies, deposition preparation, privilege logs, and brief drafting.
+- Law Student provides Socratic drilling, case briefs, IRAC grading, and bar preparation with jurisdiction-specific distinctions.
+- Legal Clinic manages client intake, deadline tracking, case memos, and the supervisor review queue.
+- Legal Builder Hub finds and installs community-built legal skills from public registries, running a security review, license check, and freshness check on every install and update.
+
+Each agent template can be installed in Cowork or Claude Code with a click, and produces outputs that match institutional drafting standards. A subset of these (Commercial Legal, Corporate Legal, Litigation Legal, Product Legal, Litigation Legal) are also available as cookbooks that can be deployed as Managed Agents in the Claude Platform for programmatic use. Teams can layer on their own precedents and playbooks to customize the skills.
+
+Every legal organization works differently, and no single set of plugins can cover every practice. The plugin and skill ecosystem are open protocols, and early contributors including Box, Legal Quants, Lawve AI, and Thomson Reuters have already shipped skills, plugins, and style conventions of their own. Any partner can submit connectors and skills through the Directory.
+
+## Democratizing access to legal services with AI
+
+Legal services are out of reach for many people and small businesses, and the gap is widening. We’re working with the Free Law Project, Justice Technology Association and other legal aid and Public Service organizations to help make legal services more affordable and available.
+
+Qualifying legal aid clinics, public defenders, and nonprofit legal services organizations can gain access to significantly discounted pricing through the Claude for Nonprofits program. Free and low-cost tools from BoardWise, Courtroom5, Descrybe, and Free Law Project are available to Claude users via MCP connectors as well.
+
+> “"Most people don't know they have legal rights until it's too late to use them. Claude can now meet them where they are — in the moment they're scared and searching for answers." - Sonja Ebron, CEO & Co-Founder, Courtroom5”
+
+## Trusted across the legal industry
+
+Firms and in-house teams have moved from testing Claude to running their practice on it — and the legal tools they rely on are increasingly built on Claude too. At our Briefing: Enterprise Agents in February, Thomson Reuters showcased CoCounsel rebuilt on the Claude Agent SDK; with today's release, that integration runs both ways. Harvey, Solve Intelligence, and others below are doing the same.
+
+These updates build on Claude Opus 4.7, our most capable publicly available model for legal reasoning and long-document work.
+
+Here’s what legal teams and ecosystem partners have told us about working with Claude:
+
+Rami Karabibar, CEO and CoFounder
+
+Jay Madheswaran, CEO and Co-Founder 
+
+> “Our approach in the Freshfields Lab has always been to build on the best available technology. Claude’s capabilities have become an essential part of our proprietary AI-powered solutions. With this collaboration, we are going further: co-developing agentic workflows with Anthropic that can handle multi-step legal tasks end-to-end. For our clients, that translates into faster, more precise and more scalable legal services.””
+
+Gerrit Beckhaus, Partner and Co-Head
+
+> “My legal team at Accenture put Claude to work on everyday legal matters, and we have been very excited to see how productivity gains could be realized.”
+
+Mindy Lok, Global IP Legal Lead and Legal Chief Technology Officer
+
+Christopher D. Kercher, Partner, Founder & Head of AI & Data Analytics
+
+> “Legal is one of the most compelling industries for AI transformation, which is why we're excited to deepen our partnership with Anthropic. Claude Opus 4.7 scored 90.9% on Harvey's BigLaw Bench, the highest of any Claude model, and the Harvey for Claude Connector brings our legal intelligence directly into Claude.”
+
+Winston Weinberg, CEO & Co-Founder
+
+> “At Holland & Knight, we appreciate that Everlaw is working with Anthropic and offering access to their tool through an MCP. We are applying Claude’s capabilities across many litigation workflows and see significant potential in realizing them in the right context. Everlaw allows us to bring the right evidence into the equation, unlocking additional power.”
+
+Manfred Gabriel, Partner
+
+Rami Karabibar, CEO and CoFounder
+
+Jay Madheswaran, CEO and Co-Founder 
+
+## Getting started
+
+The new connectors and practice-area plugins are open source and available in Claude Cowork. Enterprise admins can enable them in your workspace settings. Learn more here or contact our sales team.
+
+Register for our launch webinar to see the new features in action – we'll share live product walkthroughs, and cover how law firms and in-house teams can get the most out of Claude and the connected ecosystem. Builders can also explore community-maintained skills via Legal Quants and Lawvable.
+
+For legal aid and access-to-justice organizations who are interested in partnering, get in touch via our Nonprofits program.
+
+© 2026 Anthropic PBC
