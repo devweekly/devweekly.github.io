@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: research
 source_url: https://www.anthropic.com/research/measuring-capabilities-pacing-frontier
 date_evidence: "Official page metadata: Published 2026-12-04."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
