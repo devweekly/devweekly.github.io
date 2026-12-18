@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-labelledby="zinzu-ml-title zinzu-ml-desc">
 <title id="zinzu-ml-title">Behavior prediction with time-based validation</title>
 <desc id="zinzu-ml-desc">A practical behavior prediction pipeline: construct features only from events before a prediction cutoff, label whether an outcome happens in a future horizon, train a lightweight model, evaluate ranking quality on later time periods, and score current entities. It prevents future-event leakage and separates ranking from causal uplift.</desc>
