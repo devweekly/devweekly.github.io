@@ -11,6 +11,7 @@
 | sql/00_setup_demo.sql | 创建隔离数据库、事件表、事件分类、合成用户事件和 point-in-time 特征 |
 | sql/01_external_api_access.template.sql | 配置外部 API 网络访问、Snowflake Secret 和 EAI 的模板 |
 | sql/10_sequence_examples.sql | 可直接在 Worksheet 运行的 MATCH_RECOGNIZE 示例 |
+| sql/20_acceptance_checks.sql | 序列匹配数量和 point-in-time 特征一致性检查 |
 | notebooks/zinzu_sequential_analytics_poc.ipynb | Snowflake Notebook：连接检查、DSL 校验/编译、序列查询、外部 LLM、可选 ML |
 | requirements.txt | 本地 Notebook / 开发环境依赖提示 |
 
@@ -32,11 +33,12 @@
 
 脚本会重建 ZINZU_POC.ANALYTICS 下的 POC 对象和合成数据。不要在生产数据库执行。样例数据固定使用 2026-01-15 作为预测时点，标签窗口是随后 7 天。
 
-然后运行：
+然后依次运行：
 
     sql/10_sequence_examples.sql
+    sql/20_acceptance_checks.sql
 
-确认可以找到 PRODUCT_VIEW → ADD_TO_CART → CHECKOUT_STARTED → PURCHASE_COMPLETED 的匹配结果。
+验收脚本中各项序列数量应为 PASS，FEATURE_SNAPSHOT_MISMATCH 应为 0。确认可以找到 PRODUCT_VIEW → ADD_TO_CART → CHECKOUT_STARTED → PURCHASE_COMPLETED 的匹配结果。
 
 ### 2. 配置外部 LLM API（可选）
 
