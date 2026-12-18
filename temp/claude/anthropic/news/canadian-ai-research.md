@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/canadian-ai-research
 date_evidence: "Published Jul 14, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -66,6 +66,40 @@ Aujourd’hui, les Canadiens, tant au pays qu’à l’étranger, continuent de 
 
 ### Notre investissement dans la recherche canadienne
 
-Les 10 millions de dollars que nous nous engageons à verser financeront divers projets de recherche sur les 
+Les 10 millions de dollars que nous nous engageons à verser financeront divers projets de recherche sur les
+applications utiles et responsables de l’IA. Nous avons conclu des partenariats avec les trois principaux instituts régionaux canadiens spécialisés dans l’IA – soit l’ Alberta Machine Intelligence Institute (Amii) à Edmonton, Mila à Montréal et l’ Institut Vector à Toronto –, ainsi qu’avec le CHEO, le Centre de toxicomanie et de santé mentale (CAMH), l’ Université Laval, l’ Université de Toronto et l’ Université de la Saskatchewan. D’autres partenariats devraient suivre au cours des prochains mois.
 
-[Showing characters 0 to 9586. Call web_fetch_exa with this URL and offset=9586 to read more.]
+- L’Amii, basé à Edmonton, mettra des crédits Claude à la disposition de ses équipes de recherche et d’ingénierie afin de leur permettre de poursuivre leurs travaux, notamment, sur l’apprentissage par renforcement ainsi que sur la confiance et la sécurité de l’IA en vue d’accroître l’adoption de l’IA dans les principaux secteurs économiques du Canada.
+- L’institut québécois d’intelligence artificielle Mila, qui regroupe la plus grande concentration au monde de chercheurs universitaires spécialisés dans l’apprentissage profond, mettra Claude à la disposition de ses équipes de recherche qui travaillent notamment sur l’IA responsable, la santé, le développement durable, les systèmes multiagents et la robotique. Mila utilisera également Claude pour développer des assistants IA qui aideront les chercheurs à faire des découvertes et à valider leurs résultats.
+- L’Institut Vector de Toronto utilisera des crédits Claude pour faire progresser la recherche en intelligence artificielle dans les domaines de la confiance et de la sécurité de même que de la santé et des sciences, mais aussi pour relever des défis locaux plus généraux que l’intelligence artificielle est particulièrement bien placée pour aider à résoudre.
+- Le CHEO et l’institut de recherche qui lui est affilié utiliseront des crédits Claude pour développer et évaluer des approches recourant à l’IA afin d’améliorer les résultats cliniques et l’expérience de soin des enfants, des jeunes et des familles, ainsi que pour étudier les applications pratiques responsables de l’IA en pédiatrie.
+- Le CAMH utilisera des crédits Claude dans diverses activités de recherche et d’éducation ainsi que dans des projets cliniques. Par exemple, le Centre Krembil de neuroinformatique du CAMH utilisera Claude pour mener des recherches informatiques en santé mentale, notamment en vue de développer et d’évaluer des modèles prédictifs pour le traitement des personnes souffrant de troubles mentaux, ainsi que pour réaliser des évaluations à grande échelle de l’équité des systèmes d’IA en psychiatrie. Ces crédits serviront également à renforcer l’impact du Centre éducatif mondial du CAMH, qui développe des programmes éducatifs multilingues sur la santé mentale assistés par l’intelligence artificielle.
+- L’Institut intelligence et données de l’Université Laval utilisera Claude pour approfondir la connaissance des chercheurs quant au comportement des grands modèles de langage (GML) dans divers contextes culturels, ainsi que leur connaissance des langues et dialectes disposant de moins de ressources, tels que le français québécois et les langues autochtones.
+- L’Université de la Saskatchewan utilisera Claude dans divers domaines de recherche, notamment la biomédecine, la sécurité alimentaire et l’approvisionnement en eau, la santé publique, l’informatique quantique et l’administration publique.
+- Le Data Sciences Institute de l’Université de Toronto utilisera des crédits API de Claude pour procéder à une revue scientifique visant à soutenir divers projets de recherche.
+
+Outre ces dons, Anthropic intégrera cet été Amii, Mila et l’Institut Vector au Programme de jeunes pousses Anthropic, afin que les fondateurs qui travaillent avec Claude puissent accéder à une communauté et à des ressources capables d’appuyer leur croissance. Des centaines de jeunes entreprises canadiennes affiliées à ces institutions recevront chacune au moins 5 000 $ US sous forme de crédits API afin de poursuivre le développement de leurs activités.
+
+« Certains fondements de l’IA moderne ont vu le jour à Toronto, Montréal et Edmonton, et c’est de là aussi, fait remarquable, que viennent bon nombre des chercheurs les plus engagés dans la sécurité de l’IA », a déclaré Chris Olah, cofondateur d’Anthropic. « J’ai grandi dans cette culture et je suis fier qu’Anthropic puisse contribuer à écrire un nouveau chapitre. »
+
+### Utilisation de Claude au Canada
+
+Voici quelques données sur l’utilisation de Claude au Canada. Celles-ci sont tirées de l’édition de mars 2026 du rapport Anthropic Economic Index, qui fait régulièrement le point sur la manière dont l’IA est intégrée aux tâches professionnelles partout dans notre économie. Nos recherches économiques s’appuient sur des données issues de l’utilisation réelle de Claude, produites à l’aide d’un outil d’analyse respectueux de la vie privée qui mesure les tendances d’utilisation sans révéler l’identité des utilisateurs.
+
+Le Canada occupe la huitième place mondiale en termes d’utilisation de Claude.ai. Par habitant, les Canadiens utilisent Claude plus de quatre fois plus que ce qui serait attendu considérant la taille de sa population. Parmi les dix pays où Claude est le plus utilisé, seuls les États-Unis le devancent sur ce point.
+
+Part d’utilisation et taux d’adoption par habitant dans les dix pays qui utilisent le plus Claude.ai. Les barres indiquent la part de chaque pays (graphique de gauche) et l’indice d’utilisation de l’IA Anthropic (graphique de droite), calculés à partir d’un échantillon d’un million de conversations sur Claude.ai en février 2026. Le Canada est mis en évidence en bleu. L’indice d’utilisation de l’IA d’Anthropic (AUI) indique si l’utilisation de Claude est élevée ou faible dans un pays par rapport à sa population en âge de travailler. Le Canada représente 2,6 % de l’utilisation mondiale de Claude.ai, ce qui le place au huitième rang mondial, mais occupe le deuxième rang pour l’AUI. Sources : Anthropic Economic Index, février 2026; Banque mondiale.
+
+Au Canada, l’adoption de Claude est reliée au type de travail de ses utilisateurs : la Colombie-Britannique arrive en tête en termes d’utilisation par habitant, suivie de près par l’Ontario, qui enregistre la plus grande part du nombre total de conversations. Dans ces deux provinces, le taux d’utilisation est supérieur à ce qui serait normalement attendu considérant la taille de la population. À l’échelle nationale, l’utilisation par habitant est plus élevée dans les provinces où se concentrent les emplois scientifiques, techniques et de services professionnels.
+
+En y regardant de plus près, on constate que l’utilisation de Claude s’aligne sur les caractéristiques de l’économie locale. Les demandes de traduction sont plus fréquentes dans les provinces où les fonctionnaires sont plus nombreux, probablement parce que les lois sur le bilinguisme exigent que les services et les communications du gouvernement fédéral soient disponibles en anglais et en français. En fait, le Nouveau-Brunswick, la Nouvelle-Écosse et le Québec affichent à la fois les taux les plus élevés d’emploi dans la fonction publique et les plus grandes proportions de demandes d’aide à la traduction.
+
+### Perspective commune sur l’avenir de l’IA
+
+Les pays qui investiront le plus dans l’IA de pointe au cours des prochaines années seront également ceux qui en définiront les règles. Nous sommes depuis longtemps convaincus que les démocraties doivent mener ces efforts et que le Canada peut y jouer un rôle de premier plan. Le gouvernement du Canada a publié en 2017 la première stratégie nationale au monde en matière d’IA, puis, en juin dernier, sa nouvelle stratégie intitulée « L’IA pour tous », qui prévoit renforcer les capacités de l’Institut canadien de la sécurité de l’IA, augmenter la littératie en IA et soutenir davantage les trois instituts nationaux qui sont à l’avant-garde de la recherche canadienne dans ce domaine depuis près d’une décennie.
+
+La semaine dernière, nous avons publié une étude de cas sur le ministère de la Technologie et de l’Innovation du gouvernement de l’Alberta, où une équipe a utilisé Claude Code pour passer en revue 466 millions de lignes de code dans l’ensemble des systèmes provinciaux en environ 20 heures, puis a communiqué ses méthodes à d’autres gouvernements.
+
+Les huit partenariats annoncés aujourd’hui ne sont qu’un commencement pour nos investissements dans la recherche canadienne. Nous sommes ravis à l’idée d’apporter notre soutien à ces travaux dans les instituts de recherche, les hôpitaux et les universités pour de nombreuses années encore.
+
+© 2026 Anthropic PBC
