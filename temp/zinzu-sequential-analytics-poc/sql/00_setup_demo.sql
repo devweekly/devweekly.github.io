@@ -37,7 +37,8 @@ VALUES
     ('CHECKOUT_STARTED',   'Checkout started',     'A customer entered the checkout flow.',            'CUSTOMER', TRUE),
     ('PAYMENT_FAILED',     'Payment failed',       'A payment attempt failed.',                         'CUSTOMER', TRUE),
     ('PAYMENT_RETRY',      'Payment retried',      'A customer retried a failed payment.',              'CUSTOMER', TRUE),
-    ('PURCHASE_COMPLETED', 'Purchase completed',   'An order was successfully completed.',            'CUSTOMER', TRUE);
+    ('PURCHASE_COMPLETED', 'Purchase completed',   'An order was successfully completed.',            'CUSTOMER', TRUE),
+    ('SEARCH_PERFORMED',   'Search performed',     'A customer searched the product catalog.',         'CUSTOMER', TRUE);
 
 -- Deterministic synthetic cohort. The bucket determines the fixture journey.
 CREATE OR REPLACE TABLE DEMO_CUSTOMERS AS
@@ -71,6 +72,23 @@ FROM DEMO_CUSTOMERS
 
 UNION ALL
 
+-- Unrelated events are intentionally interleaved into some converted journeys.
+-- The sequence matcher should skip these rows within the configured bound.
+SELECT
+    'EVT_' || ENTITY_ID || '_SEARCH_1',
+    'CUSTOMER',
+    ENTITY_ID,
+    'SEARCH_PERFORMED',
+    '2026-01-10 12:00:00'::TIMESTAMP_NTZ,
+    'SESSION_' || ENTITY_ID,
+    'SYNTHETIC_FIXTURE',
+    ENTITY_ID || ':SEARCH_1',
+    OBJECT_CONSTRUCT('fixture_bucket', FIXTURE_BUCKET)
+FROM DEMO_CUSTOMERS
+WHERE FIXTURE_BUCKET BETWEEN 0 AND 9
+
+UNION ALL
+
 SELECT
     'EVT_' || ENTITY_ID || '_CART',
     'CUSTOMER',
@@ -87,6 +105,21 @@ WHERE FIXTURE_BUCKET < 75
 UNION ALL
 
 SELECT
+    'EVT_' || ENTITY_ID || '_SEARCH_2',
+    'CUSTOMER',
+    ENTITY_ID,
+    'SEARCH_PERFORMED',
+    '2026-01-11 12:00:00'::TIMESTAMP_NTZ,
+    'SESSION_' || ENTITY_ID,
+    'SYNTHETIC_FIXTURE',
+    ENTITY_ID || ':SEARCH_2',
+    OBJECT_CONSTRUCT('fixture_bucket', FIXTURE_BUCKET)
+FROM DEMO_CUSTOMERS
+WHERE FIXTURE_BUCKET BETWEEN 10 AND 19
+
+UNION ALL
+
+SELECT
     'EVT_' || ENTITY_ID || '_CHECKOUT',
     'CUSTOMER',
     ENTITY_ID,
@@ -98,6 +131,21 @@ SELECT
     OBJECT_CONSTRUCT('fixture_bucket', FIXTURE_BUCKET)
 FROM DEMO_CUSTOMERS
 WHERE FIXTURE_BUCKET < 58
+
+UNION ALL
+
+SELECT
+    'EVT_' || ENTITY_ID || '_SEARCH_3',
+    'CUSTOMER',
+    ENTITY_ID,
+    'SEARCH_PERFORMED',
+    '2026-01-12 12:00:00'::TIMESTAMP_NTZ,
+    'SESSION_' || ENTITY_ID,
+    'SYNTHETIC_FIXTURE',
+    ENTITY_ID || ':SEARCH_3',
+    OBJECT_CONSTRUCT('fixture_bucket', FIXTURE_BUCKET)
+FROM DEMO_CUSTOMERS
+WHERE FIXTURE_BUCKET BETWEEN 20 AND 29
 
 UNION ALL
 
@@ -195,6 +243,7 @@ SELECT
     COALESCE(COUNT_IF(E.EVENT_TYPE = 'CHECKOUT_STARTED'), 0)::FLOAT AS CHECKOUT_STARTED_COUNT,
     COALESCE(COUNT_IF(E.EVENT_TYPE = 'PAYMENT_FAILED'), 0)::FLOAT AS PAYMENT_FAILED_COUNT,
     COALESCE(COUNT_IF(E.EVENT_TYPE = 'PAYMENT_RETRY'), 0)::FLOAT AS PAYMENT_RETRY_COUNT,
+    COALESCE(COUNT_IF(E.EVENT_TYPE = 'SEARCH_PERFORMED'), 0)::FLOAT AS SEARCH_PERFORMED_COUNT,
     COALESCE(COUNT(E.EVENT_ID), 0)::FLOAT AS TOTAL_EVENT_COUNT,
     COALESCE(DATEDIFF('day', MAX(E.EVENT_TS), O.PREDICTION_AT), 30)::FLOAT AS DAYS_SINCE_LAST_EVENT
 FROM DEMO_CUSTOMERS C
@@ -257,6 +306,12 @@ WHERE F.PRODUCT_VIEW_COUNT <> COALESCE((
     ), 0)
    OR F.PAYMENT_RETRY_COUNT <> COALESCE((
         SELECT COUNT_IF(E.EVENT_TYPE = 'PAYMENT_RETRY')
+        FROM EVENT_LOG E
+        WHERE E.ENTITY_ID = F.ENTITY_ID
+          AND E.EVENT_TS < F.PREDICTION_AT
+    ), 0)
+   OR F.SEARCH_PERFORMED_COUNT <> COALESCE((
+        SELECT COUNT_IF(E.EVENT_TYPE = 'SEARCH_PERFORMED')
         FROM EVENT_LOG E
         WHERE E.ENTITY_ID = F.ENTITY_ID
           AND E.EVENT_TS < F.PREDICTION_AT
