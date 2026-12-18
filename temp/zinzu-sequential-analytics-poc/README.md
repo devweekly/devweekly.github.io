@@ -19,7 +19,7 @@
 
 1. **Event Log**：统一实体、事件类型、事件时间、摄取时间、来源和 VARIANT 属性。
 2. **Entity Timeline**：按 ENTITY_ID 和 EVENT_TS / EVENT_ID 建立稳定的逻辑事件顺序。
-3. **Sequence Engine**：用 MATCH_RECOGNIZE 实现有序事件序列匹配。POC DSL 当前只开放精确事件序列，不暴露任意 SQL、任意正则或无界量词。
+3. **Sequence Engine**：用 MATCH_RECOGNIZE 实现有界、有序事件序列匹配。合成数据会在部分购买路径中插入 SEARCH_PERFORMED，验证目标事件之间的非相邻匹配。POC DSL 不暴露任意 SQL、任意正则或无界量词。
 4. **OpenAI-compatible LLM**：输入自然语言和允许使用的事件类型清单，返回 JSON DSL。服务端校验后才编译 SQL。LLM 不接收原始事件行、客户 ID 或客户属性。
 5. **ML baseline**：从预测时点之前的事件生成行为特征，以未来 7 天是否购买作为标签，使用 Snowpark ML Logistic Regression 做时间点正确的训练/测试。该数据是合成 fixture，只验证代码链路，不代表业务预测效果。
 
@@ -112,6 +112,7 @@ SQL 匹配验证：
 - 不完整路径不能误报为完整购买路径。
 - 同一实体存在多次 journey 时，匹配数和 skip policy 是否符合预期。
 - 同一时间戳事件依靠 EVENT_ID 得到确定性排序。
+- Notebook 对比 max_intervening_events=0 和 10；允许跳过无关事件时应恢复一部分非相邻匹配。
 
 ML 验证：
 - 特征只读取 PREDICTION_AT 之前的事件。
