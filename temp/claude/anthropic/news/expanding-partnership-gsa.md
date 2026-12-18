@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: news
 source_url: https://www.anthropic.com/news/expanding-partnership-gsa
 date_evidence: "Published Oct 27, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -43,6 +43,12 @@ Agencies can use Claude for their most sensitive unclassified work. Claude for G
 
 Agencies building their own tools can use Claude through Amazon Bedrock or Google Cloud’s Vertex AI. On Bedrock, Claude is authorized for FedRAMP High, with select models authorized for DoD IL4 and IL5 workloads in AWS GovCloud. On Vertex AI, Claude is authorized for FedRAMP High.
 
-Claude Enterprise is in process for FedRAMP 
+Claude Enterprise is in process for FedRAMP Moderate authorization through the FedRAMP 20x program, marking the next evolution of how we are bringing the same innovative technology available commercially to the government.
 
-[Showing characters 0 to 3722. Call web_fetch_exa with this URL and offset=3722 to read more.]
+### Getting started
+
+Government agencies can buy Claude at the OneGov discount through GSA's Multiple Award Schedule today. Whether your department or agency already uses Claude or is interested in using it, our Public Sector team will help discuss your options.
+
+For more information, contact us here.
+
+© 2026 Anthropic PBC

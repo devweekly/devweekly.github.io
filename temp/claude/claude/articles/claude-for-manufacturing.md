@@ -1,11 +1,11 @@
 ---
-title: "Claude for Manufacturing: AI plugin for plant teams | Claude by Anthropic"
+title: "Introducing Claude for Manufacturing"
 published: 2026-11-12
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/claude-for-manufacturing
 date_evidence: "Page publication metadata: 2026-11-12."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -41,6 +41,24 @@ Claude for Manufacturing works with the software at the core of manufacturing op
 - Microsoft 365: Quality engineers can bring procedures, supplier emails, and exported reports into one job, because Claude finds them in shared folders and inboxes.
 - Oracle NetSuite: Estimators can price new work against actual orders, inventory, production steps, and job costs, because Claude pulls those records when it drafts a quote.
 
-Manufacturers can also use the plugin with systems that have no connector. They save regular exports from those systems to Microsoft 365, and 
+Manufacturers can also use the plugin with systems that have no connector. They save regular exports from those systems to Microsoft 365, and Claude works from the files to draft a quote or compile a production report.
 
-[Showing characters 0 to 3694. Call web_fetch_exa with this URL and offset=3694 to read more.]
+## Making changes in Infor with Claude
+
+Infor, which makes core software for manufacturers, is also releasing its own plugin (opens in new tab). With the Infor connector in Claude for Manufacturing, teams can look up records. With Infor’s plugin, they can also make changes in Infor from Claude.
+
+For example, if a steel shipment slips by two weeks, a buyer can ask Claude which customer orders are affected and how much steel other sites have. Once the buyer approves, Claude can release a purchase order to another supplier and reschedule the affected production in Infor. Claude’s access follows the buyer’s Infor permissions.
+
+## Manufacturing teams stay in control
+
+Skills are built to end with a user’s review, so an estimator checks and releases a quote, and a quality engineer verifies a fix for the corrective action report. To support that review, Claude can link figures and claims back to the underlying data and documents.
+
+Claude for Manufacturing doesn’t operate equipment. For that, Anthropic is developing the Model Hardware Standard (opens in new tab), a research preview that gives programmable equipment a standard way to describe its measurements, settings, and safety limits.
+
+## How to get started
+
+On Team or Enterprise plans, install the plugin (opens in new tab) and tell Claude, “Set us up.” Claude asks which systems the team uses, tests the connectors, and reports which skills can’t fully run yet.
+
+To see the plugin at work, register for our technical webinar (opens in new tab) on November 17 at 11:00 a.m. ET. To talk through a company’s manufacturing systems, contact our sales team (opens in new tab).
+
+© 2026 Anthropic PBC
