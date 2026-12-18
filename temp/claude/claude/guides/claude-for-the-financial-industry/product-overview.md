@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/claude-for-the-financial-industr
 parent_guide_url: https://claude.com/resources/guides/claude-for-the-financial-industry
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-05-05)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -135,6 +135,10 @@ Examples include:
 - Statement auditor reviews financial statements for consistency, completeness, and audit-readiness;
 - Valuation reviewer checks valuations against comparables, methodology, and the firm's review standards;
 
-Each role can run as a plugin in Cowork and the Microsoft 365 add-ins for desktop use with a human in the loop, or via Claude Managed Agents in the Claude 
+Each role can run as a plugin in Cowork and the Microsoft 365 add-ins for desktop use with a human in the loop, or via Claude Managed Agents in the Claude
+# Product overview - Claude for the financial industry | Claude by Anthropic
+URL: https://claude.com/resources/guides/claude-for-the-financial-industry/product-overview
 
-[Showing characters 0 to 9711. Call web_fetch_exa with this URL and offset=9711 to read more.]
+Platform. Either way, analysts stay in the loop, reviewing, iterating on, and approving the agent's outputs before anything moves downstream.
+
+© 2026 Anthropic PBC
