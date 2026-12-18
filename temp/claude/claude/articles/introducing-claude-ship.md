@@ -1,43 +1,43 @@
 ---
-title: "Introducing Claude Ship | Claude by Anthropic"
+title: "Introducing Claude Ship"
 published: 2026-11-23
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/introducing-claude-ship
 date_evidence: "Page publication metadata: 2026-11-23."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
-Author: Vatsal Bhatt, Director of Engineering
-
-Introducing Claude Ship | Claude by Anthropic
-
 # Introducing Claude Ship
-
-Open a pull request and get back to building. Claude can now review pull requests, fix them, and approve the ones that a team's policy allows.
-
-- Date November 23, 2026
-- Reading time 6 min
-- Share Copy link
 
 Anyone who has opened a pull request knows how this goes. They start on the next thing, and then the review comes back. So they stop, dig back into the old code, push a fix, and wait for the review to run again. Then they go find someone to approve it.
 
-There's a good reason it works this way. Most teams want a person to approve every change, and that's easy to keep up with when people write every line. But a lot of developers build with agents now. On the Claude Code team, Claude writes most of our code, and we wanted everything after the PR to move that fast too.
+There's a good reason it works this way. Most teams want a person to approve every change, and that's easy to keep up with when people write every line. But a lot of developers build with agents now. On the Claude Code team, [Claude writes most of our code](https://claude.dev/blog/solving-code-review-at-anthropic/), and we wanted everything after the PR to move that fast too.
 
-That's why we built Claude Ship, available today in beta. It can review PRs, fix them, and decide what's ready to merge based on policies each team sets. Teams stay in control of where it runs and which changes need a person. The goal: ship code as fast as teams write it.
+That's why we built [Claude Ship](https://claude.com/product/claude-ship), available today in beta. It can review PRs, fix them, and decide what's ready to merge based on policies each team sets. Teams stay in control of where it runs and which changes need a person. The goal: ship code as fast as teams write it.
 
-> Eligible Claude Enterprise organizations can claim at least $10,000 in Claude Ship credits to use within 30 days of claiming. Claim by January 15, 2027. Terms apply.
+> Eligible Claude Enterprise organizations can claim at least $10,000 in Claude Ship credits to use within 30 days of claiming. Claim by January 15, 2027. [Terms apply.](https://support.claude.com/en/articles/17603594-free-code-review-promotional-credits-for-claude-enterprise)
 
 ### How Claude Ship works: review, fix, and approve
 
-Claude Ship is made up of Code Review, which is already generally available, and two new agents in beta: PR Steward and Claude Approvals. Together, they take a pull request through review, fixes, and an approval decision so teams don't have to manage each step manually.
+Claude Ship is made up of [Code Review](https://claude.com/resources/articles/code-review-is-now-generally-available), which is already generally available, and two new agents in beta: PR Steward and Claude Approvals. Together, they take a pull request through review, fixes, and an approval decision so teams don't have to manage each step manually.
 
-Code Review performs an in-depth review of pull requests against the codebase through multiple lenses. It collects findings, adversarially verifies them, categorizes them, and posts them to a PR. On the Claude Code team, where Claude's review is one layer of a broader process, merged PRs more than doubled from June to September while the share reverted fell by more than 40%. Code Review gives teams fast reviews, clear findings, and a choice of Quick, Standard, or Deep review levels for each repository.
+![Claude Ship helps teams review PRs, fix them, and decides what's ready to merge. Claude Ship uses AI and may miss bugs, security vulnerabilities, or other issues.](https://assets.claude.com/2a72b687af32e0d798bd2859b12576be1f607f13.png)
 
-PR Steward works to keep a PR green, but is designed not to approve or merge pull requests. It jumps in on failing CI checks, merge conflicts, and review feedback from Code Review, other review tools, or team members. After every push, it comments with what it changed and how to undo it. Developers can comment `@claude` with an instruction to steer the work, or `@claude stop` to have it step back.
+**Code Review** performs an in-depth review of pull requests against the codebase through multiple lenses. It collects findings, adversarially verifies them, categorizes them, and posts them to a PR. On the Claude Code team, where Claude's review is one layer of a broader process, merged PRs [more than doubled](https://claude.dev/blog/solving-code-review-at-anthropic/) from June to September while the share reverted fell by more than 40%. Code Review gives teams fast reviews, clear findings, and a choice of Quick, Standard, or Deep review levels for each repository.
 
-From there, Claude Approvals applies an approval policy that the team writes as a file in the repository. Claude can approve routine changes on its own if the policy allows it, or can require deeper human sign-off for certain scenarios. It works like a smarter CODEOWNERS file. Teams can have Claude Approvals consider a variety of signals in its decision-making process, including Code Review findings or their own classifiers using natural language. For most customers, we recommend enabling this first in observe-only mode to build confidence before configuring branch protection to require Claude Approvals' green light.
+![Example of Code Review posting findings on a pull request.](https://assets.claude.com/a30243fe61e4cc224ebfdcdb8d693b69c125b060.png)
+
+**PR Steward** works to keep a PR green, but is designed not to approve or merge pull requests. It jumps in on failing CI checks, merge conflicts, and review feedback from Code Review, other review tools, or team members. After every push, it comments with what it changed and how to undo it. Developers can comment `@claude` with an instruction to steer the work, or `@claude stop` to have it step back.
+
+![Example of PR Steward working on fixes on a pull request.](https://assets.claude.com/c6832086d36407567641b1b4de4d705f79ef3fca.png)
+
+From there, **Claude Approvals** applies an approval policy that the team writes as a file in the repository. Claude can approve routine changes on its own if the policy allows it, or can require deeper human sign-off for certain scenarios. It works like a smarter CODEOWNERS file. Teams can have Claude Approvals consider a variety of signals in its decision-making process, including Code Review findings or their own classifiers using natural language. For most customers, we recommend enabling this first in observe-only mode to build confidence before configuring branch protection to require Claude Approvals' green light.
+
+![Example of a Claude Approvals policy file.](https://assets.claude.com/6beae6085c1dc6bb43a62e6acf1f5563a14f4238.png)
+
+![Example of a pull request that met its approval policy.](https://assets.claude.com/635a1675ea125007f1d5f686db25959d8485d5fc.png)
 
 ## Two ways to get started
 
@@ -45,8 +45,38 @@ From there, Claude Approvals applies an approval policy that the team writes as 
 
 Developers can try Claude Ship on their own pull requests with the new `/ship` command in Claude Code. When a change is ready, they run `/ship`. Claude pushes it, opens the PR, reviews the change, and works on feedback and failing checks to help get it ready to merge. What can merge depends on the developer's permissions and the repository's branch rules.
 
+![Example of running /ship in Claude Code.](https://assets.claude.com/3b5fa6d188937030373792607c2cc73fc01e52b1.png)
+
 ### For admins and engineering leaders: set the rules, one repository at a time
 
-Turning Claude Ship on for an entire repository puts it to 
+Turning Claude Ship on for an entire repository puts it to work across a team's pull requests automatically, under settings and an approval policy the team controls. Developers don't need to manually invoke the `/ship` command.
 
-[Showing characters 0 to 3737. Call web_fetch_exa with this URL and offset=3737 to read more.]
+-   **Admins choose where** **it runs.** An admin turns on Code Review and PR Steward for each repository. Claude Approvals starts when a connected repository has a policy file on its default branch, and an admin can turn it off.
+-   **Each** **repository gets the settings it needs.** Admins choose the review level (Quick, Standard, or Deep), choose when reviews run, and configure spend limits.
+-   **Teams keep the tools they have.** Claude Ship works with existing branch protection and required checks.
+
+Teams set the pace. They can start with one repository, choose a review level and when reviews run, set a monthly spend limit, and run their approval policy in observe mode until they trust it.
+
+### How the Claude Code team ships
+
+We run Claude Ship on many of our own pull requests. One of the biggest changes is who can act on customer feedback. For example, a product manager on the Claude Code team can now read a piece of feedback, talk through ideas and tradeoffs with Claude Tag, have it open a PR, and move on to the next thing while Claude Ship takes it through review, fixes, and an approval decision.
+
+Recently, a customer was confused because our Analytics API documentation implied an Admin key could pull Pro and Team usage. The PM asked Claude Tag whether a fix was in flight, and it opened one. Code Review found nothing blocking, a docs reviewer signed off, Claude Approvals passed, and the fix merged that same evening.
+
+### Availability
+
+Claude Ship is available on Claude Team and Enterprise plans for repositories on GitHub. Code Review is [generally available](https://claude.com/resources/articles/code-review-is-now-generally-available), and PR Steward and Claude Approvals are in beta.
+
+Claude Ship usage is billed on tokens, so turning it on can add to an organization’s costs. The amount depends on the number and size of pull requests covered, the review level, how often reviews run, and how much work PR Steward does. Admins can set spend limits for Code Review and PR Steward. Claude Approvals has no base charge, but classifiers in a policy are billed on the tokens they use, and a policy that uses Claude's review triggers a billed Code Review, even in observe mode. Running `/ship` counts as regular Claude Code usage.
+
+Claude Ship is not available to organizations with Zero Data Retention, the HIPAA configuration, or customer-managed encryption keys.
+
+### Get started
+
+Developers can update Claude Code and run `/ship` on their next change. `/ship` is rolling out in Claude Code and the desktop app starting today.
+
+Teams already using Code Review can add PR Steward on a repository, and an approval policy in observe mode.
+
+Teams new to Code Review can read the [setup guide](https://code.claude.com/docs/en/code-review-setup) to connect GitHub and turn on their first repository.
+
+Learn more in [documentation](https://code.claude.com/docs/en/claude-ship).

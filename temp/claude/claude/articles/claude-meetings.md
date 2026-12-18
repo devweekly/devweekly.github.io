@@ -1,25 +1,23 @@
 ---
-title: "Introducing Claude Meetings, now in beta | Claude by Anthropic"
+title: "Introducing Claude Meetings, now in beta"
 published: 2026-11-12
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/claude-meetings
 date_evidence: "Page publication metadata: 2026-11-12."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
-Introducing Claude Meetings, now in beta | Claude by Anthropic
-
-# Introducing Claude Meetings
-
-Add Claude to your video call and get the work started while you talk
+# Introducing Claude Meetings, now in beta
 
 Claude can now join your video calls as a visible participant, follow the conversation and start on work during the meeting. Claude Meetings is now in beta.
 
 Your team can ask Claude questions during the meeting, out loud or in chat. By default, Claude answers in writing, and it can use your connected tools with your permission.
 
-Claude also works with you live to build docs, whiteboards (opens in new tab), or other artifacts, while teammates on the invite refine them. Claude writes the notes and action items, so no one on the call has to.
+![screenshot off a meeting with Claude as a participant](https://assets.claude.com/c3058c8a8e4222788e9d908be5c697697137faaa.png)
+
+Claude also works with you live to build docs, [whiteboards (opens in new tab)](https://claude.com/resources/articles/sheets-whiteboards-data), or other artifacts, while teammates on the invite refine them. Claude writes the notes and action items, so no one on the call has to.
 
 Claude Meetings is starting to roll out in beta on Team and Enterprise plans. Support for other video conferencing platforms is coming soon.
 
@@ -29,7 +27,11 @@ Say your team is planning a customer event, and Claude is on the call. You say, 
 
 When you start discussing the budget, someone asks Claude what last year’s event cost. Claude asks for their approval to look it up, posts it in the meeting chat, and compares it to the current plan. When you start discussing timelines, someone asks Claude to put it on a whiteboard, and the team works on the schedule alongside the doc.
 
-Before the meeting ends, someone asks Claude to share a recap with the team. After the call, any notes, action items, plan, and whiteboard are on the meeting’s page in claude.ai (opens in new tab).
+![Screenshot showing a meeting with customer plan](https://assets.claude.com/6230bdd7ee4d9bd1415ac139dc9e54e4f0defe0e.png)
+
+Before the meeting ends, someone asks Claude to share a recap with the team. After the call, any notes, action items, plan, and whiteboard are on the meeting’s page in [claude.ai (opens in new tab)](http://claude.ai/).
+
+![Screenshot showing a meetings document in progress](https://assets.claude.com/a8f4de962073f5e5b755fbefdb73a4bc4a764785.png)
 
 Later, you can go back to meetings you were part of and ask Claude about them, or add Claude to the next one from your calendar in claude.ai.
 
@@ -37,7 +39,7 @@ We’re working with partners like Gong, Attention, Granola, Fireflies.ai, Otter
 
 ## Security and privacy
 
-Claude adds a separate page for each meeting in claude.ai (opens in new tab) with the notes, transcript, and anything it built. People from your organization on the invite can see it and edit what Claude made, and it can be shared with others in your organization from the page.
+Claude adds a separate page for each meeting in [claude.ai (opens in new tab)](http://claude.ai/) with the notes, transcript, and anything it built. People from your organization on the invite can see it and edit what Claude made, and it can be shared with others in your organization from the page.
 
 On Team plans, Claude can join calls with outside guests by default, and an admin can turn this off. On Enterprise plans, Claude stays out of those calls, and leaves if someone from outside joins partway through, until an admin allows it. On those calls, Claude posts its notice in the call’s chat but doesn’t reply there, and what guests say is included in the notes and transcript.
 
@@ -49,6 +51,8 @@ Before you add Claude or turn on auto-join, make sure everyone on your calls is 
 
 ## Getting started
 
-Claude joins when someone adds it or has auto-join on. Support is currently available for Google Meet, with other platforms coming soon. On Team plans, inviting Claude to your meetings is available by default, and an admin can turn it off. On Enterprise plans, an admin turns it on for all or part of the organization. While it’s in beta, it isn’t available to some organizations, including those with zero data retention (ZDR), 
+Claude joins when someone adds it or has auto-join on. Support is currently available for Google Meet, with other platforms coming soon. On Team plans, inviting Claude to your meetings is available by default, and an admin can turn it off. On Enterprise plans, an admin turns it on for all or part of the organization. While it’s in beta, it isn’t available to some organizations, including those with zero data retention (ZDR), HIPAA-ready configuration, or customer-managed encryption keys (CMEK).
 
-[Showing characters 0 to 3669. Call web_fetch_exa with this URL and offset=3669 to read more.]
+During the beta, Claude’s notes and transcripts are free on Team and Enterprise plans. So are its answers in your calls, unless an answer uses one of your connected tools, which counts toward your plan’s usage. The docs, [whiteboards, (opens in new tab)](https://claude.com/resources/articles/sheets-whiteboards-data) and other artifacts Claude makes in a call are free through February 10, 2027.
+
+Setup steps are in the [Help Center](https://support.claude.com/en/articles/18325154).

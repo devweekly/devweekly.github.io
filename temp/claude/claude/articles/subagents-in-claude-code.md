@@ -1,25 +1,21 @@
 ---
-title: "How and when to use subagents in Claude Code | Claude by Anthropic"
+title: "How and when to use subagents in Claude Code"
 published: 2026-04-07
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/subagents-in-claude-code
 date_evidence: "Page publication metadata: 2026-04-07."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
-How and when to use subagents in Claude Code | Claude by Anthropic
-
 # How and when to use subagents in Claude Code
 
-A practical guide to Claude Code subagents: when they help, how to direct them, and the signals that tell you delegation is worth it.
+[Claude Code](https://claude.com/product/claude-code) handles complex, multi-step projects well, but long sessions accumulate weight. Every file read, every tangent explored, every half-finished thought stays in the context window, slowing responses and driving up token costs.
 
-Claude Code handles complex, multi-step projects well, but long sessions accumulate weight. Every file read, every tangent explored, every half-finished thought stays in the context window, slowing responses and driving up token costs.
+Consider building a new feature in a [large TypeScript monorepo](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start). The main work is the implementation, but side tasks keep appearing: trace how an existing service handles auth, find the shared util for date formatting, check whether the design system already has a component close to what you need. None of these need the full project context, and running them inside the main session adds noise. What if you could run them in parallel?
 
-Consider building a new feature in a large TypeScript monorepo. The main work is the implementation, but side tasks keep appearing: trace how an existing service handles auth, find the shared util for date formatting, check whether the design system already has a component close to what you need. None of these need the full project context, and running them inside the main session adds noise. What if you could run them in parallel?
-
-Enter subagents. A subagent is an isolated Claude instance with its own context window. It takes a task, does the work, and returns only the result. Think of subagents as the browser tabs of a Claude Code session: a place to chase a tangent without losing the main thread.
+Enter [subagents](https://code.claude.com/docs/en/sub-agents). A subagent is an isolated Claude instance with its own context window. It takes a task, does the work, and returns only the result. Think of subagents as the browser tabs of a Claude Code session: a place to chase a tangent without losing the main thread.
 
 In this article, we discuss when it makes sense to use subagents, how to invoke them, and when the overhead isn't worth it.
 
@@ -31,9 +27,9 @@ Each subagent starts fresh, unburdened by the history of the conversation or inv
 
 Claude Code includes several built-in subagent types, including:
 
-- General-purpose agents for complex multi-step tasks
-- Plan agents that research codebases before presenting implementation strategies
-- Explore agents optimized for fast, read-only code search
+-   **General-purpose agents** for complex multi-step tasks
+-   **Plan agents** that research codebases before presenting implementation strategies
+-   **Explore agents** optimized for fast, read-only code search
 
 Claude Code often spawns subagents on its own to handle assigned tasks. It's also possible to direct that behavior explicitly and to define reusable specialists that Claude delegates to automatically. Knowing when to reach for subagents is what makes the feature useful.
 
@@ -45,45 +41,45 @@ Certain categories of work benefit clearly from subagent delegation. Learning to
 
 When understanding how something works is a prerequisite to changing it, a subagent can explore the codebase and return a summary rather than dumping dozens of files into the conversation.
 
-The signal: Gathering context requires reading dozens of files.
+**The signal:** Gathering context requires reading dozens of files.
 
-The benefit: The main conversation stays clean, and synthesized findings arrive instead of raw content.
+**The benefit:** The main conversation stays clean, and synthesized findings arrive instead of raw content.
 
 ### Multiple independent tasks
 
 When fixing errors across several files, updating patterns in multiple components, or making changes that don't depend on each other, parallel subagents complete the task faster.
 
-The signal: Sub-tasks have no dependencies between them.
+**The signal:** Sub-tasks have no dependencies between them.
 
-The benefit: Three subagents working simultaneously generally finish the task in less time.
+**The benefit:** Three subagents working simultaneously generally finish the task in less time.
 
 ### Fresh perspective needed
 
 When an unbiased review of an implementation is the goal, a subagent provides a clean slate because it doesn't inherit the assumptions, context, or blind spots from the primary conversation.
 
-The signal: Verification is needed without conversation history influencing the analysis.
+**The signal:** Verification is needed without conversation history influencing the analysis.
 
-The benefit: Cleaner, more objective feedback.
+**The benefit:** Cleaner, more objective feedback.
 
-Pro-tip: The /clear command also resets context and conversation history, providing a similarly unbiased slate, but at the cost of losing that history entirely. A subagent achieves the same fresh perspective while the main conversation stays intact.
+**Pro-tip:** The /clear command also resets context and conversation history, providing a similarly unbiased slate, but at the cost of losing that history entirely. A subagent achieves the same fresh perspective while the main conversation stays intact.
 
 ### Verification before committing
 
-Before finalizing changes, an independent subagent can verify the implementation isn't overfitting to tests or missing edge cases.
+Before finalizing changes, an independent subagent can [verify the implementation](https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills) isn't overfitting to tests or missing edge cases.
 
-The signal: A second opinion is warranted before committing code.
+**The signal:** A second opinion is warranted before committing code.
 
-The benefit: Catches issues that familiarity with the code might obscure.
+**The benefit:** Catches issues that familiarity with the code might obscure.
 
 ### Pipeline workflows
 
 When a task has distinct phases (i.e., design, then implement, then test), each stage benefits from focused attention.
 
-The signal: Sequential stages with clear handoffs.
+**The signal:** Sequential stages with clear handoffs.
 
-The benefit: Each subagent concentrates on its phase, without context from other stages creating noise.
+**The benefit:** Each subagent concentrates on its phase, without context from other stages creating noise.
 
-‍ Pro-tip: When a task requires exploring ten or more files, or involves three or more independent pieces of work, that's a strong signal to direct Claude toward subagents.
+‍**Pro-tip:** When a task requires exploring ten or more files, or involves three or more independent pieces of work, that's a strong signal to direct Claude toward subagents.
 
 ## How to direct subagent usage
 
@@ -95,10 +91,10 @@ The most flexible approach is simply asking Claude to use subagents in conversat
 
 Natural language patterns that reliably invoke subagents include:
 
-- "Use a subagent to explore how authentication works in this codebase"
-- "Have a separate agent review this code for security issues"
-- "Research this in parallel. Check the API routes, database models, and frontend components simultaneously"
-- "Spin up subagents to fix these TypeScript errors across the different packages"
+-   "Use a subagent to explore how authentication works in this codebase"
+-   "Have a separate agent review this code for security issues"
+-   "Research this in parallel. Check the API routes, database models, and frontend components simultaneously"
+-   "Spin up subagents to fix these TypeScript errors across the different packages"
 
 Being explicit matters. Specify the scope, request parallel execution when tasks are independent, and describe the desired output.
 
@@ -108,12 +104,12 @@ This prompt works because it clearly defines three independent tasks, explicitly
 
 Tips for effective conversational invocation include:
 
-- Scope tasks clearly. "Explore how payments work" beats "explore everything."
-- Request parallelization explicitly. Say "these can run in parallel" or "work on all three simultaneously."
-- Specify what should be returned. Summaries, specific findings, or recommendations. Naming the output format helps Claude deliver it.
-- Ask for fresh context when unbiased analysis matters. "Use a subagent that does not see our previous discussion" ensures clean evaluation.
+-   **Scope tasks clearly.** "Explore how payments work" beats "explore everything."
+-   **Request parallelization explicitly.** Say "these can run in parallel" or "work on all three simultaneously."
+-   **Specify what should be returned.** Summaries, specific findings, or recommendations. Naming the output format helps Claude deliver it.
+-   **Ask for fresh context when unbiased analysis matters.** "Use a subagent that does not see our previous discussion" ensures clean evaluation.
 
-Pro-tip: When a subagent is taking a while, Ctrl+B sends it to the background. The conversation can continue while it runs, and results surface automatically when it finishes. The /tasks command shows anything running in the background.
+**Pro-tip:** When a subagent is taking a while, Ctrl+B sends it to the background. The conversation can continue while it runs, and results surface automatically when it finishes. The /tasks command shows anything running in the background.
 
 ### Custom subagents
 
@@ -129,13 +125,13 @@ With this in place, Claude routes matching work to the subagent automatically. I
 
 Custom subagents work best when:
 
-- A specialist should be available for Claude to delegate to automatically when a task matches
-- The work benefits from a tightly scoped system prompt and restricted tools
-- The configuration should be shared across a team or reused across projects
+-   A specialist should be available for Claude to delegate to automatically when a task matches
+-   The work benefits from a tightly scoped system prompt and restricted tools
+-   The configuration should be shared across a team or reused across projects
 
-Pro-tip: The description field is what Claude uses to decide when to delegate. Be specific about the trigger conditions, not just the capability. "Reviews code for security issues before commits" routes better than "security expert."
+**Pro-tip:** The description field is what Claude uses to decide when to delegate. Be specific about the trigger conditions, not just the capability. "Reviews code for security issues before commits" routes better than "security expert."
 
-For the full configuration reference, including permission modes and how project and user subagents interact, see our Claude Code subagents docs.
+For the full configuration reference, including permission modes and how project and user subagents interact, see our [Claude Code subagents docs.](https://code.claude.com/docs/en/sub-agents)
 
 ### CLAUDE.md instructions
 
@@ -143,20 +139,100 @@ Custom subagents define who the specialists are. CLAUDE.md files define the rule
 
 CLAUDE.md is a good fit for subagent instructions when:
 
-- Code reviews should always use read-only subagents
-- The project has specific research patterns Claude should follow
-- Consistent behavior is needed across team members and sessions
+-   Code reviews should always use read-only subagents
+-   The project has specific research patterns Claude should follow
+-   Consistent behavior is needed across team members and sessions
 
 Here’s an example of a simple CLAUDE.md file that triggers a subagent given specific conditions:
 
 With the above CLAUDE.md file, every code review request automatically uses the defined pattern, eliminating the need to specify it each time.
 
-For more on CLAUDE.md files, see Customizing Claude Code for your codebase: setting up a CLAUDE.md file and our Claude Code CLAUDE.md file docs.
+For more on CLAUDE.md files, see [Customizing Claude Code for your codebase: setting up a CLAUDE.md file](https://claude.com/resources/articles/using-claude-md-files) and our Claude Code [CLAUDE.md](http://claude.md/) [file docs](https://code.claude.com/docs/en/memory#claude-md-files).
 
 ### Skills
 
-For complex multi-step workflows that run repeatedly, skills provide a reusable interface. Define a skill once in .claude/skills/, then invoke it with /skill-name or let Claude load it automatically when a task matches its description.
+For complex multi-step workflows that run repeatedly, [skills](https://claude.com/resources/articles/skills-explained) provide a reusable interface. Define a skill once in .claude/skills/, then invoke it with /skill-name or let Claude load it automatically when a task matches its description.
 
-Skills differ from 
+Skills differ from CLAUDE.md files in scope. CLAUDE.md files are always loaded and shape every interaction. A skill is loaded on demand, either because it was invoked explicitly or because Claude matched the current task to the skill's description field. That makes skills the right place for workflows that should be available but not applied to every prompt.
 
-[Showing characters 0 to 9733. Call web_fetch_exa with this URL and offset=9733 to read more.]
+Skills fit well when:
+
+-   Certain actions get run regularly
+-   Different team members need access to the same complex operation
+-   Standardizing how certain tasks are performed across the team matters
+
+Here’s an example of a deep-review skill for comprehensive code review:
+
+In the code snippet above, /deep-review triggers a three-part subagent analysis on demand. Because the description mentions reviewing staged changes before commits, Claude can also reach for this skill automatically when that context comes up.
+
+A skill is a directory, not a single file. Alongside `SKILL.md,` it can hold templates Claude fills in, example outputs showing the expected format, or scripts Claude executes as part of the workflow. The legacy `.claude/commands/` format was a single flat file, so everything had to live in the prompt itself.
+
+For more on using skills with Claude Code, see our [Claude Code skills docs.](https://code.claude.com/docs/en/skills#extend-claude-with-skills)
+
+### Hooks
+
+Hooks are user-defined shell commands, HTTP endpoints, or LLM prompts that execute automatically at specific points in Claude Code's lifecycle. [Hooks](https://code.claude.com/docs/en/hooks-guide) can automate subagent workflows based on events. Hooks trigger on specific actions and run subagent tasks without manual invocation.
+
+Hooks are the right tool when:
+
+-   Every commit should be reviewed automatically before it's created
+-   Security checks should run without anyone remembering to ask
+-   CI-like quality gates belong in the local development process
+
+Here is an example of a Stop hook that blocks Claude from ending its turn until a test is passed:
+
+And the script at `.claude/hooks/check-tests.sh`:
+
+When Claude finishes its turn, the Stop event fires. The script runs the test suite—if tests fail, it returns JSON with `decision: "block"` and a `reason`. Claude Code reads that, doesn't let Claude stop, and feeds the reason back into the conversation as instruction to keep working. The `stop_hook_active` guard at the top prevents infinite loops: if Claude is already continuing because of a previous stop-hook block, the script lets it exit.
+
+Hooks represent the most automated approach to subagent orchestration. Conversational invocation or CLAUDE.md instructions are the better starting point; hooks come later, as workflows mature.
+
+For complete hooks configuration, see [Claude Code power user customization: how to configure hooks](https://claude.com/resources/articles/how-to-configure-hooks) or our [Claude Code hooks docs](https://code.claude.com/docs/en/hooks).
+
+## Practical patterns for using subagents
+
+The following patterns demonstrate subagent direction applied to common scenarios.
+
+### Research before implementing
+
+When adding a feature to unfamiliar code, delegating research to a subagent first keeps the implementation discussion informed rather than exploratory, for example:
+
+A synthesized summary arrives instead of twenty files of raw context, and the implementation discussion starts from a solid foundation.
+
+### Parallel modifications
+
+When the same pattern needs updating across multiple files, parallel subagents finish faster and maintain focus, for example:
+
+Three subagents working in parallel complete in roughly the time one would take. Each focuses on its file without context from the others creating confusion or inconsistency.
+
+### Independent review
+
+After implementing something complex, verification from a subagent that hasn't been influenced by the implementation journey catches what familiarity obscures, for example:
+
+The review subagent evaluates the code without knowing what tradeoffs were considered, what approaches were rejected, or what assumptions were made. This outside perspective surfaces issues the main conversation might miss.
+
+### Pipeline workflow
+
+For multi-stage tasks, chaining subagents with explicit handoffs between phases keeps each stage focused, for example:
+
+Using a pipeline workflow, each stage in the task receives focused context. The design subagent isn't distracted by implementation concerns, the implementation subagent works from a clean spec, and the testing subagent evaluates the result independently.
+
+## When shouldn’t you use subagents?
+
+While subagents are a useful feature, subagents carry overhead. Each one spins up its own context, consumes tokens, and adds a layer of indirection between the developer and the work. They're worth that cost when context isolation, parallelism, or a fresh perspective actually helps.
+
+For smaller or tightly sequential tasks, sticking to the main conversation is usually simpler, for example:
+
+-   **Sequential, dependent work.** When step two needs the full output of step one, and step three needs both, a single session handling the chain is usually cleaner than a relay of subagents passing state through files.
+-   **Same-file edits.** Two subagents editing the same file in parallel is a recipe for conflict. In this scenario, keep tightly coupled changes in one context window.
+-   **Small tasks.** For a quick fix or a focused question, the overhead of delegation outweighs the benefit. Just prompt or ask in your main conversation.
+-   **Too many specialist agents.** It's tempting to define a custom subagent for everything, but flooding Claude with options makes automatic delegation less reliable. Most teams settle on a handful of well-scoped agents rather than a sprawling roster.
+-   **Work that needs agents to coordinate with each other.** Subagents report back to the main conversation but can't talk to one another. For tasks where subagents need to communicate, use [agent teams](https://code.claude.com/docs/en/agent-teams). With agent teams, subagents coordinate across separate sessions rather than within one, which makes them heavier and more expensive. For more guidance on when to use subagents vs Agent Teams, check out our [Claude Code agent teams docs](https://code.claude.com/docs/en/agent-teams).
+
+The signals described earlier (i.e., needing a second opinion, a lack of dependencies between sub-tasks, and extensive research) make it clear when delegation to a subagent is worth it.
+
+## Start conversational, automate later
+
+Subagents deliver their full value when used deliberately. The automatic invocation Claude provides is helpful, but knowing when to delegate research, parallelize work, and request a fresh perspective produces better results than leaving it to chance.
+
+When using subagents, start with conversational prompts. Notice which requests keep occurring and build automation as those patterns clarify. The goal is to make subagent delegation effortless, so your attention stays on the work that matters.
