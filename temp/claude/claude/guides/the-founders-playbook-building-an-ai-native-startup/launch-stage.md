@@ -7,7 +7,7 @@ source_url: https://claude.com/resources/guides/the-founders-playbook-building-a
 parent_guide_url: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup
 date_evidence: "No separate chapter date; inherited the parent guide’s publishedDate (2026-04-23)."
 publication_date_inherited_from_parent: true
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -101,6 +101,14 @@ Next, build the compliance workstream into your development cycle rather than ru
 
 ### Stand up the product management processes you've been skipping
 
-The Launch stage 
+The Launch stage
+# Launch stage - The founder's playbook: Building an AI-native startup | Claude by Anthropic
+URL: https://claude.com/resources/guides/the-founders-playbook-building-an-ai-native-startup/launch-stage
 
-[Showing characters 0 to 9695. Call web_fetch_exa with this URL and offset=9695 to read more.]
+requires a set of lightweight, repeatable processes that can run without requiring founder intervention to trigger or function. Use Claude to design how your product timeline and work cycles will be structured, what a spec needs to include before Claude Code touches a feature, how bug reports get triaged and routed, and what your weekly metrics report covers and how it's distributed.
+
+Once process design is done, use Claude Cowork to build and run the operational layer: scheduling sprint ceremonies, routing incoming bug reports to the right place, compiling weekly metrics from your connected data sources, and maintaining the feedback loop that keeps user signals flowing into product decisions.
+
+- Exercise: Ask Claude to design a lightweight product management operating system: a defined sprint cadence, a minimum spec template, a bug triage decision tree, and a weekly metrics brief that pulls from your actual data sources. Then set up Claude Cowork to implement and run the system's recurring operational elements, like scheduling, routing, and report compilation, to happen on schedule without you.
+
+© 2026 Anthropic PBC
