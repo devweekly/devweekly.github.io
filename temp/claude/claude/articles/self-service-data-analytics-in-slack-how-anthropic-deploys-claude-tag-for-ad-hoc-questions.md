@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions
 date_evidence: "Page publication metadata: 2026-08-13."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -97,6 +97,65 @@ We log a structured event for every question Claude Tag handles. This includes:
 
 - Which skill files were loaded and at what version;
 - Whether the user reacted with 👍/ 👎 or replied with a correction; and
-- Any open data quality warnings on the tables it touched. We also surface any data quality warnings in the 
+- Any open data quality warnings on the tables it touched. We also surface any data quality warnings in the
+# Self-service data analytics in Slack: how Anthropic deploys Claude Tag for ad-hoc questions | Claude by Anthropic
+URL: https://claude.com/resources/articles/self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions
+Published: 2026-08-13
+Author: Clement Peng, Lily Zhao
 
-[Showing characters 0 to 9645. Call web_fetch_exa with this URL and offset=9645 to read more.]
+answer's footer, so a stale-data alert appears next to the number rather than being invisible.
+
+This telemetry feeds two views. One tracks adoption or what fraction of agent queries route through the governed layer rather than ad hoc SQL by surface and domain. The other tracks correctness measured by the rate of 👎 reactions and corrections by domain. This is the online proxy for accuracy between eval runs.
+
+The adoption metric turned out to be the single most actionable number we tracked. When it dips for a domain, it almost always means either a skill file has drifted or a new class of questions has appeared that the semantic layer doesn't cover.
+
+## How this accelerates self-service analytics adoption
+
+### Claude Tag threads become the new meeting
+
+Our favorite, most effective Claude Tag threads usually have multiple people in them. In these cases we see people contributing ideas and context while Claude handles the legwork.
+
+For example, a data team member asked Claude why a revenue dashboard was taking a few minutes longer than usual to load. Claude discovered query results weren't being cached and a bug was slowing down how results reached the page.
+
+Claude notified the dashboard owner who decided to fix the cache immediately while handling the bug in a separate motion.
+
+The owner then asked what other dashboards had slowed, and it turned out dozens were impacted by the same caching error. Claude wrote the caching fix, the data team member reviewed it, and all impacted dashboards were functioning at full capacity in less than an hour.
+
+Fictional recreation of a Claude Tag conversation for illustrative purposes. Incident details, names, and tools are not real.
+
+These threads are open which is helpful for multiple reasons. People reading along pick up context (what broke, why, how it got fixed) without anyone writing a summary for them. More importantly, they don't have to remain passive readers. Anyone who knows something useful can jump in and contribute, the way the team members did in the example above.
+
+So keep the agent in shared channels and keep the work in threads instead of DMs, as the thread can function as a reviewable historical record.
+
+### Claude Tag handles repetitive tasks
+
+A lot of data work is recurring: pipeline health checks, KPI monitoring, etc. You can ask Claude to create loops that can handle cyclical tasks on schedule or in response to unusual changes. Some data specific examples we’ve implemented include: 
+
+- Proactive Readouts: Claude provides a summary before a weekly standup: what moved last week, how it compares to the week prior, and what’s worth noting.
+- Test Monitoring: When we’re monitoring a launch or an experiment, Claude provides readouts multiple times a day. During one recent experiment, it noticed the settings had changed partway through and helped us catch and fix it early.
+- Observability: Other loops monitor our pipelines and dashboards. If a pipeline fails, Claude starts investigating, drafts a fix, and pings the person on call. If a KPI moves unexpectedly, Claude provides likely explanations: a holiday effect? an upstream data change? and checks them before anyone opens a dashboard.
+- Triage: Another loop tracks our data questions channel. For each new question, it makes a call: answer it directly, start a deeper investigation, or bring in a human. By the time someone from the data team checks, most of the work is already done. 
+
+Claude can also help design the loop. Ask @Claude what repetitive jobs it’s seen in your channels and how it can help.
+
+### Stepping in when needed
+
+You can allow Claude to be more proactive in any channel you choose, reading along and stepping in to help when needed. In one of our data channels over the last month, Claude Tag answered more than 75% of questions people posted, typically within a minute or two, even without being called.
+
+For example, an Anthropic team member asked in a public channel whether a dashboard included a new usage category. Within 90 seconds Claude answered how the data was defined, confirmed the new segment was missing, proposed a fix, and drafted a PR. A data scientist reviewed and approved. Claude then merged the PR and refreshed the dashboard.
+
+Fictional recreation of a Claude Tag conversation for illustrative purposes. Incident details, names, and tools are not real.
+
+## Getting started
+
+If you've already done the work from our first post, the Slack deployment is mostly plumbing, though the order is important:
+
+1. Permissions first. Decide what the service account can read before you write a line of agent code. It's much easier to widen access later than to claw it back.
+2. Distribution second. Pick mounted-repo or skills-over-MCP and verify freshness end-to-end: change a skill file, and confirm Claude Tag picks it up within your SLA.
+3. Telemetry from day one. You will not retroactively instrument month-old conversations. Log the structured event on the very first question.
+4. Knowledge index when you can. The warehouse answers what; your internal docs and incident feeds answer why. Wire them in as soon as the data path is stable.
+5. Analytics skills last. Create the data-access skill first and then let real questions inform which analyst skills (forecasting, cohorts, funnels) your co-workers actually need.
+
+This article was written by Clement Peng and Lily Zhao, members of Anthropic's Data Science and Data Engineering team, with contributions from Josh Cherry and Michael Segner.
+
+© 2026 Anthropic PBC
