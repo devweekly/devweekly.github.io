@@ -1,11 +1,11 @@
 ---
-title: "Building agents that reach production systems with MCP | Claude by Anthropic"
+title: "Building agents that reach production systems with MCP"
 published: 2026-04-22
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp
 date_evidence: "Page publication metadata: 2026-04-22."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -89,6 +89,24 @@ Skills and MCP are complementary. MCP gives an agent access to tools and data fr
 
 Plugins for Claude are a useful abstraction that allow developers to bundle skills, MCP servers, hooks, LSP servers, and specialized subagents in one easily-consumable distribution method. Using this approach is the best way to unify multiple context providers with minimal friction. Combining MCP servers with skills allows Claude to act more like a domain-specialist. Grab your tools via MCP, and give Claude the skills to orchestrate workflows end-to-end. See our data plugin for Cowork as an example, which consists of 10 skills and 8 MCP servers for apps like Snowflake, Databricks, BigQuery, Hex and more.
 
-Combining skills with MCP. Source: Extending Claude’s capabilities with skills and 
+Combining skills with MCP. Source: Extending Claude’s capabilities with skills and MCP servers
 
-[Showing characters 0 to 9670. Call web_fetch_exa with this URL and offset=9670 to read more.]
+### Distribute skills from an MCP server
+
+It's increasingly common for providers to publish a skill alongside their MCP server, so the agent gets both the raw capabilities and an opinionated playbook for using them well. Canva, Notion, Sentry, and more do this today in Claude, listing the skill next to their connector in our web directory.
+
+To make that pairing portable across every client, the MCP community is actively working on an extension for delivering skills directly from servers. This way the client inherits the relevant expertise automatically, versioned with the API it depends on. We expect this pattern to see broad adoption as the extension stabilizes.
+
+## The compounding layer
+
+We opened with three paths for connecting agents to external systems. In practice, mature integrations will ship all three: the API as the foundation, a CLI for local-first environments, and MCP for cloud-based agents.
+
+As production agents move to the cloud, MCP becomes the critical layer, and it’s the one that compounds. Today, a remote server reaches every compatible client across any deployment environment, with auth, interactivity, and rich semantics handled by the protocol. As more clients adopt the spec and more extensions land in it, that same server gets more capable without you shipping anything new.
+
+When building an integration, if your goal is to have production agents in the cloud reach your system, build an MCP server and make it excellent using the patterns above. Every integration built on MCP strengthens the ecosystem: fewer edge cases to solve alone, fewer bespoke integrations to maintain.
+
+### Acknowledgements
+
+Thanks to Den Delimarsky, David Soria Parra, Henry Shi, Felix Rieseberg, Conor Kelly, Molly Vorwerck, Andy Schumeister, Kevin Garcia, Amie Rotherham, Matt Samuels, Angela Jiang, Katelyn Lesse, AJ Rebeiro and Jess Yan for their contributions to this blog.
+
+© 2026 Anthropic PBC
