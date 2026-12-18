@@ -1,11 +1,11 @@
 ---
-title: "How the Claude Code team uses Artifacts | Claude by Anthropic"
+title: "How the Claude Code team uses Artifacts"
 published: 2026-12-16
 source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts
 date_evidence: "Page publication metadata: 2026-12-16."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -73,6 +73,88 @@ A Claude Meetings (beta) whiteboard visualizing the discussion during a call.
 
 ### Review briefs
 
-Sometimes we have Claude build an artifact that explains a batch of changes posted for review. It introduces those changes from 
+Sometimes we have Claude build an artifact that explains a batch of changes posted for review. It introduces those changes from first principles, for a reviewer who often has little or no context. Once that batch merges, the artifact is discarded.
 
-[Showing characters 0 to 4708. Call web_fetch_exa with this URL and offset=4708 to read more.]
+A review brief visualizing a batch of changes.
+
+### Midputs, between an input and output
+
+Our user research (UXR) team calls the half-finished work Claude makes between the inputs and the outputs "midputs."
+
+In software development, the input is often an idea or hypothesis, the midput is a prototype artifact, and the output is a formal CR, assuming the prototype holds up.
+
+A prototype midput that helps teams test ideas.
+
+Before building something with a lot of open design choices, an engineer on our team asked Claude to put every design decision on one artifact. Each had a description, a diagram, an example, and Claude's recommendation with supporting evidence.
+
+The next morning that engineer submitted their picks, overruled Claude on a couple, and Claude started building it in the repo. The midput had done its job and the engineer liked the format enough to have Claude save it as a skill they could rerun later.
+
+A design-decisions artifact with Claude's recommendation for each choice, later saved as a skill.
+
+## Living artifacts give people a reason to come back
+
+Some artifacts remain useful for as long as the work they support. Each example below stays current through a routine or live data from connectors.
+
+### An up-to-date document
+
+When the team discusses where a project or program stands, they point to its tracker. They refer to action items by number and link back to it in every weekly recap. Routines in Claude Tag keep it up to date and we log each change, so we have a history of how things shift over time.
+
+### A standing dashboard
+
+When we launch a product, our Data Science team creates a dashboard artifact with Claude Data. The dashboard pulls live data through connectors, so we can track KPIs and trend lines. This dashboard artifact becomes the team's reference for what it knows about the product, and we keep coming back to it. When we want to track another metric, we ask Claude to add it.
+
+A standing dashboard artifact pulls live data through connectors.
+
+### A personal review queue
+
+One of our engineers who reviews a lot of critical changes keeps an artifact that lists every change waiting for their review. The artifact shows each change's before-and-after states, including small videos of the UX flows. Claude keeps it current with scheduled tasks (formerly routines, in research preview).
+
+A personal review queue with each change's before-and-after states.
+
+### Keeping a living artifact current
+
+- One link. Each published update (opens in new tab) becomes a new version at the same URL, and a fresh session can update an existing artifact.
+- Live data. An artifact can call connectors (opens in new tab) each time someone visits it. By default, these calls use each viewer's own connectors, not the publisher's.
+- Stored data. Artifacts can save information between visits (opens in new tab), either personal to each viewer or shared across teammates. Storage is capped at 100MB by default. If you need more room, we encourage you to use a separate backend and expose it through a connector.
+- A scheduled task (formerly routine). You can point a scheduled task (opens in new tab) at an artifact you've already published to keep it up to date. Run the routine in the cloud (opens in new tab) so it keeps running when the owner's laptop is closed.
+
+Most of these work in both Claude Code and the Claude app on web and desktop, on paid plans.
+
+## Before you discard an ephemeral artifact, save the prompt or layout
+
+In several of the examples we listed above, the artifacts had a limited shelf life, but we kept parts of them to reuse in the future.
+
+The engineer who had Claude put every design decision on one artifact (see "Midputs") kept the format as a skill they can rerun. A user researcher built an artifact to explore free-text survey answers. It started as a snapshot, but the topic list and filters were worth keeping, so the next day they moved into the team's permanent research tool.
+
+An artifact for exploring free-text survey answers by topic.
+
+Before you let an ephemeral artifact go, check whether the prompt or the layout are worth keeping.
+
+## Getting started
+
+To make an artifact, ask Claude for one and describe what you want to see. Once you get the first version, you can ask for changes in plain language.
+
+If you've never made one, start here:
+
+```typescript
+Make an artifact that shows [what you want to see].
+```
+
+Living artifacts also need upkeep. You can set that up in two ways:
+
+- Connectors bring in live data (opens in new tab) each time someone opens the artifact.
+- Scheduled tasks have Claude update the artifact (opens in new tab) on a cadence.
+
+Asking for a living artifact looks like this:
+
+```text
+Make an artifact my team can use daily. Pull live data from [connector], and show when the data was last refreshed.
+```
+
+If your team makes artifacts, tell us which ones you kept or threw away, and what we can do to make artifacts better for you and your team.
+
+With thanks to Erik Olesund, Jane Leibrock, Celeste Ridlen, JB Lau, Euan Lau, and Lily Zhao for letting me describe their work, and to Aleksandra Todorova, Addy Osmani, and Lydia Hallie for their reviews.
+
+All images in this blog are illustrative only and do not contain real data or information.
+
+© 2026 Anthropic PBC
