@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-the-product-designer-who-built-claude-design-uses-it-to-explore-ideas-before-building-them
 date_evidence: "Page publication metadata: 2026-07-24."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -68,6 +68,13 @@ I use Claude Design every day for what you’d call bread-and-butter design work
 
 ## Make it alive
 
-There's a Bret Victor talk every designer should watch at some point, called Stop Drawing Dead Fish. From the blurb: "Everything we draw should be alive by 
+There's a Bret Victor talk every designer should watch at some point, called Stop Drawing Dead Fish. From the blurb: "Everything we draw should be alive by
+default."
 
-[Showing characters 0 to 9698. Call web_fetch_exa with this URL and offset=9698 to read more.]
+I'd encourage designers, in Claude Design or any other tool, to think about how to make their creations alive. My favorite Claude Design creations are the ones that don't fit into existing boxes: docs with interactive simulations, slide decks that talk to you, diagrams that are also videos, designs that are also their own editors. Code, specifically HTML, is an amazing medium for creativity, and it's finally somewhat easy for designers to create with.
+
+Claude Design took its current shape because people at Anthropic kept finding uses I hadn't planned for. It now works inside any conversation with Claude, including Claude Code and the Artifacts tab, in beta on paid plans. If you already work at claude.ai/design, nothing changes for you. It is now available in beta on Claude Pro, Max, Ultra, Team, and Enterprise plans. Try it and take it somewhere we haven't thought of yet.
+
+This article was written by Nate Parrott, a product designer at Anthropic, and expresses his opinions, usage patterns, and advice on Claude Design.
+
+© 2026 Anthropic PBC
