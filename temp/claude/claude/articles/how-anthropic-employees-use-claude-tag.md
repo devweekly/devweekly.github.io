@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-anthropic-employees-use-claude-tag
 date_evidence: "Page publication metadata: 2026-08-28."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -77,6 +77,20 @@ In a recent newsletter review, for example, Claude flagged three key items, then
 
 At Molly’s request, Claude Tag added this new instruction to its set of instructions to follow in all future reviews, allowing it to improve with channel feedback in real time.
 
-This feedback loop inspired Molly to create a new routine, instructing Claude 
+This feedback loop inspired Molly to create a new routine, instructing Claude
+# How Anthropic employees use Claude Tag | Claude by Anthropic
+URL: https://claude.com/resources/articles/how-anthropic-employees-use-claude-tag
+Published: 2026-08-28
+Author: Aleksandra Todorova
 
-[Showing characters 0 to 9666. Call web_fetch_exa with this URL and offset=9666 to read more.]
+to review the week’s counsel feedback each Friday and propose an update to the shared instructions for her approval.
+
+Each of the workflows we’ve shared above is saving Anthropic employees hours or days of work, and enables projects that simply wouldn’t have happened before. What workflows or projects would your team hand over to Claude first?
+
+Claude Tag is available on Team and Enterprise plans, on Anthropic’s first-party service. Set it up for your workspace at claude.ai/admin-settings/claude-tag or learn more at claude.com/docs/claude-tag.
+
+Turnaround times in this post reflect individual employees' experiences with specific tasks; results vary with the task, the tools connected, and how Claude Tag is set up.
+
+All images have been generated to illustrate use cases and do not contain real names or information.
+
+© 2026 Anthropic PBC
