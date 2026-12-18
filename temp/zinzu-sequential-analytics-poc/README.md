@@ -78,7 +78,8 @@ ML 单元格使用 snowflake-ml-python。如果当前 Notebook 的 Packages 面�
     {
       "name": "checkout_conversion",
       "entity_type": "CUSTOMER",
-      "lookback_days": 30,
+      "lookback_days": 365,
+      "max_intervening_events": 10,
       "sequence": [
         "PRODUCT_VIEW",
         "ADD_TO_CART",
@@ -90,6 +91,7 @@ ML 单元格使用 snowflake-ml-python。如果当前 Notebook 的 Packages 面�
 校验规则：
 - entity_type 必须来自固定允许值。
 - sequence 必须包含 2–6 个事件。
+- max_intervening_events 限制在 0–20，默认 10。两个目标事件之间最多跳过这么多条、且 EVENT_TYPE 不属于当前 Pattern 的事件。
 - 每个事件必须存在于 EVENT_TAXONOMY 且允许用于 Pattern。
 - lookback_days 限制在 1–365。
 - 不接受 SQL、SQL 片段、表名、字段名、函数名或模型生成的任意过滤条件。
@@ -98,9 +100,9 @@ ML 单元格使用 snowflake-ml-python。如果当前 Notebook 的 Packages 面�
 当前序列语义：
 - 同一 ENTITY_ID 内按 EVENT_TS、EVENT_ID 排序。
 - 要求指定事件按顺序出现。
-- 中间可以存在不属于该序列的其他事件；这些事件会被跳过。
+- 两个目标事件之间，允许最多跳过 max_intervening_events 条不属于所选 Pattern 的事件；这些行通过 MATCH_RECOGNIZE exclusion 参与匹配，但不进入输出。Pattern 中的目标事件类型不会被跳过。
 - AFTER MATCH SKIP PAST LAST ROW，因此匹配结果不重叠。
-- 当前不提供 max-gap / within-window 语义。不要把 lookback_days 误解成相邻事件的最大间隔；它仅限制进入匹配器的历史数据范围。
+- 当前不提供 max-gap / within-window 时间语义。max_intervening_events 是事件行数上限，不是时间间隔；lookback_days 仅限制进入匹配器的历史数据范围。
 - MATCH_RECOGNIZE 采用回溯匹配，未来扩展重复量词时必须限制上界并检查查询成本。
 
 ## 关键验证
@@ -128,7 +130,7 @@ LLM 验证：
 
 - 这是可重复运行的功能 POC，不是生产级 CEP。
 - 示例数据量为 200 个合成实体，不能用于性能基准或模型有效性结论。
-- 当前匹配器是有序子序列匹配，不支持复杂否定条件、并发分支、嵌套重复、复杂时间窗或状态机恢复。
+- 当前匹配器是有界、有序子序列匹配，不支持复杂否定条件、并发分支、嵌套重复、时间间隔约束或状态机恢复。
 - 真实数据接入时需要先确认 entity resolution、身份关系有效期、迟到事件、重复事件、事件修订和时区语义。
 - LLM endpoint 由使用者提供。没有 API host / model / secret 的账号不能运行 LLM 单元格，但不影响 SQL 和 ML 部分。
 
