@@ -5,7 +5,7 @@ source: anthropic.com
 content_type: research
 source_url: https://www.anthropic.com/research/economic-index-data-release-december-2026
 date_evidence: "Published Dec 15, 2026."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -52,6 +52,20 @@ Usage of Claude has spread to a broader range of tasks, as measured by conversat
 
 Claude usage is spreading beyond the top 1% of tasks. Share of conversations in each group of tasks, from the top 1% of tasks to the bottom 90%, from October 2024 to October 2026.
 
-Claude is used for a growing share of a given occupation’s tasks. We measure the share of occupations in which at least 25% of tasks have appeared in Chat and Cowork conversations at any point since April 2024. That share more than doubled, from 4.6% in April 2024 to 10.5% in October 2026 (Figure 2). Counting only the tasks seen in a given month, it rose from 4.6% to 7.7%. This trend holds when we exclude Computer and Mathematical occupations, where programming tasks have declined as more coding work moves to Claude Code. Since May 2026, jobs in mechanical engineering, computer hardware engineering, and film 
+Claude is used for a growing share of a given occupation’s tasks. We measure the share of occupations in which at least 25% of tasks have appeared in Chat and Cowork conversations at any point since April 2024. That share more than doubled, from 4.6% in April 2024 to 10.5% in October 2026 (Figure 2). Counting only the tasks seen in a given month, it rose from 4.6% to 7.7%. This trend holds when we exclude Computer and Mathematical occupations, where programming tasks have declined as more coding work moves to Claude Code. Since May 2026, jobs in mechanical engineering, computer hardware engineering, and film and video editing have crossed into 25% coverage or more.
 
-[Showing characters 0 to 4704. Call web_fetch_exa with this URL and offset=4704 to read more.]
+Claude is used for a growing share of a given occupation’s tasks. Share of occupations with at least 25% (left) or 50% (right) of their O*NET tasks covered by Chat and Cowork, for all occupations and excluding Computer and Mathematical occupations. The dotted line marks April 2026, when Cowork sessions enter the sample.
+
+Usage gaps between countries narrowed slightly, even as income became a better predictor of use. The relationship between income and the Anthropic AI Usage Index (AUI), which measures a country’s share of Claude usage relative to its share of the working-age population, has held steady since late 2024, with usage rising about 0.7% for each 1% increase in income. Countries now follow this pattern more closely: differences in income explained 66% of the variation in usage in October 2024 and 85% in October 2026 (Figure 3).
+
+Income explains a growing share of cross-country differences in Claude usage. Left: Countries with higher GDP per working-age person use Claude more, by approximately the same amount in October 2025 and October 2026. Right: How much of the variation in usage between countries is explained by differences in income (R²), by month.
+
+The distribution of artifacts people produce differs by product and is shifting over time. Claude Code is increasingly used for more than writing code. The share of sessions related to fixing, building, or configuring software fell from 56% in May 2026 to 45% in October, while the share producing documents, reports, and analysis rose from 19% to 23% over the same period (Figure 4).
+
+Each product produces a different mix of artifacts, and the mix is shifting. Share of conversations by product and main artifact, May and October 2026.
+
+## Looking ahead
+
+Claude usage across countries increasingly tracks income, rather than where or how it was first adopted, and continues to spread across tasks and occupations. It remains concentrated in a small share of tasks and in the kinds of artifacts each product is used to produce. Future releases will track how these patterns evolve, and highlight new ones as they emerge.
+
+© 2026 Anthropic PBC
