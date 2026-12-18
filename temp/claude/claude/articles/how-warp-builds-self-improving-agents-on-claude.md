@@ -5,7 +5,7 @@ source: claude.com
 content_type: article
 source_url: https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude
 date_evidence: "Page publication metadata: 2026-08-26."
-content_status: partial
+content_status: complete
 captured_at: 2026-12-18
 ---
 
@@ -86,6 +86,15 @@ Any agent, no matter what its task, gets better over time if you build one of th
 | --- | --- |
 | Are you conflating skills with memory? | Skills are procedural and stable—"how to do X," run-agnostic, changed deliberately. Memory is auto-written by the agent at inference time and never stops changing. |
 | Do you need one improver loop, or one per agent? | Meet in the middle: a templated base loop captures the overlap across your agents, with domain-specific weights layered on. A handful of improvers can each own one; a hundred should share. |
-| What happens 
+| What happens
+# How Warp builds self-improving agents on Claude | Claude by Anthropic
+URL: https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude
+Published: 2026-08-26
+Author: Michael Segner
 
-[Showing characters 0 to 9610. Call web_fetch_exa with this URL and offset=9610 to read more.]
+when the feedback is wrong? | Assume it will be. Don't let the agent accept feedback blindly — give it context to sanity-check, filter whose input counts, and keep a human in the loop at either the filtering or final-review stage. |
+| Is your domain verifiable? | Build the verification harness first, then let the agent tune against it: generate a reference corpus, compare output to reference, fix, repeat. |
+| And if it isn't domain verifiable? | Lean on deterministic evals against golden outputs wherever they exist. Where you must use human feedback, restrict it to domain experts — don't open the floodgates. |
+| How do you know the whole system is improving? | Track the global metrics humans already eyeball—time to merge, contributor count, cost—and feed them back into the improver agents. Go crawl-walk-run on deployment. |
+
+© 2026 Anthropic PBC
