@@ -2,16 +2,16 @@
 
 本目录保存 Anthropic 与 Claude 官方网站公开发布的文章、研究、工程实践、指南、论文、风险报告、System Card 和 Playbook，供本地检索、阅读和后续分析。
 
-**归档快照：2026-12-18**
+**归档快照：2026-12-19**
 
-当前目录包含 **418 个正文 Markdown 文件**（另有 README.md 与 INDEX.md 两个索引文件）。
+当前目录包含 **425 个正文 Markdown 文件**（另有 README.md 与 INDEX.md 两个索引文件）。
 
 | 目录 | 文件数 | 内容 |
 |---|---:|---|
 | [anthropic/engineering](./anthropic/engineering) | 10 | Anthropic · Engineering |
 | [anthropic/news](./anthropic/news) | 65 | Anthropic · News |
-| [anthropic/research](./anthropic/research) | 153 | Anthropic · Research / Papers / Risk Reports / System Cards |
-| [claude/articles](./claude/articles) | 99 | Claude · Articles / Blogs |
+| [anthropic/research](./anthropic/research) | 155 | Anthropic · Research / Papers / Risk Reports / System Cards |
+| [claude/articles](./claude/articles) | 104 | Claude · Articles / Blogs |
 | [claude/guides](./claude/guides) | 91 | Claude · Guides / Playbooks |
 
 ## 来源范围
