@@ -444,9 +444,9 @@ Native Messaging 的优势是 Chrome 可以启动本机 Host 进程，并通过 
 
 ## 4. Node.js + Microsoft Copilot SDK 应该承担什么角色
 
-Copilot SDK 不负责复用 Chrome 登录态。它负责 Agent 会话、模型交互和自定义 Tool 调用；浏览器操作通过现有 Express API 转发给 Extension。
+Copilot SDK 不负责复用 Chrome 登录态。它负责 Agent 会话、模型交互和自定义 Tool 调用；浏览器操作交给 Node.js 进程内的 BrowserCommandBroker，再由 Express API 将命令交给 Extension。
 
-Microsoft Copilot SDK 的 Node.js 包是 @microsoft/copilot-sdk。下面展示的重点是 Tool 边界。browserApi.request 是现有 Express API 客户端的封装：负责请求 ID、超时、取消、重试和结果校验，不是 Native Messaging 客户端。
+Microsoft Copilot SDK 的 Node.js 包是 @microsoft/copilot-sdk。下面展示的重点是 Tool 边界。browserCommandBroker.execute 是进程内的命令协调器：创建 requestId、等待 Extension 执行、处理超时/取消，并接收 Express 路由回传的结果。若 Copilot SDK 与 Express API 在同一个 Node.js 进程中，不要为了调用自己而再发一次 localhost HTTP 请求。
 
 ~~~typescript
 import {
@@ -498,10 +498,8 @@ const browserAction = defineTool('browser_action', {
     }
 
     // Validate target domain and user authorization again on Node.js side.
-    return browserApi.request({
-      method: 'POST',
-      path: '/api/browser/actions',
-      body: args,
+    return browserCommandBroker.execute({
+      ...args,
       timeoutMs: 15000,
     });
   },
