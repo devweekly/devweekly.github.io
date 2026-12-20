@@ -2,105 +2,58 @@
 author: W
 featured: true
 draft: false
-description: "拆解 Zinzu 的 Sequential Analytics：事件标准化、实体时间线、序列模式匹配、LLM 查询编译、ML 行为预测，以及可以直接研究的开源项目。"
+description: "从业务事件日志出发，说明如何建立实体时间线、挖掘行为路径、做序列匹配与预测，并比较 SQL、ML、LLM、CEP 和开源工具的适用边界。"
 pubDatetime: 2026-12-18T10:00:00Z
-title: "Zinzu 技术拆解：从事件统计到 Sequential Analytics"
+modDatetime: 2026-12-21T00:00:00Z
+title: "业务事件序列分析：从路径挖掘到行为预测"
 tags:
   - Data Engineering
   - Data Analytics
-  - AI
-  - Machine Learning
-  - Snowflake
   - Event Processing
+  - Machine Learning
+  - Process Mining
+  - Product Analytics
 ---
 
-# Zinzu 技术拆解：从事件统计到 Sequential Analytics
+# 业务事件序列分析：从路径挖掘到行为预测
 
-**研究截止日期：2026 年 12 月 18 日**
+支付失败率上升了两个百分点，报表可以按日期、渠道和支付方式拆出变化来源，却未必能回答更具体的问题：客户在失败前做过什么？失败后是否重试？有多少人换了支付方式仍然没有完成购买？这些人的操作路径和最终购买者有什么区别？
 
-假设支付团队拿到一份月度报表：支付失败率上升了 2 个百分点。报表能告诉我们失败发生了多少次，却很难直接回答另外几个问题：哪些客户连续失败后又重试？失败之间做过什么操作？有多少客户在更换支付方式后仍然没有完成购买？失败发生在结账流程的哪一步？
+聚合指标适合描述总体变化。要解释某个业务实体经历了什么，就必须把事件放回时间线上。分析对象从单条记录变成一组有顺序、有时间间隔、属于同一实体的事件，这就是本文所说的 **Sequential Analytics（业务事件序列分析）**。
 
-这些问题需要把事件放回时间线上看。单条记录和聚合指标都不够，真正有用的信息藏在事件之间的顺序、间隔、重复和缺失关系里。
+这个问题并不局限于电商行为。支付风控要识别交易前后的事件组合，客服运营想知道哪些工单反复转派，制造业要追踪设备告警与维修动作，供应链需要分析订单在多个系统中的状态变化。数据形态相似，真正决定实现方式的是分析目标：查找已知路径、发现频繁模式、预测下一步行为、实时拦截异常，还是检查流程是否遵循规定。
 
-Zinzu 把这类分析称为 **Sequential Analytics**。它的产品思路值得研究：把原本分散在多张表中的记录转换成按实体组织的时间线，再用事件模式查询这些时间线。大模型可以帮助用户表达查询和理解结果，机器学习可以进一步做行为排序或预测，但两者都不应该替代底层的确定性序列计算。
+## 1. 先说清楚要回答哪类业务问题
 
-本文根据 Zinzu 当前官网、产品团队公开文章、Snowflake Builders Blog，以及相关开源项目和官方技术文档分析。公开资料没有披露 Zinzu 的内部索引结构、匹配算法实现和完整的运行时细节；涉及这些部分时，本文会明确区分厂商已公开的能力与建议采用的实现方式。
+事件序列分析通常有四种不同任务。
 
-## 1. 从事件计数转向事件序列
+**路径回看**回答某个实体实际上经历了什么。例如客户从首次访问到购买经过哪些页面和操作，某笔交易在失败前后调用了哪些服务。结果应能展开到单个实体的完整时间线。
 
-传统 BI 的基本分析单位通常是一行记录或一个聚合结果。我们统计某段时间内有多少次支付失败、多少用户加入购物车、多少订单完成，然后按日期、渠道、产品或地区切分。
+**模式检索与发现**回答哪些实体经历了指定事件组合，或者数据中反复出现什么子序列。前者有明确的查询条件，例如“支付失败后 15 分钟内重试”；后者没有预先知道完整路径，需要从事件集合中找出高频模式。
 
-序列分析关心的是同一业务实体经历了什么，以及这些事情以什么顺序发生。例如：
+**行为预测**回答在当前时点已知的事件基础上，某个用户是否可能购买、流失或触发风险，下一步最可能发生什么。预测结果是概率或排序，不是已经发生的事实。
 
-```text
-Customer C001
+**实时模式检测**要求事件到达时就判断是否满足某个模式，例如连续登录失败后出现异地验证，再触发风控动作。它与离线回看使用相同的业务事件，却有不同的执行约束：状态需要随流更新，迟到事件、水位线和状态过期都会影响结果。
 
-10:00  checkout_started
-10:02  payment_failed
-10:03  payment_retry
-10:05  billing_address_updated
-10:07  payment_failed
-10:08  payment_retry
-10:11  payment_method_changed
-10:13  checkout_started
-10:15  payment_failed
-10:20  observation_period_ended
-```
+Process Mining 又是相邻但不同的一类任务。它通常以订单、工单、案件或生产批次作为 Case，关注实际流程与模型之间的差异，例如哪些工单违反审批顺序、返工路径在哪里形成。2024 年发表于 *Information Systems* 的事件序列分析与可视化综述，也把信息可视化中的实例路径表示与 Process Mining 的形式化流程模型作为两条相关但不同的研究路线，并讨论了它们之间的结合空间。[Yeshchenko 与 Mendling，2024](https://doi.org/10.1016/j.is.2023.102283)。
 
-单看支付失败次数，只能得到三个失败事件。把它们放回客户时间线，就能看到失败、重试、修改账单地址、更换支付方式以及最终仍未完成购买的完整过程。后续分析可以进一步比较：这类客户是否集中使用某种支付方式？他们的失败间隔是否相似？成功客户在相同阶段做了什么不同的操作？
+在决定技术之前，先把任务写成一个可以验收的问题。比如“过去 30 天有多少客户在 15 分钟内至少经历三轮支付失败和重试，且观察期结束前没有完成购买？”这句话已经包含实体粒度、事件顺序、重复次数、时间间隔和否定条件。若需求仍停留在“找出高风险客户”这样的描述，就还不能直接变成查询。
 
-这不是简单地把多张表 JOIN 在一起。JOIN 解决的是记录之间的关系；序列分析还需要明确事件归属哪个实体、事件时间如何确定、事件之间允许间隔多久、是否必须相邻，以及没有发生某个事件究竟意味着什么。
+## 2. 事件模型决定结果能不能相信
 
-Zinzu 的产品说明把事件看作时间线上的基本单元，再通过 Customer、User、Session、Device 等实体把事件关联起来。每个实体形成一条自己的序列，查询直接表达要寻找的事件模式。其早期产品介绍也用字符串子串和正则表达式作类比，帮助用户理解序列匹配的方式。[How zinzu helps businesses](https://www.zinzu.io/post/how-zinzu-helps-businesses)
+实现的第一步是建立统一事件模型。不同系统对同一动作可能使用不同名称和时间字段：支付系统记录 attempt，订单系统记录 status change，前端埋点记录 checkout retry。若不先统一事件语义，后面的算法只是在精确地处理互不相干的数据。
 
-## 2. 先看 Zinzu 现在提供什么
+一个够用的事件结构通常包含：
 
-截至 2026 年 12 月 18 日，Zinzu 官网将 Snowflake 标记为已上线，产品以 Snowflake Native App 的方式提供；Databricks 标记为即将推出，GA4 仍有独立的分析入口。官网还展示了三类操作：不限定先后顺序的事件模式、指定顺序且支持重复动作和时间间隔的序列，以及漏斗分析。[Zinzu 官网](https://www.zinzu.io/)
-
-2026 年 12 月发布在 [Snowflake Builders Blog 的产品文章](https://medium.com/snowflake/sequential-analytics-comes-to-snowflake-finding-patterns-in-data-5af5c6576a96) 给出了更具体的例子：分析人员想找出在观察期结束前经历至少三轮支付失败与重试、但仍未完成购买的客户。文章介绍的运行过程是：在查询时把不同来源表中的记录转换为共同的数据结构，按事件拥有者（例如 customer ID、device ID 或 session ID）建立时间线，再搜索满足模式的时间线。
-
-匹配结果不止是一个客户 ID 列表。用户可以查看每条路径的开始时间、持续时间和完整事件时间线；Copy SQL 能把匹配序列及其时间戳、来源表和原始记录信息带回 Snowflake 检查。Ask AI 则把相关序列连同事件顺序和时间间隔交给 AI，避免把整份原始事件表直接塞进模型上下文。
-
-这几项能力共同构成了产品的主要价值：先用序列模式找出值得调查的实体，再沿着命中的路径回到原始记录。查询定义和计算结果仍然能够用 SQL 或原始事件证据检查，而不必完全依赖模型生成的解释。
-
-### 一条查询需要哪些语义
-
-序列查询最容易出现的问题，是查询语言看起来简单，实际语义却没有定义清楚。下面这些条件应该在 DSL 或 Query Builder 中明确表达：
-
-| 语义 | 需要回答的问题 |
-| --- | --- |
-| 事件归属 | 按 Customer、Account、Device、Session，还是 Order 分组？ |
-| 事件顺序 | 必须严格相邻，还是中间允许出现其他事件？ |
-| 重复次数 | 某个事件要出现一次、至少三次，还是在一个范围内重复？ |
-| 时间约束 | 两个事件之间最多间隔多久？整段模式最多持续多久？ |
-| 任意顺序 | 只要求一组事件都出现，还是要求在同一时间窗口内出现？ |
-| 否定条件 | 某个事件没有发生，是截至哪个时间点没有发生？ |
-| 观察边界 | 查询以哪个时间点结束？迟到事件是否允许改变既有结果？ |
-
-例如，支付失败后必须紧接着重试，与失败之后任意时刻出现重试，是两种不同的查询。Apache Flink CEP 对此就有明确区分：Pattern API 的 `next` 表示严格相邻，`followedBy` 允许中间出现其他事件；`within` 限定整个模式的最大时间跨度。Zinzu 并未在公开文章中给出完整的底层语法，因此不能假定它采用了 Flink 的同一套语义。[Apache Flink CEP 文档](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/)
-
-否定条件尤其容易产生歧义。查询“发生过三次支付失败，但没有购买”必须有一个观察截止时间。如果不说明窗口，任何历史客户都可以被解释为“目前还没有购买”，结果会随着时间推移不断改变。对于实时数据，还要处理事件迟到、重复投递和水位线推进后是否允许修正匹配结果。
-
-## 3. 从公开描述还原它的运行过程
-
-Zinzu 公开资料支持的基本流程是：读取来源表中的事件记录，在运行时转换成共同结构，按事件拥有者建立时间线，再匹配用户定义的模式。它没有公开完整的索引设计或算法细节。下面的图是依据这些公开描述重建的概念架构，不是 Zinzu 内部实现图。
-
-![Zinzu Sequential Analytics 概念架构：事件来源、标准化、序列匹配与结果回看](/diagrams/zinzu-sequential-analytics-architecture.svg)
-
-[打开架构图 HTML 版](/diagrams/zinzu-sequential-analytics-architecture.html)
-
-### 3.1 先把不同来源的记录映射为共同事件结构
-
-一个事件模型可以从下面这些字段开始：
-
-```json
+~~~json
 {
   "event_id": "evt-1024",
   "entity_type": "customer",
   "entity_id": "C001",
   "event_type": "payment_failed",
   "event_time": "2026-12-10T10:02:00Z",
-  "source_table": "PAYMENT_ATTEMPTS",
+  "ingested_at": "2026-12-10T10:02:04Z",
+  "source": "payment_service",
   "source_record_id": "PA-8821",
   "attributes": {
     "order_id": "O-1001",
@@ -108,224 +61,198 @@ Zinzu 公开资料支持的基本流程是：读取来源表中的事件记录�
     "failure_code": "do_not_honor"
   }
 }
-```
+~~~
 
-这里最重要的是实体键、事件类型、事件时间和原始记录定位信息。业务属性可以保留为半结构化字段，也可以根据查询需求映射为规范列。无论如何，不应该在标准化时丢掉原始记录的出处，否则命中之后无法核对结果。
+这里有三个不应混为一谈的标识。event_id 标识一条事件记录，用于去重和追踪；entity_id 标识要分析的主体；source_record_id 则负责把规范事件映射回来源表中的原始记录。Customer、Account、Order、Device、Session 和 Case 代表不同的分析粒度，不能因为字段值相同就视为同一个实体。
 
-同一个 Customer 可能关联多个 Account、Order、Payment、Device 和 Session。实体解析因此是序列分析的前置能力。若系统只按 customer_id 分组，就必须确认不同数据源里的 customer_id 指向同一个业务实体；不能把设备 ID 当成客户 ID，也不能因为两个表里有相同的字符串就默认它们代表同一个人。
+例如，客户可以创建多个订单，一个订单可以有多次支付尝试，一台设备可能被多人使用。分析“客户的行为路径”时，按 customer_id 分组；分析“支付尝试的状态变化”时，按 payment_attempt_id 或 order_id 分组可能更准确。实体关系若会随时间改变，还需要记录关系的有效期。否则，今天才合并的两个客户账户可能被错误地当作历史上一直属于同一个人。
 
-对于已有数据仓库，通常不必把所有数据重新复制到一个新数据库。可以在源表之上定义规范化 View，或者在查询时生成标准事件流。Zinzu 的公开文章描述的是查询时将多个来源表映射到共同结构，但没有公开其具体 SQL 生成方式和中间数据物化策略。
+事件时间也必须单独定义。event_time 表示业务动作实际发生的时间，ingested_at 表示数据进入分析系统的时间。两者相差几秒通常无关紧要，但在移动端离线补传、跨区域网络延迟和批量回灌时，差值可能改变事件先后关系。匹配一般按业务事件时间排序，同时保留 ingestion time 用于识别迟到数据。对于相同时间戳的事件，还应使用稳定的次级排序键，例如来源序列号或 event_id，确保相同数据重复执行时得到相同结果。
 
-### 3.2 按实体建立时间线，再匹配模式
+生产环境通常还需要明确事件去重、撤销和修订规则。支付授权后又被冲正，可能不是两条互相矛盾的历史记录，而是两个真实业务事件；埋点重复发送则可能只是同一动作的重复投递。二者不能使用同一套去重逻辑处理。事件类型的含义发生变化时也应版本化，否则一段跨版本的时间线可能把旧含义与新含义混在一起。
 
-完成映射后，可以把同一个实体的事件按 event_time 排序。生产实现还必须定义相同时间戳的稳定排序规则，例如使用来源系统的序列号、事务提交时间或稳定的 event_id 作为第二排序键。否则同一毫秒发生的两个事件可能在不同执行中得到不同顺序。
+### 序列查询需要明确的时间语义
 
-查询引擎可以把用户选择的模式编译为可执行结构，再逐条扫描或利用索引缩小候选实体范围。有限状态机（FSM）或非确定有限状态机（NFA）都可以作为匹配实现的候选方案；事件倒排索引、按实体与时间组织的索引、位图索引等则可以用于减少扫描量。这些是实现通用序列引擎时可评估的技术选项，并不是 Zinzu 已公开的内部算法。
+“失败后重试”至少有两种解释：失败和重试必须相邻，中间不能出现其他事件；或者只要重试发生在失败之后即可，中间允许出现地址更新、页面浏览等动作。两者会产生不同结果。Apache Flink CEP 把这类差别明确表达为严格相邻和宽松相邻：Pattern API 中的 next 要求中间没有其他事件，followedBy 则允许中间事件存在。[Flink CEP 文档](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/)。
 
-下面是一段示意 DSL，用来表达“至少三轮失败与重试，且观察期结束前没有成功购买”。它是本文提出的结构化查询示例，不是 Zinzu 的语法：
+同样需要定义重复次数、整个模式最长持续时间、相邻步骤的最大间隔、同一事件是否可以被多个匹配复用，以及多个匹配之间如何跳过。否定条件尤其要有边界。“发生了三次失败，但没有购买”必须说明观察到哪一天为止；在观察期尚未结束时，不能把暂时没有购买说成最终流失。
 
-```json
+| 查询条件 | 必须明确的语义 |
+| --- | --- |
+| 实体范围 | Customer、Account、Order、Device、Session 或 Case |
+| 顺序关系 | 严格相邻、允许插入其他事件，还是任意顺序 |
+| 重复规则 | 精确次数、至少 N 次，还是有上下限的循环 |
+| 时间范围 | 总窗口长度，以及步骤之间允许的最大间隔 |
+| 否定条件 | 缺少哪个事件、从何时检查到哪个观察截止点 |
+| 匹配策略 | 重叠匹配、非重叠匹配，还是每个实体只保留首次命中 |
+| 数据修订 | 迟到、撤销或更正事件是否触发历史结果重算 |
+
+这部分定义应成为查询语言和测试用例的一部分，不能留给 SQL 写法或模型自行猜测。
+
+## 3. 参考架构：数据底座与分析执行分开
+
+下面的架构把事件接入、事件规范化、时间线存储和分析执行分成独立部分。历史 SQL 匹配、频繁模式挖掘、机器学习评分和实时 CEP 可以共享事件模型，但不必塞进同一个运行时。LLM 只作为受控查询入口，不直接接管原始数据访问或结果计算。
+
+![业务事件序列分析参考架构](/diagrams/sequential-analytics-reference-architecture.svg)
+
+*图源：[diagram-design 架构图 HTML 版本](/diagrams/sequential-analytics-reference-architecture.html)。*
+
+数据接入层可以来自业务数据库 CDC、埋点、消息队列、应用日志或 SaaS 导出。标准化层负责事件 taxonomy、实体映射、去重、时间修正和原始记录定位。事件存储层可以是现有数据仓库或 Lakehouse，不必为了序列分析而复制出一个新的专用数据库；关键是事件能够按实体和时间有效地过滤，并且保留溯源字段。
+
+分析执行层按任务选择计算方式。已知模式的历史查询优先使用数据仓库 SQL；频繁子序列挖掘和较复杂的路径比较可以交给 Python 或 Spark；实时告警使用 Flink CEP 等流处理框架；预测模型则以固定预测时点的特征快照为输入。分析结果应保留 query definition、匹配事件、来源记录和运行时间，业务人员才能从统计数字回到证据。
+
+图中的 LLM 是可选入口。它可以把“找出最近一个月失败后多次重试但没买的人”转换成结构化查询，再让同一套权限和执行组件处理。若查询只经过 LLM 生成 SQL、绕过数据权限和成本限制，即使回答看起来合理，也无法形成可审计的分析系统。
+
+## 4. 传统计算已经能解决大部分已知模式问题
+
+如果分析目标已明确，最简单的起点是 SQL。先把同一实体的事件按 event_time 排序，再通过窗口函数、条件聚合或行模式匹配表达路径。Snowflake 和 Trino 都支持 MATCH_RECOGNIZE：按分区独立匹配事件行，使用 ORDER BY 定义顺序、PATTERN 定义模式、DEFINE 约束每个事件变量，并选择返回整段匹配还是摘要。[Snowflake 文档](https://docs.snowflake.com/en/sql-reference/constructs/match_recognize) · [Trino 文档](https://trino.io/docs/current/sql/match-recognize.html)。
+
+例如，支付失败和重试的有序模式可以直接表达为 FAIL RETRY；若要求循环三次，则可以把这个组设为有界重复。SQL 的优势是事件筛选、时间范围、权限、数据溯源和结果汇总都留在数仓中，分析人员也能检查生成的查询。复杂度高的否定条件、重叠匹配和长时间窗口则需要认真验证具体引擎的语法与性能，不同数据库对行模式的实现并不完全相同。
+
+如果只关心一个窗口内按顺序完成了多少步，ClickHouse 的 windowFunnel 可以更直接。它在滑动时间窗口内寻找事件链，返回满足链条的最大步骤数；它适合漏斗深度和有序转化链，但不能等同于返回完整匹配轨迹的通用序列查询引擎。[ClickHouse windowFunnel 说明](https://github.com/ClickHouse/docs-reference/blob/master/docs/en/sql-reference/aggregate-functions/parametric-functions.md)。
+
+~~~sql
+SELECT
+    customer_id,
+    windowFunnel(1800)(
+        event_time,
+        event_type = 'payment_failed',
+        event_type = 'payment_retry',
+        event_type = 'purchase_completed'
+    ) AS max_step
+FROM events
+GROUP BY customer_id;
+~~~
+
+这类写法适合快速验证业务假设。如果引擎需要处理任意长度的事件序列、复杂重复和多种时间约束，可以把查询编译为有限状态机或非确定有限状态机。匹配器逐条读取事件并更新状态；索引按事件类型、实体键和时间范围缩小候选集，避免无差别地扫描每条历史轨迹。索引只负责剪枝，命中结果仍须由匹配器按完整语义验证。
+
+当用户还不知道要查什么模式，频繁序列挖掘更合适。PrefixSpan 是经典的 pattern-growth 算法，Spark 提供了对应实现，可以通过 minSupport 过滤低频模式、用 maxPatternLength 限制输出长度，并通过投影数据库大小控制局部计算资源。[Spark PrefixSpan 文档](https://spark.apache.org/docs/latest/ml-frequent-pattern-mining.html)。它可以找出“浏览商品→加入购物车→移除商品→再次加入购物车”这类反复出现的行为片段，但频繁不等于重要，更不等于造成了业务结果。模式还需要按转化率、损失金额、用户分群或业务知识筛选。
+
+Markov Chain 则适合分析事件之间的状态转移。例如，某个步骤之后进入失败状态的概率是否高于其他渠道。它易于解释、计算成本低，但一阶 Markov 模型主要依赖当前状态，较长的历史上下文会被压缩掉。若模型需要识别“先换地址、再更换支付方式、最后重试”这种跨多个步骤的依赖，仅看相邻转移概率可能不够。
+
+路径相似度也不一定要交给深度学习。编辑距离、最长公共子序列、序列对齐和关键步骤覆盖率都能作为第一版基线。要注意两两比较的成本会随样本量快速上升，因此通常先按业务条件或向量特征分群，再在候选集合内做精细序列对比。
+
+## 5. 机器学习解决预测与排序
+
+知道谁走过某条路径，是描述性分析；预测谁可能购买、流失或出现风险，则需要训练数据和明确的目标变量。两者容易混在一起。例如，一个客户的路径与历史购买者相似，可以将他排在营销候选名单前面，但这并不意味着已经证明他会购买，更不能证明营销触达会促成购买。
+
+一个实际的转化预测任务，需要给每个样本定义 prediction_at 和 outcome_horizon。特征只能读取 prediction_at 之前发生的事件；标签则检查之后的固定窗口是否出现目标结果。若要预测未来 7 天购买，就不能把这 7 天内的浏览、加购或购买事件提前放入特征。否则离线指标会很好看，线上预测却失去意义。
+
+第一版模型通常不需要 Transformer。把事件序列转成有业务含义的特征后，可以先训练 Logistic Regression、LightGBM 或 CatBoost。可以用到的特征包括关键事件是否出现、事件重复次数、相邻事件间隔、失败与重试循环次数、进入流程的最深步骤、最近行为变化，以及与已知高价值路径的相似度。模型的作用是组合这些信号并学习非线性关系，事件定义和时间边界仍由数据层负责。
+
+不同模型对应不同目标。异常检测适合找出与正常轨迹差异明显的设备、交易或服务调用；分类模型可以估计固定时间窗内发生某个结果的概率；排序模型适合确定有限运营资源应该优先跟进哪些实体；生存分析则可以处理“多久会发生流失或转化”，并在观察期结束时尚未出现结果的样本中保留删失信息。若业务真正需要预测下一个商品或动作，可以研究 GRU4Rec、SASRec、BERT4Rec 等序列推荐方法。BERT4Rec 使用双向 Transformer 和 Cloze 目标学习用户历史交互中的项目偏好，它是序列推荐研究，不是通用事件分析引擎。[BERT4Rec 论文](https://arxiv.org/abs/1904.06690)。
+
+模型验证必须按时间切分。用较早的用户和事件训练，用之后的时间段验证，再用最新的时间段测试，模拟真实部署时只能看到历史数据的情况。对于购买率很低的业务，仅看 Accuracy 容易被大量负样本误导。PR-AUC、Precision@K、Recall@K、Lift@K 和概率校准更接近运营团队的使用方式：团队通常只能跟进排名靠前的一小部分客户，而不是对所有客户采取动作。
+
+即使模型能把未来购买者排到前面，也不代表营销干预产生了增量。需要通过随机对照或 A/B Test 比较触达组和对照组，才能估计干预效果。预测模型回答“谁更可能购买”，实验回答“触达是否改变购买结果”，两者不能互相替代。
+
+## 6. LLM 适合翻译问题和解释证据
+
+自然语言降低了序列分析的查询门槛。业务人员可能会说：“找出最近一个月里，至少三次支付失败后都重试过，但最后没有买成的客户，并展示每次失败前后的操作。”这段话可以由 LLM 转换成一个受约束的 Sequence DSL，但不应让模型任意拼接表名、字段和 SQL 片段。
+
+一个结构化查询可以有类似的形状：
+
+~~~json
 {
   "entity": {
     "type": "customer",
     "key": "customer_id"
   },
-  "within": "P7D",
-  "sequence": [
-    {
-      "group": [
-        { "event": "payment_failed" },
-        { "event": "payment_retry" }
-      ],
-      "repeat": {
-        "min": 3
+  "time_range": {
+    "start": "2026-11-01T00:00:00+09:00",
+    "end": "2026-12-01T00:00:00+09:00",
+    "timezone": "Asia/Tokyo"
+  },
+  "pattern": {
+    "repeat": {
+      "min": 3
+    },
+    "steps": [
+      {
+        "event": "payment_failed"
+      },
+      {
+        "event": "payment_retry",
+        "relation": "after",
+        "max_gap": "15m"
       }
-    }
-  ],
-  "exclude": [
-    {
-      "event": "purchase_completed",
-      "from": "matched_sequence_start",
-      "to": "observation_end"
-    }
-  ]
+    ]
+  },
+  "exclude": {
+    "event": "purchase_completed",
+    "from": "sequence_start",
+    "to": "observation_end"
+  }
 }
-```
+~~~
 
-这里的 exclude 不是简单地在客户全历史中查找“没有 purchase_completed”。它只检查匹配序列开始到 observation_end 之间是否出现成功购买。查询结果还应带上 observation_end，便于解释为什么某个客户在本次查询中被认定为未购买。
+这个示例表达的是至少三轮失败与重试，并在明确的观察截止点前排除已完成购买的客户。实际 DSL 还应定义每轮重试如何配对、事件能否复用、多个匹配如何处理，以及 time_range 的边界是否包含结束时刻。模型只负责提供候选结构，不能替代这些语义定义。
 
-### 3.3 为什么不能只靠一段 Regex
+编译前至少要做四类检查：DSL 是否符合 JSON Schema；事件名、实体键和属性是否来自当前数据目录；用户是否有权读取这些字段；查询范围和模式复杂度是否超过资源预算。缺少 customer_id 映射时应要求用户补充关系，而不是让模型猜；否定事件没有 observation_end 时应拒绝执行或要求明确观察边界。校验完成后才由确定性编译器生成 SQL 或引擎查询。
 
-把事件看成字符串有助于理解模式，但把亿级事件真的拼接成字符串再执行 Regex，通常不是可控的工程方案。序列可能很长，实体数量可能很大，重复和否定条件也会让匹配状态膨胀。
+结果返回后，LLM 可以根据命中路径、统计摘要和来源信息解释“哪些步骤导致匹配”“匹配组和未匹配组有什么区别”。解释应引用真实事件和计算结果，不允许模型自行补造路径。对隐私字段做最小化处理，通常没有必要把客户姓名、地址或完整支付属性发送给模型；很多解释只需事件名称、时间间隔和聚合值。
 
-一个可扩展的实现通常需要分开处理两件事：先根据关键事件、事件时间和实体键找到候选序列，再在缩小后的范围内做完整模式验证。索引负责减少需要读取的事件，匹配器负责保证模式语义正确。索引命中只能用于剪枝，不能代替最终验证。
+工程上可以把能力拆成几个稳定接口：查询数据目录、预览 DSL、执行查询、查看单个实体时间线、解释匹配条件和比较两个群体。LLM 调用这些受控接口，不直接拿到数据库管理员凭据。模型不可用时，SQL 查询、规则匹配和统计功能仍然应该正常工作。
 
-还要考虑数据倾斜。少数实体可能有远多于其他实体的事件记录，例如某台设备持续产生日志、某个客户账户出现大量重复操作。如果所有实体用相同的批处理策略，几个超长序列就可能拖慢整个查询。Zinzu 当前官网明确提到内置 sampling 和 data skew 控制，可以识别过大的 customer 数据集，并允许为每次查询设置 skew threshold；公开资料没有说明其具体采样算法、阈值策略或成本收益，因此仍应视为厂商披露的产品能力，而不是独立性能结论。[Zinzu 官网](https://www.zinzu.io/)
+## 7. 业界工具分别覆盖哪些环节
 
-## 4. Sequential Analytics、CEP 和 Process Mining 不是一回事
+现有产品和开源项目已经解决了事件分析中的不少具体问题，但它们并不处在同一层。选型时要比较实际需要的查询语义、数据规模和运行方式，而不是只看是否带有“AI Analytics”标签。
 
-这几个领域都处理事件顺序，实际解决的问题却不相同。
-
-| 方向 | 主要问题 | 数据形态 | 典型用途 |
-| --- | --- | --- | --- |
-| Sequential Analytics | 历史数据中哪些实体出现了指定的事件模式？ | 已积累的事件表、时间线 | 客户旅程、交易路径、服务事件分析 |
-| Complex Event Processing | 实时流中是否出现需要立即处理的事件组合？ | 持续到达的事件流 | 告警、欺诈规则、设备故障检测 |
-| Process Mining | 实际流程如何运行，与预期流程有哪些偏差？ | 带 Case ID 的流程事件日志 | 流程发现、合规检查、瓶颈分析 |
-
-Apache Flink CEP 适合在持续到达的流上检测模式。它提供严格相邻、宽松相邻、重复、否定事件和时间窗口等表达能力，匹配之后可以继续触发流处理逻辑。它不是为了给分析人员提供任意历史时间范围内的交互式探索而设计的完整 BI 产品。[Flink CEP](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/)
-
-PM4Py 关注 Process Mining：从事件日志中发现流程模型、检查流程是否符合预期、分析实际路径和偏差。它的 Case ID、Activity、Timestamp 等概念与序列分析有重叠，但它更适合回答“订单处理流程实际怎么走”“哪些 Case 违反了流程约束”，而不是直接替代面向任意事件模式的查询引擎。[PM4Py](https://github.com/process-intelligence-solutions/pm4py)
-
-产品选型时应先确定要查历史轨迹、实时事件，还是流程模型。把三者都归类为“事件分析”会导致系统边界和执行模型设计不清楚。
-
-## 5. LLM 适合做查询入口，不适合做匹配引擎
-
-用户真正想表达的是业务行为，而不是数据库表结构。例如：
-
-> 找出过去 30 天内，连续三次支付失败并重试、最终没有完成购买的客户。把每次失败之间的操作也显示出来。
-
-让 LLM 直接生成一段 SQL，容易出现几个问题：它可能漏掉某个时间条件、把“连续”理解成事件集合、遗漏观察截止时间，或者假设两张表的 customer_id 可以直接关联。SQL 语法正确也不代表业务语义正确。
-
-更稳妥的做法是让模型生成有类型定义的 Sequence DSL，再由确定性组件执行：
-
-```text
-Business question
-       |
-       v
-LLM: intent + entity + event + time semantics
-       |
-       v
-Typed Sequence DSL
-       |
-       v
-Schema / semantic validation
-       |
-       v
-Data entitlement + query policy
-       |
-       v
-Deterministic sequence engine
-       |
-       v
-Matched entities + event-level evidence
-       |
-       v
-LLM: explain the result
-```
-
-这里的 Schema Validation 不只是检查 JSON 能否通过校验。它还要检查事件名称是否存在、实体键是否可用、查询是否引用了无权访问的字段、否定模式是否有观察窗口，以及执行成本是否超过允许范围。
-
-例如，模型生成了 `customer_id` 作为实体键，但某个数据源只有 `account_id`，系统应该要求显式选择映射关系，而不是猜测。用户查询“最近”时也需要解析为具体时间区间，不能让模型自行决定时区和观察截止点。
-
-建议将查询引擎暴露为稳定工具，而不是给 Agent 一个数据库管理员身份：
-
-- describe_event_schema：返回当前可用事件、属性、实体键和时间字段。
-- preview_sequence_query：检查 DSL、估算范围、显示查询语义。
-- run_sequence_query：执行已通过校验的查询。
-- inspect_entity_timeline：展开单个实体的匹配时间线。
-- compare_sequence_segments：比较匹配组和对照组的事件分布。
-- explain_match：指出哪几个事件、时间条件和排除条件使实体命中。
-
-LLM 负责理解表达、补足查询字段、解释结果；权限检查、事件匹配和结果计数必须由确定性组件完成。对于大规模事件数据，不能把原始全量事件喂给模型，再期待它自己发现规律。
-
-### Ask AI 的数据边界需要单独核对
-
-Zinzu 的 Snowflake 文章说明，Ask AI 会把相关事件序列及其时间关系发送给 AI；同一篇文章也强调产品在 Snowflake 账户内运行、不需要把数据移到外部应用。两句话并不必然矛盾：应用的数据处理和存储可以留在客户账户中，但 AI 功能仍可能调用某个模型服务。
-
-公开文章没有明确说明 Ask AI 使用的模型提供方、请求经过的网络端点、数据驻留位置、保留周期和是否使用客户自带模型凭据。因此不能只根据“运行在 Snowflake 内”就推断所有 AI 请求都不会离开该边界。企业部署前应检查 Native App 的权限请求、应用清单中声明的外部端点、网络访问配置以及 AI 服务的数据处理条款。
-
-Snowflake 对 Native App 和 Snowpark Container Services 的说明也区分了应用运行位置与外部网络访问：容器应用有隔离网络环境，外部端点需要按平台规则声明和审查。[Snowflake Native App：消费者视角](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-about) · [Snowflake：保护使用 Snowpark Container Services 的 Native App](https://docs.snowflake.com/en/en/developer-guide/native-apps/security-na-spcs)
-
-## 6. ML 可以预测行为，但先把标签和验证做好
-
-Zinzu 有一篇文章介绍用购买用户的行为序列寻找尚未购买、但路径与买家相似的用户。[We Taught AI to Spot Buyers Before They Buy](https://www.zinzu.io/post/buyersbeforetheybuy)
-
-按照文章披露的数据，这个示例使用 Google Merchandise Store 的 GA4 脱敏电商样本。Zinzu 称数据经过扩展后约有 120,000 名用户，其中 170 人完成购买，其余 119,830 人没有购买。团队先分析购买用户的行为顺序、重复动作和事件间隔，再清理噪声事件与重复操作，最后将未购买用户与购买用户的序列进行相似度比较，筛出 130 名高意向候选用户。
-
-这里有两个需要分开的判断。
-
-第一，序列相似度可以用于排序。一个用户已经浏览商品、加入购物车并进入结账，另一个用户只浏览过首页，两者显然不应该获得相同的行为意向分数。最长公共子序列（LCS）、加权编辑距离、序列对齐、关键事件覆盖率以及时间间隔相似度，都可以用于比较行为路径。
-
-![行为预测模型的时间切分、训练、评估和线上评分流程](/diagrams/zinzu-behavior-modeling-pipeline.svg)
-
-[打开 ML 流程图 HTML 版](/diagrams/zinzu-behavior-modeling-pipeline.html)
-
-第二，排序结果并不自动等于经过验证的购买概率。文章没有公开相似度公式、独立训练与测试集划分、时间切分方式、Precision@K、Lift、校准结果，也没有披露这 130 名候选用户后来实际购买了多少人。因此，它展示的是厂商自述的行为匹配案例，不能用来证明模型有 130 次预测成功，更不能直接推出营销干预带来了转化增长。
-
-文章还写道，130 人比实际购买人数多“76%”。按其同时披露的 170 名购买用户计算，130 ÷ 170 ≈ 76.5%。这意味着候选人数相当于历史购买人数的 76.5%，而不是比 170 人增加了 76%。这个数字可以描述候选集合的规模，但不能代替预测准确率。
-
-### 从相似度排名开始，再决定是否训练模型
-
-如果要自己实现，第一版不必使用 Transformer。可以先把事件序列转成一组可解释的特征，再训练 LightGBM、逻辑回归或 CatBoost。事件顺序和时间间隔仍然保留在特征工程里，不需要把整条轨迹粗暴地压成一个事件计数向量。
-
-可用的特征包括：关键事件是否出现、事件重复次数、序列长度、相邻事件间隔、失败到重试的循环次数、进入流程的最深步骤、与已知高质量路径的加权相似度，以及最近一段时间行为是否突然改变。PrefixSpan 等序列挖掘算法可以先发现频繁子序列；Markov Chain 可以统计事件之间的转移概率；这些结果也可以转成分类模型的输入。
-
-模型训练时必须为每个样本指定一个预测时点。只允许使用该时点之前已经发生的事件构造特征；标签则检查用户在未来固定窗口内是否完成购买。若要预测未来 7 天是否购买，未来 7 天内发生的行为绝不能提前进入特征。训练集、验证集和测试集还应按时间划分，使用后续时间段验证模型，而不是随机打乱所有事件后切分。
-
-由于购买事件可能非常稀少，不能只看 Accuracy。更有用的指标是 PR-AUC、Precision@K、Recall@K、Lift@K 和概率校准。营销团队通常只会触达排名前几百或前几千的客户，因此 Precision@K 和 Lift@K 比单纯的总体准确率更接近实际决策。模型上线后，还要通过 A/B Test 确认触达这些用户是否真的带来增量购买；一个会把买家排到前面的模型，并不保证营销动作能改变购买结果。
-
-## 7. 可以直接研究的开源项目
-
-目前没有找到一个开源项目能够完整复刻 Zinzu 的 Snowflake Native App、可视化查询、通用序列引擎和 AI 交互。不过，有几个项目能覆盖关键技术环节。
-
-| 项目 | 适合研究的部分 | 许可与边界 |
+| 项目或技术 | 擅长的工作 | 不应期待它替代什么 |
 | --- | --- | --- |
-| [Retentioneering](https://github.com/retentioneering/retentioneering-tools) | 事件日志分析、用户路径、漏斗、Transition Graph、Step Matrix、行为分群和 Markov 分析 | Apache-2.0。最适合拿来做第一版行为分析 POC；提供 Python 工具链和面向 Agent 的集成。官方文档以 Eventstream 作为核心事件数据结构。[文档](https://retentioneering.com/docs/eventstream) |
-| [SIESTA](https://github.com/siesta-tool/siesta-demo) | 大规模连续事件日志中的模式检测、序列挖掘、增量索引和查询处理 | MIT。其示例架构包含 Kafka、预处理、MinIO/S3、PostgreSQL 元数据和查询服务；更适合研究序列索引与查询处理，不是开箱即用的商业产品。 |
-| [Apache Flink CEP](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/) | 实时事件流中的顺序、重复、否定事件和时间窗口匹配 | 适合流式规则和实时告警；不直接提供历史行为探索所需的完整分析产品界面。 |
-| [PM4Py](https://github.com/process-intelligence-solutions/pm4py) | 流程发现、流程偏差检查和事件日志分析 | AGPL-3.0；项目提供独立商业许可。闭源服务集成前需要做许可证评估。 |
-| [OpenSet](https://github.com/opset/openset) | Customer History、Segmentation、Funnels、Paths 和实时事件处理 | MIT。README 仍标记为 Alpha，公开版本信息为 0.4.4；适合参考可编程事件分析引擎的设计，不应未经验证就作为生产依赖。 |
+| [PostHog Product Analytics](https://posthog.com/docs/product-analytics/paths) | 用户路径、漏斗和留存分析，适合产品团队探索行为变化 | 通用序列查询或完整历史轨迹引擎 |
+| [Retentioneering](https://github.com/retentioneering/retentioneering-tools) | Python 事件流分析、路径图、Step Matrix、分群、A/B 分析和 Markov 模型 | 企业级流处理平台或现成的数据治理体系 |
+| [SIESTA demo](https://github.com/siesta-tool/siesta-demo) | 研究增量索引、序列模式检索和频繁模式挖掘的架构 | 可直接承诺生产 SLA 的托管产品 |
+| [Snowflake / Trino MATCH_RECOGNIZE](https://trino.io/docs/current/sql/match-recognize.html) | 对已知有序模式做历史数据查询 | 自动发现所有有价值的行为模式 |
+| [ClickHouse windowFunnel](https://github.com/ClickHouse/docs-reference/blob/master/docs/en/sql-reference/aggregate-functions/parametric-functions.md) | 时间窗口内的有序漏斗步骤计算 | 返回任意复杂匹配路径的完整 DSL |
+| [Apache Spark PrefixSpan](https://spark.apache.org/docs/latest/ml-frequent-pattern-mining.html) | 在较大数据集中挖掘频繁子序列 | 带有业务因果解释的预测结果 |
+| [Apache Flink CEP](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/) | 实时事件流中的顺序、重复、否定和窗口规则 | 面向分析人员的历史数据探索产品 |
+| [PM4Py](https://github.com/process-intelligence-solutions/pm4py) | 流程发现、合规检查、模型对齐和过程分析 | 不带 Case/Activity 语义的任意用户行为 BI |
 
-我会从 Retentioneering 开始做交互式行为分析，先用 SIESTA 研究大规模模式检测与索引。如果目标是在线监控支付失败、设备异常或服务调用链，再评估 Flink CEP。PM4Py 则留给业务流程发现与合规检查，不必为了“序列分析”四个字就把它引入同一个运行时。
+PostHog 文档特别说明了一个常被忽略的口径差异：Paths 用于探索常见转移，展示频率最高的 50 条转移，计数是转移发生次数而不是去重用户数，默认路径长度也受步骤数设置影响；Funnels 则按独立用户计算步骤转化。两者的数字不应直接对照。[PostHog Paths](https://posthog.com/docs/product-analytics/paths)。这类工具适合业务团队发现路径问题，再用更精确的查询核实具体行为。
 
-## 8. 自己做一个 POC，哪些部分应该先完成
+Retentioneering 是值得优先试用的 Python 工具。项目提供 Eventstream 数据结构和可交互的路径图、Step Matrix、漏斗、分群与比较分析，也提供图表背后的数据接口，便于将分析嵌入自己的报告或应用。当前仓库以 Apache-2.0 发布，适合用真实事件数据快速验证分析问题，也能作为自建工具链的参考。[Retentioneering 仓库与文档](https://github.com/retentioneering/retentioneering-tools)。
 
-一开始不需要 Kafka、Spark 和分布式索引。先拿一份 Parquet 或 CSV 事件数据，用 DuckDB 做标准化查询，用 Python 构建序列分析和行为特征，Retentioneering 负责路径与分群可视化。只要能够从原始记录得到一条可核对的实体时间线，再回答一个真实业务问题，第一版就有了价值。
+SIESTA 更偏研究系统。其公开 demo 将预处理和索引构建与存储、查询处理分开：事件可批量或经 Kafka 流入，索引存放在支持 S3 协议的 MinIO，查询 API 利用索引缩小搜索范围。项目目标是支持持续更新的大规模事件日志中的模式检测与序列挖掘，仓库同时提供 Docker 部署示例并采用 MIT License。[SIESTA demo](https://github.com/siesta-tool/siesta-demo)。它适合研究索引和查询架构，但公开 demo 本身不能证明企业级可用性、吞吐量或运维成熟度。
 
-比较合理的实施顺序是：
+Flink CEP 与 Spark PrefixSpan 的差异也值得注意。前者对持续到达的数据维护匹配状态，适合发现后立即触发动作；后者从数据集中挖掘频繁模式，适合离线发现未知路径。PM4Py 则围绕流程事件日志中的 Case ID、Activity 和 Timestamp 工作，提供流程发现与 conformance checking；若目标是分析审批、履约、维修或理赔等有明确 Case 的流程，它比通用点击流分析更合适。[PM4Py 项目](https://github.com/process-intelligence-solutions/pm4py)。
 
-1. 定义 Canonical Event Schema，明确 entity key、event type、event time、原始记录 ID 和业务属性。
-2. 做好 Identity Mapping，验证跨表的客户、账户、设备和交易关系。
-3. 定义 Typed Sequence DSL，把顺序、相邻关系、重复、时间窗口、排除事件和观察截止时间写成可验证的语义。
-4. 实现确定性匹配器，先保证结果正确、可复现，并且每个命中都能回溯到原始记录。
-5. 加入路径分布、转移概率、漏斗和频繁子序列分析，再考虑模型排名。
-6. 最后接入 LLM，让它生成 DSL、调用分析工具和解释证据；不要一开始就让模型自由生成 SQL 并访问所有数据。
+## 8. 技术选择取决于负载与结果用途
 
-当数据规模和并发查询成为瓶颈时，再评估按事件类型、实体键和时间组织的索引，以及分区、位图和增量物化策略。需要实时识别事件序列时，再增加 Kafka/Flink。若企业已经把数据放在 Snowflake，应该先验证 SQL Pushdown、Snowflake 执行资源和原始表的分区布局，只有实际 workload 证明需要时再增加容器化计算层。
+| 主要需求 | 第一选择 | 何时需要升级或替换 |
+| --- | --- | --- |
+| 已知路径的历史匹配 | 现有数仓 SQL、MATCH_RECOGNIZE | 多租户并发或长序列让扫描成本不可接受时，再研究专用索引 |
+| 漏斗深度与步骤转化 | 产品分析工具或 windowFunnel | 需要完整轨迹、复杂否定或自定义匹配语义时 |
+| 未知高频行为模式 | Spark PrefixSpan、Retentieeering | 数据规模和交互查询要求超出本地分析能力时 |
+| 实时事件告警 | Flink CEP | 需要跨事件源状态、复杂恢复和高吞吐时，评估分区及状态后端 |
+| 流程瓶颈与合规 | PM4Py | 事件日志没有稳定 Case ID 时，先补流程数据建模 |
+| 转化、流失或下一步预测 | 逻辑回归、LightGBM，再评估序列模型 | 只有在长程上下文确实带来额外价值且数据量足够时才引入 Transformer |
+| 自然语言查询与说明 | LLM + Typed DSL + 受控分析 API | 不能让 LLM 绕开权限、查询验证和可审计执行 |
 
-### POC 验收不能只看查询是否返回结果
+这里的升级条件比工具名称更重要。数仓已经能够完成查询时，不必仅因“序列分析”引入 Kafka、Flink、Spark 和独立索引服务。若业务需要实时响应，再把 CEP 加入链路；如果只是每天做一次客户路径分析，批处理通常更简单、成本也更容易控制。
 
-序列引擎的错误通常不是 SQL 抛异常，而是它返回了一个看似合理、实际语义错误的结果。至少需要一组固定的测试轨迹，覆盖以下情况：
+## 9. 从一个可验证的 POC 开始
 
-- 同一实体的事件来自多张表，实体映射结果是否正确。
-- 时间戳相同的事件是否有稳定排序，时区和夏令时是否一致。
-- 一个事件重复发送两次时，是否按幂等规则去重。
-- 严格相邻与允许插入其他事件的匹配结果是否不同。
-- 否定事件是否限定在明确的观察窗口内。
-- 迟到事件到达后，已完成的匹配是否需要重算或修订。
-- 超长实体轨迹是否拖慢整次查询，sampling 是否影响结果解释。
-- 每个结果是否保留来源表、原始记录键、查询定义和运行时间。
+第一版只选一个业务问题，例如支付失败后反复重试但未完成购买。先接入一份脱敏事件日志，确定 entity key、event type、event time、来源记录和观察窗口。用少量人工构造的轨迹测试相邻、非相邻、三轮循环、最大时间间隔和否定事件，再用真实样本核对每个命中客户的原始记录。
 
-性能测试也要按实体数量、平均轨迹长度、P95/P99 轨迹长度和事件种类分别测量。只报告总事件行数很容易掩盖数据倾斜：100 万个每人 20 条事件的实体，与 1 个拥有 2000 万条事件的实体，计算特征和资源行为完全不同。
+查询结果应至少包含 entity_id、matched_event_ids、匹配起止时间、查询定义、观察截止点和来源记录定位。这样，当业务人员指出“这个客户明明已经购买”时，可以检查到底是购买事件没有接入、实体映射不一致、事件迟到，还是否定窗口写错，而不需要靠重新生成一段 SQL 反复猜测。
 
-## 9. 这个产品最值得借鉴的地方
+若 POC 包含预测，另建 point-in-time 样本表，把每个实体在预测时点之前的特征快照和未来标签分开保存。按时间切训练与测试集，比较逻辑回归和树模型的 Precision@K、Lift@K、PR-AUC 及校准结果。通过离线评估后再小流量上线，最后用 A/B Test 验证干预是否带来增量。没有真实标签或足够的观察周期时，不应把相似度排序写成预测成功率。
 
-Zinzu 展示的是一种新的查询入口：用户描述某个实体经历了什么，系统把这句话变成事件模式，再从原始记录中找出完整路径。对于支付、交易、客户服务、供应链、制造流程和应用可观测性，这比只展示聚合指标多了一层上下文。
+性能测试也要保留轨迹长度的分布。平均每个实体几十条事件，并不代表查询一定轻松：可能有极少数实体积累了数百万条日志，形成严重的数据倾斜。应分别记录实体数量、事件总量、P95/P99 轨迹长度、扫描行数、候选实体数、匹配延迟和查询成本。实时系统还要监控迟到事件比例、状态过期、匹配撤回和重复投递；ML 则持续观察事件 taxonomy 变化、标签延迟和预测分数漂移。
 
-它的工程难点也由此变得清楚。事件标准化只是开头，真正影响结果可信度的是实体解析、事件时间、相邻和非相邻语义、否定窗口、迟到数据、查询成本和结果溯源。LLM 可以降低表达门槛，ML 可以帮助发现或预测模式，但如果底层时间线和匹配语义不可靠，模型只会把错误结果解释得更像真的。
-
-对于准备构建类似系统的团队，最稳妥的路线是先把事件序列做成一个可独立测试的计算能力，再在它上面增加可视化查询、LLM 和预测模型。让模型调用稳定的分析工具，比把所有逻辑塞进一个“AI Analytics Agent”更容易验证，也更容易治理。
+最后，验收标准应来自业务问题本身，而不只是系统成功返回了结果。支付团队可能关心命中路径是否能解释失败、重试与流失之间的关系；风控团队更在意误报成本和实时延迟；流程负责人则关注返工率和 SLA 违约。相同的事件数据可以支持这些不同分析，但没有一种算法能替代问题定义和结果验证。
 
 ## 参考资料
 
-- [Zinzu 官网](https://www.zinzu.io/)
-- [Zinzu：How zinzu helps businesses](https://www.zinzu.io/post/how-zinzu-helps-businesses)
-- [Snowflake Builders Blog：Sequential Analytics Comes to Snowflake](https://medium.com/snowflake/sequential-analytics-comes-to-snowflake-finding-patterns-in-data-5af5c6576a96)
-- [Zinzu：We Taught AI to Spot Buyers Before They Buy](https://www.zinzu.io/post/buyersbeforetheybuy)
-- [Google Analytics：BigQuery ecommerce demo dataset](https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset)
-- [Snowflake Native App：Consumer guide](https://docs.snowflake.com/en/developer-guide/native-apps/consumer-guide-about)
-- [Snowflake Native App：Security with Snowpark Container Services](https://docs.snowflake.com/en/en/developer-guide/native-apps/security-na-spcs)
-- [Retentioneering documentation](https://retentioneering.com/docs/)
-- [SIESTA repository](https://github.com/siesta-tool/siesta-demo)
-- [Apache Flink CEP documentation](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/)
-- [PM4Py repository and license](https://github.com/process-intelligence-solutions/pm4py)
+- [Yeshchenko & Mendling：A survey of approaches for event sequence analysis and visualization，Information Systems，2024](https://doi.org/10.1016/j.is.2023.102283)
+- [Snowflake MATCH_RECOGNIZE](https://docs.snowflake.com/en/sql-reference/constructs/match_recognize)
+- [Trino row pattern recognition](https://trino.io/docs/current/sql/match-recognize.html)
+- [ClickHouse windowFunnel](https://github.com/ClickHouse/docs-reference/blob/master/docs/en/sql-reference/aggregate-functions/parametric-functions.md)
+- [Apache Flink CEP](https://nightlies.apache.org/flink/flink-docs-stable/docs/libs/cep/)
+- [Apache Spark PrefixSpan](https://spark.apache.org/docs/latest/ml-frequent-pattern-mining.html)
+- [Retentioneering](https://github.com/retentioneering/retentioneering-tools)
+- [SIESTA demo](https://github.com/siesta-tool/siesta-demo)
+- [PostHog Paths](https://posthog.com/docs/product-analytics/paths)
+- [PM4Py](https://github.com/process-intelligence-solutions/pm4py)
+- [BERT4Rec: Sequential Recommendation with Bidirectional Encoder Representations from Transformer](https://arxiv.org/abs/1904.06690)
