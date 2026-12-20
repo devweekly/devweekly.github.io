@@ -27,7 +27,7 @@ svg{display:block;width:100%;min-width:1280px;height:auto}
 <h1>业务事件序列分析：从事件接入到业务决策</h1>
 <p class="summary">同一套规范事件数据，按任务进入历史模式匹配、路径挖掘、机器学习评分或实时 CEP。LLM 只生成受约束的查询结构并解释结果，不取代数据权限与确定性计算。</p>
 <div class="diagram-container">
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="seq-arch-title seq-arch-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680" role="img" aria-labelledby="seq-arch-title seq-arch-desc">
 <title id="seq-arch-title">业务事件序列分析参考架构</title>
 <desc id="seq-arch-desc">业务系统事件进入规范化与实体解析层，再写入事件仓库。历史 SQL 匹配、序列挖掘、机器学习与实时 CEP 使用同一事件基础，输出路径、漏斗、告警和业务决策。可选 LLM 通过 Typed DSL 调用受控查询接口。</desc>
 <defs>
@@ -35,8 +35,8 @@ svg{display:block;width:100%;min-width:1280px;height:auto}
  <marker id="seq-arch-accent-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#8B5A2B"/></marker>
  <pattern id="seq-arch-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#221C17" opacity=".08"/></pattern>
 </defs>
-<rect width="1280" height="640" fill="#F9F6EF"/>
-<rect width="1280" height="640" fill="url(#seq-arch-dots)" opacity=".45"/>
+<rect width="1280" height="680" fill="#F9F6EF"/>
+<rect width="1280" height="680" fill="url(#seq-arch-dots)" opacity=".45"/>
 <!-- Responsibility zones -->
 <rect x="28" y="122" width="720" height="430" rx="12" fill="#F1EDE4" fill-opacity=".72" stroke="#CFC5B8" stroke-width="1"/>
 <rect x="768" y="122" width="270" height="430" rx="12" fill="#F1EDE4" fill-opacity=".72" stroke="#CFC5B8" stroke-width="1"/>
@@ -51,7 +51,8 @@ svg{display:block;width:100%;min-width:1280px;height:auto}
 <path d="M226 374 H270" fill="none" stroke="#65584D" stroke-width="1.8" marker-end="url(#seq-arch-arrow)"/>
 <path d="M475 374 H520" fill="none" stroke="#65584D" stroke-width="1.8" marker-end="url(#seq-arch-arrow)"/>
 <path d="M730 374 H780" fill="none" stroke="#65584D" stroke-width="1.8" marker-end="url(#seq-arch-arrow)"/>
-<path d="M1015 374 H1065" fill="none" stroke="#8B5A2B" stroke-width="2" marker-end="url(#seq-arch-accent-arrow)"/>
+<path d="M1015 374 H1075" fill="none" stroke="#8B5A2B" stroke-width="2" marker-end="url(#seq-arch-accent-arrow)"/>
+<path d="M1155 420 V444" fill="none" stroke="#65584D" stroke-width="1.4" marker-end="url(#seq-arch-arrow)"/>
 <path d="M903 260 V292" fill="none" stroke="#8B5A2B" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#seq-arch-accent-arrow)"/>
 <!-- Source node -->
 <g>
@@ -98,24 +99,31 @@ svg{display:block;width:100%;min-width:1280px;height:auto}
  <text x="798" y="412" fill="#65584D" font-family="Noto Sans SC,sans-serif" font-size="12">序列挖掘 · ML · 实时 CEP</text>
  <text x="798" y="433" fill="#8B5A2B" font-family="IBM Plex Mono,monospace" font-size="9">VALIDATE → EXECUTE → TRACE</text>
 </g>
-<!-- Outcomes -->
+<!-- Business outputs -->
 <g>
- <rect x="1065" y="300" width="165" height="148" rx="11" fill="#FFFEFA" stroke="#CFC5B8" filter="drop-shadow(0 2px 5px rgba(34,28,23,.08))"/>
- <rect x="1082" y="317" width="77" height="18" rx="9" fill="#DCE5F4"/>
- <text x="1120" y="330" text-anchor="middle" fill="#221C17" font-family="IBM Plex Mono,monospace" font-size="9" font-weight="600">OUTPUT</text>
- <text x="1082" y="365" fill="#221C17" font-family="Noto Sans SC,sans-serif" font-size="16" font-weight="600">业务使用</text>
- <text x="1082" y="393" fill="#65584D" font-family="Noto Sans SC,sans-serif" font-size="12">路径 · 漏斗 · 分群</text>
- <text x="1082" y="417" fill="#65584D" font-family="Noto Sans SC,sans-serif" font-size="12">告警 · 预测 · 决策</text>
+ <rect x="1075" y="300" width="160" height="120" rx="11" fill="#FFFEFA" stroke="#CFC5B8" filter="drop-shadow(0 2px 5px rgba(34,28,23,.08))"/>
+ <rect x="1092" y="316" width="77" height="18" rx="9" fill="#DCE5F4"/>
+ <text x="1130" y="329" text-anchor="middle" fill="#221C17" font-family="IBM Plex Mono,monospace" font-size="9" font-weight="600">INSIGHT</text>
+ <text x="1092" y="361" fill="#221C17" font-family="Noto Sans SC,sans-serif" font-size="16" font-weight="600">分析结果</text>
+ <text x="1092" y="386" fill="#65584D" font-family="Noto Sans SC,sans-serif" font-size="12">路径 · 漏斗 · 时间线</text>
+ <text x="1092" y="406" fill="#65584D" font-family="Noto Sans SC,sans-serif" font-size="12">匹配证据 · 群体比较</text>
+</g>
+<g>
+ <rect x="1075" y="444" width="160" height="92" rx="11" fill="#FFFEFA" stroke="#CFC5B8" filter="drop-shadow(0 2px 5px rgba(34,28,23,.08))"/>
+ <rect x="1092" y="459" width="82" height="18" rx="9" fill="#F5E7D4"/>
+ <text x="1133" y="472" text-anchor="middle" fill="#221C17" font-family="IBM Plex Mono,monospace" font-size="9" font-weight="600">ACTION</text>
+ <text x="1092" y="500" fill="#221C17" font-family="Noto Sans SC,sans-serif" font-size="15" font-weight="600">业务动作</text>
+ <text x="1092" y="521" fill="#65584D" font-family="Noto Sans SC,sans-serif" font-size="12">告警 · 触达 · 实验</text>
 </g>
 <!-- Footer annotations -->
-<text x="58" y="500" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">同一实体的事件先形成可回溯时间线，再交给不同分析任务。</text>
-<text x="790" y="500" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">权限、查询语义和成本校验在模型之外执行。</text>
-<text x="1070" y="500" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">结果携带命中路径和来源。</text>
-<path d="M56 530 H1230" stroke="#CFC5B8" stroke-width="1"/>
-<text x="58" y="556" fill="#65584D" font-family="IBM Plex Mono,monospace" font-size="10">DETERMINISTIC CORE</text>
-<text x="230" y="556" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">事件语义 · 时间顺序 · 匹配证据 · 权限审计</text>
-<text x="790" y="556" fill="#65584D" font-family="IBM Plex Mono,monospace" font-size="10">OPTIONAL LANGUAGE LAYER</text>
-<text x="1000" y="556" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">查询编译与解释</text>
+<text x="58" y="570" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">同一实体先形成可回溯时间线，再进入不同分析任务。</text>
+<text x="790" y="570" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">权限、语义和成本校验由模型之外的执行层负责。</text>
+<text x="1070" y="570" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">每个动作都能追溯到分析证据。</text>
+<path d="M56 594 H1230" stroke="#CFC5B8" stroke-width="1"/>
+<text x="58" y="622" fill="#65584D" font-family="IBM Plex Mono,monospace" font-size="10">DETERMINISTIC CORE</text>
+<text x="230" y="622" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">事件语义 · 时间顺序 · 匹配证据 · 权限审计</text>
+<text x="790" y="622" fill="#65584D" font-family="IBM Plex Mono,monospace" font-size="10">OPTIONAL LANGUAGE LAYER</text>
+<text x="1000" y="622" fill="#75695F" font-family="Noto Sans SC,sans-serif" font-size="12">查询编译与结果解释</text>
 </svg>
 </div>
 <p class="note">这是一张面向业务事件分析系统的参考架构，不对应某个厂商的内部实现。具体存储、SQL 引擎、流处理和模型组件按数据规模与响应时限选择。</p>
