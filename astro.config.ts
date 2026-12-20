@@ -45,6 +45,10 @@ function rehypeWrapTables() {
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
+  // 保留改名前发布的文章地址，避免已有外部链接失效。
+  redirects: {
+    "/posts/zinzu-技术拆解从事件统计到-sequential-analytics/": "/posts/业务事件序列分析从路径挖掘到行为预测/",
+  },
   integrations: [
     react(),
     mermaid({
