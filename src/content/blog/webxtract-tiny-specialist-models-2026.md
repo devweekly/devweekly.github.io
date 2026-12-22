@@ -4,7 +4,7 @@ featured: false
 draft: false
 description: 拆解 Webxtract 的网页文章抽取架构与轻量模型训练流程，并盘点 2026 年下半年出现的超小专用 ML 与小型语言模型。
 pubDatetime: 2026-12-22T09:00:00Z
-title: 从 Webxtract 看 Tiny Specialist Model：如何训练一个 30 KB 的网页抽取模型
+title: 从 Webxtract 看 Tiny Specialist Model：如何训练一个 30 KB 级网页抽取模型
 tags:
   - ai
   - machine-learning
@@ -14,7 +14,7 @@ tags:
   - web-extraction
 ---
 
-# 从 Webxtract 看 Tiny Specialist Model：如何训练一个 30 KB 的网页抽取模型
+# 从 Webxtract 看 Tiny Specialist Model：如何训练一个 30 KB 级网页抽取模型
 
 一个网页抽取任务，需要理解文章标题、作者、发布日期和正文，却未必需要一个能写诗、推理或调用工具的大语言模型。Tae Kim 在 2026 年 12 月发布的 [Webxtract](https://webxtract.taekim.dev/) 展示了另一种思路：先把 HTML 变成结构化候选项，再用几组很小的梯度提升决策树（Gradient-Boosted Decision Trees，GBDT）判断哪些候选项属于文章。整个库连同模型权重不到 100 KB（gzip），在 CPU 上处理一页 HTML 的中位耗时约为 4–5 ms。
 
@@ -125,7 +125,7 @@ Webxtract 的项目说明提到 599 个域名、1,384 个 HTML 页面。对自�
 
 因此，验证集和测试集应按 registrable domain 分组。下面是一个可直接改造的训练骨架。代码中的超参数是用于启动实验的示例值，并非 Webxtract 作者公布的配置。
 
-\`\`\`python
+```python
 import pandas as pd
 
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -182,7 +182,7 @@ prob = model.predict_proba(val[FEATURES])[:, 1]
 
 print("average precision:", average_precision_score(val["label"], prob))
 print("ROC AUC:", roc_auc_score(val["label"], prob))
-\`\`\`
+```
 
 标题任务的训练目标是候选排序，不是独立判断每一行。推理时应按 page_id 分组，选择同一页面里得分最高的候选；如果最高分低于在验证集上选定的阈值，就返回 null。不要把某个候选的 0.8 分数直接当成“80% 可信度”：未经校准的模型分数不能解释成真实概率。
 
