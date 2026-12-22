@@ -1,6 +1,6 @@
 # Anthropic / Claude 2026 内容索引
 
-> 归档快照：2026-12-19。共 425 个 Markdown 内容文件；另含 README 与本索引。此前标记为 `partial` 的 110 个待补条目已重新抓取并回填。
+> 归档快照：2026-12-22。共 431 个 Markdown 内容文件；另含 README 与本索引。此前标记为 `partial` 的 110 个待补条目已重新抓取并回填。
 
 ## 内容目录
 
@@ -17,7 +17,7 @@
 - [migrating-api-to-rust](./anthropic/engineering/migrating-api-to-rust.md)
 - [redesigning-source-control](./anthropic/engineering/redesigning-source-control.md)
 
-## Anthropic · News（65）
+## Anthropic · News（68）
 
 - [2026-us-midterms](./anthropic/news/2026-us-midterms.md)
 - [2028-ai-leadership](./anthropic/news/2028-ai-leadership.md)
@@ -85,7 +85,7 @@
 - [the-anthropic-institute](./anthropic/news/the-anthropic-institute.md)
 - [where-stand-department-war](./anthropic/news/where-stand-department-war.md)
 
-## Anthropic · Research / Papers（155）
+## Anthropic · Research / Papers（157）
 
 - [2026-01](./anthropic/research/2026-01.md)
 - [2026-02](./anthropic/research/2026-02.md)
@@ -243,7 +243,7 @@
 - [your-thoughts-on-ai](./anthropic/research/your-thoughts-on-ai.md)
 - [zero-days](./anthropic/research/zero-days.md)
 
-## Claude · Articles / Blogs（104）
+## Claude · Articles / Blogs（105）
 
 - [agent-identity-access-model](./claude/articles/agent-identity-access-model.md)
 - [agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic](./claude/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic.md)
@@ -447,3 +447,21 @@
 ---
 
 统计口径：只计算正文归档 Markdown 文件，不包括本目录的 README.md 和 INDEX.md。文件元数据中的 `source_url` 为官方来源；PDF 报告和 System Card 已转换为 Markdown 正文。
+
+## 2026-12-22 新增归档
+
+### Anthropic · News
+- [expanding-safeguards-ai-research](./anthropic/news/expanding-safeguards-ai-research.md) — 2026-12-18
+- [updating-claudes-constitution](./anthropic/news/updating-claudes-constitution.md) — 2026-12-21
+- [piloting-a-speed-limit](./anthropic/news/piloting-a-speed-limit.md) — 2026-12-21
+
+### Anthropic · Research
+- [ai-changing-ai-research](./anthropic/research/ai-changing-ai-research.md) — 2026-12-21
+- [aligning-claude](./anthropic/research/aligning-claude.md) — 2026-12-21
+
+### Claude · Articles
+- [claude-3d-builds](./claude/articles/claude-3d-builds.md) — 2026-12-21
+
+---
+
+统计口径：正文归档 Markdown 文件共 431 个，不包括 README.md 与 INDEX.md。2026-12-22 新增 6 个完整正文条目。
