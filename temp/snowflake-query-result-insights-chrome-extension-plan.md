@@ -1,317 +1,191 @@
-# 用 Chrome Extension 为 Snowflake Snowsight 增加 Query Result Insights：实施计划
+# 用自有 AI Agent 实现 Snowflake Query Insights
 
 > 更新日期：2026-12-23  
-> 状态：实施计划，尚未开始编码  
-> 目标：在不使用 Snowflake Cortex / CoCo 的前提下，通过现有 Chrome Extension 和本机 Agent，为 Snowsight 查询结果提供一键数据解读。
+> 状态：实施计划  
+> 目标：用户在 Snowsight 执行 SQL 后，通过自己的 Chrome Extension 把当前查询结果交给本机 AI Agent，让 Agent 自主探索数据、找出值得注意的现象，并支持连续追问。整个方案不使用 Snowflake Cortex / CoCo。
 
-## 1. 目标与范围
+## 1. 要实现的体验
 
-截图中的体验包含两个相邻入口：结果表工具栏上的 **Quick insights**，以及右侧 CoCo 对话面板。用户希望保留“刚执行完 SQL，不复制数据、不切换工具，就能快速知道结果有什么值得注意”的操作方式，但把分析能力交给自己的 Chrome Extension 和 AI Provider。
+用户执行 SQL 后，点击 Extension 的 **Quick Insights**。Agent 读取当前 SQL、列定义和查询结果，先给出一段简短判断，再列出最值得关注的发现。每条发现都能展开查看分析依据；用户可以继续问“按币种拆开看看”“这个异常是哪些记录造成的”“画出趋势”等问题，Agent 在同一份查询结果上继续分析。
 
-本计划实现的是 **Query Result Insights**：围绕当前成功执行的 SQL 结果集，识别数据分布、异常、趋势、质量问题和值得继续调查的方向，并允许用户围绕本次结果追问。
+这不是固定的统计报表。Agent 应根据每次查询的内容决定分析方向。例如，面对截图中的汇率相关结果，它可以先识别货币对和字段含义，再决定是否检查币种分布、重复货币对、报价方向、异常值或不同币种之间的关系。面对客户订单、基金持仓或价格数据，则应选择不同的分析路径。
 
-不要将它与 Snowflake 官方的 **Query Insights** 混为一谈。后者位于 Query History 的 Query Profile 中，检查影响 SQL 执行性能的条件，例如扫描、Spill、Warehouse 排队和 Optima 优化；本计划分析的是查询返回的数据内容，不是执行计划。
+Snowflake CoCo 的 VS Code Extension 已展示了类似交互：成功查询结果上出现 Analyze 操作，用户点击后把结果网格交给 CoCo 解释和追问，无需手工复制行。本方案复用这种交互方式，但把 Agent Runtime、模型和分析工具放在自己的本机服务中。[Snowflake CoCo：Analyze query results](https://www.snowflake.com/en/developers/guides/get-started-coco-vscode-extension/)
 
-MVP 不替代 Snowflake Worksheet、Chart、Pivot 或 Query Profile，也不尝试重建 CoCo 的通用 Agent 能力。只完成一个窄而完整的闭环：
+## 2. 核心设计：一个 Agent，自主调用分析工具
 
-1. 用户在 Snowsight 执行 SQL。
-2. 用户点击 Extension 的 Insight 入口。
-3. Extension 捕获当前结果表及有限的查询上下文。
-4. 本机 Express API 执行确定性统计分析。
-5. 现有 AI Provider 根据统计证据生成简短解释。
-6. Extension 在侧边栏展示结果，并允许围绕本次分析继续提问。
+第一版不需要多 Agent，也不需要先开发一套固定的 Insight 规则引擎。使用现有 Node.js Agent Runtime 和 AI Provider，由一个 Data Analyst Agent 负责规划分析、调用工具、验证发现和组织结果。
 
-### 已确认的产品依据
+Agent 不应把整份结果集直接塞进 Prompt。结果数据留在本机，Agent 通过工具按需检查和查询。这样模型看到的是数据结构、少量样本和工具返回的分析结果，而不是被大量原始行占满的上下文。
 
-- Snowflake 的 CoCo VS Code Extension 文档明确描述了成功查询结果上的 Analyze 操作：它能把已经执行的结果网格直接作为对话上下文，无需用户复制行。这证明“结果网格作为分析上下文”是合理的产品交互模式，但该文档描述的是 VS Code Extension，不能据此推断 Snowsight 提供了可供第三方 Extension 使用的公开结果 API。
-- Snowsight Worksheet 本身支持选择列、单元格、行和区域，提供自动上下文统计，并支持 Chart。官方文档说明这些自动统计可用于最多 100 万行的查询结果；结果还可以下载为 CSV 或 TSV。
-- 这意味着 Extension 的增量价值不应只是重复显示 Min、Max、Count，而应该把列统计、跨列关系、异常检测和用户问题组织成有证据的分析说明。
+建议提供三个通用工具：
 
-## 2. 架构决策
+### 2.1 inspect_result
 
-| 决策 | 采用方案 | 原因 |
-|---|---|---|
-| 浏览器接入 | 复用现有 Chrome Extension | 已具备 chrome.scripting、chrome.debugger，不另建浏览器自动化客户端 |
-| 本机通讯 | 复用现有 Express.js loopback API | 当前 Extension 与 Node.js Agent 已通过该通道通讯，没有迁移 Native Messaging 的必要 |
-| 结果提取 | 首选 chrome.scripting 读取当前结果网格 DOM | 不需要访问 Snowflake 内部 API 或浏览器认证材料 |
-| CDP | 仅作为 DOM 读取的受控后备路径 | chrome.debugger 权限较大，并且 attach 时有 Chrome 可见提示；不应把它变成任意 CDP 通道 |
-| 统计 | Node.js/TypeScript 本地确定性分析 | 数字由程序计算，LLM 不负责计算事实 |
-| 自然语言 | 使用项目现有 AI Provider 配置 | 不绑定 Snowflake Cortex，也不在 Extension 中放模型密钥 |
-| 状态保存 | 默认只保存本机短期分析上下文 | 避免把查询结果永久写入日志或数据库 |
-| 查询执行 | 不自动执行 SQL | Insight 是只读分析；后续 SQL 只能作为建议，由用户审阅后自行执行 |
+输入当前分析会话的 datasetId，返回：
 
-整体上沿用仓库已有的 [不解密浏览器 Cookie 的本机 Agent 设计](./不解密浏览器Cookie的本机Agent设计.md)。本任务只需要增加一个专门的结果捕获和分析能力，不需要改变浏览器认证架构。
+- 列名、类型提示和列数量；
+- 可读取的总行数、当前捕获行数及数据覆盖状态；
+- 一小段代表性样本；
+- 必要的基础概况，例如空值、不同值数量和数值范围（可由工具即时计算，不做成独立的规则产品）。
 
-## 3. 结果捕获：先解决完整性，再谈 AI
+这个工具帮助 Agent 先理解数据。它不负责直接生成 Insight，也不预先决定应该分析哪些业务问题。
 
-这一层决定了后续分析是否可信。Snowsight 的结果表可能存在虚拟滚动、横向滚动、分页或只渲染当前视口的情况。不能因为页面上显示了 100 rows 就假设 Extension 已经拿到了完整查询结果，也不能把当前 DOM 中的几十行当成完整数据集。
+### 2.2 query_result
 
-### 3.1 Capture Adapter
+允许 Agent 对本次查询结果执行只读 SQL，按需进行分组、过滤、聚合、排序、关联式比较和抽样。
 
-新增一个独立的 Snowsight Result Capture Adapter，职责仅限于识别并读取当前活动 Worksheet 的成功结果集。
+建议将捕获的结果集临时加载到本机内嵌的 DuckDB，作为一个只读的临时数据集。Agent 通过 query_result 调用 DuckDB，查询范围只能是当前 datasetId 对应的数据，返回结果设置行数和数据量上限。
 
-优先使用 chrome.scripting.executeScript，在当前用户授权的 Snowsight Tab 中读取：
+例如，Agent 发现结果可能是外汇货币对数据后，可以自行生成类似下面的分析查询：
 
-- 当前结果区域及其可访问的表格语义；
-- 列标题、列顺序和可读取的数据类型提示；
-- 当前已经渲染的行和单元格；
-- 用户选择的行、列或单元格范围（页面能可靠识别时）；
-- 查询成功/失败状态；
-- 页面明确展示的总行数、执行耗时、Query ID 等元数据（只在 UI 中确实可读时获取）；
-- 当前 SQL 文本（仅在当前 Worksheet 中能明确定位时获取，且允许用户关闭此项）。
-
-不要依赖未经确认的 React/Vue 内部 Store、压缩后的内部状态字段或 Snowflake 私有 REST Endpoint。DOM 选择器应集中在 Adapter 内，基于可访问名称、ARIA 角色和结果区域结构定位，避免在业务逻辑中散落大量 CSS Selector。Adapter 应保留少量 DOM Fixture，便于 Snowsight UI 更新后回归。
-
-chrome.debugger 只在 scripting 无法可靠读取结果网格时作为后备方案，例如通过受控的 CDP DOM 能力读取页面结构。使用后立即 detach。不要启用 Network 拦截来读取 Snowsight 内部结果接口，也不要把 Runtime.evaluate 做成模型可调用的任意 JavaScript Tool。
-
-### 3.2 结果完整性状态
-
-每次捕获都必须带有明确的完整性标记：
-
-| 状态 | 含义 | Insight 的表述规则 |
-|---|---|---|
-| complete | 已证明捕获了结果集的全部行 | 可以描述为“本次结果集” |
-| viewport | 只捕获当前可见区域 | 必须写明“当前视口中的 N 行” |
-| partial | 捕获了部分已加载行，或达到本地数据上限 | 所有统计结果都标记为样本结果 |
-| unknown | 无法确认 DOM 中的行是否完整 | 不得声称结论覆盖完整结果集 |
-
-同时记录 capturedRowCount、页面能可靠读取时的 reportedRowCount、captureMode、capturedAt 和被排除的数据范围。若捕获状态不确定，宁可展示“当前捕获了 100 行，完整性未知”，也不要悄悄将其说成全部查询数据。
-
-建议保留两种分析入口：
-
-**快速分析**：直接分析当前结果网格中已加载的行。它对应截图中一键查看结果的体验，适合几十到几百行的小结果集。侧边栏需要始终显示数据覆盖范围。
-
-**完整结果分析**：当用户需要完整数据集时，使用 Snowsight 自己的 Download results 导出 CSV/TSV，再由 Extension 的文件导入入口读取。此路径不需要复制 Snowsight 的下载接口，也不需要获取 Snowflake 凭据。官方文档确认 Snowsight 支持 CSV/TSV 结果下载；导出文件的大小取决于结果规模。
-
-不应在 MVP 中尝试自动模拟隐藏下载请求。未来若确实需要无文件导入的完整数据接入，再单独评估 Snowflake 官方 SQL API + 显式 OAuth 授权；这会引入独立身份认证、角色和权限范围，不属于本次最小实现。
-
-## 4. 数据合同与 Express API
-
-Extension 负责页面捕获和用户交互，不负责统计计算或模型调用。数据经过 Service Worker 校验后，发送给本机 Express API。沿用现有 API 的配对 Token、Origin 校验、请求大小限制和审计约定。
-
-建议新增：
-
-- POST /api/insights/analyze：提交结果上下文，运行统计分析并生成 Insight。
-- POST /api/insights/:analysisId/follow-up：在已有分析上下文上追问。
-- DELETE /api/insights/:analysisId：清除短期分析上下文。
-
-第一版可以同步处理小数据集；超过请求大小或计算阈值时再转为任务式执行，不需要一开始引入 WebSocket。
-
-建议的请求结构：
-
-~~~json
-{
-  "schemaVersion": 1,
-  "source": {
-    "product": "snowflake-snowsight",
-    "origin": "https://<account-host>",
-    "capturedAt": "2026-12-23T10:00:00Z"
-  },
-  "query": {
-    "queryId": "<optional-query-id>",
-    "sql": "<optional-user-visible-sql>",
-    "durationMs": 871
-  },
-  "result": {
-    "captureMode": "dom-visible",
-    "completeness": "viewport",
-    "capturedRowCount": 100,
-    "reportedRowCount": null,
-    "columns": [
-      { "name": "BASE_CURRENCY_ID", "typeHint": "string" },
-      { "name": "QUOTE_CURRENCY_ID", "typeHint": "string" }
-    ],
-    "rows": [],
-    "selectedRange": null
-  },
-  "options": {
-    "includeSql": false,
-    "includeCellValuesInModelContext": false
-  }
-}
+~~~sql
+SELECT
+    BASE_CURRENCY_ID,
+    COUNT(*) AS pair_count,
+    COUNT(DISTINCT QUOTE_CURRENCY) AS quote_count
+FROM current_result
+GROUP BY BASE_CURRENCY_ID
+ORDER BY pair_count DESC
+LIMIT 20;
 ~~~
 
-上面的结构只用于说明合同；生产实现需要为 origin、字段长度、行列数和数据体积增加 Schema 校验。SQL、Query ID 和原始单元格值均为可选上下文，不应默认全部传入模型。
+如果 Agent 怀疑有重复货币对，可以再查询相同 Base / Quote 组合的重复情况；如果发现数据包含日期和汇率字段，则可继续检查时间变化和极端报价。具体执行哪些查询由 Agent 根据当前数据决定，不在应用代码中硬编码。
 
-建议的响应结构：
+这相当于给 Agent 一个针对当前结果集的分析工作台。它可以多次查询、比较结果、调整假设，而不是只对首屏的几行文本做一次总结。
+
+### 2.3 render_chart
+
+Agent 判断某项发现适合可视化时，返回标准化图表描述（建议采用 Vega-Lite 风格的 JSON），Extension 负责渲染。
+
+图表数据必须来自 query_result 的实际返回值。不要让模型自行编造图表数据，也不需要让 Agent 生成 HTML 或 React 代码。
+
+MVP 先支持常见的 Bar、Line、Scatter 和 Histogram。图表是 Insight 的表达方式，不需要单独建设图表 Agent。
+
+## 3. Agent 的分析过程
+
+用户点击 Quick Insights 时，发送一个固定任务目标：
+
+> Review the current SQL result. Identify the most interesting and actionable findings. Explore the data using the available tools before making claims. Explain what stands out, show the evidence, state limitations, and suggest useful follow-up questions.
+
+Agent 在一次任务中自主完成以下工作：
+
+**理解数据。** 调用 inspect_result，读取 SQL、列定义、样本和数据覆盖状态。结合列名、类型及 SQL 的 SELECT、JOIN、WHERE、GROUP BY 等信息，推断这份结果表达的业务对象和粒度。对无法确定的含义明确标记，不要臆测。
+
+**提出分析方向。** 根据数据结构形成少量待验证的假设，例如类别是否过度集中、时间序列是否出现突变、数值之间是否存在关系、是否有重复记录或明显离群值。不要对所有数据套同一套检查清单，也不要为了凑数量制造发现。
+
+**调用工具验证。** Agent 自己决定执行什么 SQL。一次分析可以有多轮工具调用：先查看分布，再针对异常类别细分，最后检查相关记录。发现值得进一步研究的现象时，可以继续查询；没有必要时就停止。
+
+**形成并检查结论。** 每条 Insight 都要有可复核的证据，例如字段、分组条件、数值、样本量和实际执行过的 SQL。Agent 应区分观察事实与业务解释：数据集中度是事实，集中度是否构成业务风险需要业务上下文。相关性不能写成因果关系；数据不足时应明确说明。
+
+**返回结果。** 优先展示少量高价值发现，而不是罗列所有统计项。通常给出 3–5 条；没有足够发现时可以少于 3 条。
+
+这个过程应由 Agent Tool Calling Loop 完成，不需要人为规定“先跑十种统计，再让模型总结”的流水线。应用负责提供工具、权限和执行边界，Agent 负责决定分析步骤。
+
+## 4. Agent 输出格式
+
+Agent 返回结构化结果，便于 Extension 稳定渲染。建议包括：
 
 ~~~json
 {
-  "analysisId": "local-generated-id",
-  "coverage": {
-    "completeness": "viewport",
-    "capturedRowCount": 100
-  },
-  "profile": {
-    "rowCount": 100,
-    "columnCount": 8,
-    "columns": []
-  },
-  "insights": [
+  "overview": "对当前查询结果的简短理解",
+  "findings": [
     {
-      "id": "insight-1",
-      "type": "distribution",
-      "severity": "info",
-      "summary": "某列的取值集中在少数类别",
-      "evidenceRefs": ["column-3.top-values"],
-      "caveat": "仅针对当前捕获的数据行"
+      "title": "发现标题",
+      "observation": "数据中实际观察到的现象",
+      "interpretation": "可能的业务含义及其成立条件",
+      "evidence": [
+        {
+          "description": "分组统计或异常记录",
+          "toolCallId": "对应的工具调用",
+          "sql": "实际执行的 SQL",
+          "resultRef": "本机结果引用"
+        }
+      ],
+      "confidence": "high",
+      "caveats": ["样本范围或业务口径限制"]
     }
   ],
-  "suggestedQuestions": []
+  "charts": [],
+  "suggestedQuestions": [
+    "可以继续调查的问题"
+  ]
 }
 ~~~
 
-evidenceRefs 必须指向统计引擎真实生成的结果，不能允许 LLM 任意创造数字。分析对象默认只存在于本机的短期内存上下文中，并设置过期和用户清除机制。审计日志只保存请求 ID、来源域名、捕获状态、分析状态、Provider 名称和耗时，不保存原始行数据、SQL 全文或敏感单元格值。
+重点是 evidence 必须来自真实工具调用，不能只让模型在回答中声称“经过统计”。界面可以展开 SQL 和结果摘要，让用户检查 Agent 如何得出结论。
 
-## 5. 确定性分析引擎
+## 5. Extension 与本机 Agent 的分工
 
-在 Node.js 侧增加独立的 query-insights 模块。它不依赖 Snowflake，也不直接调用 LLM。输入为标准化列和行，输出为可测试的统计 Profile 与 Insight Evidence。
+沿用现有 Chrome Extension → Express.js API → Node.js Agent 的通信方式。无需改变现有 Provider 配置，也不需要引入 Snowflake Cortex。
 
-### 5.1 列级 Profile
-
-先做类型识别，并保留识别置信度。数值列、日期列、布尔列和类别列分别计算统计量；数字形式的 ID、代码和编号不能仅因为能转换成数字就被当成连续数值变量。
-
-| 数据类型 | 统计内容 |
+| 部分 | 负责的工作 |
 |---|---|
-| 全部列 | 非空数、空值数、空值率、不同值数、唯一值比例、类型识别置信度 |
-| 数值列 | Min、Max、Mean、Median、标准差、分位数、零值/负值比例、Top/Bottom 值 |
-| 类别列 | Top N 类别及频次、长尾比例、高频类别集中度、唯一值比例 |
-| 日期/时间列 | 最早/最晚时间、时间跨度、频率分布、缺失时间区间 |
-| 全行 | 重复行数量、恒定列、疑似候选键和明显的数据格式问题 |
+| Chrome Extension | 识别当前 Snowsight Worksheet 和成功的结果网格，捕获 SQL、列和结果行；显示 Insight 面板与追问输入框 |
+| Express.js | 接收捕获结果，创建临时 dataset，启动 Agent Run，转发状态和最终结果 |
+| Node.js Agent | 理解查询、规划分析、调用分析工具、验证发现、生成结构化 Insight |
+| DuckDB | 在本机对当前捕获的数据执行 Agent 生成的只读 SQL |
+| AI Provider | 提供 Agent 推理与 Tool Calling；沿用项目已有 Provider 选择方式 |
+| Extension UI | 渲染发现、证据、图表，并将后续问题发送到同一个 Agent 会话 |
 
-涉及金额、汇率、余额等十进制数时，不能直接用 JavaScript number 作为精确财务计算的唯一表示。保留原始字符串，并在聚合时使用项目已有的 Decimal 能力；只有在确认没有可复用实现时才增加小型十进制计算依赖。相关系数等统计量可以使用浮点计算，但要保留样本数和计算口径。
+数据捕获只需要解决一件事：把用户当前看到的成功查询结果可靠地交给 Agent。第一步先验证 Snowsight 结果网格是否能从现有 Extension 读取，以及能读取多少行。不能确认完整性时，明确告诉 Agent 当前只是部分结果，Agent 的发现也必须带上这个范围限制。不要把浏览器 DOM 中已渲染的行数误当成完整查询结果。
 
-### 5.2 跨列与异常分析
+本次功能不需要自动重新执行 SQL，也不需要访问 Snowflake 私有接口。若以后需要分析超出当前结果网格的数据，再单独设计显式授权的数据访问能力；这不是第一版的前提。
 
-在列级 Profile 之上做少量有明确证据的交叉分析：
+## 6. 侧边栏交互
 
-- 数值列之间计算 Pearson / Spearman 相关性；样本数不足、缺失值过多或列值近似恒定时不生成结论。
-- 类别列与数值列可以计算分组统计，显示各组的样本量、均值或中位数差异。
-- 使用 IQR 或 MAD 识别统计离群点。离群点只表示“与当前分布不同”，不能直接称为错误或异常业务事件。
-- 对日期列检查缺失区间、频率变化和明显的时间分布突变。
-- 对重复值、空值、数据格式不一致和候选键冲突给出可复核的证据。
+用户点击 Quick Insights 后，Extension 打开自己的侧边栏，并展示 Agent 的分析结果。
 
-分析结果必须区分“观察到的事实”和“解释”。例如，“A 类占 82%”是统计事实；“业务过度依赖 A 类”则是需要业务背景才能成立的判断。相关性不能写成因果关系。对 viewport、partial 或 unknown 数据，只能给出带有覆盖范围限定的观察。
+主视图只保留四部分：
 
-### 5.3 针对截图中 FX 数据的扩展
+- **Overview**：Agent 对查询结果的理解，以及当前分析的数据范围。
+- **What stands out**：按重要性排列的 Insight。点击后展开观察、解释、证据和 SQL。
+- **Charts**：Agent 判断有价值时才显示图表，不强制每次生成。
+- **Ask about this result**：继续提问，复用当前 datasetId 和 Agent 会话。
 
-截图中的列名包含 BASE_CURRENCY_ID 和 QUOTE_CURRENCY，说明结果可能涉及货币对数据。通用分析引擎不应硬编码金融语义，但可以在核心稳定后加一个可选的 FX Profile：
+用户可以要求 Agent 深挖某个发现、改变分组维度、检查某些记录或生成另一张图。后续问题仍然围绕这份结果集，不重新捕获、不重新开始一轮完整分析。
 
-- 识别 Base / Quote Currency 字段及汇率数值字段；
-- 检查同一货币对重复记录、反向货币对是否存在以及时间戳是否可比；
-- 只有在汇率方向、时间戳和报价口径都明确时，才检查正反向报价的一致性；
-- 对缺少时间、报价方向不明或来源口径不一致的记录只报告待核查，不擅自计算所谓“正确汇率”。
+## 7. 实施计划
 
-这部分作为领域扩展，不作为通用 MVP 的前置依赖。
+### Phase 1：结果上下文接入
 
-## 6. LLM 负责解释，不负责重新计算
+在现有 Extension 中增加 Quick Insights 入口，验证 Snowsight 当前查询结果的捕获方式。把 SQL、列定义、样本和可捕获行发送到 Express API。
 
-确定性分析结束后，再调用项目现有的 Node.js AI Provider 路由。Provider 由本机服务端配置，Chrome Extension 不持有模型 API Key，也不直接调用 Snowflake Cortex。
+交付：Result Context 接口、Snowsight Capture Adapter、最小侧边栏入口。
 
-默认发给模型的上下文是查询用途和可选 SQL 摘要、列名、推断类型、统计 Profile、已生成的异常和分布证据、捕获完整性与样本数，以及用户提出的具体问题。
+验收：对截图中的结果表能够捕获列和行；切换 Worksheet 或重新执行 SQL 后不会误用旧结果；明确报告捕获范围。
 
-默认不发送完整原始行集。用户明确要求基于原始值进行更细分析时，再通过 Extension 提供脱敏、列选择和范围确认。使用云端 Provider 时，UI 应展示数据将离开本机并发送到哪个 Provider；企业敏感数据需要按既有数据处理政策控制。若当前配置为本地模型，则数据可留在本机推理路径内。
+### Phase 2：Agent 与分析工具
 
-LLM 返回结构化 JSON，而不是自由格式长文。建议每条 Insight 包含 type、summary、evidenceRefs、caveat 和 suggestedQuestion。服务端使用 Schema 验证响应，只保留真实存在的 evidence reference；如果模型引用了不存在的字段、数字或证据，应丢弃该条或降级为“无法验证”。
+新增 Data Analyst Agent，使用现有模型 Provider。实现 inspect_result、query_result 和临时 dataset 管理。query_result 通过 DuckDB 对本次结果集执行只读 SQL。
 
-网页单元格、列名和 SQL 都是外部输入，不能被当作 Prompt 指令。模型只拥有“解释统计结果”和“提出下一步问题”的能力，不接入可执行 SQL、浏览器动作、任意文件或其他有副作用的 Tool。将来允许生成 SQL 时，也只作为代码建议展示，执行权仍属于用户。
+交付：Agent Instructions、Tool Schema、Agent Tool Calling Loop、DuckDB 临时数据集和工具调用记录。
 
-LLM 服务不可用时，统计引擎仍应返回基础 Profile 和确定性发现。不能因为 AI Provider 超时就让整个 Insight 功能不可用。
+验收：Agent 能根据同一份结果自主执行多轮不同的 SQL 分析，并根据工具返回调整下一步；不是固定调用一组预设统计函数。
 
-## 7. Extension 交互设计
+### Phase 3：Insight 展示与追问
 
-入口优先放在结果网格附近，使用户无需离开 Worksheet 即可发起分析。由于 Snowsight DOM 结构不是第三方 Extension 的稳定 API，按钮注入必须使用特征检测；找不到可靠挂载点时，应退回 Extension 自己的 Side Panel 入口，不要依赖覆盖 Snowflake 私有 React 组件。
+定义 Insight JSON Schema，在 Extension 侧实现发现列表、证据展开、SQL 展示、图表和追问。
 
-侧边栏采用固定的信息顺序：
+交付：Insight Renderer、Chart Renderer、同一分析会话的 follow-up。
 
-1. **Result overview**：捕获行数、列数、查询耗时、数据完整性状态。
-2. **What stands out**：3–5 条证据充分的发现，按影响和可信度排序。
-3. **Data quality**：空值、重复值、候选键问题、离群点和类型不一致。
-4. **Distributions & relationships**：重要类别分布、数值关系和时间趋势；只有数据支持时才展示。
-5. **Ask about this result**：围绕当前 analysisId 继续追问，保留列统计和数据覆盖范围上下文。
+验收：首轮分析能展示有证据的发现；追问可以继续调用工具并引用当前数据；模型输出不符合 Schema 时给出明确错误，不显示伪造证据。
 
-对每条 Insight 提供“查看证据”，展开后展示字段名、实际统计值、样本数和限制说明。图表先支持少量常见形式，例如 Top-N Bar、Histogram 和 Time Series；不要在 MVP 阶段复制完整 BI Chart/Pivot 产品。
+### Phase 4：大结果集与质量改进
 
-如果结果捕获不完整，面板顶部应持续显示“当前只分析了已捕获的 N 行”。不能只在详细说明或日志中标明。
+根据 Phase 1 的实际捕获能力，处理虚拟滚动和大结果集。必要时支持用户通过 Snowsight 原生下载 CSV/TSV 后导入本地分析会话。再用实际业务数据评估 Agent 的分析质量，调整指令和工具描述。
 
-## 8. 实施阶段与交付物
+验收：明确区分完整数据与部分数据；大结果集不会无提示地截断；分析结果可以通过对应 SQL 和数据复核。
 
-### Phase 0：Snowsight DOM 可行性验证
+## 8. 第一版明确不做
 
-先用现有 Extension 做一次只读 PoC，不接模型、不写分析逻辑。选取截图所示的结果表和几个不同形态的 Worksheet，确认：
+不开发固定 Insight Rule Engine，不做独立的统计分析产品，不引入多 Agent，不做通用 Text-to-SQL，不允许 Agent 自动执行新的 Snowflake 查询，不做跨 Worksheet 数据探索，也不建设长期业务记忆。
 
-- 是否能稳定定位当前活动结果表；
-- 列名和单元格值是否能通过 DOM 读取；
-- 是否存在虚拟滚动，以及滚动前后 DOM 会如何变化；
-- 页面是否提供可靠的总行数和 Query ID；
-- 横向滚动、排序、过滤和切换查询结果后，Adapter 是否会误读旧数据。
-
-**验收**：能够捕获结果表的列和当前已加载行；对完整性无法证明的情况明确返回 unknown 或 partial。输出 DOM Fixture 和 Capture Adapter，不接触 Cookie、Authorization Header 或内部网络响应。
-
-### Phase 1：一键捕获与确定性 Profile
-
-实现 Extension 入口、Capture Adapter、数据合同、Express 路由和本地统计模块。先只支持成功执行的查询结果，不处理 SQL 错误修复。
-
-**验收**：截图中的 100 行结果可以一键捕获；在侧边栏展示行列数、空值、类型、数值分布和类别 Top N。所有统计值均可由单元测试复现，且展示捕获完整性。
-
-### Phase 2：Insight Narrator
-
-接入现有 AI Provider 路由。将 Profile、证据和数据覆盖范围提供给模型，使用结构化输出返回简短的 3–5 条发现和后续问题。
-
-**验收**：模型不能自行创造统计值；每条结论都绑定真实 Evidence；Provider 失败时统计面板仍然可用；模型不能调用 SQL 或浏览器写操作。
-
-### Phase 3：完整结果与图表
-
-增加 CSV/TSV 文件导入，针对完整结果集重新计算 Profile；增加 Top-N、Histogram 和时间趋势等图表。再视需要增加用户选定列、选定区域和 FX Profile。
-
-**验收**：导入文件的行数、列数与文件内容一致；文件导入和 DOM 捕获的统计口径一致；样本/完整数据结果不会被混淆。
-
-### Phase 4：生产化与安全检查
-
-增加 Extension UI 适配回归、错误状态、请求大小和超时限制、分析上下文 TTL、用户清除入口、Provider 数据出站提示和审计。对 Snowsight 页面更新建立 Fixture 回归测试。
-
-**验收**：页面变化时捕获失败能够明确提示，不静默返回旧数据；任务取消和 Provider 超时不会留下不可清理的状态；日志中不出现原始行数据、SQL 全文、Token 或敏感字段。
-
-## 9. 测试矩阵与完成标准
-
-至少覆盖以下数据和浏览器场景：
-
-| 类别 | 测试输入 / 操作 | 预期结果 |
-|---|---|---|
-| 小型结果 | 0、1、10、100 行 | Profile 统计正确，空结果有明确状态 |
-| 大结果 | 1,000 行以上、虚拟滚动 | 不把视口误判为完整结果；展示捕获范围 |
-| 数值 | 整数、小数、负数、零值、极端值 | 类型、分位数和离群点计算正确 |
-| 金融精度 | 高精度汇率或金额 | 原始十进制值保留，聚合不发生静默精度损失 |
-| 类别 | 高基数 ID、重复类别、长尾分布 | ID 不误判为连续数值 |
-| 缺失与重复 | NULL、空字符串、重复行、重复候选键 | 统计清楚地区分不同缺失形态和重复口径 |
-| 时间序列 | 连续日期、缺失日期、频率变化 | 缺失区间和频率提示有证据 |
-| UI 变化 | 排序、过滤、横向滚动、切换 Query Tab | 只分析当前活动结果，不串入上一份结果 |
-| 模型故障 | Provider 超时、无效 JSON、引用不存在的证据 | 统计结果仍展示，错误模型输出被拒绝 |
-| 安全 | Prompt Injection 单元格、超大字段、伪造消息 | 不执行单元格中的指令，不绕过 API 校验 |
-
-完成标准：
-
-- 从 Snowsight 结果表发起分析无需手工复制粘贴。
-- 确定性分析与 LLM 叙述分离，所有数字可追溯至统计结果。
-- 结果完整性和样本范围始终可见。
-- 不读取、导出或传递浏览器 Cookie、Authorization Header、Snowflake Access Token。
-- 不调用 Snowflake Cortex、CoCo 或未经公开支持的 Snowsight 内部 API。
-- 不自动执行 SQL，不增加对 Snowflake 的新认证路径。
-- AI 不可用时功能仍然提供基本数据分析。
-
-## 10. 明确不做的事情
-
-第一版不实现 Text-to-SQL，不让模型自动生成并执行查询；不实现查询性能诊断（这属于 Snowflake Query Insights / Query Profile 的范围）；不读取数据库元数据或扫描其他表；不建立完整 BI 仪表盘；不做跨查询的持久化业务记忆；不引入新的远程 Agent 或独立 Native Messaging Host。
-
-如后续需要“基于整张 Snowflake 表、而不只是当前结果集”的分析，应另立设计，采用显式授权的官方数据访问方式，并重新审视用户身份、角色权限、数据出站、计算成本和审计边界。
+第一版只回答一个问题：**对用户刚执行出来的这份查询结果，AI Agent 能不能像一个熟悉数据分析的同事一样，自己探索、验证，然后告诉用户最值得关注的内容？**
 
 ## 参考资料
 
-1. Snowflake, [Getting Started with CoCo in the Snowflake VS Code Extension](https://www.snowflake.com/en/developers/guides/get-started-coco-vscode-extension/)：成功查询结果上的 Analyze 操作及结果网格上下文。
-2. Snowflake, [Querying data using worksheets](https://docs.snowflake.com/en/user-guide/ui-snowsight-query)：结果表、选择区域、自动上下文统计、Chart 与结果下载。
-3. Snowflake, [Using query insights to improve performance](https://docs.snowflake.com/en/user-guide/query-insights)：官方 Query Insights 的真实用途和适用范围。
-4. Snowflake, [Introduction to the SQL API](https://docs.snowflake.com/en/developer-guide/sql-api/intro)：未来如需显式授权访问 Snowflake 数据时的官方 API 入口。
-5. Chrome for Developers, [chrome.scripting API](https://developer.chrome.com/docs/extensions/reference/api/scripting)：Extension 在授权页面上下文执行脚本。
-6. Chrome for Developers, [chrome.debugger API](https://developer.chrome.com/docs/extensions/reference/api/debugger)：Chrome DevTools Protocol 的 Extension 访问方式及权限边界。
-7. Chrome for Developers, [Extension messaging security](https://developer.chrome.com/docs/extensions/develop/concepts/messaging)：Extension 消息校验与不可信 Content Script 的安全要求。
-8. 仓库内：[不解密浏览器 Cookie 的本机 Agent 设计](./不解密浏览器Cookie的本机Agent设计.md)：现有 Extension、Express API 和本机 Agent 的通讯与安全边界。
+1. Snowflake, [Getting Started with CoCo in the Snowflake VS Code Extension](https://www.snowflake.com/en/developers/guides/get-started-coco-vscode-extension/)：Analyze 操作把已执行查询的结果网格交给 Agent 解释并支持后续对话。
+2. Snowflake, [Querying data using worksheets](https://docs.snowflake.com/en/user-guide/ui-snowsight-query)：Snowsight 结果网格、选择范围、上下文统计及 CSV/TSV 下载能力。
+3. Snowflake, [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)：Agent 规划、Tool Calling、代码执行和图表工具的产品化参考。这里仅借鉴 Agent 工作模式，不使用 Cortex。
+4. 仓库内，[不解密浏览器 Cookie 的本机 Agent 设计](./不解密浏览器Cookie的本机Agent设计.md)：沿用现有 Chrome Extension、Express.js 和本机 Agent 通讯架构。
