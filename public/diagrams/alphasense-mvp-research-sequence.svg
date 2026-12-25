@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="seq-title seq-desc">
+<title id="seq-title">Financial Research Insight MVP end-to-end sequence</title>
+<desc id="seq-desc">Sequence diagram for a research request through authentication, LangGraph orchestration, structured Snowflake queries, entitlement-filtered OpenSearch document retrieval, deterministic computation, LLM synthesis and persisting traceable evidence and insights.</desc>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+  <marker id="seq-return" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  <style>
+    .bg{fill:#F9F6EF}.lane{fill:#F1EDE4}.head{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2}
+    .heading{font:600 13px 'Noto Sans SC','IBM Plex Mono',sans-serif;fill:#221C17}
+    .eyebrow{font:600 9px 'IBM Plex Mono','Noto Sans SC',monospace;letter-spacing:1.1px;fill:#75695F}
+    .body{font:400 10px 'Noto Sans SC','IBM Plex Mono',sans-serif;fill:#40372F}
+    .mono{font:400 9px 'IBM Plex Mono','Noto Sans SC',monospace;fill:#65584D}
+    .life{stroke:#B8ADA0;stroke-width:1.2;stroke-dasharray:5 6}
+    .msg{fill:none;stroke:#65584D;stroke-width:1.7;marker-end:url(#seq-arrow)}
+    .ret{fill:none;stroke:#8B5A2B;stroke-width:1.6;stroke-dasharray:5 4;marker-end:url(#seq-return)}
+    .call{fill:#F5E7D4;stroke:#C7A27D;stroke-width:1}
+  </style>
+</defs>
+<rect width="1440" height="900" class="bg"/>
+<text x="36" y="34" class="eyebrow">FINANCIAL RESEARCH INSIGHT · REQUEST LIFECYCLE</text>
+<text x="36" y="62" class="heading" style="font-size:22px">一次 Company Deep Research 如何穿过 Snowflake 与 Agent Runtime</text>
+
+<!-- participant headers -->
+<g>
+  <rect x="40" y="92" width="190" height="64" rx="10" class="head"/>
+  <text x="135" y="118" text-anchor="middle" class="eyebrow">CLIENT</text><text x="135" y="140" text-anchor="middle" class="heading">Research UI</text>
+  <rect x="270" y="92" width="190" height="64" rx="10" class="head"/>
+  <text x="365" y="118" text-anchor="middle" class="eyebrow">APPLICATION</text><text x="365" y="140" text-anchor="middle" class="heading">FastAPI + Auth</text>
+  <rect x="500" y="92" width="190" height="64" rx="10" class="head"/>
+  <text x="595" y="118" text-anchor="middle" class="eyebrow">AGENT RUNTIME</text><text x="595" y="140" text-anchor="middle" class="heading">LangGraph</text>
+  <rect x="730" y="92" width="190" height="64" rx="10" class="head"/>
+  <text x="825" y="118" text-anchor="middle" class="eyebrow">STRUCTURED DATA</text><text x="825" y="140" text-anchor="middle" class="heading">Snowflake</text>
+  <rect x="960" y="92" width="190" height="64" rx="10" class="head"/>
+  <text x="1055" y="118" text-anchor="middle" class="eyebrow">UNSTRUCTURED</text><text x="1055" y="140" text-anchor="middle" class="heading">OpenSearch</text>
+  <rect x="1190" y="92" width="210" height="64" rx="10" class="head"/>
+  <text x="1295" y="118" text-anchor="middle" class="eyebrow">MODEL PROVIDER</text><text x="1295" y="140" text-anchor="middle" class="heading">LLM API</text>
+</g>
+<g class="life">
+  <path d="M135 156 V800"/><path d="M365 156 V800"/><path d="M595 156 V800"/>
+  <path d="M825 156 V800"/><path d="M1055 156 V800"/><path d="M1295 156 V800"/>
+</g>
+
+<!-- messages -->
+<path d="M135 194 H365" class="msg"/>
+<text x="250" y="184" text-anchor="middle" class="mono">1 · POST /research/runs</text>
+<text x="250" y="207" text-anchor="middle" class="body">问题、目标公司、时点、任务类型</text>
+
+<path d="M365 254 H135" class="ret"/>
+<text x="250" y="244" text-anchor="middle" class="mono">2 · AuthN / AuthZ result</text>
+<text x="250" y="267" text-anchor="middle" class="body">用户身份 + 数据供应商 entitlement</text>
+
+<path d="M365 310 H595" class="msg"/>
+<text x="480" y="300" text-anchor="middle" class="mono">3 · create run_id + start graph</text>
+<text x="480" y="323" text-anchor="middle" class="body">保存请求、权限快照、checkpoint</text>
+
+<rect x="500" y="348" width="190" height="64" rx="8" class="call"/>
+<text x="595" y="373" text-anchor="middle" class="body">4 · Plan &amp; resolve entity</text>
+<text x="595" y="392" text-anchor="middle" class="mono">issuer_id / instrument_id</text>
+
+<path d="M595 448 H825" class="msg"/>
+<text x="710" y="438" text-anchor="middle" class="mono">5 · typed read tools</text>
+<text x="710" y="461" text-anchor="middle" class="body">Semantic Views / parameterized SQL</text>
+<path d="M825 488 H595" class="ret"/>
+<text x="710" y="478" text-anchor="middle" class="mono">6 · rows + source IDs + Query IDs</text>
+<text x="710" y="501" text-anchor="middle" class="body">单位、期间、发布时间、as-of 时间</text>
+
+<path d="M595 548 H1055" class="msg"/>
+<text x="825" y="538" text-anchor="middle" class="mono">7 · search_documents</text>
+<text x="825" y="561" text-anchor="middle" class="body">关键词 + vector；过滤器由服务端注入</text>
+<path d="M1055 588 H595" class="ret"/>
+<text x="825" y="578" text-anchor="middle" class="mono">8 · evidence refs</text>
+<text x="825" y="601" text-anchor="middle" class="body">doc_id · page · table / paragraph anchor</text>
+
+<rect x="500" y="626" width="190" height="64" rx="8" class="call"/>
+<text x="595" y="651" text-anchor="middle" class="body">9 · Deterministic compute</text>
+<text x="595" y="670" text-anchor="middle" class="mono">returns / growth / peer deltas</text>
+
+<path d="M595 720 H1295" class="msg"/>
+<text x="945" y="710" text-anchor="middle" class="mono">10 · synthesis with evidence pack</text>
+<text x="945" y="733" text-anchor="middle" class="body">只传已授权证据与代码计算的数值，不把 SQL 权限交给模型</text>
+<path d="M1295 756 H595" class="ret"/>
+<text x="945" y="746" text-anchor="middle" class="mono">11 · structured claims + citations</text>
+<text x="945" y="769" text-anchor="middle" class="body">LLM 生成叙述，不生成财务计算结果</text>
+
+<rect x="730" y="792" width="190" height="62" rx="8" class="call"/>
+<text x="825" y="817" text-anchor="middle" class="body">12 · Persist to ledger</text>
+<text x="825" y="837" text-anchor="middle" class="mono">RUN / EVIDENCE / INSIGHT</text>
+<path d="M595 823 H730" class="msg"/>
+
+<path d="M365 872 H135" class="ret"/>
+<text x="250" y="862" text-anchor="middle" class="mono">13 · SSE stream result</text>
+
+<text x="36" y="886" class="mono">Audit: run_id · query_id · model/prompt version · source snapshot · entitlement snapshot. Reject unauthorized retrieval before content reaches the model.</text>
+</svg>

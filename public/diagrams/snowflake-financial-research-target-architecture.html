@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowflake-first Financial Research Insight 架构 · Dev Weekly</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:40px 24px;background:#F9F6EF;color:#221C17;font-family:'IBM Plex Mono','Noto Sans SC',monospace}
+.frame{max-width:1280px;margin:0 auto}
+.eyebrow{margin:0 0 12px;color:#75695F;font-size:10px;font-weight:600;letter-spacing:.16em}
+h1{margin:0 0 12px;font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.35}
+.subtitle{max-width:980px;margin:0 0 24px;color:#65584D;font-family:'Noto Sans SC','IBM Plex Mono',monospace;font-size:14px;line-height:1.7}
+.diagram-container{width:100%;max-width:100%;overflow-x:auto}
+svg{display:block;width:100%;min-width:1280px;height:auto}
+.caption{margin:16px 0;color:#75695F;font-family:'Noto Sans SC','IBM Plex Mono',monospace;font-size:12px;line-height:1.7}
+a{color:#8B5A2B;font-size:12px;text-underline-offset:3px}
+@media print{body{padding:0}.diagram-container{overflow:visible}svg{min-width:0}}
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">FINANCIAL RESEARCH INSIGHT · SNOWFLAKE-FIRST</p>
+<h1>Snowflake-first Financial Research Insight 参考架构</h1>
+<p class="subtitle">复用已采购的 MSCI、Bloomberg、LSEG 等数据产品，把 Snowflake 作为受治理的数据平面，在其上构建独立的 Agent 研究编排、证据管理和 Insight 产品。</p>
+<div class="diagram-container"><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="snowflake-financial-research-target-architecture-title snowflake-financial-research-target-architecture-desc">
+<title id="snowflake-financial-research-target-architecture-title">Snowflake-first Financial Research Insight 架构</title>
+<desc id="snowflake-financial-research-target-architecture-desc">供应商许可数据通过 Snowflake share、API 或 MCP 接入 Snowflake 数据平面，经过统一金融模型、语义和检索层，由外部 Agent runtime 在用户与数据许可约束下生成带证据的 Insight。</desc>
+<defs>
+  <filter id="node-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/></filter>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#65584D"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8B5A2B"/></marker>
+  <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8B5A2B"/></marker>
+</defs>
+<rect width="1280" height="760" fill="#F9F6EF"/>
+
+<!-- Responsibility zones -->
+<rect x="32" y="72" width="204" height="512" rx="12" fill="#F1EDE4"/>
+<rect x="252" y="72" width="212" height="512" rx="12" fill="#F1EDE4"/>
+<rect x="480" y="72" width="416" height="512" rx="12" fill="#F1EDE4"/>
+<rect x="912" y="72" width="336" height="512" rx="12" fill="#F1EDE4"/>
+
+<g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" letter-spacing="1" fill="#75695F">
+  <text x="52" y="100">LICENSED SOURCES</text>
+  <text x="272" y="100">DELIVERY ROUTES</text>
+  <text x="500" y="100">SNOWFLAKE DATA PLANE</text>
+  <text x="932" y="100">AGENT &amp; PRODUCT PLANE</text>
+</g>
+
+<!-- Connectors behind nodes -->
+<g fill="none" stroke="#65584D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M216 332 H260" marker-end="url(#arrow)"/>
+  <path d="M444 332 H468 Q476 332 476 324 V184 Q476 176 484 176 H496" marker-end="url(#arrow)"/>
+  <path d="M680 224 V276" marker-end="url(#arrow)"/>
+  <path d="M680 372 V420" marker-end="url(#arrow)"/>
+  <path d="M864 468 H888 Q896 468 896 460 V336 Q896 328 904 328 H936" marker-end="url(#arrow-accent)"/>
+  <path d="M1080 224 V276" marker-end="url(#arrow)"/>
+  <path d="M1080 384 V420" marker-end="url(#arrow)"/>
+</g>
+
+<!-- Source card -->
+<g filter="url(#node-shadow)">
+  <rect x="52" y="232" width="164" height="200" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+</g>
+<rect x="68" y="252" width="72" height="18" rx="9" fill="#DCE5F4"/>
+<text x="104" y="264" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">PROVIDERS</text>
+<g font-family="'Noto Sans SC','IBM Plex Mono',monospace" fill="#221C17">
+  <text x="68" y="298" font-size="14" font-weight="600">金融数据与内容</text>
+</g>
+<g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9">
+  <text x="68" y="326" fill="#221C17">Bloomberg</text>
+  <text x="68" y="346" fill="#221C17">LSEG</text>
+  <text x="68" y="366" fill="#221C17">MSCI</text>
+  <text x="68" y="394" fill="#65584D">News · Research</text>
+  <text x="68" y="412" fill="#65584D">Internal docs / positions</text>
+</g>
+
+<!-- Delivery card -->
+<g filter="url(#node-shadow)">
+  <rect x="268" y="232" width="176" height="200" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+</g>
+<rect x="284" y="252" width="94" height="18" rx="9" fill="#F5E7D4"/>
+<text x="331" y="264" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">CONNECTORS</text>
+<text x="284" y="298" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="14" font-weight="600" fill="#221C17">供应商接入</text>
+<g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9">
+  <text x="284" y="326" fill="#221C17">Private Share / Listing</text>
+  <text x="284" y="348" fill="#221C17">Licensed API / file / feed</text>
+  <text x="284" y="370" fill="#221C17">Provider MCP (on demand)</text>
+  <text x="284" y="404" fill="#65584D">Keep source &amp; license IDs</text>
+</g>
+
+<!-- Snowflake source and raw landing -->
+<g filter="url(#node-shadow)">
+  <rect x="504" y="136" width="360" height="88" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+</g>
+<rect x="520" y="152" width="92" height="18" rx="9" fill="#DCE5F4"/>
+<text x="566" y="164" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">SOURCE ZONE</text>
+<text x="520" y="190" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="13" font-weight="600" fill="#221C17">供应商原生库 + 文档 Landing</text>
+<text x="520" y="208" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">SRC_* read-only · stages · ingest ledger · raw versions</text>
+
+<!-- Canonical model -->
+<g filter="url(#node-shadow)">
+  <rect x="504" y="276" width="360" height="96" rx="12" fill="#F5E7D4" stroke="#8B5A2B" stroke-width="1.5"/>
+</g>
+<rect x="520" y="292" width="108" height="18" rx="9" fill="#FFFEFA"/>
+<text x="574" y="304" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">CONFORMED</text>
+<text x="520" y="330" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="13" font-weight="600" fill="#221C17">统一金融数据模型</text>
+<text x="520" y="350" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">issuer / instrument crosswalk · point-in-time</text>
+<text x="520" y="364" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">prices · fundamentals · estimates · risk · ESG</text>
+
+<!-- Semantics and retrieval -->
+<g filter="url(#node-shadow)">
+  <rect x="504" y="420" width="360" height="96" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+</g>
+<rect x="520" y="436" width="92" height="18" rx="9" fill="#D8EEE8"/>
+<text x="566" y="448" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">QUERY LAYER</text>
+<text x="520" y="474" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="13" font-weight="600" fill="#221C17">语义视图与文档检索</text>
+<text x="520" y="494" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">Semantic Views · approved SQL · source citations</text>
+<text x="520" y="508" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">document / page / chunk index (policy-aware)</text>
+
+<!-- Identity and entitlement -->
+<g filter="url(#node-shadow)">
+  <rect x="944" y="136" width="276" height="88" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+</g>
+<rect x="960" y="152" width="88" height="18" rx="9" fill="#F0DDEB"/>
+<text x="1004" y="164" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">CONTROL</text>
+<text x="960" y="190" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="13" font-weight="600" fill="#221C17">身份、数据与模型权限</text>
+<text x="960" y="210" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">SSO / OAuth · Snowflake RBAC · vendor entitlements</text>
+
+<!-- Agent runtime -->
+<g filter="url(#node-shadow)">
+  <rect x="944" y="276" width="276" height="108" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+</g>
+<rect x="960" y="292" width="88" height="18" rx="9" fill="#F5E7D4"/>
+<text x="1004" y="304" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">AGENT APP</text>
+<text x="960" y="332" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="13" font-weight="600" fill="#221C17">研究编排与工具网关</text>
+<text x="960" y="354" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">planner · typed tools · job state</text>
+<text x="960" y="370" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">SQL templates · deterministic analytics</text>
+
+<!-- Insight store and products -->
+<g filter="url(#node-shadow)">
+  <rect x="944" y="420" width="276" height="96" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+</g>
+<rect x="960" y="436" width="96" height="18" rx="9" fill="#D8EEE8"/>
+<text x="1008" y="448" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" fill="#221C17">INSIGHT LEDGER</text>
+<text x="960" y="474" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="13" font-weight="600" fill="#221C17">证据、Insight 与研究产品</text>
+<text x="960" y="494" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">findings · evidence · thesis · alerts</text>
+<text x="960" y="508" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">Web · Memo · Excel / PPT · API</text>
+
+<!-- Cross-cutting governance -->
+<rect x="32" y="612" width="1216" height="80" rx="10" fill="#F1EDE4" stroke="#CFC5B8"/>
+<text x="56" y="640" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" font-weight="600" letter-spacing="1" fill="#75695F">GOVERNANCE &amp; AUDIT</text>
+<text x="56" y="666" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="11" font-weight="600" fill="#221C17">数据许可 / AI 使用范围 · 行列级权限 · 用户身份透传 · 来源与时间溯源 · 模型及 Prompt 版本 · Query ID · 保留与删除策略 · 成本与审计</text>
+<text x="32" y="726" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8" fill="#75695F">REFERENCE DESIGN · SNOWFLAKE IS THE DATA PLANE; THE AGENT RUNTIME IS A SEPARATE, GOVERNED APPLICATION</text>
+</svg></div>
+<p class="caption">供应商 share、API、feed 和 MCP 的具体选择以采购产品和合同为准。该图是本文建议的产品架构，不代表供应商内部实现。</p>
+<a href="./snowflake-financial-research-target-architecture.svg">View standalone SVG</a>
+</main>
+</body>
+</html>

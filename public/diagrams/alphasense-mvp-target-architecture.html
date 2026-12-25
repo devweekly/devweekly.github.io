@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial Research Insight MVP 部署架构 · Dev Weekly</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;padding:32px 20px;background:#F9F6EF;color:#221C17;font-family:'IBM Plex Mono','Noto Sans SC',monospace}.frame{max-width:1440px;margin:0 auto}.eyebrow{font-size:10px;letter-spacing:.16em;color:#75695F;font-weight:600;margin:0 0 10px}h1{font-size:26px;font-weight:600;line-height:1.4;margin:0 0 12px}.subtitle{font-family:'Noto Sans SC',sans-serif;font-size:14px;line-height:1.7;color:#65584D;max-width:1100px;margin:0 0 24px}.diagram{width:100%;overflow-x:auto}.diagram svg{display:block;width:100%;height:auto;min-width:1100px}@media print{body{padding:0}.diagram{overflow:visible}.diagram svg{min-width:0}}</style>
+</head><body><main class="frame"><p class="eyebrow">FINANCIAL RESEARCH INSIGHT · MVP</p><h1>Financial Research Insight MVP 部署架构</h1><p class="subtitle">面向单一行业、有限公司覆盖的最小实现。优先复用供应商 Snowflake Share；Agent 通过受约束的业务工具读取结构化数据与授权文档。</p><div class="diagram"><?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="mvp-title mvp-desc">
+<title id="mvp-title">Financial Research Insight MVP architecture</title>
+<desc id="mvp-desc">MVP architecture showing licensed Bloomberg, LSEG and MSCI data in Snowflake, dbt transformations and semantic views, Docling and OpenSearch for authorized documents, a FastAPI and LangGraph agent application, typed tools, evidence ledger, checkpoints and governance controls.</desc>
+<defs>
+  <filter id="shadow" x="-12%" y="-12%" width="124%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+  <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  <style>
+    .bg{fill:#F9F6EF}.zone{fill:#F1EDE4}.card{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1.2}
+    .card-accent{fill:#F5E7D4;stroke:#8B5A2B;stroke-width:1.5}
+    .eyebrow{font:600 10px 'IBM Plex Mono','Noto Sans SC',monospace;letter-spacing:1.6px;fill:#75695F}
+    .heading{font:600 16px 'Noto Sans SC','IBM Plex Mono',sans-serif;fill:#221C17}
+    .body{font:400 11px 'Noto Sans SC','IBM Plex Mono',sans-serif;fill:#40372F}
+    .mono{font:400 10px 'IBM Plex Mono','Noto Sans SC',monospace;fill:#65584D}
+    .tag{font:600 8px 'IBM Plex Mono','Noto Sans SC',monospace;letter-spacing:.8px;fill:#221C17}
+    .line{fill:none;stroke:#65584D;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow)}
+    .accent-line{fill:none;stroke:#8B5A2B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#arrow-accent)}
+    .dashed{stroke-dasharray:5 5}
+  </style>
+</defs>
+<rect class="bg" width="1440" height="900"/>
+<text x="36" y="34" class="eyebrow">FINANCIAL RESEARCH INSIGHT · MVP DEPLOYMENT VIEW</text>
+<text x="36" y="62" class="heading" style="font-size:22px">先打通一条研究闭环：Snowflake 负责数据，Agent 负责编排，证据负责可信度</text>
+<rect x="24" y="90" width="264" height="650" rx="14" class="zone"/>
+<rect x="304" y="90" width="630" height="650" rx="14" class="zone"/>
+<rect x="950" y="90" width="466" height="650" rx="14" class="zone"/>
+<text x="44" y="118" class="eyebrow">01 · SOURCES &amp; DOCUMENTS</text>
+<text x="326" y="118" class="eyebrow">02 · SNOWFLAKE DATA PLANE</text>
+<text x="972" y="118" class="eyebrow">03 · AGENT &amp; PRODUCT PLANE</text>
+
+<!-- connectors behind cards -->
+<path d="M270 214 H326" class="line"/>
+<path d="M610 250 V278" class="line"/>
+<path d="M610 428 V456" class="line"/>
+<path d="M610 560 V588" class="line"/>
+<path d="M160 286 V320" class="line"/>
+<path d="M160 414 V438" class="line"/>
+<path d="M270 630 H292 V718 H970 V602" class="accent-line dashed"/>
+<path d="M906 504 H970" class="accent-line"/>
+<path d="M970 594 H936 V638 H906" class="accent-line"/>
+<path d="M1168 242 V270" class="line"/>
+<path d="M1168 438 V470" class="line"/>
+<path d="M1168 616 V642" class="line"/>
+
+<!-- source cards -->
+<g filter="url(#shadow)"><rect x="44" y="146" width="226" height="140" rx="12" class="card"/></g>
+<rect x="60" y="162" width="104" height="18" rx="9" fill="#DCE5F4"/>
+<text x="112" y="174" text-anchor="middle" class="tag">LICENSED DATA</text>
+<text x="60" y="204" class="heading">供应商结构化数据</text>
+<text x="60" y="230" class="body">Bloomberg · LSEG · MSCI</text>
+<text x="60" y="250" class="body">优先消费已采购的 Snowflake</text>
+<text x="60" y="266" class="body">Share / Private Listing；只读</text>
+
+<g filter="url(#shadow)"><rect x="44" y="320" width="226" height="94" rx="12" class="card"/></g>
+<rect x="60" y="336" width="86" height="18" rx="9" fill="#F5E7D4"/>
+<text x="103" y="348" text-anchor="middle" class="tag">DOCUMENTS</text>
+<text x="60" y="378" class="heading">授权研究内容</text>
+<text x="60" y="398" class="mono">PDF · transcript · filings · research</text>
+
+<g filter="url(#shadow)"><rect x="44" y="438" width="226" height="104" rx="12" class="card"/></g>
+<rect x="60" y="454" width="72" height="18" rx="9" fill="#DCE5F4"/>
+<text x="96" y="466" text-anchor="middle" class="tag">PARSER</text>
+<text x="60" y="496" class="heading">Docling</text>
+<text x="60" y="518" class="body">保留页码、表格、段落、来源 ID</text>
+
+<g filter="url(#shadow)"><rect x="44" y="566" width="226" height="122" rx="12" class="card-accent"/></g>
+<rect x="60" y="582" width="102" height="18" rx="9" fill="#FFFEFA"/>
+<text x="111" y="594" text-anchor="middle" class="tag">SEARCH INDEX</text>
+<text x="60" y="626" class="heading">OpenSearch</text>
+<text x="60" y="648" class="body">BM25 + vector hybrid retrieval</text>
+<text x="60" y="668" class="body">ACL / entitlement filter 必须前置</text>
+
+<!-- Snowflake cards -->
+<g filter="url(#shadow)"><rect x="326" y="146" width="580" height="104" rx="12" class="card"/></g>
+<rect x="344" y="162" width="94" height="18" rx="9" fill="#DCE5F4"/>
+<text x="391" y="174" text-anchor="middle" class="tag">SOURCE ZONE</text>
+<text x="344" y="204" class="heading">供应商原生库：保留原始语义，不做全量复制</text>
+<text x="344" y="228" class="mono">IMPORTED_VENDOR_* · read-only shares · contract / entitlement metadata</text>
+
+<g filter="url(#shadow)"><rect x="326" y="278" width="580" height="150" rx="12" class="card-accent"/></g>
+<rect x="344" y="294" width="84" height="18" rx="9" fill="#FFFEFA"/>
+<text x="386" y="306" text-anchor="middle" class="tag">CORE MODELS</text>
+<text x="344" y="338" class="heading">dbt Core + dbt-snowflake：只建 MVP 需要的统一模型</text>
+<text x="344" y="366" class="body">DIM_ISSUER / DIM_INSTRUMENT / ID_CROSSWALK</text>
+<text x="344" y="389" class="body">FACT_FUNDAMENTALS / FACT_PRICE / FACT_ESTIMATES / FACT_RISK_ESG</text>
+<text x="344" y="412" class="mono">period_end · published_at · as_of · ingested_at · provider_record_id</text>
+
+<g filter="url(#shadow)"><rect x="326" y="456" width="580" height="104" rx="12" class="card"/></g>
+<rect x="344" y="472" width="116" height="18" rx="9" fill="#DCE5F4"/>
+<text x="402" y="484" text-anchor="middle" class="tag">SEMANTIC LAYER</text>
+<text x="344" y="516" class="heading">Snowflake Semantic Views</text>
+<text x="344" y="540" class="body">Company · Fundamentals · Market Performance · Peer Comparison · Risk / ESG</text>
+
+<g filter="url(#shadow)"><rect x="326" y="588" width="580" height="100" rx="12" class="card"/></g>
+<rect x="344" y="604" width="100" height="18" rx="9" fill="#F5E7D4"/>
+<text x="394" y="616" text-anchor="middle" class="tag">RESEARCH OPS</text>
+<text x="344" y="648" class="heading">研究运行与证据账本</text>
+<text x="344" y="672" class="mono">RUN · EVIDENCE · INSIGHT · QUERY_REF · DATA_SNAPSHOT · ENTITLEMENT_SNAPSHOT</text>
+
+<!-- Agent cards -->
+<g filter="url(#shadow)"><rect x="970" y="146" width="426" height="96" rx="12" class="card"/></g>
+<rect x="988" y="162" width="88" height="18" rx="9" fill="#DCE5F4"/>
+<text x="1032" y="174" text-anchor="middle" class="tag">PRODUCT API</text>
+<text x="988" y="204" class="heading">React Workspace + FastAPI</text>
+<text x="988" y="226" class="mono">SSO · /research/runs · SSE stream · report / evidence view</text>
+
+<g filter="url(#shadow)"><rect x="970" y="270" width="426" height="168" rx="12" class="card-accent"/></g>
+<rect x="988" y="286" width="90" height="18" rx="9" fill="#FFFEFA"/>
+<text x="1033" y="298" text-anchor="middle" class="tag">ORCHESTRATOR</text>
+<text x="988" y="330" class="heading">LangGraph：单一、可恢复的研究工作流</text>
+<text x="988" y="358" class="body">Plan → Retrieve → Compute → Verify → Persist</text>
+<text x="988" y="382" class="body">Postgres checkpoint · retry · run_id · cancellation</text>
+<text x="988" y="410" class="mono">MVP 不先拆 multi-agent；先把工具与证据链做正确</text>
+
+<g filter="url(#shadow)"><rect x="970" y="470" width="426" height="146" rx="12" class="card"/></g>
+<rect x="988" y="486" width="104" height="18" rx="9" fill="#DCE5F4"/>
+<text x="1040" y="498" text-anchor="middle" class="tag">TYPED TOOLS</text>
+<text x="988" y="530" class="heading">业务工具层，不给 Agent 任意 SQL</text>
+<text x="988" y="556" class="body">get_fundamentals · get_market_series · peer_compare</text>
+<text x="988" y="580" class="body">search_documents · deterministic_compute · save_insight</text>
+<text x="988" y="602" class="mono">Snowflake Connector / controlled MCP · parameterized SQL</text>
+
+<g filter="url(#shadow)"><rect x="970" y="642" width="426" height="46" rx="10" class="card"/></g>
+<text x="988" y="670" class="body">Langfuse traces / evals · usage / latency / model &amp; prompt version</text>
+
+<!-- labels on connectors -->
+<text x="288" y="198" class="mono">read-only</text>
+<text x="628" y="266" class="mono">dbt models</text>
+<text x="628" y="448" class="mono">metrics</text>
+<text x="628" y="580" class="mono">persist</text>
+<text x="916" y="494" class="mono">read</text>
+<text x="914" y="622" class="mono">write</text>
+<text x="470" y="732" class="mono">search request carries server-side ACL filters; results return chunks + page anchors; content storage follows vendor contract</text>
+
+<rect x="24" y="772" width="1392" height="96" rx="12" fill="#E9E2D7" stroke="#CFC5B8"/>
+<text x="44" y="798" class="eyebrow">CROSS-CUTTING CONTROLS · MUST SHIP WITH THE FIRST PILOT</text>
+<text x="44" y="826" class="body">Identity / vendor entitlements</text>
+<text x="292" y="826" class="body">Snowflake roles + row / masking policies</text>
+<text x="630" y="826" class="body">Separate read role and insight-writer role</text>
+<text x="970" y="826" class="body">Run ID · Query ID · source snapshot · audit trail</text>
+<text x="44" y="850" class="mono">Do not store, embed, summarize, export or train on licensed content unless the specific contract grants that right.</text>
+</svg></div></main></body></html>

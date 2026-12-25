@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="alphasense-financial-research-architecture-root" xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="alphasense-financial-research-architecture-title alphasense-financial-research-architecture-desc">
+  <title id="alphasense-financial-research-architecture-title">Financial Research Insight 整体架构</title>
+  <desc id="alphasense-financial-research-architecture-desc">架构按内容源、数据基础、研究运行时和交付监控分区，并以授权、权限、审计和安全控制贯穿各层。</desc>
+  
+  <defs>
+    <filter id="alphasense-financial-research-architecture-node-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/>
+    </filter>
+    <marker id="alphasense-financial-research-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#65584D"/>
+    </marker>
+    <marker id="alphasense-financial-research-architecture-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#8B5A2B"/>
+    </marker>
+    <marker id="alphasense-financial-research-architecture-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#8B5A2B"/>
+    </marker>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap');
+    </style>
+  </defs>
+  <rect width="1280" height="720" fill="#F9F6EF"/>
+
+  <!-- Responsibility zones -->
+  <rect x="32" y="48" width="270" height="480" rx="12" fill="#F1EDE4" opacity="0.78"/>
+  <rect x="324" y="48" width="292" height="480" rx="12" fill="#F1EDE4" opacity="0.78"/>
+  <rect x="638" y="48" width="308" height="480" rx="12" fill="#F1EDE4" opacity="0.78"/>
+  <rect x="968" y="48" width="280" height="480" rx="12" fill="#F1EDE4" opacity="0.78"/>
+
+  <g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" font-weight="600" letter-spacing="1.2" fill="#75695F">
+    <text x="52" y="82">CONTENT INPUTS</text>
+    <text x="344" y="82">DATA FOUNDATION</text>
+    <text x="658" y="82">RESEARCH RUNTIME</text>
+    <text x="988" y="82">DELIVER &amp; MONITOR</text>
+  </g>
+
+  <!-- Connectors: behind all component cards -->
+  <g fill="none" stroke="#65584D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M282 284 H312 Q320 284 320 276 V208 Q320 200 328 200 H348" marker-end="url(#alphasense-financial-research-architecture-arrow)"/>
+    <path d="M470 256 V336" marker-end="url(#alphasense-financial-research-architecture-arrow)"/>
+    <path d="M592 392 H664" marker-end="url(#alphasense-financial-research-architecture-arrow)"/>
+    <path d="M792 336 V256" marker-end="url(#alphasense-financial-research-architecture-arrow)"/>
+    <path d="M920 200 H992" marker-end="url(#alphasense-financial-research-architecture-arrow)"/>
+    <path d="M1108 256 V336" marker-end="url(#alphasense-financial-research-architecture-arrow)"/>
+  </g>
+
+  <!-- Source node -->
+  <g filter="url(#alphasense-financial-research-architecture-node-shadow)">
+    <rect x="52" y="124" width="230" height="320" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+  </g>
+  <g font-family="'Noto Sans SC','IBM Plex Mono',monospace" fill="#221C17">
+    <text x="72" y="160" font-size="16" font-weight="600">金融研究内容源</text>
+  </g>
+  <g font-family="'IBM Plex Mono','Noto Sans SC',monospace">
+    <rect x="72" y="184" width="72" height="20" rx="10" fill="#DCE5F4"/>
+    <text x="108" y="198" text-anchor="middle" font-size="9" font-weight="600" fill="#221C17">PUBLIC</text>
+    <text x="72" y="226" font-size="10" fill="#221C17">SEC / IR / filings</text>
+    <text x="72" y="244" font-size="10" fill="#65584D">Earnings calls · releases</text>
+
+    <rect x="72" y="268" width="88" height="20" rx="10" fill="#F5E7D4"/>
+    <text x="116" y="282" text-anchor="middle" font-size="9" font-weight="600" fill="#221C17">LICENSED</text>
+    <text x="72" y="310" font-size="10" fill="#221C17">Broker research · news</text>
+    <text x="72" y="328" font-size="10" fill="#65584D">Industry · expert calls</text>
+
+    <rect x="72" y="352" width="78" height="20" rx="10" fill="#D8EEE8"/>
+    <text x="111" y="366" text-anchor="middle" font-size="9" font-weight="600" fill="#221C17">PRIVATE</text>
+    <text x="72" y="394" font-size="10" fill="#221C17">Memos · models · CRM</text>
+    <text x="72" y="412" font-size="10" fill="#65584D">Notes · deal files · VDR</text>
+  </g>
+
+  <!-- Data foundation -->
+  <g filter="url(#alphasense-financial-research-architecture-node-shadow)">
+    <rect x="348" y="144" width="244" height="112" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+    <rect x="348" y="336" width="244" height="116" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+  </g>
+  <g fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',monospace">
+    <text x="368" y="180" font-size="15" font-weight="600">接入与授权</text>
+    <text x="368" y="372" font-size="15" font-weight="600">解析与金融语义</text>
+  </g>
+  <g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9.5">
+    <text x="368" y="211" fill="#65584D">connectors · ingestion</text>
+    <text x="368" y="230" fill="#65584D">license · tenant ACL · versioning</text>
+    <text x="368" y="405" fill="#65584D">PDF / HTML / XLSX / PPT</text>
+    <text x="368" y="424" fill="#65584D">tables · entities · KPI · periods</text>
+  </g>
+
+  <!-- Research runtime and evidence store -->
+  <g filter="url(#alphasense-financial-research-architecture-node-shadow)">
+    <rect x="664" y="144" width="256" height="112" rx="12" fill="#F5E7D4" stroke="#8B5A2B" stroke-width="1.5"/>
+    <rect x="664" y="336" width="256" height="112" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+  </g>
+  <g fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',monospace">
+    <text x="684" y="180" font-size="15" font-weight="600">研究编排与混合检索</text>
+    <text x="684" y="372" font-size="15" font-weight="600">证据与财务数据层</text>
+  </g>
+  <g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9.5">
+    <text x="684" y="211" fill="#65584D">planner · ACL-aware retrieval</text>
+    <text x="684" y="230" fill="#65584D">agents · task state · tools</text>
+    <text x="684" y="403" fill="#65584D">object store · Postgres / DuckDB</text>
+    <text x="684" y="422" fill="#65584D">BM25 + vector · citations · lineage</text>
+  </g>
+
+  <!-- Analysis and delivery -->
+  <g filter="url(#alphasense-financial-research-architecture-node-shadow)">
+    <rect x="992" y="144" width="232" height="112" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+    <rect x="992" y="336" width="232" height="112" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+  </g>
+  <g fill="#221C17" font-family="'Noto Sans SC','IBM Plex Mono',monospace">
+    <text x="1012" y="180" font-size="15" font-weight="600">分析、计算与验证</text>
+    <text x="1012" y="372" font-size="15" font-weight="600">研究交付与监控</text>
+  </g>
+  <g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9.5">
+    <text x="1012" y="211" fill="#65584D">extract · compare · quantify</text>
+    <text x="1012" y="230" fill="#65584D">formulas · citation checks</text>
+    <text x="1012" y="403" fill="#65584D">memo · Excel / PowerPoint</text>
+    <text x="1012" y="422" fill="#65584D">Web · API / MCP · alerts</text>
+  </g>
+
+  <!-- Cross-cutting governance -->
+  <rect x="32" y="564" width="1216" height="72" rx="10" fill="#F1EDE4" stroke="#CFC5B8" stroke-width="1"/>
+  <text x="56" y="592" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" font-weight="600" letter-spacing="1" fill="#75695F">GOVERNANCE PLANE</text>
+  <text x="56" y="615" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="12" font-weight="600" fill="#221C17">身份与访问 · 数据许可 · 租户隔离 · 来源溯源与审计 · 加密 / BYOK · 保留策略 · MNPI 与 Prompt Injection 控制</text>
+
+  <text x="32" y="674" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#75695F">CONCEPTUAL REFERENCE ARCHITECTURE · NOT A DISCLOSURE OF ALPHASENSE'S PROPRIETARY INTERNAL IMPLEMENTATION</text>
+</svg>
