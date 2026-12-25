@@ -272,6 +272,161 @@ LLM 更适合解释、归纳、识别异常、提出假设和组织研究过程�
 5. **Research Memory**：积累机构过去的判断、证据、反例和最终结果，让下一次研究可以复用。
 6. **Portable Research API**：让用户在自己的 Agent、数据平台和工作台中使用研究能力，而不是强迫所有人迁移到新 UI。
 
+
+### 6.5 如果数据已经在 Snowflake：产品应该怎样拆分
+
+假设 MSCI、Bloomberg、LSEG 等金融数据和研究文档已经采购，且主要数据已经进入 Snowflake，产品路线就不应该从重新建设数据采集平台开始。最值得投入的部分是把这些资产变成一个有统一语义、可追溯、能执行多步骤研究任务的 Insight 产品。
+
+建议把系统拆成三个相互独立的平面：
+
+| 平面 | 主要职责 | 核心资产 |
+|---|---|---|
+| Snowflake Data Plane | 保存供应商数据、内部数据、文档及标准化分析结果；提供受治理的 SQL 与检索入口 | Provider shares、文档库、实体主数据、历史快照、Semantic Views、数据血缘 |
+| Research / Agent Plane | 规划研究任务，调用受约束的数据工具，完成检索、计算、比较、反证和验证 | Agent runtime、tool registry、任务状态、证据包、评估集 |
+| Product / Control Plane | 用户身份、数据和内容权限、研究工作区、订阅监控、报告与审计 | SSO、Entitlement service、Workspace、Insight ledger、Alerts、审计日志 |
+
+Snowflake 是金融数据和计算的主要事实来源；Agent 不应该拥有一个可以随意读取所有表、随意生成 SQL 的超级身份。Agent runtime 可以部署在 Snowflake 外部，由企业自己的应用服务承载，再通过用户身份、受限 Snowflake Role 和经过审核的工具访问数据。这样既能使用已有的 LLM 服务，也不会把整个产品锁定在某个 Snowflake AI 功能或某个模型厂商上。
+
+![Snowflake-first Financial Research Insight 参考架构](/diagrams/snowflake-financial-research-target-architecture.svg)
+
+*图：以 Snowflake 为金融数据平面，以独立 Agent 应用承载研究编排、权限检查和交付；供应商 MCP 仅作为合同允许时的补充接入路径。该图是本文建议的目标架构，不是任一供应商未公开的内部实现。*
+
+[打开 diagram-design HTML 版本](/diagrams/snowflake-financial-research-target-architecture.html)
+
+### 6.6 先复用供应商的数据交付方式，不要统一成一种 ETL
+
+MSCI、Bloomberg 和 LSEG 的数据产品不是同一种东西。数据集的类型、更新频率、字段定义、历史覆盖和授权方式都不同。应先盘点每个采购合同对应的数据产品，再选择接入路径。
+
+| 供应商 | 已公开的 Snowflake / AI 接入方式 | 在产品中的建议用法 |
+|---|---|---|
+| LSEG | LSEG DataScope Warehouse 等产品可通过 Snowflake private listing 直接共享；LSEG 的 Snowflake 产品页列出 Quantitative Analytics、Historical Fixed Income Analytics、ESG、Lipper 等数据产品，具体可用性因区域而异。2026 年 9 月 30 日，双方又宣布扩大五年合作 | 对已经通过 private listing 提供的数据，优先在 Snowflake 中直接查询供应商共享数据库；在本地 Conformed 层做实体映射、跨源对比和自有指标，不要把原始供应商表改造成自有标准表 |
+| Bloomberg | Snowflake Marketplace 已有 Company Fundamentals、MiFIR Transparency 等产品示例，部分交付方式为 Bloomberg Snowflake Private Share；Data License Plus 还提供 Cloud Data Sharing 和 Bloomberg Enterprise MCP | 结构化财务、参考数据和许可范围内的历史数据优先通过 Snowflake share 使用；需要字段发现、证券宇宙定位或实时/托管检索时，评估 Enterprise MCP；实时行情流与研究分析数据仓库应分开设计 |
+| MSCI | MSCI Insights Results Warehouse 提供预建 Snowflake 数据模型，覆盖风险、因子、表现归因、ESG、气候、流动性等分析结果，并由 MSCI 管理计算结果的 ETL；MSCI Connector 则通过 MCP 提供受 entitlement 控制的数据访问和来源追溯 | 已进入 Results Warehouse 的数据直接在 Snowflake 中分析；没有必要为了 Agent 再复制一份。对只适合按需调用、或没有 Snowflake 表交付的 MSCI 能力，评估 MSCI Connector，但要确认本产品的用户身份、合同和输出用途能否沿用对应 entitlement |
+
+这里有一个重要的实现边界：Snowflake Secure Data Sharing 是只读的数据共享机制，数据不会复制到消费者账户；供应商更新共享对象后，消费者可以看到新数据。它解决的是技术交付和数据访问，不会自动扩大 Bloomberg、LSEG 或 MSCI 合同授予的使用权。供应商的字段、衍生数据、可存储时间、展示对象、AI 推理用途和再分发权限仍然由对应订单和许可条款决定。
+
+因此，供应商接入层应保留三种模式，而不是强行统一：
+
+1. **Private Share / Marketplace Listing**：优先用于供应商原生结构化数据。导入数据库按只读源处理，不在里面直接改表；在自有 Database / Schema 中建立 view、动态表或受合同允许的衍生数据。
+2. **Licensed file / API / feed ingestion**：用于供应商没有 Snowflake share，或合同要求由客户接收文件和数据流的场景。保留原始文件、字段和供应商版本，记录每次刷新和失败重试。
+3. **Provider MCP / API on demand**：用于字段发现、低频检索、专有计算结果或供应商管理的 entitlement 查询。MCP 是工具连接协议，不是授权本身；应使用供应商支持的认证上下文，不能把一个共享服务账号当成所有用户的授权替代品。
+
+Bloomberg 的 B-PIPE Cloud 属于实时市场数据交付能力，适合为需要实时行情的应用提供数据流；这不等于所有实时行情都应该先进入批量研究 Agent。面向研究和 Insight 的历史分析可以在 Snowflake 中运行，低延迟行情分发、交易执行和实时风控则应有独立的数据通道与 SLA。
+
+### 6.7 在 Snowflake 中建立统一金融模型，但保留供应商原始语义
+
+不要把 Bloomberg、LSEG 和 MSCI 的字段简单 UNION 成一张“大金融宽表”。同名字段的定义、调整方式、时间口径和覆盖范围未必相同。例如 Price、Total Return、Adjusted Close、Consensus EPS、Issuer ESG Score 或 Factor Exposure，都可能在不同供应商和产品间存在口径差异。
+
+建议将数据库按职责拆分，供应商源表保持独立：
+
+| 数据域 | 典型对象 | 设计要求 |
+|---|---|---|
+| `SRC_BLOOMBERG` / `SRC_LSEG` / `SRC_MSCI` | 原始共享数据库、供应商数据集、源字段字典 | 只读保留；不覆盖源值，不丢失源记录 ID 和数据版本 |
+| `LANDING` | 文件、文档元数据、导入批次、接口回执 | 记录原始文件位置、哈希、供应商、采集时间和处理状态 |
+| `REFERENCE` | Issuer、Security、Instrument、Exchange、Currency、Entity Crosswalk | 把 Bloomberg、RIC / PermID、MSCI 等供应商标识映射到内部统一 ID，并保留映射有效期和置信状态 |
+| `CONFORMED` | Price、Fundamental、Estimate、Corporate Action、Risk、ESG、Portfolio Exposure、Document | 统一类型、单位和时间字段；保留 provider、dataset、source record、原始字段和来源口径 |
+| `SEMANTIC` | Company Research、Market & Estimates、Portfolio Risk、ESG / Climate 等语义视图 | 定义业务指标、维度、关系、聚合规则和可验证查询 |
+| `INSIGHT` | Research Run、Finding、Evidence、Thesis、Alert、Feedback | 保存研究结果和依据，不只保存一段自然语言回答 |
+| `GOVERNANCE` | Source License、AI Usage Policy、Entitlement、Retention、Access Audit | 把数据使用许可和用户访问范围作为可检查的元数据 |
+
+跨供应商对齐最重要的是实体和时间。公司、证券、发行人、上市地和证券类别必须有不同的实体类型；Ticker 不能作为唯一主键。应维护供应商标识到内部 `issuer_id`、`instrument_id` 的有效期映射，处理 ticker 更换、证券合并、ADR、双重上市、退市和公司行动。不要因为两个供应商对某个证券给出相似代码，就默认它们是同一个 Instrument。
+
+所有关键数据都应保留多重时间含义。建议至少有 `event_time`（事件何时发生）、`published_at`（市场何时能够看到）、`as_of_time`（供应商数据对应的时点）、`ingested_at`（企业何时接收），必要时再加 `valid_from / valid_to`。研究“截至 2025 年 3 月 31 日，市场当时知道什么”时，不能查询到 2025 年 4 月才发布的修订值。历史研究、回测、事件分析和合规审计都需要 point-in-time 语义。
+
+数值字段也不能只保留一个 `value`。对于市场数据，至少明确价格类型、交易时段、币种、单位、调整方式、交易所和时间戳；对财报和估计数据，应明确报告期、财年口径、GAAP / adjusted、原始披露值或标准化值、币种和供应商定义。相同指标出现供应商冲突时，应保留并列值和 reconciliation status，不能静默用一个供应商覆盖另一个。
+
+### 6.8 Semantic Views 是 Agent 的金融语义接口，不是整套数据模型
+
+Agent 需要回答的是“这家公司的净债务和企业价值如何变化”“过去四季市场一致预期下修了多少”“组合的主动因子风险发生了什么变化”，而不是猜测 `BBG_DATA.FUNDAMENTALS.FA_XXX` 这类物理表和列名。
+
+因此，应该在 Snowflake 的 Semantic Views 或自有的语义 API 上，为研究任务定义稳定的业务概念。Snowflake Semantic Views 可以在数据库 Schema 中定义 logical tables、facts、dimensions、metrics 及它们之间的关系，并能用于 Cortex Agents 或直接 SQL 查询。建议按研究域划分多个语义视图，而不是把所有产品数据塞进一个超级语义模型：
+
+- **Company & Instrument**：Issuer、Instrument、Listing、Industry、Corporate Action、Security Identifier。
+- **Fundamentals & Estimates**：Reported Financials、Consensus、Estimate Revision、Guidance、Valuation。
+- **Market & Events**：Price、Volume、Return、Volatility、Liquidity、News / Filing / Earnings Events。
+- **Portfolio & Risk**：Position、Exposure、Factor Risk、VaR、Stress Scenario、Performance Attribution。
+- **ESG & Climate**：ESG Scores、Controversies、Climate Metrics、Ratings History。
+
+每个重要指标都要写清楚定义、SQL 表达式、聚合粒度、非可加总维度、币种和调整规则。比如 `total_return` 不能在不说明股息和公司行动处理的情况下与 `price_return` 混用；`net_debt`、`enterprise_value`、`consensus_estimate` 也不能只凭字段名判断定义。Semantic View Autopilot 可以帮助生成初稿，但自动生成关系和指标之后仍要用真实查询、边界案例和业务专家确认；把人工确认过的 SQL 作为 verified query 或测试样例维护。
+
+### 6.9 Agent 应调用受约束的研究工具，不直接获得整个 Snowflake
+
+推荐在产品服务端提供类型明确、权限受控的工具。模型负责规划和综合，工具负责从 Snowflake 读取有定义的数据、执行确定性计算或定位证据。
+
+| Tool | 输入范围 | 典型动作 |
+|---|---|---|
+| `resolve_entity` | 公司名、Ticker、ISIN、RIC、FIGI 等 | 返回候选实体、映射依据和有效期，不确定时要求消歧 |
+| `get_company_profile` | `issuer_id`、时点 | 查询公司、上市、行业、证券和公司行动 |
+| `get_fundamentals` | `issuer_id`、报表期、财务口径 | 查询财报、标准化指标和历史变化 |
+| `get_market_series` | `instrument_id`、字段、时间段、供应商 | 获取历史行情、成交量、收益、波动和市场基准 |
+| `get_estimate_history` | `issuer_id`、指标、期间 | 分析 consensus、revision、分歧和发布时间 |
+| `get_risk_esg` | 组合 / 发行人 / 时点 | 查询 MSCI 因子风险、归因、ESG、气候和流动性结果 |
+| `search_research_documents` | 实体、主题、来源类型、日期、权限 | 查找研报、transcript、filing、专家访谈和内部文件 |
+| `compute_peer_comparison` | 同业集合、指标、期间、口径 | 用确定性 SQL 计算横向比较并返回缺失值和口径说明 |
+| `compute_risk_or_return` | 组合、基准、时间窗、模型版本 | 执行可复算的收益、风险、归因或情景计算 |
+| `persist_insight` / `subscribe_thesis` | 经过验证的 Finding / Thesis | 保存研究结果、证据和后续监控条件 |
+
+每个工具都应限制数据库对象、字段、时间跨度、行数和查询成本；SQL 由模板、Semantic View 或受控 Query API 生成，禁止把模型产生的任意 SQL 直接拼接后用宽权限执行。只读研究工具和写入 Insight / Alert 的工具要分开授权。对查询设置独立 Warehouse、Query Tag、超时和 Resource Monitor，避免一个 Agent 的长查询挤占 BI 和生产 ELT 资源。
+
+文档检索也要有独立工具。原始 PDF、HTML、DOCX、XLSX、transcript 和研究报告可以存放在 Snowflake Stage / 表中，解析后保存 document、page、table、chunk、speaker、published_at、source URL 和许可元数据。检索结果必须能回到原始文档、页码或表格单元格。若账户允许 Cortex Search，可使用其混合检索能力；若 Cortex AI 不可用，则由独立 Retrieval Service 调用 Snowflake 查询接口，再按许可选择应用内检索或受控的外部索引。原文仍以 Snowflake 为 source of truth；是否可以把文本、片段或 embedding 复制到外部搜索系统，必须由对应数据许可决定。
+
+有一项容易忽略的 Snowflake 权限问题：Cortex Search Service 使用 owner’s rights。拥有该 Service `USAGE` 权限的用户，可能查询到 Service 所有者索引的内容，即使该用户对底层表没有相同的读取权限。因此不能只给文档索引建一个高权限 Service，再把 `USAGE` 授予所有员工；必须按数据许可与用户范围拆分索引/服务，或者在检索入口做严格的用户权限过滤，并针对越权用户做负面测试。
+
+### 6.10 Agent 工作流：把 Insight 当成可持续维护的数据产品
+
+建议先用一个主 Agent 负责规划和协调，再通过工具执行各项研究动作。只有在不同来源的分析确实可以独立并行、且结果需要相互挑战时，才拆成专门的 document analyst、fundamental analyst、market / quant analyst 或 risk / ESG analyst。过早设计大量 Agent 会增加成本、状态同步和结果协调难度。
+
+以“某公司增长减速是否正在恶化”为例，Agent 收到问题后先确定公司、期间、同行、使用哪些财务口径和允许访问的数据产品。随后从财报、estimate revision、市场价格、业绩电话会和卖方研究中取证。SQL / Python 工具计算增长、利润率、估计变化、异常收益和同行分布；文档工具定位管理层解释、分析师分歧和相反证据。验证阶段检查时间是否一致、财务口径是否相同、每个数字是否能复算、每项陈述是否有可追溯引用。只有证据足够时才生成 Finding；否则输出数据缺口、冲突来源或需要继续调查的问题。
+
+一个 Insight 不应只是 LLM 的回答文本。建议至少保存以下字段：
+
+| 字段 | 内容 |
+|---|---|
+| `subject_id` / `scope` | 公司、证券、投资组合、行业或主题 |
+| `observation` | 观察到了什么变化，何时发生 |
+| `change_vs_baseline` | 相对于哪个历史窗口、基准或先前 Thesis 的变化 |
+| `why_it_matters` | 对收入、盈利、估值、风险、流动性或组合暴露的潜在影响 |
+| `supporting_evidence` | 来源、文档位置、表字段、查询 ID、数据时点和原文引用 |
+| `counter_evidence` | 与当前解释冲突的数字、观点或替代解释 |
+| `confidence` / `evidence_status` | 证据充分性、数据完整度和模型置信度，三者分开记录 |
+| `valid_at` / `generated_at` | 事件有效时间与系统生成时间 |
+| `source_snapshot` | 使用的数据快照、供应商版本、SQL / tool / prompt / model 版本 |
+| `entitlement_context` | 该次研究允许使用的数据产品、用户权限和输出范围 |
+
+这套记录构成 Research Memory。后续 Agent 不只搜索新文档，还能知道团队之前为什么形成某个判断、当时使用了哪些数据、哪些反证尚未解决，以及新证据是否改变了原来的 Thesis。对监控任务，保存触发条件、基准状态、上次计算结果和去重键，只在新信息足以改变已有判断时生成新 Insight，避免重复推送同一条新闻。
+
+长研究任务不应占用一个 HTTP 请求直到完成。应用层需要持久化 `run_id`、状态、用户、权限上下文、计划、工具调用、Snowflake Query ID、checkpoint、错误、重试次数和输出引用；支持排队、恢复、取消和幂等。若使用 Snowflake Cortex Agents，其 REST API 默认同步请求超时为 15 分钟，使用 threads 的 background run 可以异步执行，最长 6 小时；这对单次 Snowflake Agent run 有帮助，但不替代企业应用自己的长期任务状态、通知、重试和审计机制。
+
+### 6.11 数据许可和访问控制必须成为运行时的一部分
+
+“数据已经采购，并且已经落在 Snowflake 中”不等于“所有员工都可以把数据交给任意 LLM，总结后再转发给任意人”。数据库访问权限、供应商 entitlement 和 AI 处理许可是三个不同的判断。
+
+每个供应商数据产品、字段集和文档来源都要建立 `AI_USAGE_POLICY` 记录，至少区分以下权利：在 Snowflake 中存储与保留、SQL 查询、全文检索、文本抽取、embedding / 向量化、将内容发送到指定模型服务、生成摘要和衍生分析、向内部不同用户展示、导出 Excel / PPT、向客户或第三方分发、用于模型训练、删除和到期处理。对于未在合同中明确允许的用途，默认拒绝；不能把“API 可调用”“Marketplace 可访问”或“终端有席位”当作生成式 AI 使用权的证明。
+
+执行时需要同时检查两层权限：
+
+- **Snowflake 数据权限**：RBAC、database role、secure view、row access policy、masking policy 和查询执行角色。Agent 工具应使用调用用户的授权上下文，或者使用一个范围非常明确的执行角色，并在查询前后保留用户身份和权限证据。
+- **数据供应商权限**：产品、字段、用户、地域、用途和再分发范围。若供应商 MCP 提供 entitlement-controlled access，应保留其认证和授权机制；本地 Snowflake 数据副本是否能继续按用户席位控制，必须按合同和本地访问模型设计。
+
+还要考虑模型调用造成的外部数据传输。如果 LLM 部署在 Snowflake 之外，Agent 把某个供应商文档段落、价格数据或研究报告发送到模型 API，就已经发生了数据处理和传输。需要确认数据分类、部署区域、模型供应商的数据保留政策、日志、训练使用约定及客户合同是否允许。不要默认“没有上传整张表”就代表没有把许可数据交给第三方。
+
+### 6.12 落地顺序：先打通三条研究任务，再扩成平台
+
+建议不要一开始覆盖所有资产类别和所有供应商产品。先盘点现有采购清单，按可用数据、许可用途、Snowflake 交付方式、更新时间、数据完整性和业务用户做一张 Source Matrix。然后选一个研究团队最常做、且结构化和文档证据都已具备的场景，打通一个端到端版本。
+
+首批 POC 可以覆盖三种不同类型的任务：
+
+1. **Company Deep Research**：结合财务历史、估计变化、行情和 earnings transcripts，生成带引用的公司研究 Brief。
+2. **Peer / Thematic Comparison**：在一个行业内比较 5–20 家公司或证券，统一指标、期间和币种，展示供应商口径差异。
+3. **Portfolio Risk Insight**：结合 MSCI 风险、因子、表现归因、ESG / 气候结果及市场数据，识别组合暴露的变化，并追踪变化原因。
+
+这三类任务分别验证跨源文档研究、结构化同业分析和供应商专有模型结果能否进入同一个研究工作流。每个任务都使用固定的历史时间窗和人工标注样本，评估数据覆盖、实体映射准确率、指标口径、SQL 结果、证据定位、引用准确性、反证召回、权限拒绝正确性、更新时间、单次研究成本和人工修改比例。
+
+POC 验收的重点不是“模型回答得像不像分析师”，而是能否从受许可的数据中稳定地找到证据、算出可以复算的数字、暴露来源冲突，并且在用户没有权限时拒绝给出相应内容。通过这一步后，再增加事件订阅、Thesis Monitoring、定时研究、团队共享和 Excel / PowerPoint 交付。
+
+对于这个场景，产品护城河很可能来自内部已经采购的数据资产、对跨供应商实体和指标的统一理解、可复用的研究历史、可靠的证据链，以及 Agent 能否把研究流程自动化。没有必要重新购买或复制一个完整的 AlphaSense 内容库；更务实的目标是让已有的 Snowflake 和金融数据投资变成机构自己的 Research Insight Platform。
+
+
 ## 7. 采购与产品评估：应该怎样做 POC
 
 不要用供应商准备好的 Demo 问题做评估。选取真实研究任务，并建立同一套数据、问题和评分标准。
@@ -319,6 +474,25 @@ LLM 更适合解释、归纳、识别异常、提出假设和组织研究过程�
 - [AlphaSense 与 Tegus](https://www.alpha-sense.com/compare/alphasense-and-tegus/)
 - [AlphaSense 与 Rogo 对比](https://www.alpha-sense.com/compare/alphasense-vs-rogo/)
 - [AlphaSense：2026 Workflow Agents 与 AI-led Expert Calls](https://www.alpha-sense.com/press/alphasense-scales-workflow-automation-in-financial-firms-and-enterprises/)
+
+### Snowflake 与供应商数据集成
+- [Snowflake Secure Data Sharing](https://docs.snowflake.com/en/user-guide/data-sharing-intro)
+- [Snowflake Semantic Views 概览](https://docs.snowflake.com/en/user-guide/views-semantic/overview)
+- [Snowflake Semantic View Autopilot](https://docs.snowflake.com/en/user-guide/views-semantic/autopilot)
+- [Snowflake Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
+- [Snowflake Cortex Agents Run API](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run)
+- [Snowflake Cortex Agents Access Control](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-setup)
+- [Snowflake Cortex Search：Owner's Rights 权限说明](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service)
+- [Snowflake Marketplace](https://docs.snowflake.com/en/collaboration/collaboration-marketplace-about)
+- [LSEG：通过 Snowflake private listing 访问数据](https://developers.lseg.com/en/api-catalog/daas/DaaS/QuickStart/AccessingDaaSProducts/Snowflake)
+- [LSEG and Snowflake：金融数据与 AI 工作流合作公告，2026-09-30](https://www.lseg.com/en/media-centre/press-releases/2026/lseg-snowflake-collaboration-financial-data-ai-workflows)
+- [LSEG and Snowflake 产品页面](https://www.lseg.com/en/solutions/ai-finance-solutions/snowflake)
+- [Bloomberg Company Fundamentals on Snowflake Marketplace](https://app.snowflake.com/marketplace/listing/GZU6Z21SA1LOC/bloomberg-company-fundamentals)
+- [Bloomberg Data License](https://professional.bloomberg.com/products/data/data-license)
+- [Bloomberg Data License Plus 与 Enterprise MCP](https://professional.bloomberg.com/products/data/data-license/dl-plus/)
+- [Bloomberg B-PIPE Cloud Access](https://professional.bloomberg.com/products/data/data-connectivity/cloud-access/)
+- [MSCI Insights Results Warehouse 产品说明](https://www.msci.com/downloads/web/msci-com/data-and-analytics/risk-management-solutions/ai-portfolio-insights/MSCI%20Insights%20Results%20Warehouse%20factsheet.pdf)
+- [MSCI Connector：MCP 与 entitlement-controlled data access](https://www.msci.com/discover-msci/artificial-intelligence/msci-connector)
 
 ### 竞品
 - [Hebbia 产品](https://www.hebbia.com/product)
