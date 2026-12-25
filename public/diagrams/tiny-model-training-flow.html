@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Specialist Model：训练闭环</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F9F6EF;color:#221C17;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',Arial,sans-serif;padding:36px 24px}
+.frame{max-width:1320px;margin:0 auto}
+.eyebrow{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#65584D;text-transform:uppercase;margin:0 0 12px}
+h1{font-size:24px;font-weight:700;margin:0 0 8px;line-height:1.4}
+.subtitle{font-size:14px;color:#65584D;line-height:1.6;margin:0 0 22px}
+.diagram-container{width:100%;overflow-x:auto}
+.diagram-container svg{display:block;width:100%;height:auto;min-width:960px}
+.caption{font-size:12px;color:#75695F;line-height:1.6;margin:14px 0 0}
+@media print{.diagram-container{overflow-x:visible}.diagram-container svg{min-width:0}}
+</style>
+</head>
+<body>
+<main class="frame">
+<p class="eyebrow">DEV WEEKLY · DIAGRAM DESIGN · FLOWCHART</p>
+<h1>Tiny Specialist Model：训练闭环</h1>
+<p class="subtitle">训练数据、特征定义和推理代码必须共享同一份契约。</p>
+<div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img" aria-labelledby="tiny-model-training-flow-title tiny-model-training-flow-desc">
+<title id="tiny-model-training-flow-title">Tiny Specialist Model 训练与部署流程</title>
+<desc id="tiny-model-training-flow-desc">从真实样本和人工标注开始，生成一致的特征，按域名切分训练与验证数据，训练多个专用模型头，经过质量门禁后量化部署，失败样本回流。</desc>
+<defs>
+  <filter id="tiny-model-training-flow-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/></filter>
+  <marker id="tiny-model-training-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#65584D"/></marker>
+  <marker id="tiny-model-training-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8B5A2B"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="720" fill="#F9F6EF"/>
+<text x="42" y="38" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="600" letter-spacing="1.4" fill="#65584D">DEV WEEKLY · TRAINING PIPELINE</text>
+<text x="42" y="78" font-family="'Noto Sans SC',sans-serif" font-size="25" font-weight="700" fill="#221C17">Tiny Specialist Model：训练闭环</text>
+<text x="42" y="105" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#65584D">训练数据、特征定义和推理代码必须共享同一份契约。</text>
+
+<!-- arrows first -->
+<line x1="480" y1="151" x2="480" y2="177" stroke="#65584D" stroke-width="1.5" marker-end="url(#tiny-model-training-flow-arrow)"/>
+<line x1="480" y1="239" x2="480" y2="265" stroke="#65584D" stroke-width="1.5" marker-end="url(#tiny-model-training-flow-arrow)"/>
+<line x1="480" y1="327" x2="480" y2="353" stroke="#65584D" stroke-width="1.5" marker-end="url(#tiny-model-training-flow-arrow)"/>
+<line x1="480" y1="415" x2="480" y2="441" stroke="#65584D" stroke-width="1.5" marker-end="url(#tiny-model-training-flow-arrow)"/>
+<line x1="480" y1="503" x2="480" y2="523" stroke="#65584D" stroke-width="1.5" marker-end="url(#tiny-model-training-flow-arrow)"/>
+<!-- branch connectors -->
+<path d="M 385 568 H 318" fill="none" stroke="#65584D" stroke-width="1.5" marker-end="url(#tiny-model-training-flow-arrow)"/>
+<path d="M 575 568 H 652" fill="none" stroke="#8B5A2B" stroke-width="1.8" marker-end="url(#tiny-model-training-flow-arrow-accent)"/>
+<!-- feedback path from hard-case review to training heads -->
+<path d="M 188 532 V 473 H 288" fill="none" stroke="#8B5A2B" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#tiny-model-training-flow-arrow-accent)"/>
+
+<!-- start -->
+<rect x="365" y="116" width="230" height="35" rx="18" fill="#D8EEE8" stroke="#CFC5B8"/>
+<text x="480" y="138" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#221C17">真实页面与业务样本</text>
+
+<!-- annotate -->
+<rect x="290" y="178" width="380" height="61" rx="9" fill="#FFFEFA" stroke="#CFC5B8" filter="url(#tiny-model-training-flow-shadow)"/>
+<rect x="306" y="190" width="74" height="18" rx="9" fill="#DCE5F4"/>
+<text x="318" y="203" font-family="'IBM Plex Mono',monospace" font-size="8" font-weight="600" fill="#221C17">LABEL</text>
+<text x="393" y="204" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#221C17">标注页面、候选项与区块</text>
+<text x="306" y="226" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#65584D">包含困难负样本，也明确标注作者 / 日期缺失</text>
+
+<!-- features -->
+<rect x="290" y="266" width="380" height="61" rx="9" fill="#FFFEFA" stroke="#CFC5B8" filter="url(#tiny-model-training-flow-shadow)"/>
+<rect x="306" y="278" width="74" height="18" rx="9" fill="#D8EEE8"/>
+<text x="318" y="291" font-family="'IBM Plex Mono',monospace" font-size="8" font-weight="600" fill="#221C17">FEATURES</text>
+<text x="393" y="292" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#221C17">解析并生成确定性特征</text>
+<text x="306" y="314" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#65584D">页面结构、区块属性、相似度、位置与邻域上下文</text>
+
+<!-- split -->
+<rect x="290" y="354" width="380" height="61" rx="9" fill="#FFFEFA" stroke="#CFC5B8" filter="url(#tiny-model-training-flow-shadow)"/>
+<rect x="306" y="366" width="74" height="18" rx="9" fill="#DCE5F4"/>
+<text x="318" y="379" font-family="'IBM Plex Mono',monospace" font-size="8" font-weight="600" fill="#221C17">SPLIT</text>
+<text x="393" y="380" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#221C17">按域名切分训练 / 验证 / 测试集</text>
+<text x="306" y="402" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#65584D">同一域名不能跨集合，防止模板和站点信息泄漏</text>
+
+<!-- train -->
+<rect x="290" y="442" width="380" height="61" rx="9" fill="#F5E7D4" stroke="#8B5A2B" stroke-width="1.3" filter="url(#tiny-model-training-flow-shadow)"/>
+<rect x="306" y="454" width="74" height="18" rx="9" fill="#8B5A2B"/>
+<text x="318" y="467" font-family="'IBM Plex Mono',monospace" font-size="8" font-weight="600" fill="#FFFEFA">TRAIN</text>
+<text x="393" y="468" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#221C17">训练独立任务头与二阶段排序器</text>
+<text x="306" y="490" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#65584D">页面分类、标题 / 日期 / 作者候选、正文区块分类</text>
+
+<!-- gate -->
+<polygon points="480,523 575,568 480,613 385,568" fill="#FFFEFA" stroke="#8B5A2B" stroke-width="1.5" filter="url(#tiny-model-training-flow-shadow)"/>
+<text x="480" y="564" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="12" font-weight="700" fill="#221C17">质量门禁</text>
+<text x="480" y="582" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="9" fill="#65584D">域外测试通过？</text>
+<rect x="324" y="548" width="48" height="18" rx="9" fill="#F0DDEB"/>
+<text x="348" y="561" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="9" font-weight="600" fill="#221C17">否</text>
+<rect x="592" y="548" width="48" height="18" rx="9" fill="#D8EEE8"/>
+<text x="616" y="561" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="9" font-weight="600" fill="#221C17">是</text>
+
+<!-- failure -->
+<rect x="44" y="532" width="274" height="74" rx="9" fill="#FFFEFA" stroke="#CFC5B8" filter="url(#tiny-model-training-flow-shadow)"/>
+<text x="62" y="560" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#221C17">错误分析与数据回流</text>
+<text x="62" y="584" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#65584D">补充难例、修正标签或特征，再训练</text>
+
+<!-- deploy -->
+<rect x="652" y="532" width="264" height="74" rx="9" fill="#D8EEE8" stroke="#8B5A2B" stroke-width="1.2" filter="url(#tiny-model-training-flow-shadow)"/>
+<text x="670" y="560" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#221C17">压缩、量化与部署</text>
+<text x="670" y="584" font-family="'Noto Sans SC',sans-serif" font-size="10" fill="#65584D">JS / Python 运行时、版本回归与监控</text>
+
+<text x="42" y="656" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#65584D">评测同时覆盖字段质量、非目标页面误判、缺失值行为、域外泛化和端到端延迟。</text>
+<line x1="42" y1="674" x2="918" y2="674" stroke="#CFC5B8" stroke-width="1"/>
+<text x="918" y="698" text-anchor="end" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#75695F">DEV WEEKLY · 2026</text>
+</svg>
+</div>
+<p class="caption">独立 SVG 由本页内嵌图表同步维护，供文章和静态站点引用。</p>
+</main>
+</body>
+</html>

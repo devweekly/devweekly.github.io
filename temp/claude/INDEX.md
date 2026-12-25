@@ -1,6 +1,6 @@
 # Anthropic / Claude 2026 内容索引
 
-> 归档快照：2026-12-18。共 418 个 Markdown 内容文件；另含 README 与本索引。此前标记为 `partial` 的 110 个待补条目已重新抓取并回填。
+> 归档快照：2026-12-22。共 431 个 Markdown 内容文件；另含 README 与本索引。此前标记为 `partial` 的 110 个待补条目已重新抓取并回填。
 
 ## 内容目录
 
@@ -17,7 +17,7 @@
 - [migrating-api-to-rust](./anthropic/engineering/migrating-api-to-rust.md)
 - [redesigning-source-control](./anthropic/engineering/redesigning-source-control.md)
 
-## Anthropic · News（65）
+## Anthropic · News（68）
 
 - [2026-us-midterms](./anthropic/news/2026-us-midterms.md)
 - [2028-ai-leadership](./anthropic/news/2028-ai-leadership.md)
@@ -85,7 +85,7 @@
 - [the-anthropic-institute](./anthropic/news/the-anthropic-institute.md)
 - [where-stand-department-war](./anthropic/news/where-stand-department-war.md)
 
-## Anthropic · Research / Papers（153）
+## Anthropic · Research / Papers（157）
 
 - [2026-01](./anthropic/research/2026-01.md)
 - [2026-02](./anthropic/research/2026-02.md)
@@ -100,6 +100,7 @@
 - [agents-judgment-calls](./anthropic/research/agents-judgment-calls.md)
 - [AI-assistance-coding-skills](./anthropic/research/AI-assistance-coding-skills.md)
 - [ai-expectations-gap](./anthropic/research/ai-expectations-gap.md)
+- [ai-for-scientific-discovery-how-researchers-use-claude](./anthropic/research/ai-for-scientific-discovery-how-researchers-use-claude.md)
 - [alignment-assessment-cybersecurity-incidents](./anthropic/research/alignment-assessment-cybersecurity-incidents.md)
 - [alignment-assessment-ukaisi](./anthropic/research/alignment-assessment-ukaisi.md)
 - [analysis](./anthropic/research/analysis.md)
@@ -204,6 +205,7 @@
 - [next-generation-constitutional-classifiers](./anthropic/research/next-generation-constitutional-classifiers.md)
 - [off-switch-dual-use](./anthropic/research/off-switch-dual-use.md)
 - [persona-selection-model](./anthropic/research/persona-selection-model.md)
+- [progress-on-flashprove](./anthropic/research/progress-on-flashprove.md)
 - [project-deal](./anthropic/research/project-deal.md)
 - [project-eve-claude-plays-mmorpgs](./anthropic/research/project-eve-claude-plays-mmorpgs.md)
 - [project-fetch-phase-two](./anthropic/research/project-fetch-phase-two.md)
@@ -241,7 +243,7 @@
 - [your-thoughts-on-ai](./anthropic/research/your-thoughts-on-ai.md)
 - [zero-days](./anthropic/research/zero-days.md)
 
-## Claude · Articles / Blogs（99）
+## Claude · Articles / Blogs（105）
 
 - [agent-identity-access-model](./claude/articles/agent-identity-access-model.md)
 - [agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic](./claude/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic.md)
@@ -320,16 +322,21 @@
 - [introducing-reseller-program](./claude/articles/introducing-reseller-program.md)
 - [introducing-routines-in-claude-code](./claude/articles/introducing-routines-in-claude-code.md)
 - [introducing-the-claude-apps-gateway](./claude/articles/introducing-the-claude-apps-gateway.md)
+- [make-widgets](./claude/articles/make-widgets.md)
 - [maximizing-the-value-of-your-claude-code-sessions](./claude/articles/maximizing-the-value-of-your-claude-code-sessions.md)
+- [morgan-stanley-works-with-claude](./claude/articles/morgan-stanley-works-with-claude.md)
 - [multi-agent-coordination-patterns](./claude/articles/multi-agent-coordination-patterns.md)
 - [offer-zero-data-retention-with-enterprise-frontier-safeguards](./claude/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards.md)
 - [onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development](./claude/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development.md)
 - [preparing-your-security-program-for-ai-accelerated-offense](./claude/articles/preparing-your-security-program-for-ai-accelerated-offense.md)
 - [product-development-in-the-agentic-era](./claude/articles/product-development-in-the-agentic-era.md)
 - [reducing-cost-and-improving-performance-with-claude-platform](./claude/articles/reducing-cost-and-improving-performance-with-claude-platform.md)
+- [rethinking-claude-code-best-practices](./claude/articles/rethinking-claude-code-best-practices.md)
 - [running-an-ai-native-engineering-org](./claude/articles/running-an-ai-native-engineering-org.md)
 - [salesforce-in-claude](./claude/articles/salesforce-in-claude.md)
+- [salesforce-meir-amiel-on-why-safeguards-belong-in-architecture](./claude/articles/salesforce-meir-amiel-on-why-safeguards-belong-in-architecture.md)
 - [self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions](./claude/articles/self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions.md)
+- [seven-security-projects-defenders-start-now](./claude/articles/seven-security-projects-defenders-start-now.md)
 - [sheets-whiteboards-data](./claude/articles/sheets-whiteboards-data.md)
 - [steering-claude-code-skills-hooks-rules-subagents-and-more](./claude/articles/steering-claude-code-skills-hooks-rules-subagents-and-more.md)
 - [subagents-in-claude-code](./claude/articles/subagents-in-claude-code.md)
@@ -440,3 +447,21 @@
 ---
 
 统计口径：只计算正文归档 Markdown 文件，不包括本目录的 README.md 和 INDEX.md。文件元数据中的 `source_url` 为官方来源；PDF 报告和 System Card 已转换为 Markdown 正文。
+
+## 2026-12-22 新增归档
+
+### Anthropic · News
+- [expanding-safeguards-ai-research](./anthropic/news/expanding-safeguards-ai-research.md) — 2026-12-18
+- [updating-claudes-constitution](./anthropic/news/updating-claudes-constitution.md) — 2026-12-21
+- [piloting-a-speed-limit](./anthropic/news/piloting-a-speed-limit.md) — 2026-12-21
+
+### Anthropic · Research
+- [ai-changing-ai-research](./anthropic/research/ai-changing-ai-research.md) — 2026-12-21
+- [aligning-claude](./anthropic/research/aligning-claude.md) — 2026-12-21
+
+### Claude · Articles
+- [claude-3d-builds](./claude/articles/claude-3d-builds.md) — 2026-12-21
+
+---
+
+统计口径：正文归档 Markdown 文件共 431 个，不包括 README.md 与 INDEX.md。2026-12-22 新增 6 个完整正文条目。
