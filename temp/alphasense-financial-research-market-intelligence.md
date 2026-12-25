@@ -441,6 +441,172 @@ POC 验收的重点不是“模型回答得像不像分析师”，而是能否�
 对于这个场景，产品护城河很可能来自内部已经采购的数据资产、对跨供应商实体和指标的统一理解、可复用的研究历史、可靠的证据链，以及 Agent 能否把研究流程自动化。没有必要重新购买或复制一个完整的 AlphaSense 内容库；更务实的目标是让已有的 Snowflake 和金融数据投资变成机构自己的 Research Insight Platform。
 
 
+
+### 6.13 开源项目能覆盖哪些能力：按组件选，不要照搬整套平台
+
+开源生态已经覆盖了金融数据接入、文档解析、混合检索、语义建模、Agent 编排和 LLM 评估的大部分基础能力。真正需要自建的通常不是这些通用组件，而是三件事：**供应商数据许可与实体映射、金融研究工具、可追溯的 Insight / Evidence 业务对象**。
+
+| 能力层 | 开源项目 | 能覆盖的部分 | 对这个产品的建议 |
+|---|---|---|---|
+| 金融数据接入与 API | [OpenBB Platform / Open Data Platform](https://github.com/openbq-org/OpenBB) | 财务与市场数据 provider 扩展；统一 Python API、REST API、MCP server；适合作为外部数据适配层 | 你已有 Bloomberg、LSEG、MSCI 的 Snowflake 数据时，不要再用 OpenBB 重拉一遍相同数据。仅在还要接入 SEC、公开市场数据或其他 API 时评估。注意 OpenBB Platform 是开源数据平台，OpenBB Workspace 是独立的企业产品，不能把 Workspace 当成开源 UI。 |
+| 金融研究流程与计算范例 | [FinRobot](https://github.com/AI4Finance-Foundation/FinRobot) | 公司研究、估值、同业比较、报告生成、角色化研究流程；当前仓库同时保留不同代际实现，V2 使用 PydanticAI，并强调确定性计算与 provenance | 把它当作金融工具、报告结构、bull/bear challenge 和确定性计算的参考实现。不要直接把整个多 Agent 应用搬进来：供应商数据连接、许可控制、Snowflake 模型和机构工作流都需要替换。尤其要区分仓库中的教学型旧版本与较新的实现。 |
+| Snowflake 工具接入 | [Snowflake-Labs/mcp](https://github.com/Snowflake-Labs/mcp) | MCP server；通过 Snowflake Connector 连接；支持对象管理、SQL orchestration 和 Semantic View 消费，并可配置 SQL statement permissions | 适合快速验证 MCP 客户端如何调用 Snowflake，也可以作为内部受控工具的实现参考。生产环境不要把宽权限 SQL MCP 直接暴露给 Agent；应在外层增加业务工具 allowlist、参数校验、用户权限和查询成本限制。 |
+| 数据转换、测试与文档 | [dbt Core](https://github.com/dbt-labs/dbt-core) + [dbt-snowflake](https://docs.getdbt.com/docs/core/connect-data-platform/snowflake-setup) | SQL 模型、增量模型、快照、数据测试、模型文档和依赖关系 | 推荐作为 Snowflake CORE 层的主要建模工具。供应商 Share 保持只读；dbt 在自有数据库里建立实体映射、财务事实表和标准化指标。不要用 Agent 临时生成的 SQL 代替版本化的数据模型。 |
+| PDF、报告和表格解析 | [Docling](https://github.com/docling-project/docling) | PDF / Office / HTML 解析、版面和阅读顺序、表格结构、XBRL / iXBRL、结构化导出；可本地运行 | 推荐作为首选解析器 POC。解析结果必须保留原始文档 ID、页码、表格/段落位置、发布时间和解析版本。Docling 解决“读懂文件结构”，不负责数据供应商授权、索引和检索。 |
+| 文档搜索 | [OpenSearch](https://github.com/opensearch-project/OpenSearch) | BM25、向量检索、Hybrid Search、过滤和排序；可用 RRF 合并关键词与语义结果 | 适合做独立的授权文档检索层。每个 chunk 都要带 document_id、来源、发布时间、产品/客户 entitlement、页码和 locator；权限过滤必须在召回阶段执行，不能只在 Agent 最后生成答案时过滤。 |
+| Agent 工作流与恢复 | [LangGraph](https://github.com/langchain-ai/langgraph) | StateGraph、确定性节点与 LLM 节点混合、checkpoint、暂停/恢复、streaming、human-in-the-loop | 推荐作为 MVP 的 Agent runtime。研究任务本质上是有状态工作流，不是简单的工具调用循环。先用一个 Graph 和并行工具调用，不需要一开始就拆成多个自治 Agent。 |
+| Agent 追踪与评估 | [Langfuse](https://github.com/langfuse/langfuse) | LLM / Agent trace、prompt 版本、token 与成本、数据集、实验和评估；支持自托管，部分附加功能可能需要 license key | 建议早期接入。把检索、SQL Query ID、模型调用、工具参数、Evidence IDs 关联到同一个 run_id。它不能替代业务审计账本，关键研究结果仍应持久化到自己的 Snowflake 表。 |
+| 可选语义层 | [Wren AI](https://github.com/Canner/WrenAI) | 通过 MDL 描述模型、关系和指标；提供面向 Text-to-SQL 的上下文、规划和查询验证；支持 Snowflake connector | 如果未来要跨 Snowflake、Postgres、DuckDB 统一语义，可以进行单独 POC。当前数据以 Snowflake 为中心时，先用 Snowflake Semantic Views，避免同时维护两套指标定义。 |
+| 可选数据资产编排 | [Dagster](https://github.com/dagster-io/dagster) | 以资产和依赖关系组织数据管道；有 Snowflake integration，可管理刷新、质量检查和运行状态 | 只有当供应商文件/API 导入、dbt 模型、文档解析已经形成多条定时依赖链时再引入。首个 MVP 如果主要消费 Snowflake Share，不需要为了调度再增加一个服务。 |
+
+**建议的开源组合不是把表中所有项目都部署起来。** 第一版可以收敛为：
+
+- **Snowflake 数据建模**：dbt Core + dbt-snowflake；Snowflake Semantic Views；官方 [Snowflake Python Connector](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector)。
+- **Agent 服务**：Python + FastAPI + LangGraph；Pydantic 定义工具输入/输出；Postgres 保存 LangGraph checkpoint。
+- **文档路径**：Docling 解析；OpenSearch 做混合检索。只有在数据量或搜索体验确实需要独立索引时才部署 OpenSearch；小规模验证阶段可以先用现有搜索服务适配器。
+- **质量与可观测**：Langfuse；dbt tests；一组固定的金融研究问题和人工标注的 Evidence 基准集。
+- **参考而非依赖**：OpenBB 用来补数据 provider；FinRobot 用来学习金融工具和计算模式；Snowflake-Labs/mcp 用来参考 MCP 到 Snowflake 的接入。它们都不是必须同时进入产品运行时的依赖。
+
+开源项目能提供软件能力，不能替代 Bloomberg、LSEG、MSCI 的合同授权。特别是文档解析后的文本、embedding、摘要、缓存、搜索索引、模型推理和结果分发，仍然要逐项确认对应产品的使用权。开源许可证和金融内容许可证是两件不同的事。
+
+### 6.14 MVP 怎么排优先级：先做一条可验证的公司研究闭环
+
+建议把 MVP 收敛为：**单一行业、20–50 家公司、一个 Company Deep Research / Earnings Review 工作流**。输出一份公司 Brief、一组跨季度指标变化、一个 5–10 家公司的 Peer Comparison，并且每个重要结论都能回到 Snowflake 记录或原始文档页码。首版不做全市场搜索、不做全资产类别、不做自动投资建议，也不做 multi-agent debate。
+
+#### 优先级 0：确认数据和产品边界
+
+这是技术开发前的输入条件，不应该被当作上线前最后补的合规工作。
+
+1. 把已采购产品列成 Source Matrix：供应商、产品名、Snowflake database/share、数据表、字段、刷新频率、历史覆盖、用户 entitlement、允许用途、允许存储/索引/embedding/LLM inference/导出/衍生结果的范围。
+2. 选一个行业和 20–50 家公司，明确主标识符（例如 LEI、CIK、ISIN、PermID、内部 issuer ID）以及跨供应商 ID crosswalk。Ticker 不能作为唯一 join key。
+3. 选定第一条工作流：建议先做公司研究和业绩回顾。确认它需要的财务指标、估计、行情、transcript 和研究内容，不要把全部供应商 schema 一次性建模。
+4. 建立固定的测试问题和人工核对样本。样本必须覆盖供应商数据冲突、公司改名/证券变更、重述财务数据、不同币种和不同 fiscal period。
+
+**退出条件：** 能回答每个数据字段从哪里来、谁能用、在哪个时点有效、是否允许被模型处理，以及研究结果能否留存和展示。
+
+#### 优先级 1：先建 Snowflake MVP 数据平面
+
+不要先做一个可以查询所有表的万能 Agent。先让 Snowflake 提供稳定、可复用、受治理的金融研究接口。
+
+建议新建一个自有数据库，例如 FIN_RESEARCH_MVP，供应商导入的数据库继续保持只读，不在供应商 schema 中改表。自有数据库最初只需要四个逻辑区：
+
+| Schema | 放什么 | 首版范围 |
+|---|---|---|
+| CORE | 跨供应商实体映射和标准化金融事实 | DIM_ISSUER、DIM_INSTRUMENT、ID_CROSSWALK、FACT_FUNDAMENTALS、FACT_PRICE、FACT_ESTIMATES；MSCI 风险/ESG 只纳入本工作流确实需要的字段 |
+| SEMANTIC | 面向研究任务的语义视图 | Company Profile、Fundamentals by Period、Market Performance、Peer Comparison |
+| RESEARCH_OPS | 研究任务、证据和洞察账本 | RESEARCH_RUN、EVIDENCE、INSIGHT、QUERY_REFERENCE、SOURCE_SNAPSHOT、ENTITLEMENT_SNAPSHOT |
+| DOC_CATALOG | 文档目录与定位元数据 | DOCUMENT、DOCUMENT_VERSION、DOCUMENT_CHUNK_REFERENCE；正文是否进入 Snowflake 或外部索引由合同决定 |
+
+使用 dbt Core 建立 CORE 模型和数据测试。至少实现主键唯一性、必填字段、币种/单位合法性、期间完整性、实体映射覆盖率和供应商来源标识。对供应商原始事实不要简单 UNION 后覆盖；同一指标来自不同供应商时，保留 provider、definition、currency、period、as-of 和来源优先级，必要时并列展示。
+
+金融数据一定要保留时间语义。最低限度要区分：
+
+- period_end：财务指标所属报告期结束日。
+- published_at：市场参与者实际能够看到该信息的时间。
+- as_of：这次研究希望还原的观察时点。
+- ingested_at：数据进入本系统的时间。
+- valid_from / valid_to：实体映射或指标定义在业务上有效的时间段。
+
+不要把后续修订的数据当作历史时点当时已知的数据。第一版可以只支持明确的 as_of 参数和固定历史快照，但数据模型要先留出 point-in-time 能力。
+
+建立独立的计算资源和角色：
+
+- WH_RESEARCH_MVP：专门服务研究查询，设置 auto-suspend、statement timeout、resource monitor 和合理的并发上限。
+- ROLE_RESEARCH_READER：只读授权的 Semantic Views / 必需的 CORE views，不授予任意 schema 的读取权。
+- ROLE_RESEARCH_WRITER：只允许写 RESEARCH_OPS 的必要记录，和读角色分开。
+- ROLE_DATA_BUILD：仅供 dbt/deployment 做模型构建。
+- 使用企业批准的 OAuth 或 key-pair 等服务身份认证方式；不要把数据库密码写在 Prompt、Agent State 或浏览器端。
+- 每次查询设置 QUERY_TAG，至少携带 research_run_id、tool name 和调用服务身份。把 Snowflake Query ID 回写到研究记录。
+
+Snowflake MCP 可以用于探索或快速 POC；MVP 的核心访问路径建议由 Agent backend 调用官方 Python Connector，执行参数化、固定模板 SQL 或访问 Semantic Views。这样可以精确控制可调用的表、指标、过滤条件、行数和成本。后续如要统一 MCP，再把这些业务工具包装成 MCP tools，而不是把数据库权限直接交给模型。
+
+#### 优先级 2：建立 Agent 最小运行时和工具契约
+
+第一版用一个 LangGraph workflow，不要先拆成 Research Agent、Data Agent、Analyst Agent、Critic Agent 等多个自治角色。先把每个步骤的输入、输出、重试和证据关系做对。
+
+推荐的 Graph 节点：
+
+1. validate_request：检查任务类型、目标公司、研究时点和用户权限。
+2. resolve_entity：用内部 issuer ID 和供应商 crosswalk 解析公司、证券和关联实体；歧义时显式要求选择或停止。
+3. plan_research：生成一份受限研究计划，只能从已注册工具和批准的指标目录中选择。
+4. retrieve_structured 与 retrieve_documents：并行查询 Snowflake 和授权文档索引。
+5. compute_metrics：由 Python / SQL 确定性计算增长率、同比/环比、估计变化、收益率和同业差异。
+6. draft_findings：LLM 根据 Evidence Pack 生成结构化 claims、解释和反方证据，不负责计算财务数字。
+7. verify_output：逐项核对数值、单位、期间、as-of、引用 locator、来源冲突和 entitlement。
+8. persist_and_render：写入 RESEARCH_OPS，返回报告、指标表和 Evidence 链接。
+
+首版只需要一组 typed tools：
+
+| Tool | 输入重点 | 输出必须带的内容 |
+|---|---|---|
+| resolve_entity | 查询词、标识符类型 | issuer / instrument ID、匹配依据、歧义状态 |
+| get_company_fundamentals | issuer ID、指标 ID、报告期、as-of | 数值、单位、币种、期间、published_at、provider、source record ID、Query ID |
+| get_market_series | instrument ID、日期范围、as-of | 价格/收益序列、币种、复权口径、来源和 Query ID |
+| get_peer_comparison | issuer ID、peer set、metric IDs、period | 同口径数据、缺失值、定义差异和可复算依据 |
+| search_research_documents | 查询、公司/主题、文档类型、时间范围 | document ID、publisher、published_at、page、paragraph/table locator、source URI、entitlement reference |
+| compute_financial_metrics | 结构化数据和计算定义 | 计算结果、公式版本、输入记录 ID |
+| persist_insight | 结构化 claims、Evidence IDs、版本 | insight ID、写入状态、审计记录 |
+
+工具返回值要使用 Pydantic / JSON Schema 固定结构。不要返回一段只有自然语言的“数据库查询结果”；也不要让模型自行猜单位、币种、报告期或缺失值含义。Agent 的工具参数必须由服务端检查，尤其是时间范围、公司范围、结果行数、查询成本和供应商 entitlement。
+
+LangGraph state 至少保存 run_id、请求主体、权限快照 ID、研究计划、已解析实体、Evidence IDs、Snowflake Query IDs、已完成节点、重试状态、模型/Prompt/Tool 版本和最终结果引用。用 Postgres checkpointer 保存 checkpoint；任务较长时由 worker 异步执行，API 用 run_id 查询状态或通过 SSE 推送进度。用户取消、网络重试和服务重启都不能导致重复写入 Insight；persist_insight 必须有幂等键。
+
+#### 优先级 3：接入文档解析和授权混合检索
+
+公司财务和市场数据回答“发生了什么”，transcript、研究报告和公告通常用于解释“为什么发生”。因此文档能力是 MVP 的重要组成，但要在数据许可允许的前提下接入。
+
+推荐的文档流水线：
+
+1. 文档来源先登记到 DOC_CATALOG，记录供应商、产品、文档 ID、版本、发布时间、授权范围和原始 URI。
+2. 用 Docling 解析 PDF、Office、HTML 和支持的 XBRL / iXBRL 内容，输出结构化文档对象。保留页码、标题层级、段落、表格、单元格、图表说明和解析器版本。
+3. 按文档结构切片，不要只按固定 token 数截断。每个 chunk 继承 document-level 的 entitlement、publication time、provider 和 source ID。
+4. 将获得授权的文本和向量索引到 OpenSearch；同时写入 document_id、chunk_id、page、locator 和索引版本。若合同不允许复制正文或生成 embedding，就不能因为技术上可行而建立这份索引。
+5. 检索前由服务端根据当前用户生成过滤条件；检索结果返回 page/locator 和原文定位，不要只返回一段无法追溯的摘要。
+6. Agent 生成结论时，把 Evidence 引用绑定到具体文档版本和页码。文档更新后，旧报告仍要能追溯到当时引用的版本。
+
+不要将整个文档库直接放进 Prompt，也不要在未确认许可的情况下默认对供应商内容做全文 embedding、摘要缓存或模型训练。对搜索服务自身做负向权限测试：无权用户既不能通过搜索结果拿到片段，也不能通过统计、标题、摘要或相邻 chunk 推断受限内容。
+
+#### 优先级 4：产品化、评估与第二条工作流
+
+只有在第一条研究链路可复现后，再增加用户工作台和自动化：
+
+- **Workspace**：公司概览、季度指标、估计修订、文档 Evidence、Insight 时间线和来源冲突视图。
+- **Research Task**：任务状态、研究计划、Evidence Pack、失败原因、人工修订和版本差异。
+- **Watchlist / Thesis**：把某条 Insight 转成有 owner、时间范围、驱动指标和反证条件的监控假设。
+- **Scheduled Research**：只对已验证的研究模板运行定期刷新；不要让一个自由 Agent 无限循环扫描所有数据。
+- **Delivery**：先做 Web 和机器可读 JSON；Excel / PowerPoint 在报告结构稳定后增加。
+
+建议首轮验收门槛：
+
+| 验收项 | 初始目标 |
+|---|---|
+| 数字与口径 | 所有报告数字可回到 Snowflake Query ID 或确定性计算记录；固定测试集中的数值和单位全部通过核对 |
+| 引用 | 所有事实性核心结论有 Evidence；文档引用能定位到版本、页码或表格位置 |
+| 时间正确性 | 报告期、发布时间和 as-of 时间明确；历史研究不使用观察时点之后才发布的数据 |
+| 实体 | 固定样本内 issuer / instrument 匹配和同业集合均可人工复核 |
+| 权限 | 无权限用户的结构化查询、文档检索、摘要和导出都被拒绝；负向权限测试为零泄漏 |
+| 可复现性 | 能用 run ID 还原模型、Prompt、Tool、Query ID、来源快照和 Evidence Pack |
+| 成本和体验 | 记录每次任务的 Snowflake credits、模型 token、检索延迟、总耗时和人工修改比例 |
+
+这里的“100% 引用”应理解为固定验收集的硬性门槛，而不是宣称任意开放问题都能被模型完美回答。证据不足时，正确行为是标注缺失、给出不确定结论或停止，而不是补写看似合理的解释。
+
+#### MVP 的两张实现图
+
+![Financial Research Insight MVP：Snowflake 数据平面与 Agent 应用部署架构](../public/diagrams/alphasense-mvp-target-architecture.svg)
+
+*图：第一版的推荐部署边界。供应商 Share 保持只读；dbt 负责可版本化的标准模型；LangGraph 只通过 typed tools 访问 Snowflake 和授权文档索引。*
+
+[打开 MVP 部署架构 HTML 版本](../public/diagrams/alphasense-mvp-target-architecture.html)
+
+![Company Deep Research：从请求到 Evidence 与 Insight 落库的端到端时序](../public/diagrams/alphasense-mvp-research-sequence.svg)
+
+*图：同一研究任务中的认证、实体解析、Snowflake 结构化读取、OpenSearch 文档检索、确定性计算、LLM 综合与 Evidence Ledger 写入。*
+
+[打开研究任务时序图 HTML 版本](../public/diagrams/alphasense-mvp-research-sequence.html)
+
+**最终建议：先让 Snowflake 成为稳定的金融事实与语义接口，再让 LangGraph 编排一条可恢复、可追溯的研究任务。** Agent 不负责替代数据建模，不负责计算财务数字，也不持有供应商数据的超管权限。第一个可交付版本应该是一个能解释“为什么这家公司本季度发生了变化”、并且每个关键数字和观点都能回到原始来源的研究工作台，而不是一个能回答所有金融问题的聊天机器人。
+
+
 ## 7. 采购与产品评估：应该怎样做 POC
 
 不要用供应商准备好的 Demo 问题做评估。选取真实研究任务，并建立同一套数据、问题和评分标准。
