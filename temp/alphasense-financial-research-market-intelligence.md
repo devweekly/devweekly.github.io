@@ -675,6 +675,24 @@ LangGraph state 至少保存 run_id、请求主体、权限快照 ID、研究计
 - [MSCI Insights Results Warehouse 产品说明](https://www.msci.com/downloads/web/msci-com/data-and-analytics/risk-management-solutions/ai-portfolio-insights/MSCI%20Insights%20Results%20Warehouse%20factsheet.pdf)
 - [MSCI Connector：MCP 与 entitlement-controlled data access](https://www.msci.com/discover-msci/artificial-intelligence/msci-connector)
 
+
+### 开源项目与实现文档
+- [OpenBB Platform / Open Data Platform](https://github.com/openbq-org/OpenBB)
+- [OpenBB AI SDK](https://docs.openbb.co/workspace/developers/openbb-ai-sdk)
+- [FinRobot：金融 Agent 与确定性计算工作流](https://github.com/AI4Finance-Foundation/FinRobot)
+- [Snowflake-Labs/mcp](https://github.com/Snowflake-Labs/mcp)
+- [Snowflake Python Connector](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector)
+- [dbt Core](https://github.com/dbt-labs/dbt-core)
+- [dbt + Snowflake Quickstart](https://docs.getdbt.com/guides/snowflake)
+- [Docling](https://github.com/docling-project/docling)
+- [OpenSearch Hybrid Search](https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/)
+- [LangGraph Overview：stateful workflow、persistence 与 human-in-the-loop](https://langchain-ai.github.io/langgraph/)
+- [LangGraph OSS Concepts：runtime / framework / harness 区别](https://docs.langchain.com/oss/javascript/concepts/products)
+- [Langfuse：self-hosted tracing 与 evaluation](https://github.com/langfuse/langfuse)
+- [Wren AI OSS Architecture](https://docs.getwren.ai/oss/concepts/architecture/)
+- [Dagster + Snowflake Integration](https://dagster.io/integrations/dagster-snowflake)
+
+
 ### 竞品
 - [Hebbia 产品](https://www.hebbia.com/product)
 - [Hebbia：2026 AI Financial Research Platforms](https://www.hebbia.com/resources/financial-research-platforms)
