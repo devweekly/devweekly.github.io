@@ -285,7 +285,7 @@ LLM 更适合解释、归纳、识别异常、提出假设和组织研究过程�
 | Research / Agent Plane | 规划研究任务，调用受约束的数据工具，完成检索、计算、比较、反证和验证 | Agent runtime、tool registry、任务状态、证据包、评估集 |
 | Product / Control Plane | 用户身份、数据和内容权限、研究工作区、订阅监控、报告与审计 | SSO、Entitlement service、Workspace、Insight ledger、Alerts、审计日志 |
 
-Snowflake 是金融数据和计算的主要事实来源；Agent 不应该拥有一个可以随意读取所有表、随意生成 SQL 的超级身份。Agent runtime 可以部署在 Snowflake 外部，由企业自己的应用服务承载，再通过用户身份、受限 Snowflake Role 和经过审核的工具访问数据。这样既能使用已有的 LLM 服务，也不会把整个产品锁定在某个 Snowflake AI 功能或某个模型厂商上。
+Snowflake 是金融数据和计算的主要事实来源；Agent 不应该拥有一个可以随意读取所有表、随意生成 SQL 的超级身份。Agent runtime 可以部署在 Snowflake 外部，由企业自己的应用服务承载，再通过用户身份、受限 Snowflake Role 和经过审核的工具访问数据。这样既能使用已有的 LLM 服务，也不会把整个产品锁定在某个 Snowflake AI 功能或某个模型厂商上。 在 Cortex AI 未获批、区域不可用或账户策略不允许启用的环境中，外置 Agent 路线仍然完整可用；Cortex Agents / Cortex Search 应作为可替换的 Snowflake-native adapter，而不是产品启动的前置条件。若未来启用 Cortex，Snowflake 在 2026 年 8 月建议把独立 Cortex Analyst 的编排入口迁移到 Cortex Agents，已有 Semantic Views 和 verified queries 可以沿用。
 
 ![Snowflake-first Financial Research Insight 参考架构](/diagrams/snowflake-financial-research-target-architecture.svg)
 
@@ -401,7 +401,21 @@ Agent 需要回答的是“这家公司的净债务和企业价值如何变化�
 
 “数据已经采购，并且已经落在 Snowflake 中”不等于“所有员工都可以把数据交给任意 LLM，总结后再转发给任意人”。数据库访问权限、供应商 entitlement 和 AI 处理许可是三个不同的判断。
 
-每个供应商数据产品、字段集和文档来源都要建立 `AI_USAGE_POLICY` 记录，至少区分以下权利：在 Snowflake 中存储与保留、SQL 查询、全文检索、文本抽取、embedding / 向量化、将内容发送到指定模型服务、生成摘要和衍生分析、向内部不同用户展示、导出 Excel / PPT、向客户或第三方分发、用于模型训练、删除和到期处理。对于未在合同中明确允许的用途，默认拒绝；不能把“API 可调用”“Marketplace 可访问”或“终端有席位”当作生成式 AI 使用权的证明。
+每个供应商数据产品、字段集和文档来源都要建立 `AI_USAGE_POLICY` 记录。不能只记录“用户有无权限”，还要把可执行用途拆开：
+
+| 许可维度 | 需要确认的问题 |
+|---|---|
+| Storage / Retention | 能否在 Snowflake、Stage、Cache 中存储？允许保存多久？ |
+| Query / Display | 哪些用户、地区、账户和应用可以查询或展示原始字段？ |
+| Text extraction | 能否解析 PDF、transcript、表格和脚注？ |
+| Search / Embedding | 能否建立全文索引、向量索引和检索片段？ |
+| Model inference | 是否允许把字段、文本片段或统计结果发送给指定模型服务？哪些区域和模型供应商可用？ |
+| Summarization / Derived data | 是否允许生成摘要、比较、评级、信号和衍生指标？衍生物是否仍属于受许可内容？ |
+| Export / Distribution | 能否导出 Excel / PPT、向内部其他团队展示，或向客户、合作伙伴再分发？ |
+| Training / Fine-tuning | 是否允许用于模型训练、微调或评估集？不能从“允许 inference”推断为“允许 training”。 |
+| Deletion / Expiry | 合同结束、用户 entitlement 取消或供应商撤销权限后，原文、索引、embedding、缓存和已生成产物如何处置？ |
+
+对于未在合同中明确允许的用途，默认拒绝；不能把“API 可调用”“Marketplace 可访问”或“终端有席位”当作生成式 AI 使用权的证明。
 
 执行时需要同时检查两层权限：
 
@@ -422,7 +436,7 @@ Agent 需要回答的是“这家公司的净债务和企业价值如何变化�
 
 这三类任务分别验证跨源文档研究、结构化同业分析和供应商专有模型结果能否进入同一个研究工作流。每个任务都使用固定的历史时间窗和人工标注样本，评估数据覆盖、实体映射准确率、指标口径、SQL 结果、证据定位、引用准确性、反证召回、权限拒绝正确性、更新时间、单次研究成本和人工修改比例。
 
-POC 验收的重点不是“模型回答得像不像分析师”，而是能否从受许可的数据中稳定地找到证据、算出可以复算的数字、暴露来源冲突，并且在用户没有权限时拒绝给出相应内容。通过这一步后，再增加事件订阅、Thesis Monitoring、定时研究、团队共享和 Excel / PowerPoint 交付。
+POC 验收的重点不是“模型回答得像不像分析师”，而是能否从受许可的数据中稳定地找到证据、算出可以复算的数字、暴露来源冲突，并且在用户没有权限时拒绝给出相应内容。通过这一步后，再增加事件订阅、Thesis Monitoring、定时研究、团队共享和 Excel / PowerPoint 交付。 产品界面可以围绕五个工作对象组织：全局 Research Search、Company / Portfolio Workspace、Deep Research 任务、Peer / KPI Comparison Grid，以及 Watchlist / Thesis Monitoring。每个界面都复用同一套 Insight 和 Evidence 记录；用户从搜索结果进入公司工作区后，应能看到指标时间序列、来源文档、历史判断和未解决的反证，而不是又进入一个与前面数据脱节的聊天窗口。
 
 对于这个场景，产品护城河很可能来自内部已经采购的数据资产、对跨供应商实体和指标的统一理解、可复用的研究历史、可靠的证据链，以及 Agent 能否把研究流程自动化。没有必要重新购买或复制一个完整的 AlphaSense 内容库；更务实的目标是让已有的 Snowflake 和金融数据投资变成机构自己的 Research Insight Platform。
 
@@ -481,6 +495,7 @@ POC 验收的重点不是“模型回答得像不像分析师”，而是能否�
 - [Snowflake Semantic View Autopilot](https://docs.snowflake.com/en/user-guide/views-semantic/autopilot)
 - [Snowflake Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
 - [Snowflake Cortex Agents Run API](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run)
+- [Snowflake：从 Cortex Analyst 迁移到 Cortex Agents，2026-08-28](https://docs.snowflake.com/en/release-notes/2026/other/2026-08-28-cortex-analyst-transition-cortex-agents)
 - [Snowflake Cortex Agents Access Control](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-setup)
 - [Snowflake Cortex Search：Owner's Rights 权限说明](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/query-cortex-search-service)
 - [Snowflake Marketplace](https://docs.snowflake.com/en/collaboration/collaboration-marketplace-about)
