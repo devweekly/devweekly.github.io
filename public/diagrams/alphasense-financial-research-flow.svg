@@ -32,7 +32,7 @@
     <path d="M640 676 V716" marker-end="url(#alphasense-financial-research-flow-arrow-accent)"/>
     <path d="M760 616 H900" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
     <path d="M1052 564 V228 Q1052 220 1044 220 H808 Q800 220 800 228 V264 Q800 272 792 272 H780" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
-    <path d="M360 160 H500" stroke-dasharray="5,4" marker-end="url(#alphasense-financial-research-flow-arrow-link)"/>
+    <path d="M360 160 H500" stroke-dasharray="5,4" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
   </g>
 
   <!-- External monitoring trigger -->
