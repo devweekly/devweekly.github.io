@@ -140,11 +140,11 @@ AlphaSense 通过 Tegus 和专家访谈服务把部分专家网络能力纳入�
 
 一个可用的 Financial Research Insight 产品，至少需要六层能力。
 
-![AlphaSense-style Financial Research Insight 整体架构](/diagrams/alphasense-financial-research-architecture.svg)
+![AlphaSense-style Financial Research Insight 整体架构](../public/diagrams/alphasense-financial-research-architecture.svg)
 
 *图：自建 Research Insight 的逻辑边界，覆盖内容源、数据基础、研究运行时、交付与横向治理。该图是参考设计，不代表 AlphaSense 未公开的内部实现。*
 
-[打开 diagram-design HTML 版本](/diagrams/alphasense-financial-research-architecture.html)
+[打开 diagram-design HTML 版本](../public/diagrams/alphasense-financial-research-architecture.html)
 
 ### 5.1 数据接入与授权层
 
@@ -250,11 +250,11 @@ LLM 更适合解释、归纳、识别异常、提出假设和组织研究过程�
 
 ### 6.3 一条可落地的研究流水线
 
-![Financial Research Insight 从问题规划、授权检索到证据验证和交付的主线流程](/diagrams/alphasense-financial-research-flow.svg)
+![Financial Research Insight 从问题规划、授权检索到证据验证和交付的主线流程](../public/diagrams/alphasense-financial-research-flow.svg)
 
 *图：证据充分时进入交付；证据不足时定向补证并重新检索；监控到新披露时作为异步事件触发同一研究链路。*
 
-[打开 diagram-design HTML 版本](/diagrams/alphasense-financial-research-flow.html)
+[打开 diagram-design HTML 版本](../public/diagrams/alphasense-financial-research-flow.html)
 
 这个架构里有两个关键边界：
 
@@ -287,11 +287,11 @@ LLM 更适合解释、归纳、识别异常、提出假设和组织研究过程�
 
 Snowflake 是金融数据和计算的主要事实来源；Agent 不应该拥有一个可以随意读取所有表、随意生成 SQL 的超级身份。Agent runtime 可以部署在 Snowflake 外部，由企业自己的应用服务承载，再通过用户身份、受限 Snowflake Role 和经过审核的工具访问数据。这样既能使用已有的 LLM 服务，也不会把整个产品锁定在某个 Snowflake AI 功能或某个模型厂商上。 在 Cortex AI 未获批、区域不可用或账户策略不允许启用的环境中，外置 Agent 路线仍然完整可用；Cortex Agents / Cortex Search 应作为可替换的 Snowflake-native adapter，而不是产品启动的前置条件。若未来启用 Cortex，Snowflake 在 2026 年 8 月建议把独立 Cortex Analyst 的编排入口迁移到 Cortex Agents，已有 Semantic Views 和 verified queries 可以沿用。
 
-![Snowflake-first Financial Research Insight 参考架构](/diagrams/snowflake-financial-research-target-architecture.svg)
+![Snowflake-first Financial Research Insight 参考架构](../public/diagrams/snowflake-financial-research-target-architecture.svg)
 
 *图：以 Snowflake 为金融数据平面，以独立 Agent 应用承载研究编排、权限检查和交付；供应商 MCP 仅作为合同允许时的补充接入路径。该图是本文建议的目标架构，不是任一供应商未公开的内部实现。*
 
-[打开 diagram-design HTML 版本](/diagrams/snowflake-financial-research-target-architecture.html)
+[打开 diagram-design HTML 版本](../public/diagrams/snowflake-financial-research-target-architecture.html)
 
 ### 6.6 先复用供应商的数据交付方式，不要统一成一种 ETL
 
