@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="alphasense-financial-research-flow-root" xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-labelledby="alphasense-financial-research-flow-title alphasense-financial-research-flow-desc">
+  <title id="alphasense-financial-research-flow-title">Financial Research Insight 主线流程</title>
+  <desc id="alphasense-financial-research-flow-desc">流程从研究问题进入规划、授权检索、证据装配和分析，在证据充分性检查后交付；证据不足时定向补证，新披露由监控触发新研究。</desc>
+  
+  <defs>
+    <filter id="alphasense-financial-research-flow-node-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity="0.10"/>
+    </filter>
+    <marker id="alphasense-financial-research-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#65584D"/>
+    </marker>
+    <marker id="alphasense-financial-research-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#8B5A2B"/>
+    </marker>
+    <marker id="alphasense-financial-research-flow-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#8B5A2B"/>
+    </marker>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap');
+    </style>
+  </defs>
+  <rect width="1280" height="800" fill="#F9F6EF"/>
+
+  <!-- Mainline and branch connectors, drawn before nodes -->
+  <g fill="none" stroke="#65584D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M640 80 V124" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
+    <path d="M640 196 V236" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
+    <path d="M640 308 V348" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
+    <path d="M640 428 V468" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
+    <path d="M640 540 V556" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
+    <path d="M640 676 V716" marker-end="url(#alphasense-financial-research-flow-arrow-accent)"/>
+    <path d="M760 616 H900" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
+    <path d="M1052 564 V228 Q1052 220 1044 220 H808 Q800 220 800 228 V264 Q800 272 792 272 H780" marker-end="url(#alphasense-financial-research-flow-arrow)"/>
+    <path d="M360 160 H500" stroke-dasharray="5,4" marker-end="url(#alphasense-financial-research-flow-arrow-link)"/>
+  </g>
+
+  <!-- External monitoring trigger -->
+  <g filter="url(#alphasense-financial-research-flow-node-shadow)">
+    <rect x="72" y="112" width="288" height="96" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+  </g>
+  <rect x="92" y="132" width="92" height="18" rx="9" fill="#DCE5F4"/>
+  <text x="138" y="145" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#221C17">EVENT SOURCE</text>
+  <text x="92" y="172" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="15" font-weight="600" fill="#221C17">事件监控 / 新披露</text>
+  <text x="92" y="192" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">filings · guidance · watchlist alerts</text>
+  <rect x="394" y="132" width="76" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="432" y="144" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#8B5A2B">NEW SIGNAL</text>
+
+  <!-- Start -->
+  <ellipse cx="640" cy="52" rx="92" ry="28" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1.2"/>
+  <text x="640" y="57" text-anchor="middle" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="15" font-weight="600" fill="#221C17">研究问题</text>
+
+  <!-- Process cards -->
+  <g filter="url(#alphasense-financial-research-flow-node-shadow)">
+    <rect x="500" y="124" width="280" height="72" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+    <rect x="500" y="236" width="280" height="72" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+    <rect x="500" y="348" width="280" height="80" rx="12" fill="#F5E7D4" stroke="#8B5A2B" stroke-width="1.5"/>
+    <rect x="500" y="468" width="280" height="72" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+  </g>
+
+  <g font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="15" font-weight="600" fill="#221C17" text-anchor="middle">
+    <text x="640" y="153">研究问题拆解</text>
+    <text x="640" y="265">授权感知的混合检索</text>
+    <text x="640" y="380">证据集装配</text>
+    <text x="640" y="497">提取、比较与计算</text>
+  </g>
+  <g font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D" text-anchor="middle">
+    <text x="640" y="176">company · theme · KPI · period</text>
+    <text x="640" y="288">BM25 + vector + financial data</text>
+    <text x="640" y="405">source · page / cell · timestamp · ACL</text>
+    <text x="640" y="520">LLM analysis + deterministic formulas</text>
+  </g>
+
+  <!-- Evidence sufficiency decision -->
+  <polygon points="640,556 760,616 640,676 520,616" fill="#F1EDE4" stroke="#65584D" stroke-width="1.5"/>
+  <text x="640" y="621" text-anchor="middle" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="14" font-weight="600" fill="#221C17">证据是否充分？</text>
+
+  <!-- YES label: masked and offset from connector -->
+  <rect x="658" y="684" width="46" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="681" y="696" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">YES</text>
+
+  <!-- Final deliverable -->
+  <ellipse cx="640" cy="750" rx="140" ry="34" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1.2"/>
+  <text x="640" y="745" text-anchor="middle" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="15" font-weight="600" fill="#221C17">可追溯研究交付</text>
+  <text x="640" y="764" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">Memo · Excel / PPT · API · monitoring</text>
+
+  <!-- NO branch: targeted evidence repair -->
+  <rect x="820" y="588" width="44" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="842" y="600" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">NO</text>
+  <g filter="url(#alphasense-financial-research-flow-node-shadow)">
+    <rect x="900" y="564" width="300" height="104" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
+  </g>
+  <text x="924" y="594" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="15" font-weight="600" fill="#221C17">定向补证与口径校准</text>
+  <text x="924" y="620" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">missing sources · conflicting evidence</text>
+  <text x="924" y="640" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">KPI / period basis · targeted retrieval</text>
+
+  <!-- Retry label -->
+  <rect x="884" y="190" width="56" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="912" y="202" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">RETRY</text>
+</svg>
