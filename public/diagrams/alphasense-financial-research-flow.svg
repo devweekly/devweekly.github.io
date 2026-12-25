@@ -43,8 +43,8 @@
   <text x="138" y="145" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#221C17">EVENT SOURCE</text>
   <text x="92" y="172" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="15" font-weight="600" fill="#221C17">事件监控 / 新披露</text>
   <text x="92" y="192" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">filings · guidance · watchlist alerts</text>
-  <rect x="394" y="132" width="76" height="16" rx="4" fill="#F9F6EF"/>
-  <text x="432" y="144" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#8B5A2B">NEW SIGNAL</text>
+  <rect x="394" y="134" width="76" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="432" y="146" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">NEW SIGNAL</text>
 
   <!-- Start -->
   <ellipse cx="640" cy="52" rx="92" ry="28" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1.2"/>
@@ -76,8 +76,8 @@
   <text x="640" y="621" text-anchor="middle" font-family="'Noto Sans SC','IBM Plex Mono',monospace" font-size="14" font-weight="600" fill="#221C17">证据是否充分？</text>
 
   <!-- YES label: masked and offset from connector -->
-  <rect x="658" y="684" width="46" height="16" rx="4" fill="#F9F6EF"/>
-  <text x="681" y="696" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">YES</text>
+  <rect x="650" y="684" width="46" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="673" y="696" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">YES</text>
 
   <!-- Final deliverable -->
   <ellipse cx="640" cy="750" rx="140" ry="34" fill="#FFFEFA" stroke="#CFC5B8" stroke-width="1.2"/>
@@ -85,8 +85,8 @@
   <text x="640" y="764" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">Memo · Excel / PPT · API · monitoring</text>
 
   <!-- NO branch: targeted evidence repair -->
-  <rect x="820" y="588" width="44" height="16" rx="4" fill="#F9F6EF"/>
-  <text x="842" y="600" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">NO</text>
+  <rect x="820" y="590" width="44" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="842" y="602" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">NO</text>
   <g filter="url(#alphasense-financial-research-flow-node-shadow)">
     <rect x="900" y="564" width="300" height="104" rx="12" fill="#FFFEFA" stroke="#CFC5B8"/>
   </g>
@@ -95,6 +95,6 @@
   <text x="924" y="640" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="9" fill="#65584D">KPI / period basis · targeted retrieval</text>
 
   <!-- Retry label -->
-  <rect x="884" y="190" width="56" height="16" rx="4" fill="#F9F6EF"/>
-  <text x="912" y="202" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">RETRY</text>
+  <rect x="884" y="194" width="56" height="16" rx="4" fill="#F9F6EF"/>
+  <text x="912" y="206" text-anchor="middle" font-family="'IBM Plex Mono','Noto Sans SC',monospace" font-size="8.5" font-weight="600" fill="#65584D">RETRY</text>
 </svg>
