@@ -140,6 +140,12 @@ AlphaSense 通过 Tegus 和专家访谈服务把部分专家网络能力纳入�
 
 一个可用的 Financial Research Insight 产品，至少需要六层能力。
 
+![AlphaSense-style Financial Research Insight 整体架构](/diagrams/alphasense-financial-research-architecture.svg)
+
+*图：自建 Research Insight 的逻辑边界，覆盖内容源、数据基础、研究运行时、交付与横向治理。该图是参考设计，不代表 AlphaSense 未公开的内部实现。*
+
+[打开 diagram-design HTML 版本](/diagrams/alphasense-financial-research-architecture.html)
+
 ### 5.1 数据接入与授权层
 
 来源包括公开数据（SEC EDGAR、公司 IR 网站、监管公告、新闻稿、交易所公告）、授权内容（卖方研究、新闻订阅、行业研究、专家访谈、市场数据）、机构内部资料（研究报告、模型、会议纪要、CRM、邮件、数据室）和结构化数据（财报、估值、价格、预期、交易、行业 KPI、宏观数据）。
@@ -244,21 +250,11 @@ LLM 更适合解释、归纳、识别异常、提出假设和组织研究过程�
 
 ### 6.3 一条可落地的研究流水线
 
-~~~mermaid
-flowchart TD
-    A[公开披露 / IR / 新闻 / 授权数据 / 内部文档] --> B[Ingestion & Entitlement]
-    B --> C[原文存储与版本管理]
-    C --> D[文档解析 / 表格解析 / 结构识别]
-    D --> E[实体解析 / 金融指标规范化 / 时间语义]
-    E --> F[全文索引 + 向量索引 + 结构化数据]
-    F --> G[问题规划与混合检索]
-    G --> H[Evidence Pack]
-    H --> I[提取 / 比较 / 计算 / 分析]
-    I --> J[引用与数值验证]
-    J --> K[Research Memo / Excel / PPT / API]
-    F --> L[监控与增量更新]
-    L --> G
-~~~
+![Financial Research Insight 从问题规划、授权检索到证据验证和交付的主线流程](/diagrams/alphasense-financial-research-flow.svg)
+
+*图：证据充分时进入交付；证据不足时定向补证并重新检索；监控到新披露时作为异步事件触发同一研究链路。*
+
+[打开 diagram-design HTML 版本](/diagrams/alphasense-financial-research-flow.html)
 
 这个架构里有两个关键边界：
 
