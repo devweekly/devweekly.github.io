@@ -38,7 +38,7 @@
 <path d="M160 414 V438" class="line"/>
 <path d="M270 630 H292 V718 H970 V602" class="accent-line dashed"/>
 <path d="M906 504 H970" class="accent-line"/>
-<path d="M906 634 H936 V654 H970" class="accent-line"/>
+<path d="M970 594 H936 V638 H906" class="accent-line"/>
 <path d="M1168 242 V270" class="line"/>
 <path d="M1168 438 V470" class="line"/>
 <path d="M1168 616 V642" class="line"/>
@@ -130,8 +130,8 @@
 <text x="628" y="448" class="mono">metrics</text>
 <text x="628" y="580" class="mono">persist</text>
 <text x="916" y="494" class="mono">read</text>
-<text x="918" y="646" class="mono">write</text>
-<text x="470" y="732" class="mono">authorized document chunks + page anchors → hybrid search; content storage follows vendor contract</text>
+<text x="914" y="622" class="mono">write</text>
+<text x="470" y="732" class="mono">search request carries server-side ACL filters; results return chunks + page anchors; content storage follows vendor contract</text>
 
 <rect x="24" y="772" width="1392" height="96" rx="12" fill="#E9E2D7" stroke="#CFC5B8"/>
 <text x="44" y="798" class="eyebrow">CROSS-CUTTING CONTROLS · MUST SHIP WITH THE FIRST PILOT</text>
