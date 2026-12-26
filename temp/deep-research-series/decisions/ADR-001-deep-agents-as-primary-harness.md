@@ -27,7 +27,7 @@ Accepted。Deep Agents 是 POC 和后续演进的必选 Agent Runtime；Snowflak
 
 ## 备选方案
 
-- **自建 Agent Runtime**：不采用。Deep Agents / LangGraph 已覆盖首期需要的任务组织和运行能力。
+- **自建 Agent Runtime**：不采用。必选的 Deep Agents 已覆盖首期需要的任务组织和运行能力。
 - **直接使用底层 LangGraph 自建所有流程**：不作为替代 Agent Runtime 的方案。只有 Deep Agents 无法覆盖某个明确的流程控制缺口时，才补充少量编排。
 - **每个模型供应商使用独立 Agent 框架**：不采用。模型可替换，业务工作流应保持一致。
 - **LangSmith Managed Agents / LangSmith Tracing**：可选部署或可观测性能力，不是使用 Deep Agents 的前置条件。
