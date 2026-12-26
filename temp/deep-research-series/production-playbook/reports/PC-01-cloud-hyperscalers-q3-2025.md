@@ -149,11 +149,11 @@ Microsoft 还披露：
 | Claim ID | 结论 | 类型 | 状态 | 支持证据 | 限制 / 反向证据 |
 |---|---|---|---|---|---|
 | C-01 | 三家公司集团收入同比均增长 | calculated_fact | SUPPORTED | E-PC-01、E-PC-02、E-PC-03 | 集团业务组合不同，增长率也受汇率影响 |
-| C-02 | 三家公司披露的云业务均增长，增速高于或接近集团业务 | reported_fact + calculated_fact | SUPPORTED | E-PC-04、E-PC-05、E-PC-06 | 云业务定义不同，不能严格排序 |
+| C-02 | 三家公司云业务收入均同比增长，且各自披露增速高于或接近集团收入增速 | analyst_inference | SUPPORTED | E-PC-04、E-PC-05、E-PC-06 | 各公司云业务定义不同；该判断只比较公司内部增速，不构成跨公司同口径排名 |
 | C-03 | 云分部利润增长速度和利润率变化不同 | calculated_fact | SUPPORTED | E-PC-07、E-PC-08、E-PC-09 | 成本分配、折旧和特殊费用不同 |
 | C-04 | 三家公司基础设施投入同比增加 | reported_fact | SUPPORTED | E-PC-10、E-PC-11、E-PC-12 | CapEx 口径不统一，不能据此排序 |
 | C-05 | 三家公司均披露未来合同或履约承诺 | reported_fact | SUPPORTED | E-PC-13、E-PC-14、E-PC-15 | RPO / Backlog / 合同承诺定义不同 |
-| C-06 | 仅凭现有披露不能判断行业总需求是否超过总供给 | analyst_inference | SUPPORTED（作为限制性判断） | 上述来源覆盖范围及其口径限制 | 需要额外行业产能、客户利用率、交付周期和供应商数据 |
+| C-06 | 仅凭现有披露不能判断行业总需求是否超过总供给 | analyst_inference | SUPPORTED | 上述来源覆盖范围及其口径限制 | 这是对当前证据边界的判断，不代表已完成行业供需研究；仍需行业产能、客户利用率、交付周期和供应商数据 |
 
 ## 8. 计算轨迹
 
