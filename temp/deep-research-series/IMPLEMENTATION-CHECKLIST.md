@@ -72,13 +72,13 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 确认首批使用团队、报告读者、审批人和业务负责人。
 - [ ] 将公司、期间、指标口径和报告模板确认成团队标准。
 - [ ] 确认实际模型供应商、模型版本、数据处理条款和费用账户。
-- [ ] 在 LangSmith Managed Agents 与 Deep Agents SDK / Agent Server 自行托管之间做出部署选择。
-- [ ] 核验托管服务的数据处理、部署区域和网络连接，或核验自托管的 Checkpointer、Store、密钥、扩缩容和故障恢复责任。
+- [ ] 使用 Deep Agents SDK 启动最小 Agent Runtime，并配置一个兼容模型；不要求先部署 Agent Server。
+- [ ] 如后续选择托管 Agent 或独立 Agent Server，再核验数据处理、部署区域、网络、费用和运维责任。
 - [ ] 确认 Snowflake 中首批财务数据集、来源追溯字段、数据版本和可读取范围。
 - [ ] 确认 SEC / 公司 IR / 电话会等外部原文来源的访问方式和许可边界；这些检索能力作为补充，不替代 Snowflake 必选数据源。
 - [ ] 如业务要求归档原始 PDF / 网页快照，再选择企业文档平台或对象存储并定义版本、Hash、加密和保留周期；S3 不作为 POC 前置条件。
-- [x] 明确查询安全设计：Agent 不直接连接 DuckDB、不提交任意 SQL；Financial Data Query 服务端统一执行 As-of、来源策略和 ACL。
-- [ ] 将上述参数化查询服务接入真实 DuckDB / Parquet 数据，并完成权限与 As-of 集成测试。
+- [x] 明确查询安全设计：Agent 不获取 Snowflake 凭据、不提交任意 SQL；Deep Agents 内的 Snowflake Tool 只执行固定参数化查询。
+- [ ] 配置 Snowflake 最小权限角色及批准的数据库 / Schema / View，并将查询 Tool 接入真实数据，完成权限、As-of、来源策略和数据版本集成测试。
 - [ ] 为 SEC / IR / Transcript 来源建立 source_document 与 source_location 样例记录。
 - [ ] 明确 SEC accepted_at 与实际公开可获得时间的映射规则；无法判断时标记 TIME_UNCERTAIN。
 - [ ] 建立包含原始版本和后续重述版本的 point-in-time 数据快照。
@@ -98,8 +98,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 将 report-validation-cases.md 全部确定性用例转换为可运行夹具与断言；当前 POC 覆盖 16 项查询与期间规则测试，尚未覆盖完整用例集。
 - [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
 - [ ] 选取 3–5 个固定 As-of 的历史任务，完成至少两位分析师参与的匿名盲评；记录关键问题召回、非共识洞察、无依据洞察和关键遗漏。
-- [ ] 在 Deep Agents + 已批准 Tools / MCP + DuckDB 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件、数据快照和运行 Trace。
-- [ ] 在同一正式业务链中重跑 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，保留公司分部定义、不可比状态和数据快照。
+- [ ] 在 Deep Agents + Snowflake Tool 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件和数据版本标识。
+- [ ] 在同一 Deep Agents + Snowflake Tool 业务链中重跑 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，保留公司分部定义、不可比状态和数据版本标识。
 - [ ] 由覆盖 Microsoft 的分析师签核 ER-01，记录关键数字抽查和报告修改。
 - [ ] 由三家公司覆盖分析师共同签核 PC-01，记录口径差异和不可比项目审查。
 - [ ] 选择一项重复频率高、问题模板固定的业务，评估是否适合 Generative Grid。
