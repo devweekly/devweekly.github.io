@@ -57,7 +57,7 @@ POC 的两项必选技术是 **Snowflake 数据源**和 **LangChain Deep Agents 
 | [运行记录](./run-records/README.md) | 区分人工来源核验与正式应用链运行 |
 | [运行记录模板](./run-record-template.md) | 记录每次业务任务的数据快照、成本、耗时和问题 |
 
-## 最小可运行 POC
+## POC 契约测试与集成路径
 
 [Financial Data Query POC](../poc/README.md)：包含查询输入 Schema 和 Node.js 内置测试。当前仅为合成数据规则验证，尚未完成真实 Snowflake 接入和 Deep Agents 端到端运行。
 
@@ -92,7 +92,7 @@ POC 的两项必选技术是 **Snowflake 数据源**和 **LangChain Deep Agents 
 
 - **先保证数字与来源，再追求分析深度。**
 - 能由 SQL、财务规则或确定性工具计算的，不让模型猜。
-- Skills 负责稳定的方法和检查步骤；Tools / MCP 负责实际取数、读取和计算。
+- Skills 负责稳定的方法和检查步骤；Deep Agents 内的 Snowflake Tool 负责必需的数据查询；MCP 和外部来源读取工具按需选用。
 - Subagents 只负责边界清楚、结果可独立验收的工作。
 - 简单问题直接完成，不为了使用多 Agent 而增加复杂度。
 - 数据权限、来源许可、As-of 和写操作控制必须在工具或服务端执行。
