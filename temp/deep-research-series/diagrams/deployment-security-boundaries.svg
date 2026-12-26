@@ -45,10 +45,10 @@
 <path class="arrow" d="M240 276 H320"/>
 <path class="arrow-accent" d="M512 276 H560"/>
 
-<path class="arrow" d="M752 276 H824 Q832 276 832 284 V268 Q832 276 840 276 H880"/>
+<path class="arrow" d="M752 300 H824 Q832 300 832 308 V440 Q832 448 840 448 H880"/>
 <path class="arrow" d="M1040 276 H1080"/>
 <path class="arrow" d="M1040 448 H1080"/>
-<path class="arrow-link" d="M752 448 H824 Q832 448 832 440 V284 Q832 276 840 276 H880"/>
+<path class="arrow-link" d="M752 428 H784 Q792 428 792 420 V284 Q792 276 800 276 H880"/>
 <path class="arrow-link" d="M752 468 H800 Q808 468 808 476 V520 Q808 528 816 528 H1272 Q1280 528 1280 520 V368 Q1280 360 1288 360"/>
 
 <g><rect class="node" x="64" y="236" width="176" height="80" rx="12"/><rect class="chip" x="80" y="248" width="56" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="108" y="260" text-anchor="middle">USER</text><text class="title" x="80" y="289">分析师工作台</text><text class="sub" x="80" y="306">身份登录 · 提交任务</text></g>
