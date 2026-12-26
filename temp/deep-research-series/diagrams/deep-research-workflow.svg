@@ -36,18 +36,18 @@
 <path class="arrow" d="M240 204 H304"/>
 <path class="arrow-accent" d="M504 204 H560"/>
 <path class="arrow" d="M664 252 V284 Q664 292 656 292 H424 Q416 292 416 300 V360"/>
-<path class="arrow" d="M720 252 V360"/>
+<path class="arrow" d="M720 252 V372 Q720 380 728 380"/>
 <path class="arrow" d="M520 400 H840 Q848 400 848 408 V420 H880"/>
-<path class="arrow" d="M792 420 H840 Q848 420 848 412 V420 H880"/>
+<path class="arrow" d="M792 420 H880"/>
 <path class="arrow" d="M1080 400 H1120"/>
 <path class="arrow-accent" d="M1220 448 V560"/>
 <g><rect class="node" x="64" y="164" width="176" height="80" rx="12"/><rect class="chip" x="80" y="176" width="71" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="115.5" y="188" text-anchor="middle">REQUEST</text><text class="title" x="80" y="217">业务问题</text><text class="sub" x="80" y="234">主体 · 期间 · 重点</text></g>
-<g><rect class="#node" x="304" y="164" width="200" height="80" rx="12"/><rect class="chip" x="320" y="176" width="85" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="362.5" y="188" text-anchor="middle">PREFLIGHT</text><text class="title" x="320" y="217">范围与权限检查</text><text class="sub" x="320" y="234">As-of · 来源 · 预算</text></g>
+<g><rect class="node" x="304" y="164" width="200" height="80" rx="12"/><rect class="chip" x="320" y="176" width="85" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="362.5" y="188" text-anchor="middle">PREFLIGHT</text><text class="title" x="320" y="217">范围与权限检查</text><text class="sub" x="320" y="234">As-of · 来源 · 预算</text></g>
 <g><rect class="focal" x="560" y="164" width="208" height="88" rx="12"/><rect class="chip" x="576" y="176" width="92" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="622" y="188" text-anchor="middle">SUPERVISOR</text><text class="title" x="576" y="217">Deep Agents Supervisor</text><text class="sub" x="576" y="234">选择方法 · 安排任务</text></g>
-<g><rect class="#node" x="320" y="360" width="200" height="80" rx="12"/><rect class="chip" x="336" y="372" width="71" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="371.5" y="384" text-anchor="middle">FILINGS</text><text class="title" x="336" y="413">披露资料检索</text><text class="sub" x="336" y="430">SEC · 公司 IR · 原文</text></g>
-<g><rect class="#node" x="584" y="380" width="208" height="80" rx="12"/><rect class="chip" x="600" y="392" width="71" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="635.5" y="404" text-anchor="middle">FINANCE</text><text class="title" x="600" y="433">财务数据核验</text><text class="sub" x="600" y="450">DuckDB · 公式 · 期间</text></g>
+<g><rect class="node" x="320" y="360" width="200" height="80" rx="12"/><rect class="chip" x="336" y="372" width="71" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="371.5" y="384" text-anchor="middle">FILINGS</text><text class="title" x="336" y="413">披露资料检索</text><text class="sub" x="336" y="430">SEC · 公司 IR · 原文</text></g>
+<g><rect class="node" x="584" y="380" width="208" height="80" rx="12"/><rect class="chip" x="600" y="392" width="71" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="635.5" y="404" text-anchor="middle">FINANCE</text><text class="title" x="600" y="433">财务数据核验</text><text class="sub" x="600" y="450">DuckDB · 公式 · 期间</text></g>
 <g><rect class="store" x="880" y="360" width="200" height="80" rx="12"/><rect class="chip" x="896" y="372" width="78" height="18" rx="9" fill="#F4EFC9"/><text class="chiptext" x="935" y="384" text-anchor="middle">EVIDENCE</text><text class="title" x="896" y="413">Evidence / Claim</text><text class="sub" x="896" y="430">来源定位 · 计算记录</text></g>
-<g><rect class="#node" x="1120" y="360" width="200" height="88" rx="12"/><rect class="chip" x="1136" y="372" width="64" height="18" rx="9" fill="#F0DDEB"/><text class="chiptext" x="1168" y="384" text-anchor="middle">REVIEW</text><text class="title" x="1136" y="413">独立结论审查</text><text class="sub" x="1136" y="430">反向证据 · 口径差异</text></g>
+<g><rect class="node" x="1120" y="360" width="200" height="88" rx="12"/><rect class="chip" x="1136" y="372" width="64" height="18" rx="9" fill="#F0DDEB"/><text class="chiptext" x="1168" y="384" text-anchor="middle">REVIEW</text><text class="title" x="1136" y="413">独立结论审查</text><text class="sub" x="1136" y="430">反向证据 · 口径差异</text></g>
 <g><rect class="focal" x="1120" y="560" width="300" height="80" rx="12"/><rect class="chip" x="1136" y="572" width="71" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="1171.5" y="584" text-anchor="middle">DELIVER</text><text class="title" x="1136" y="613">分析师审核与报告交付</text><text class="sub" x="1136" y="630">修改 · 批准 · 归档</text></g>
 <text class="note" x="64" y="712">研究范围会随证据缺口调整；关键财务数字必须由确定性工具复核。证据不足时缩小结论范围，不用更长的模型输出掩盖缺口。</text>
 </svg>
