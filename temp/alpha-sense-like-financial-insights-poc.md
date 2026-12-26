@@ -623,6 +623,7 @@ POC Demo 可以围绕一个明确问题完成：
 
 ### 仓库内相关设计
 - [金融 Deep Research：完整 Options、研究方法论与业界最佳实践](./alpha-sense-like-deep-research-industry-best-practices.md)
+- [金融 Deep Research：方法 Options、任务路由与执行策略目录](./alpha-sense-like-deep-research-method-options-and-routing.md)
 - [Deep Research 与 Generative Grid：任务拆解、Options 与双架构设计](./alpha-sense-like-deep-research-and-generative-grid-design.md)
 
 18. [用自有 Agent 实现 Snowflake Query Insights](./snowflake-query-result-insights-chrome-extension-plan.md)
