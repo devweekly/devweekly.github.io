@@ -9,23 +9,23 @@
   <marker id="production-quality-gates-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
   
 <style>
-##production-quality-gates-root#{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
-##production-quality-gates-root# .lane{fill:#F1EDE4;stroke:none}
-##production-quality-gates-root# .lane-line{stroke:#CFC5B8;stroke-width:1}
-##production-quality-gates-root# .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
-##production-quality-gates-root# .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#production-quality-gates-shadow#)}
-##production-quality-gates-root# .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#production-quality-gates-shadow#)}
-##production-quality-gates-root# .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
-##production-quality-gates-root# .title{font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:600;fill:#221C17}
-##production-quality-gates-root# .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
-##production-quality-gates-root# .chip{stroke:none}
-##production-quality-gates-root# .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
-##production-quality-gates-root# .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow#)}
-##production-quality-gates-root# .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow-accent#)}
-##production-quality-gates-root# .arrow-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow-link#)}
-##production-quality-gates-root# .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
-##production-quality-gates-root# .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
-##production-quality-gates-root# .decision{fill:#F5E7D4;stroke:#8B5A2B;stroke-width:1.4;filter:url(#production-quality-gates-shadow#)}
+#production-quality-gates-root{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+#production-quality-gates-root .lane{fill:#F1EDE4;stroke:none}
+#production-quality-gates-root .lane-line{stroke:#CFC5B8;stroke-width:1}
+#production-quality-gates-root .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+#production-quality-gates-root .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#production-quality-gates-shadow#)}
+#production-quality-gates-root .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#production-quality-gates-shadow#)}
+#production-quality-gates-root .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+#production-quality-gates-root .title{font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:600;fill:#221C17}
+#production-quality-gates-root .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+#production-quality-gates-root .chip{stroke:none}
+#production-quality-gates-root .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+#production-quality-gates-root .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow#)}
+#production-quality-gates-root .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow-accent#)}
+#production-quality-gates-root .arrow-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow-link#)}
+#production-quality-gates-root .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+#production-quality-gates-root .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+#production-quality-gates-root .decision{fill:#F5E7D4;stroke:#8B5A2B;stroke-width:1.4;filter:url(#production-quality-gates-shadow#)}
 </style>
 </defs>
 <rect width="100%" height="100%" fill="#F9F6EF"/>
@@ -83,7 +83,7 @@
 <text class="chiptext" x="108" y="572" text-anchor="middle">HOLD</text>
 <text class="title" x="80" y="603">部分结果 / 退回</text>
 <text class="sub" x="80" y="624">补资料 · 修正范围</text></g>
-<path class="arrow" d="M1032 404 H264 Q256 404 256 412 V548"/>
+<path class="arrow" d="M1032 404 H288 Q280 404 280 412 V588 Q280 596 272 596 H264"/>
 <text class="note" x="64" y="740">失败不等于“没有结果”：缺少关键证据、来源不可用、权限不足或预算耗尽时，明确标记原因并交付可用部分，禁止把未知写成事实。</text>
 
 </svg>
