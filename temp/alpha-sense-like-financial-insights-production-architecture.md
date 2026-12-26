@@ -41,6 +41,8 @@ tags: [Finance, Deep Agents, S3, DuckDB, LangChain, Production, Architecture]
 图册中的 HTML 可直接浏览，SVG 可用于内部文档和演示。
 
 - [业务交付流程](./deep-research-series/diagrams/business-delivery-flow.html) · [SVG](./deep-research-series/diagrams/business-delivery-flow.svg)
+- [Deep Research 开放式工作流](./deep-research-series/diagrams/deep-research-workflow.html) · [SVG](./deep-research-series/diagrams/deep-research-workflow.svg)
+- [Generative Grid 批量处理](./deep-research-series/diagrams/generative-grid-pipeline.html) · [SVG](./deep-research-series/diagrams/generative-grid-pipeline.svg)
 - [Deep Agents 分工](./deep-research-series/diagrams/deep-agents-team.html) · [SVG](./deep-research-series/diagrams/deep-agents-team.svg)
 - [资料与证据链](./deep-research-series/diagrams/evidence-data-chain.html) · [SVG](./deep-research-series/diagrams/evidence-data-chain.svg)
 - [生产质量门禁](./deep-research-series/diagrams/production-quality-gates.html) · [SVG](./deep-research-series/diagrams/production-quality-gates.svg)
