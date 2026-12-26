@@ -19,7 +19,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 ## 生产架构图
 
-[打开八张图的图册](./diagrams/README.md)
+[打开十张图的图册](./diagrams/README.md)
 
 - **业务交付流程**：从用户需求到报告交付的岗位分工 — [HTML](./diagrams/business-delivery-flow.html) · [SVG](./diagrams/business-delivery-flow.svg)
 - **Deep Agents 分工**：Supervisor、Skills、Subagents、Tools 和运行服务 — [HTML](./diagrams/deep-agents-team.html) · [SVG](./diagrams/deep-agents-team.svg)
@@ -29,6 +29,8 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 - **任务生命周期**：任务状态、人工介入、部分交付与失败恢复 — [HTML](./diagrams/task-lifecycle.html) · [SVG](./diagrams/task-lifecycle.svg)
 - **人工审核闭环**：报告核对、退回修改、版本保存与发布 — [HTML](./diagrams/human-review-loop.html) · [SVG](./diagrams/human-review-loop.svg)
 - **业务上线路线**：从单一流程到团队使用及规模扩展 — [HTML](./diagrams/business-rollout-roadmap.html) · [SVG](./diagrams/business-rollout-roadmap.svg)
+- **Deep Research 工作流**：开放式研究任务的动态检索、计算、审查和交付 — [HTML](./diagrams/deep-research-workflow.html) · [SVG](./diagrams/deep-research-workflow.svg)
+- **Generative Grid 批量处理**：固定文档 × 问题矩阵、缓存和单元格重跑 — [HTML](./diagrams/generative-grid-pipeline.html) · [SVG](./diagrams/generative-grid-pipeline.svg)
 
 ## 业务落地手册
 
