@@ -9,11 +9,11 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 本系列面向实际业务使用：让投研、财务和战略团队更快完成披露资料收集、财务指标核对、同行对比、经营变化分析和报告交付。
 
-**核心决策：采用 LangChain Deep Agents 作为 Agent Harness；不从零开发 Agent 框架。** 用 Skills 维护专业方法，Supervisor 选择执行步骤，Subagents 处理边界清晰的并行工作，Tools / MCP 提供真实数据和确定性计算，业务负责人保留重要结论的审核权。
+**POC 只有两个必选技术：Snowflake 数据源 + LangChain Deep Agents Runtime。** 其他技术组件均为可选，不预先要求 S3、DuckDB、Parquet、MCP、LangSmith 或独立 LangGraph 编排。用 Skills 维护专业方法，Supervisor 选择执行步骤，Tools 通过最薄的 Snowflake 连接读取数据，业务负责人保留重要结论的审核权。
 
 ## 总体生产架构
 
-[金融 Research Workbench：S3 + DuckDB + LangChain Deep Agents 生产架构](../alpha-sense-like-financial-insights-production-architecture.md)
+[金融 Research Workbench：Snowflake + Deep Agents 生产架构](../alpha-sense-like-financial-insights-production-architecture.md)
 
 本文档说明整体产品范围、技术分层、数据架构、Agent 工作流、权限控制和分阶段上线；本系列继续展开各项业务流程。
 
@@ -82,7 +82,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 ## 最小可运行 POC
 
-[Financial Data Query POC](./poc/README.md)：验证参数化查询、As-of 过滤、ACL 边界和基本财务期间规则。当前使用合成夹具，不代表已接入生产 DuckDB 或 Deep Agents。
+[Financial Data Query POC](./poc/README.md)：验证参数化查询、As-of 过滤、ACL 边界和基本财务期间规则。当前使用合成夹具，尚未连接真实 Snowflake，也尚未启动 Deep Agents；它只验证查询契约和确定性规则。
 
 ## 实施进度
 
@@ -102,7 +102,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 1. 先解决一个真实且高频的业务问题，再扩大任务范围。
 2. 数字、期间、口径和来源准确是第一优先级。
-3. 确定性计算交给 SQL / DuckDB，不让模型猜数字。
+3. 确定性数据从 Snowflake 读取，计算交给 Snowflake SQL 或确定性代码，不让模型猜数字。
 4. Skills 维护稳定的业务步骤；Tools / MCP 执行真实查询。
 5. 只有真正独立的工作才委派 Subagents。
 6. 报告必须允许业务人员核对、修改和审批。
