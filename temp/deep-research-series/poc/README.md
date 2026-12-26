@@ -1,25 +1,61 @@
-# Deep Research POC
+# Deep Research 轻量 POC 工作区
 
-本目录是 Deep Research 系列的可运行参考实现，采用分层模块和 Ports / Adapters 思路。
+本目录用于保存 Deep Research 的**实验方案、运行记录、Trace 导出、评分表和研究结论**。本阶段不把它当成生产级软件项目，也不以开发代码为目标。
 
-## 当前实现
+## 框架基线
 
-- Zod Domain Schema：ResearchRequest、Budget、MethodManifest、RouteDecision、ResearchPlan、Run / Node State 和 RunEvent。
-- Method Registry：版本化注册、Schema 校验、重复项拒绝、查询和不可变 Snapshot。
-- Mock Fixture 与 Node.js 测试：不需要外部 API Key 或网络即可测试 Registry。
+- **Agent Harness：** LangChain Deep Agents SDK。
+- **Runtime：** 使用 Deep Agents 底层的 LangGraph 能力；POC 不自建 Scheduler、Event Store 或 Checkpoint Service。
+- **Models / Tools：** 通过 LangChain 模型与工具接口接入；外部系统优先考虑现成 MCP Server。
+- **Observability / Evaluation：** LangSmith Trace、Dataset、Experiment。
+- **Research Data：** S3 保存文件与工件，DuckDB 提供只读查询和确定性金融计算。
 
-## 本地验证
+## 实验组织
 
-要求 Node.js 22 或更高版本。
+建议按实验编号保存材料：
 
-~~~bash
-npm install
-npm run verify
+~~~text
+poc/
+  README.md
+  00-scenario/
+    research-question.md
+    source-inventory.md
+    ground-truth.md
+  01-single-agent/
+    configuration-notes.md
+    run-log.md
+    evaluation.md
+  02-skills/
+    skill-catalog.md
+    prompt-vs-skill-comparison.md
+  03-subagents/
+    experiment-matrix.md
+    run-log.md
+    findings.md
+  04-evidence-and-data/
+    evidence-checklist.md
+    numeric-validation.md
+  05-evaluation/
+    dataset.md
+    rubric.md
+    results.md
+  decisions/
+    ADR-001-deep-agents-as-harness.md
+    ADR-002-no-custom-runtime-for-poc.md
 ~~~
 
-## 架构约束
+上面是建议的材料结构，不要求一次建齐。每个实验只保存足以复现和审阅的输入、模型/工具配置、预算、Trace、结果和人工评价。
 
-- Domain 不依赖任何 Provider SDK。
-- Registry 只管理静态方法定义，不存储 Run 状态。
-- 后续 Router 只产生经过校验的路由决策，不直接执行 Tool。
-- Compiler 负责把方法组合编译为 Plan；Runtime 只执行已编译 Plan。
+## 运行原则
+
+1. 先固定一个小型金融研究问题和同一组来源。
+2. 先跑 Single Agent Baseline，再逐步增加 Skill、固定 Subagents 和动态委派。
+3. 每次只改变一个主要变量；尽量固定模型、工具、输入和预算。
+4. 用 LangSmith Trace 观察执行过程，用人工核对和明确 Rubric 评价研究质量。
+5. 任何涉及财务数值的结果，都用 DuckDB 或其他确定性计算方式复核。
+6. POC 中工具默认只读；As-of、来源许可和数据范围由工具/数据访问层强制约束。
+7. 不要把 Thread Memory、文件系统或 Agent 输出当作金融 Evidence 的权威来源。
+
+## 旧实验代码说明
+
+此前目录中可能存在早期探索性代码或接口草稿。它们不是当前目标架构的强制组成，也不代表已经完成可用系统。本轮不继续扩展自建 Registry、Compiler、Executor 或 Provider Adapter；除非 POC 证据明确表明 Deep Agents 的已有能力无法覆盖某个需求，否则不新增业务代码。
