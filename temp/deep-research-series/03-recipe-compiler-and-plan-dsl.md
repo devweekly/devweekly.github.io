@@ -1,11 +1,11 @@
 ---
-title: "Deep Research 实现系列 03：Recipe Compiler 与 ResearchPlan DSL"
+title: "Deep Research 方法与 POC 系列 03：Recipe 与可审阅 Research Plan"
 date: 2026-12-26
 description: "把可组合 Method Recipe 编译成有依赖、可校验、可增量重规划的执行 DAG。"
 tags: [Deep Research, Recipe Compiler, DAG, TypeScript]
 ---
 
-# Deep Research 实现系列 03：Recipe Compiler 与 ResearchPlan DSL
+# Deep Research 方法与 POC 系列 03：Recipe 与可审阅 Research Plan
 
 > 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
 
