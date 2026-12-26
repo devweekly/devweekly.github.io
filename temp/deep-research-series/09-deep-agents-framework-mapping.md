@@ -56,7 +56,7 @@ tags: [Deep Research, Deep Agents, LangChain, LangGraph, Production]
 | Task Router | 确定性预检查 + Deep Agents Supervisor |
 | Recipe Compiler | 可审阅的 Markdown Recipe |
 | Runtime Executor | Deep Agents + LangGraph |
-| Router Evals | LangSmith 运行追踪 + 业务质量验收指标 |
+| 运行质量评估 | LangSmith 运行追踪 + 业务质量验收指标 |
 
 保留的是职责和业务规则，不是为每一项都建立独立微服务。
 
