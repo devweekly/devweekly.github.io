@@ -1,6 +1,6 @@
 # 金融 Deep Research 业务架构图册
 
-所有图采用 diagram-design 的 Soft Dependency Canvas 视觉规范。HTML 是浏览器查看入口，SVG 用于 Markdown、文档和其他页面嵌入。两种格式表达相同的图形内容。
+所有图采用 diagram-design 的 Soft Dependency Canvas 视觉规范。当前 POC 架构只有 Snowflake 数据源和 Deep Agents Runtime 必选；S3、DuckDB、Parquet、MCP、LangSmith 和独立 LangGraph 编排均为可选。HTML 是浏览器查看入口，SVG 用于 Markdown、文档和其他页面嵌入。两种格式表达相同的图形内容。
 
 | 图 | 用途 | HTML | SVG |
 |---|---|---|---|
