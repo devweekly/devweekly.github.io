@@ -64,7 +64,8 @@ POC 的两项必选技术是 **Snowflake 数据源**和 **LangChain Deep Agents 
 ## 架构决策
 
 - [ADR-001：采用 LangChain Deep Agents 作为必选 Agent Runtime](../decisions/ADR-001-deep-agents-as-primary-harness.md)
-- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](../decisions/ADR-002-no-custom-runtime-or-compiler.md)\n- [ADR-003：Snowflake 数据源与 Deep Agents Runtime 是 POC 的两项必选技术](../decisions/ADR-003-required-snowflake-and-deep-agents.md)
+- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](../decisions/ADR-002-no-custom-runtime-or-compiler.md)
+- [ADR-003：Snowflake 数据源与 Deep Agents Runtime 是 POC 的两项必选技术](../decisions/ADR-003-required-snowflake-and-deep-agents.md)
 
 ## Deep Agents 可直接使用的业务材料
 
