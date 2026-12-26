@@ -21,32 +21,29 @@ poc/
     research-question.md
     source-inventory.md
     ground-truth.md
-  01-single-agent/
-    configuration-notes.md
-    run-log.md
-    evaluation.md
-  02-skills/
-    skill-catalog.md
-    prompt-vs-skill-comparison.md
-  03-subagents/
-    experiment-matrix.md
-    run-log.md
-    findings.md
-  04-evidence-and-data/
-    evidence-checklist.md
-    numeric-validation.md
-  05-evaluation/
-    experiment-matrix.md
-    evaluation-rubric.md
-    results.md
+  README.md
+  method-catalog.md
+  routing-policy.md
   research-scope-template.md
+  experiment-matrix.md
+  evaluation-rubric.md
+  skills/
+    filings-research/SKILL.md
+    financial-metrics-review/SKILL.md
+    evidence-and-contradiction-review/SKILL.md
+  recipes/
+    earnings-review.md
+    peer-comparison.md
+  results/
+    run-log.md
+    comparison.md
 
 ../decisions/
   ADR-001-deep-agents-as-primary-harness.md
   ADR-002-no-custom-runtime-or-compiler-for-poc.md
 ~~~
 
-上面是建议的材料结构。当前已提供 [实验矩阵](./experiment-matrix.md)、[评估 Rubric](./evaluation-rubric.md) 和 [Scenario Scope 模板](./research-scope-template.md)；运行结果尚待实际 POC 后填写。架构决策见 [ADR-001](../decisions/ADR-001-deep-agents-as-primary-harness.md) 和 [ADR-002](../decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。每个实验只保存足以复现和审阅的输入、模型/工具配置、预算、Trace、结果和人工评价。
+上面是建议的材料结构。当前已提供 [Method Catalog](./method-catalog.md)、[Routing Policy](./routing-policy.md)、[三项 Skills](./skills/README.md)、[Earnings Review Recipe](./recipes/earnings-review.md)、[Peer Comparison Recipe](./recipes/peer-comparison.md)、[实验矩阵](./experiment-matrix.md)、[评估 Rubric](./evaluation-rubric.md) 和 [Scenario Scope 模板](./research-scope-template.md)；运行结果尚待实际 POC 后填写。架构决策见 [ADR-001](../decisions/ADR-001-deep-agents-as-primary-harness.md) 和 [ADR-002](../decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。每个实验只保存足以复现和审阅的输入、模型/工具配置、预算、Trace、结果和人工评价。
 
 ## 运行原则
 
