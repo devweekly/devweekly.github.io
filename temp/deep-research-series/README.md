@@ -13,14 +13,16 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 ## 生产架构图
 
-四张图按业务交付、Agent 分工、数据证据和质量门禁拆分，避免一张图过度拥挤。
+[打开八张图的图册](./diagrams/README.md)
 
-| 图 | 说明 | HTML | SVG |
-|---|---|---|---|
-| 业务交付流程 | 从业务请求到报告交付的岗位分工 | [打开](./diagrams/business-delivery-flow.html) | [查看](./diagrams/business-delivery-flow.svg) |
-| Deep Agents 分工 | Supervisor、Skills、Subagents、Tools 与运行服务 | [打开](./diagrams/deep-agents-team.html) | [查看](./diagrams/deep-agents-team.svg) |
-| 资料与证据链 | 原始资料、S3、DuckDB、Evidence 和报告的关系 | [打开](./diagrams/evidence-data-chain.html) | [查看](./diagrams/evidence-data-chain.svg) |
-| 生产质量门禁 | 权限、来源、数字、证据和人工审批 | [打开](./diagrams/production-quality-gates.html) | [查看](./diagrams/production-quality-gates.svg) |
+- **业务交付流程**：从用户需求到报告交付的岗位分工 — [HTML](./diagrams/business-delivery-flow.html) · [SVG](./diagrams/business-delivery-flow.svg)
+- **Deep Agents 分工**：Supervisor、Skills、Subagents、Tools 和运行服务 — [HTML](./diagrams/deep-agents-team.html) · [SVG](./diagrams/deep-agents-team.svg)
+- **资料与证据链**：原始来源、文件归档、财务计算和报告引用 — [HTML](./diagrams/evidence-data-chain.html) · [SVG](./diagrams/evidence-data-chain.svg)
+- **生产质量门禁**：权限、As-of、数字、引用和人工审批 — [HTML](./diagrams/production-quality-gates.html) · [SVG](./diagrams/production-quality-gates.svg)
+- **部署与安全边界**：企业入口、Agent 服务、数据区和外部服务 — [HTML](./diagrams/deployment-security-boundaries.html) · [SVG](./diagrams/deployment-security-boundaries.svg)
+- **任务生命周期**：任务状态、人工介入、部分交付与失败恢复 — [HTML](./diagrams/task-lifecycle.html) · [SVG](./diagrams/task-lifecycle.svg)
+- **人工审核闭环**：报告核对、退回修改、版本保存与发布 — [HTML](./diagrams/human-review-loop.html) · [SVG](./diagrams/human-review-loop.svg)
+- **业务上线路线**：从单一流程到团队使用及规模扩展 — [HTML](./diagrams/business-rollout-roadmap.html) · [SVG](./diagrams/business-rollout-roadmap.svg)
 
 ## 业务落地手册
 
