@@ -33,9 +33,9 @@
 | 2 | filings-research | 获取 Filing、Earnings Release、Presentation 和相关文本 | 来源清单、原文定位 |
 | 3 | financial-metrics-review | 核对指标、单位、币种、期间、GAAP / Non-GAAP | 指标表、计算记录 |
 | 4 | 基准与预期差 | 对照公司指引、历史趋势、同行或获准的一致预期；说明基准缺失 | 基准表、预期差 |
-| 4 | 管理层表述比较 | 与上一可比期间比较重点经营表述 | 表述变化摘要 |
-| 5 | evidence-and-contradiction-review | 审查主要结论、数字和反向证据 | 审阅意见 |
-| 6 | Supervisor 汇总 | 形成结论、限制、资料缺口和待核实事项 | Earnings Memo |
+| 5 | 管理层表述比较 | 与上一可比期间比较重点经营表述 | 表述变化摘要 |
+| 6 | 驱动与替代解释审查 | 解释关键变化的驱动链，检查竞争性解释、证据权重和反向证据 | 驱动桥、Debate Map、审阅意见 |
+| 7 | Supervisor 汇总 | 形成结论、失效信号、限制、资料缺口和待核实事项 | Earnings Memo / 跟踪清单 |
 
 ## 关键业务问题
 
