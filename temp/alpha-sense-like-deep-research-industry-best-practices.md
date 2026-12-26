@@ -1,7 +1,7 @@
 ---
 title: "金融 Deep Research：完整 Options、研究方法论与业界最佳实践"
 date: 2026-12-26
-description: "融合 Anthropic Enterprise Search、Finance、Financial Services，以及 OpenAI Deep Research、Responses、Tracing 和 Evals 的金融研究系统设计。"
+description: "融合 Anthropic 金融研究实践、OpenAI Deep Research 产品闭环和 Google Gemini DemoLab 深度研究编排方法的金融 Research Runtime 设计。"
 tags: [AI, Finance, Deep Research, Agents, Anthropic, OpenAI, AWS, DuckDB, Architecture]
 ---
 
@@ -153,6 +153,48 @@ Finance 插件中的 Variance Analysis、Reconciliation 和 Audit Support 提供
 
 ---
 
+
+### 1.9 把 OpenAI 的产品闭环与 Google 的研究执行纪律合并
+
+这两份材料处于不同层次，不能简单地把两种流程当成同一套 Agent Prompt：
+
+- OpenAI Deep Research 的产品资料描述的是**用户如何控制一次研究任务**：选择 Deep Research、指定或连接来源、澄清目标、审阅并修改计划、实时查看进度、运行中纠偏、获得可核验报告，并继续对话或导出。
+- Google Gemini DemoLab 的 deep-research Skill 描述的是**研究负责人如何组织研究工作**：先判断是否值得做深度研究；宽问题拆成少量不重叠 Track；并行派发有预算的研究子任务；优先核验一手来源；汇报已验证发现和缺口；必要时取消停滞任务；最后给出带引用和 Unresolved 项的综合报告。
+
+| 阶段 | OpenAI Deep Research 产品流程 | Google DemoLab Deep Research Skill | 金融 Research Runtime 的实现 |
+|---|---|---|---|
+| 进入任务 | 明确选择 Deep Research，区分快速搜索与深度研究 | 先判断问题是否复杂；窄问题不强行多 Agent | Intent Router 决定 Search、固定 Workflow、Generative Grid 或 Deep Research |
+| 需求澄清 | 询问目标、优先级和必要约束 | 只有确实存在歧义时才澄清；小歧义记录假设后继续 | Material Ambiguity Gate；只问会改变实体、期间、来源或结论的问题 |
+| 来源配置 | 可用上传文件、公开 Web、指定网站和已授权 App / 数据服务 | 给每条子任务限定来源范围和时间范围 | Source Policy + Source Registry + ACL / License Gate |
+| 计划 | 生成可由用户审阅、修改的 Proposed Plan | 对宽问题拆分 3–5 个不重叠子问题；慢速/高推理任务减少 Track | Plan Preview + 有界 DAG；展示 Track、证据要求、依赖和预算 |
+| 执行 | 实时查看研究进度与来源使用情况 | 并行 subagents，每个子任务设置最多约 8–12 次搜索或工具步骤的预算 | Worker Pool + 每 Track 搜索/工具/Token/时长预算；该数字是可调起点，不是硬编码 SLA |
+| 纠偏 | 运行中可中断、缩小范围、添加约束或调整来源 | 读取已返回的发现；重要缺口才做一次定向补查；取消拖延的 Worker | Pause / Resume / Steer / Cancel；checkpoint 保留，只重跑受影响分支 |
+| 证据 | 引用和来源链接供用户核验 | 优先一手来源；关键数字给精确引文或原始输出；预算用尽时返回部分已验证结果 | Claim Ledger + Evidence Span + Metric Trace；Partial Result 必须标明覆盖缺口 |
+| 综合 | 输出结构化报告，可浏览、复核、分享和导出 | 两句 Top-line Summary、内联引用、Unresolved section | 有目录的研究报告 + Sourcebook + Activity History + Unresolved / Conflicts |
+| 权限 | 受工作区、角色、连接器和数据提供方权限约束；研究使用连接器的读取能力 | 子任务使用被授予的工具和来源范围 | 服务端 ACL / License Enforcement；研究连接器默认只读 |
+
+#### 应采纳的产品机制
+
+1. **研究计划必须是可审阅对象，不只是模型内部 Prompt。** 计划至少显示研究问题、实体范围、期间、Track、预期证据、来源范围、预算、完成条件和排除项。用户确认后生成不可变的 Plan Version。
+2. **运行进度应展示可核验的活动，而不是模型的隐藏思维过程。** 展示正在执行的 Track、已访问来源、已获得的 Evidence、预算消耗、失败/重试和当前缺口；不展示或保存非必要的内部 Chain-of-Thought。
+3. **运行中纠偏是核心控制能力。** 用户缩小公司范围、添加一个数据源、提高时间覆盖或要求增加反方证据时，生成新的 Plan Revision；保留旧版本、已完成结果和变更原因，只重跑受影响的 Track。
+4. **来源范围需要清晰的语义。** “仅使用指定网站”是硬限制；“优先指定网站”仍允许使用其他公开来源；“开放 Web”则不设网站范围。优先级不能冒充访问控制，允许访问也不代表获得了商业存储、再分发或训练许可。
+5. **Partial Result 是正式结果状态。** 子任务完成、预算耗尽、来源不可用或 Worker 被取消时，系统应交付已验证结果、未完成项和影响范围，不应把未搜索描述成不存在。
+6. **最终报告要可继续工作。** 报告不只是聊天文本；它应包含目录、Sources Used、活动历史、证据附录和未解决问题，并保留 Run / Plan / Report 版本关联，支持 Markdown、DOCX、PDF 等导出和后续追问。
+
+#### Google Skill 中值得落到 Worker Contract 的执行纪律
+
+- 先做一次轻量 Landscape Scan，确定主题边界、重要实体和可用来源，再拆分 Track；不要在没有问题地图时直接启动大量 Agent。
+- 对宽问题采用 3–5 个互不重叠的 Track，例如 Financial Performance、Demand / Pricing、Competitive Position、Management / Guidance、Risks / Counter-Evidence。窄问题通常 1–2 个 Track 即可。
+- 每个 Worker 必须拿到独立的研究角度、期间、来源范围、预算和输出 Schema；不得只派发一句“研究这家公司”。
+- 要求 Worker 对重要数字返回来源原始输出或精确引用，并标注其验证方式；只返回没有来源定位的自然语言摘要不算完成。
+- Worker 到达预算时必须返回 Partial Findings、Verified Evidence、Remaining Gaps 和未完成原因，不得为了“完成任务”无限循环搜索。
+- Orchestrator 应持续消费先到达的结果。若剩余 Worker 超过等待阈值仍无进展，先检查其依赖和必要性；可以取消并继续综合，不让一个 Track 阻塞整个 Run。
+- 只允许针对重大缺口做有限的 follow-up pass；不能为了追求更多来源而重复同义搜索。
+- 最终报告必须显式保留来源冲突、缺失数据和未解决问题。没有证据不等于支持，也不等于反对。
+
+**综合结论：** OpenAI 给出用户可控的研究产品闭环，Google 给出有预算、有证据、有失败处理的研究执行协议。金融系统应把前者实现为 Control Plane / Analyst Workspace，把后者实现为 Planner / Worker Runtime，再以已有的 Claim、Evidence、Metric Trace 和金融确定性计算作为质量基础。不能只模仿前端进度 UI，也不能只复制 Google 的多 Agent Prompt。
+
 ## 2. Deep Research Options：完整产品配置目录
 
 本节定义用户能选择什么、系统内部如何执行，以及哪些配置应由组织管理员锁定。产品 UI 不需要把所有高级参数同时展示；普通用户先选研究目标和范围，高级用户再打开详细控制。
@@ -250,6 +292,24 @@ Template 是研究骨架，不应自动改变用户指定的研究问题或将�
 - Source As-of Policy：源数据发布时间、披露期间、市场快照分别记录。
 
 **默认策略：公开资料研究优先 SEC + Issuer IR；Transcript、Consensus、行情、机构研究只使用有明确授权的来源。不能因为网页可抓取就假定资料可以长期保存或商业化使用。**
+
+**网站与连接器控制需要区分“访问范围”和“排序偏好”：**
+
+| Website Mode | 含义 | 安全语义 |
+|---|---|---|
+| Restrict to Allowlist | 只允许指定 URL / 域名；关闭开放 Web | 硬约束。未在允许范围内的来源不能进入检索 |
+| Prioritize Allowlist | 优先检索指定网站，同时允许其他公开 Web 来源 | 排序偏好，不是硬边界；报告需说明是否使用了列表外来源 |
+| Open Web | 使用公开 Web，不设网站限制 | 仍需遵守 Blocked Domains、组织策略和来源许可 |
+
+Connected Source 不能只检查“连接器是否存在”，还必须同时满足：当前产品/Research Runtime 支持、组织管理员启用、用户角色允许、用户或管理员连接的账号有数据权限、数据提供方授权有效。连接器的实际权限不能被 Deep Research 放大；研究阶段默认只调用读取能力，不在第三方 App 中写入、发送或修改数据。
+
+**金融资料再增加三项策略：**
+
+- License / Retention：区分可检索、可用于内部研究、可长期留存、可导出/再分发等权利；不能把“API 能读到”当成“可以保存全文”。
+- Required Source Groups：例如财报研究要求至少覆盖正式披露；Consensus 或 Transcript 可作为可选的授权来源，缺失时按策略暂停或降级。
+- Source Failure Semantics：来源连接失败、无权限、无覆盖和确实没有结果必须使用不同状态；只在确实完成搜索后才允许写 Not Found。
+
+
 
 ### 2.6 Search Strategy Options
 
@@ -450,13 +510,54 @@ Evidence 需要保存原文版本、URL、来源类型、作者/主体、发布�
 
 ---
 
+
+### 2.12 研究交互、实时控制与报告交付
+
+这组配置描述一次研究运行期间用户可以做什么。它们与研究深度、模型档位和自治度不同：同一个 Comprehensive Run 可以是严格监督，也可以在审批后后台运行。
+
+| Control | 选项 / 行为 | 默认建议 |
+|---|---|---|
+| Clarification Policy | Never Ask、Material Ambiguity Only、Ask Before Planning | Material Ambiguity Only |
+| Plan Review | Required、Optional、Auto-approve for trusted templates | 首次研究 Required；已批准模板可配置 |
+| Progress Detail | Summary、Track-level、Evidence-level | Track-level；Evidence-level 可展开 |
+| Run Control | Pause、Resume、Cancel | 所有非终态 Run 都支持 |
+| Live Steering | Narrow Scope、Add / Remove Entity、Add / Exclude Source、Add Constraint、Add Counter-question | 支持并记录每次变更 |
+| Replan Strategy | Restart、Full Replan、Checkpointed Delta Replan | Checkpointed Delta Replan |
+| Worker Failure | Retry Track、Cancel Straggler、Continue Partial、Pause for User | 按 Track 重要性和预算策略决定 |
+| Completion Delivery | In-app、Notification、Email / Webhook（需授权） | In-app + 可选通知 |
+| Post-run | Continue in Chat、Create Revision、Refresh with New Data、Export | 保留原始报告版本，后续生成新版本 |
+
+**运行中的控制命令语义：**
+
+- Pause：阻止创建新任务，并让可中断 Worker 在安全检查点停下；已完成的结果和预算记录不丢失。
+- Resume：从最近的有效 Checkpoint 继续，不重新执行已完成的相同输入任务。
+- Narrow Scope：更新实体、期间或主题边界；取消不再相关的 Track，只重算受影响的结果。
+- Add Source / Constraint：验证新的来源权限和许可，然后只更新依赖该来源或约束的 Track。
+- Exclude Source：阻止后续使用；若该来源已被读取，保留审计记录，但从后续综合中排除，并重新评估受影响 Claim。
+- Add Counter-question：增加独立反方任务，不能简单把原 Worker 的结论翻转。
+- Cancel：停止新任务并尽力取消运行中工具调用；标记 Run 为 CANCELLED，同时可下载已经完成的 Partial Artifact。
+
+**计划版本原则：** 每次用户纠偏都会产生 Plan Revision，包含 base_plan_version、变更内容、变更人、时间、原因、受影响 Track 和重算范围。原计划和原报告不可被覆盖。系统应向用户展示“计划变了什么、哪些结果会重算、预估还需多少预算”，而不是静默改变研究目标。
+
+**进度 UI 应展示：** 当前阶段、Track 状态、已完成/失败/取消数量、来源覆盖、Evidence 数量、待解决 Gap、搜索/工具调用预算、Token / 成本、耗时和最近一次活动。不要把模型内部推理文本当成进度数据。
+
+**最终交付至少包括：**
+
+1. 有目录的报告正文和两句以内的 Top-line Summary。
+2. Sources Used / Sourcebook：来源、版本、发布日期、访问时间、来源类别、授权/权限状态和使用位置。
+3. Activity History：Plan Version、Track、搜索/工具操作、失败与重试、用户纠偏和审批事件。
+4. Unresolved / Conflicts：没有回答的问题、来源冲突、缺失来源、未完成 Track、关键假设和置信限制。
+5. Evidence Appendix：Claim、原文 Span、支持/反证和 Metric / SQL Trace。
+6. 可导出的 Markdown、DOCX、PDF；需要工作簿或演示稿时再由独立生成流程输出 XLSX / PPTX。
+7. Continue in Chat：后续追问必须引用原 Run / Report Version；修改范围时新建报告修订，不覆盖原始结果。
+
 ## 3. 可直接用于 API 的 ResearchRunSpec
 
 建议把 UI Options 固化成一份版本化、可校验的 ResearchRunSpec。模型只能建议修改研究计划，服务端验证通过后才能更新 RunSpec。
 
 ~~~json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "research_id": "run_...",
   "template": "company_deep_dive",
   "objective": "thesis_validation",
@@ -496,6 +597,9 @@ Evidence 需要保存原文版本、URL、来源类型、作者/主体、发布�
     "blocked_domains": [],
     "licensed_only_for_restricted_data": true,
     "allow_public_web": true,
+    "website_policy_mode": "prioritize_trusted_domains",
+    "connected_source_ids": [],
+    "required_source_behavior": "pause_if_missing",
     "mcp_sources": [],
     "required_source_groups": ["primary_company_disclosure"]
   },
@@ -542,8 +646,14 @@ Evidence 需要保存原文版本、URL、来源类型、作者/主体、发布�
       "executive_summary",
       "findings",
       "risk_register",
-      "evidence_ledger"
-    ]
+      "evidence_ledger",
+      "table_of_contents",
+      "sourcebook",
+      "activity_history",
+      "unresolved_items"
+    ],
+    "download_formats": ["markdown", "docx", "pdf"],
+    "continue_in_chat": true
   },
   "budget": {
     "max_rounds": 6,
@@ -551,6 +661,7 @@ Evidence 需要保存原文版本、URL、来源类型、作者/主体、发布�
     "max_unique_documents": 80,
     "max_tool_calls": 120,
     "max_parallel_tracks": 4,
+    "max_worker_steps_per_track": 10,
     "max_total_tokens": 120000,
     "max_wall_time_seconds": 1500,
     "max_estimated_cost_usd": null
@@ -560,6 +671,18 @@ Evidence 需要保存原文版本、URL、来源类型、作者/主体、发布�
     "require_human_review": true,
     "allow_external_publish": false,
     "allow_side_effect_tools": false
+  },
+  "interaction": {
+    "clarification_policy": "material_ambiguity_only",
+    "plan_review": "required",
+    "live_progress": true,
+    "allow_steering": true,
+    "steering_actions": [
+      "pause", "resume", "narrow_scope", "add_entity", "remove_entity",
+      "add_source", "exclude_source", "add_constraint", "add_counter_question", "cancel"
+    ],
+    "replan_mode": "checkpointed_delta_replan",
+    "max_plan_revisions": 3
   }
 }
 ~~~
@@ -597,6 +720,11 @@ Evidence 需要保存原文版本、URL、来源类型、作者/主体、发布�
 - 对定量问题确定 Metric Definition、期间、单位、币种、会计口径和计算方法。
 - 输出计划预览，允许分析师调整 Track 后才执行。
 
+- 计划必须带版本号、内容 Hash 和审批状态；用户在执行前修改计划，必须重新校验来源、预算、依赖和完成条件。
+- 对每条 Track 指定独立 angle、time frame、source scope、step/search budget、expected outputs 和最大等待时间；建议默认 3–5 个 Track，按任务复杂度调整。
+- 计划 UI 应显示可编辑的 Scope、Track 列表、必需来源、反证方向、预算及排除项；用户审批后才创建 Worker。
+
+
 ResearchPlan 子任务字段建议：track_id、objective、questions、required_sources、methods、expected_evidence、counter_queries、dependencies、budget、done_criteria。
 
 ### Phase 3 — Source Discovery：按来源能力生成查询
@@ -610,6 +738,11 @@ ResearchPlan 子任务字段建议：track_id、objective、questions、required
 5. 并行调用独立来源。某一源 429 或错误时记录失败并继续其他来源。
 6. 记录每一条 Query 的范围、过滤条件、时间和结果数量。
 
+- 对广泛问题先进行轻量 Landscape Scan，再创建 3–5 个非重叠 Track；小问题不强行拆成多 Agent。
+- Worker 的来源授权、ACL、可访问工具必须由服务端校验，不能由模型在 Prompt 中自我声明。
+- 对金融硬事实要求优先检索一手材料；第三方解释和新闻可以用于发现线索，但关键 Claim 必须向原始披露或授权数据核验。
+
+
 ### Phase 4 — Retrieve：先宽搜，再缩小，按需扩展上下文
 
 1. 首轮宽搜建立候选文件和主题分布。
@@ -619,6 +752,12 @@ ResearchPlan 子任务字段建议：track_id、objective、questions、required
 5. 对高噪音 Track 收紧实体、章节、短语和时间范围。
 6. 对同一事件、同一披露的镜像文件保留主来源与副来源关联。
 7. 保留真正不同的管理层观点、公司观点和前后期间变化。
+
+- 每个 Worker 应尽可能返回精确 Quote / 原始数字 / 文档定位，不要只交付无出处的自然语言结论。
+- 子任务达到 step 或时间预算时，返回 Partial Findings、Verified Evidence、Remaining Gaps 和失败原因。
+- Orchestrator 应持续消费已完成结果；不必等所有 Worker 全部结束才开始 Gap Analysis。
+- 对停滞 Worker 使用等待阈值和取消策略；取消后保留已完成 Evidence，并将其余内容标记为未完成。
+
 
 ### Phase 5 — Analyze：把事实、计算和解释分开
 
@@ -676,6 +815,12 @@ ResearchPlan 子任务字段建议：track_id、objective、questions、required
 
 只有与研究缺口相关的子任务才重新运行；不要重跑所有成功的 Track。
 
+- 对每个未完成 Track 区分：来源不可用、没有命中、证据不足、Worker 失败、预算耗尽、用户取消、仍在运行。
+- 仅对影响主结论的重要缺口安排一轮定向 Follow-up；对低重要性缺口写入 Unresolved，不无限扩展检索。
+- 如果多数 Track 已完成而一个 Track 停滞，按依赖和重要性决定取消、降级或暂停；不得让无关的 Straggler 阻塞整个报告。
+- 预算耗尽时优先交付 Partial Report，并明确其覆盖率和可能影响结论的缺口。
+
+
 ### Phase 8 — Skeptic / Red-Team：独立寻找最强反方证据
 
 对重要结论提出反向问题：
@@ -693,15 +838,19 @@ Skeptic 应看到原始 Evidence 和分析规则，但不必看到 Planner 的�
 
 研究报告不要按来源顺序列文件，而应按用户的研究问题组织：
 
-1. 结论先行：回答用户的主问题。
-2. What We Know：关键事实、数字和原始披露。
-3. What Changed：与上一期间、原始假设和竞争者的变化。
-4. Why It Matters：基于证据的研究解释。
-5. What Could Prove Us Wrong：反证、风险和未知项。
-6. Scenarios：Bull / Base / Bear 或替代情景；说明关键假设。
-7. Catalysts & Signposts：未来哪些事件/指标会确认或推翻结论。
-8. Limitations：来源缺失、数据时点、口径、权限和方法限制。
-9. Sources / Evidence Appendix：每条重要 Claim 对应的原始证据和计算轨迹。
+1. 两句以内的 Top-line Summary：直接回答主问题，并说明结论最重要的限制。
+2. Research Scope：研究范围、As-of、数据来源政策和方法摘要。
+3. What We Know：关键事实、数字和原始披露。
+4. What Changed：与上一期间、原始假设和竞争者的变化。
+5. Why It Matters：基于证据的研究解释。
+6. What Could Prove Us Wrong：反证、风险和未知项。
+7. Scenarios：Bull / Base / Bear 或替代情景；说明关键假设。
+8. Catalysts & Signposts：未来哪些事件/指标会确认或推翻结论。
+9. Limitations：来源缺失、数据时点、口径、权限和方法限制。
+10. Sources Used / Sourcebook：本次研究使用的来源、版本和日期。
+11. Activity History：Plan Version、Track、搜索/工具操作、失败/重试和用户纠偏记录。
+12. Evidence Appendix：每条重要 Claim 对应的原始证据和计算轨迹。
+13. Unresolved：尚未验证的问题、来源冲突、未完成 Track、数据缺口和关键假设。
 
 ### Phase 10 — Validate / Human Review / Publish
 
@@ -714,6 +863,12 @@ Skeptic 应看到原始 Evidence 和分析规则，但不必看到 Planner 的�
 - Coverage Validator：计划内问题逐个有状态；未完成问题不能隐去。
 - Safety Validator：确认无不授权资料、无 Prompt Injection 执行、无越权数据。
 - Human Review：分析师或专业人员签核后才能用于正式报告、外部发布或投资决策。
+
+- 生成目录、Sources Used / Sourcebook、Activity History 和 Unresolved section；长报告必须支持章节导航。
+- 每个导出工件绑定 report_version、run_id、plan_version、schema_version 和生成时间，确保后续可复现。
+- 支持 Markdown / DOCX / PDF 导出；XLSX / PPTX 应作为独立工件生成并执行公式或版面校验。
+- 后续聊天追问以原始 Report Version 为上下文；改变实体/时间/来源范围时创建修订版，不能静默覆盖已经审阅的版本。
+
 
 ---
 
@@ -852,19 +1007,26 @@ Embedding、分类和离线摘要单独计量，并通过缓存或 Batch 执行�
 ~~~text
 CREATED
   → PREFLIGHT
+  → CLARIFICATION（仅存在重大歧义时）
   → SCOPING
   → PLAN_REVIEW
-  → SEARCHING
-  → ANALYZING
+  → QUEUED
+  → SEARCHING / ANALYZING（多个 Track 并行推进）
   → GAP_CHECK
-  → TARGETED_FOLLOW_UP
+  → TARGETED_FOLLOW_UP（仅处理重要缺口）
   → SYNTHESIZING
   → VALIDATING
   → HUMAN_REVIEW
   → COMPLETED
 
 可暂停/结束状态：
-PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
+AWAITING_USER_INPUT / PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
+
+运行控制规则：
+- 状态变化、Track 进度、工具调用、来源错误、预算消耗、用户纠偏和审批都写为追加式 Run Event。
+- Pause / Resume / Cancel 是控制面操作；Narrow Scope / Add Source / Add Constraint 会生成新的 Plan Revision。
+- 每个 Track 使用独立 checkpoint 和幂等键。Delta Replan 只重算输入 Hash、来源范围或依赖发生变化的分支。
+- Report Version 与 Run / Plan Version 分离。导出、审阅和后续聊天都引用明确版本，禁止覆盖历史结果。
 ~~~
 
 关键是每个状态都能恢复。Worker 完成后先持久化其结果和输入 hash，再更新状态。S3 Event 是至少一次通知，所有任务必须设计幂等键；Rate Limit 错误应退避，不能密集重试。
@@ -941,6 +1103,97 @@ PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
 
 这三个合同是报告和用户界面的统一底层接口。报告正文引用 Claim ID；Claim 引用 Evidence / Metric Trace；来源版本一旦改变，系统能判断哪些 Claim 应该重验。
 
+
+### 8.4 Research Plan / Track
+
+~~~json
+{
+  "run_id": "run_001",
+  "plan_version": 2,
+  "plan_hash": "sha256:...",
+  "approval_state": "APPROVED",
+  "scope": {
+    "entities": ["issuer_001", "issuer_002"],
+    "as_of": "2026-12-26",
+    "source_policy_version": "source_policy_v3"
+  },
+  "tracks": [
+    {
+      "track_id": "track_demand",
+      "angle": "demand_and_orders",
+      "question": "需求、订单和积压订单是否同步转弱？",
+      "period": "最近八个已披露季度",
+      "required_source_groups": ["primary_company_disclosure"],
+      "methods": ["period_comparison", "management_language_delta"],
+      "required_outputs": ["claims", "supporting_evidence", "counter_evidence", "gaps"],
+      "max_tool_steps": 10,
+      "max_search_tasks": 8,
+      "done_criteria": ["核心公司均已覆盖", "至少核验一项反方信号"],
+      "status": "RUNNING"
+    }
+  ]
+}
+~~~
+
+Track 的数量和预算由 RunSpec 决定。Google Skill 中的 3–5 个 Track、每个子任务 8–12 次工具步骤只能作为起始经验值，必须通过任务难度、来源速度、模型成本和质量评估调整。
+
+### 8.5 Run Progress Event
+
+~~~json
+{
+  "event_id": "evt_00042",
+  "run_id": "run_001",
+  "sequence": 42,
+  "occurred_at": "2026-12-26T10:30:00Z",
+  "event_type": "track.evidence_added",
+  "run_state": "SEARCHING",
+  "track_id": "track_demand",
+  "plan_version": 2,
+  "payload": {
+    "evidence_count_delta": 3,
+    "source_count_delta": 1,
+    "budget_used": {
+      "tool_steps": 6,
+      "search_tasks": 4,
+      "tokens": 18200
+    }
+  }
+}
+~~~
+
+Run Event 应记录可审计的活动元数据和结果引用，不应把模型隐藏思维过程作为 Event Payload。事件使用单调递增 Sequence，便于重放 UI、排查状态错乱和统计执行过程。
+
+### 8.6 Research Steering Command / Plan Revision
+
+~~~json
+{
+  "command_id": "cmd_001",
+  "run_id": "run_001",
+  "actor_id": "analyst_001",
+  "command": "add_source",
+  "base_plan_version": 2,
+  "requested_change": {
+    "source_id": "licensed_transcript_provider",
+    "scope": ["issuer_001", "issuer_002"]
+  },
+  "validation": {
+    "acl": "PASSED",
+    "license": "PASSED",
+    "budget": "PASSED"
+  },
+  "resulting_plan_version": 3,
+  "affected_track_ids": ["track_demand", "track_guidance"],
+  "replan_mode": "checkpointed_delta_replan"
+}
+~~~
+
+Steering Command 必须由服务端执行权限、来源许可和预算校验。LLM 可以把自然语言纠偏转成 Command Proposal，但不能自行执行或扩大权限。每次变更保存原始请求、审批人、校验结果、Plan Diff 和受影响的 Track。
+
+### 8.7 Research Report Manifest
+
+每个可分享或下载的报告都需要一个独立 Manifest，至少包含 report_id、report_version、run_id、plan_version、生成时间、as_of、模板版本、Schema 版本、使用的 Evidence / Metric Trace ID、Sourcebook、Activity History、Unresolved Item、人工审阅状态和导出文件 Hash。这样可以在来源更新或研究范围变化后明确区分“新事实更新”和“历史报告被改写”。
+
+
 ---
 
 ## 9. 质量、评估和验收：不能只看报告读起来是否流畅
@@ -961,6 +1214,13 @@ PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
 | Tool Reliability | 工具失败是否得到隔离/恢复 | Trace / Fault Injection |
 | Cost Efficiency | 每个高质量研究成果的 Token / API 成本 | Run Usage Ledger |
 | Time to Useful Result | 从请求到第一批可核验结果的耗时 | Run Event Timeline |
+| Plan Quality / Edit Rate | 计划是否覆盖关键问题、用户修改频率和修改原因 | Analyst Review / Plan Revision |
+| Steering Correctness | 用户纠偏是否只影响相关 Track，旧结果是否正确保留 | Delta Replan Replay Tests |
+| Budget Compliance | Worker 是否遵守搜索/工具/Token/时间上限 | Budget Ledger / Fault Injection |
+| Partial Result Integrity | 部分结果是否准确区分已验证、未完成和未搜索 | Partial Run Rubric |
+| Straggler Handling | 停滞 Worker 是否能被隔离或取消而不阻塞全局 | Stalled Worker Simulation |
+| Source Policy Correctness | allowlist 限制、优先模式、ACL 和许可是否严格执行 | Source Adapter Policy Tests |
+| Report Reproducibility | 报告能否定位到对应 Run / Plan / Evidence 版本 | Artifact Manifest Verification |
 
 ### 9.2 POC 第一批测试集
 
@@ -978,6 +1238,12 @@ PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
 - 缺少授权资料、来源 429、无法访问 Transcript；
 - 嵌入 Prompt Injection 的网页/PDF；
 - 运行中断后 checkpoint 恢复、重复事件和失败重试。
+- Plan Review：用户编辑 Track、时间或来源后，实际运行必须匹配审批版本。
+- Live Steering：运行中新增来源、缩小公司范围、加入反方问题，仅重跑受影响 Track。
+- Source Policy：验证 Restrict to Allowlist 与 Prioritize Allowlist 不会混淆；越权连接器被拒绝。
+- Straggler：一个 Worker 停滞时，其他 Track 可以完成，取消后输出 Partial 和缺口。
+- Partial Output：预算耗尽或来源不可用时，报告准确描述已完成和未完成范围。
+- Report Manifest：目录、来源清单、活动历史、未决项和导出文件均绑定正确版本。
 
 测试数据应固定为一组版本化的文档快照，防止来源更新造成回归结果不可重复。
 
@@ -1004,7 +1270,7 @@ PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
 | P1 — Enterprise Search | Source Registry、Query Decomposition、并行检索、Hybrid Retrieval、Dedup、Source Health | 可复用检索引擎 |
 | P2 — Finance Methods | Financial Facts、Metric Definitions、方差分解、财务对账、Peer Comparability | 确定性金融分析工具 |
 | P3 — Research Templates | Company、Sector、Earnings、Peer、Thesis、Event 等方法模板 | 可配置研究流程 |
-| P4 — Orchestrator | RunSpec、Issue Tree、Bounded DAG、Budget、Checkpoints、Worker Contracts | 可恢复的动态研究运行时 |
+| P4 — Orchestrator / Control Plane | RunSpec、Plan Review、Bounded DAG、Worker Budgets、Run Event、Pause/Resume/Cancel、Live Steering、Checkpointed Delta Replan | 可交互、可恢复、可纠偏的研究运行时 |
 | P5 — Evidence / Skeptic / QA | Claim Ledger、Counter Evidence、Citation Validator、Numeric Validator、Human Review | 可审计研究产物 |
 | P6 — Trace / Evals / Model Router | 回归问题集、质量追踪、自动模型升级、成本统计 | 可持续优化的研究系统 |
 
@@ -1074,6 +1340,28 @@ PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
 - [OpenAI Evals](https://platform.openai.com/docs/guides/evals)
 - [OpenAI Guardrails / Human Review](https://platform.openai.com/docs/guides/agent-builder-safety)
 
+
+
+### 11.5 OpenAI Deep Research 产品闭环
+
+- [ChatGPT Deep Research 产品说明](https://chatgpt.com/features/deep-research/)
+- [OpenAI Help Center：Deep Research in ChatGPT](https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt)
+- [OpenAI：Introducing Deep Research（含后续功能更新）](https://openai.com/index/introducing-deep-research/)
+
+采用：研究模式入口、研究目标澄清、来源选择、可编辑计划、实时进度、运行中纠偏、引用报告、来源清单、活动历史、报告导出和后续对话。
+
+注意：产品页面描述的能力是 ChatGPT 产品体验，不代表 OpenAI API 会自动提供同样的完整交互层。S3 + DuckDB + Responses API 的 POC 需要自行实现 Plan Review、Run Event、Steering Command、报告版本和导出能力。Help Center 所述连接器能力受产品、账户、工作区、角色和数据提供方权限约束；研究调用使用可用的读取操作，不能假定所有已连接 App 都支持 Deep Research。
+
+### 11.6 Google Gemini DemoLab — Deep Research Skill
+
+- [Deep Research SKILL.md](https://github.com/google-gemini/demolab/blob/main/skills/deep-research/SKILL.md)
+- [DemoLab Repository](https://github.com/google-gemini/demolab)
+
+采用：先判断任务复杂度、有限澄清、Landscape Scan、3–5 个非重叠问题、并行子任务、每个子任务有搜索/工具步骤预算、优先一手来源、精确引用/原始输出、部分验证结果、取消停滞任务、一次定向补查、两句 Top-line Summary 和 Unresolved 区域。
+
+注意：Skill 中的 3–5 个 Track 与每个子任务 8–12 次工具步骤是该 Skill 给出的操作建议，不是已验证适用于所有金融研究的固定最优参数。应作为默认配置起点，并通过本系统的真实问题集和成本/质量数据校准。
+
+
 ---
 
 ## 12. 最终架构决策
@@ -1083,13 +1371,15 @@ PAUSED / CANCELLED / NEEDS_REVIEW / PARTIAL / BUDGET_EXHAUSTED / FAILED
 关键接口应该稳定在：
 
 1. ResearchRunSpec：用户选择的目标、范围、来源、深度和预算。
-2. ResearchPlan / DAG：每个 Track 的目标、输入、工具、预算和完成条件。
-3. Source Registry：统一描述来源能力、权限、过滤和健康状态。
-4. Claim / Evidence / Metric Trace：所有关键结论的证据与计算链。
-5. Worker Contract：专业 Worker 的目标、工具权限、Schema 和限制。
-6. Run Trace / Evals：重放、质量回归、成本和故障分析。
-7. Human Approval：计划、重要研究结论和正式发布的责任边界。
+2. ResearchPlan / Plan Revision：可审阅、版本化的 Track 计划和变更差异。
+3. Research Control API：Pause / Resume / Cancel / Steer 及权限、预算校验。
+4. Run Event Stream：实时进度、来源和预算活动的追加式审计轨迹。
+5. Source Registry：统一描述来源能力、权限、过滤和健康状态。
+6. Claim / Evidence / Metric Trace：所有关键结论的证据与计算链。
+7. Worker Contract：专业 Worker 的目标、工具权限、Schema 和限制。
+8. Run Trace / Evals：重放、质量回归、成本和故障分析。
+9. Report Manifest / Human Approval：报告版本、导出工件、审核和正式发布边界。
 
-**不要复制 Anthropic 的某一个 Agent Prompt，也不要把 OpenAI Deep Research 当成一个模型调用接口。真正值得融合的是 Enterprise Search 的检索策略、Finance 的确定性分析与核对方法、Financial Services 的专业工作流和权限隔离，以及 Deep Research 工程中的有界编排、Trace、Evals 和恢复机制。**
+**不要复制 Anthropic 或 Google 的某一个 Agent Prompt，也不要把 OpenAI Deep Research 当成一个模型调用接口。真正值得融合的是：OpenAI 的用户可控研究闭环；Google 的有预算并行研究、部分结果、停滞任务处理和 Unresolved 报告纪律；Anthropic Enterprise Search 的检索策略、Finance 的确定性分析与核对方法、Financial Services 的专业工作流和权限隔离；以及跨流程的 Trace、Evals、Checkpoint 和人工审批。**
 
 这才是适合 S3 + DuckDB + OpenAI 构建的长期金融研究系统基础。
