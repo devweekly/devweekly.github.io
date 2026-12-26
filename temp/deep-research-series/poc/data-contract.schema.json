@@ -904,16 +904,6 @@
           "type": "integer",
           "minimum": 1
         },
-        "approval_status": {
-          "enum": [
-            "Draft",
-            "In Review",
-            "PASS",
-            "PASS_WITH_ISSUES",
-            "FAIL",
-            "BLOCKED"
-          ]
-        },
         "idempotency_key": {
           "type": "string",
           "minLength": 1
@@ -965,6 +955,23 @@
             "null"
           ],
           "minimum": 0
+        },
+        "report_status": {
+          "enum": [
+            "DRAFT",
+            "IN_REVIEW",
+            "APPROVED",
+            "PUBLISHED",
+            "ARCHIVED"
+          ]
+        },
+        "acceptance_status": {
+          "enum": [
+            "PASS",
+            "PASS_WITH_ISSUES",
+            "FAIL",
+            "BLOCKED"
+          ]
         }
       },
       "required": [
@@ -984,7 +991,8 @@
         "skill_versions",
         "tool_versions",
         "idempotency_key",
-        "updated_at"
+        "updated_at",
+        "report_status"
       ]
     },
     "ReportArtifact": {
@@ -1006,16 +1014,6 @@
         "uri": {
           "type": "string",
           "minLength": 1
-        },
-        "approval_status": {
-          "enum": [
-            "Draft",
-            "In Review",
-            "PASS",
-            "PASS_WITH_ISSUES",
-            "FAIL",
-            "BLOCKED"
-          ]
         },
         "idempotency_key": {
           "type": "string",
@@ -1039,6 +1037,23 @@
         "updated_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "report_status": {
+          "enum": [
+            "DRAFT",
+            "IN_REVIEW",
+            "APPROVED",
+            "PUBLISHED",
+            "ARCHIVED"
+          ]
+        },
+        "acceptance_status": {
+          "enum": [
+            "PASS",
+            "PASS_WITH_ISSUES",
+            "FAIL",
+            "BLOCKED"
+          ]
         }
       },
       "required": [
@@ -1046,11 +1061,11 @@
         "run_id",
         "version",
         "uri",
-        "approval_status",
         "idempotency_key",
         "content_sha256",
         "created_at",
-        "updated_at"
+        "updated_at",
+        "report_status"
       ]
     },
     "FinancialDataQuery": {
