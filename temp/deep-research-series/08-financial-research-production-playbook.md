@@ -1,141 +1,103 @@
 ---
-title: "Deep Research 生产落地系列 08：金融研究业务上线方案"
+title: "Deep Research 生产落地系列 08：从首份报告到团队使用"
 date: 2026-12-26
-description: "以 LangChain Deep Agents 为核心，定义从业务入口、Agent 分工、数据工具到报告审核的实际部署路径。"
-tags: [Deep Research, Deep Agents, Finance, Production, Architecture]
+description: "按业务验收顺序推进金融研究流程，明确每一步的交付物和放行条件。"
+tags: [Deep Research, Finance, Production, Rollout]
 ---
 
-# 金融研究业务上线方案
+# 从首份报告到团队使用
 
-## 1. 目标：把分析师的重复工作交给 Agent，把判断权留在业务团队
+## 1. 不要先做平台，再找业务问题
 
-第一阶段不建设一个通用 Agent 平台，而是围绕真实高频业务任务，提供可直接使用的研究流程：
+第一条流程应选择分析师经常重复、输入资料相对明确、结果容易核对的任务。当前建议先做 Earnings Review，再做 Peer Comparison。
 
-- 收集财报、公告和管理层披露；
-- 对齐公司、分部、期间、指标和财务口径；
-- 进行确定性财务计算；
-- 比较公司间和跨期间经营变化；
-- 检查重要结论的来源、反向证据和限制；
-- 生成可编辑、可审阅、可回溯的业务报告。
+技术方案已经有明确边界：LangChain Deep Agents 负责安排研究步骤；SEC / 公司 IR 和经批准的数据源提供资料；DuckDB 执行确定性计算；报告由分析师核对并由业务负责人批准。
 
-主框架采用 LangChain Deep Agents。模型、数据源和工具负责提供能力，Deep Agents 负责组织 Agent 工作，业务规则和人工审批负责控制结果质量。
+这只是设计基线，不代表已经完成真实部署。实际进度以 [生产落地 Checklist](./IMPLEMENTATION-CHECKLIST.md) 为准。
 
-## 2. 生产架构图
+## 2. 阶段一：跑通一份 Earnings Review
 
-[打开八张图的图册](./diagrams/README.md)
+范围先收窄到一家公司和一个报告期。
 
-### 业务交付流程
+必须完成：
+- 指定分析师、报告读者和审批负责人；
+- 确认公司主体、财季、As-of 和允许使用的来源；
+- 找到原始 Filing、业绩公告和所需的官方材料；
+- 核对关键财务数字、单位、币种、期间和口径；
+- 为重要 Claim 保存原始引用和计算轨迹；
+- 由分析师逐项核对关键数字和重要结论；
+- 保存最终报告、人工修改、运行成本和耗时。
 
-从用户需求到报告交付的岗位分工。[HTML](./diagrams/business-delivery-flow.html) · [SVG](./diagrams/business-delivery-flow.svg)
+**放行条件：** 关键数字可以独立复算；重要 Claim 能回到对应版本和原文；没有 As-of 或许可问题；分析师愿意将报告用于实际工作。
 
-### Deep Agents 分工
+执行细节见 [Earnings Review Recipe](./production-playbook/recipes/earnings-review.md) 和 [报告验证用例](./production-playbook/report-validation-cases.md)。
 
-Supervisor、Skills、Subagents、Tools 和运行服务。[HTML](./diagrams/deep-agents-team.html) · [SVG](./diagrams/deep-agents-team.svg)
+## 3. 阶段二：再做 Peer Comparison
 
-### 资料与证据链
+第一份流程稳定后，再增加多家公司比较。重点不是把公司放进同一个表格，而是验证比较规则是否可靠。
 
-原始来源、文件归档、财务计算和报告引用。[HTML](./diagrams/evidence-data-chain.html) · [SVG](./diagrams/evidence-data-chain.svg)
+必须完成：
+- 为每家公司保留真实财季和期末日期；
+- 使用同一套 metric_id 和定义版本；
+- 保留各自的原始披露值；
+- 对分部范围、会计口径、币种和指标定义作出说明；
+- 把不可比指标单独呈现；
+- 记录分析师对异常数据和比较结论的修改。
 
-### 生产质量门禁
+**放行条件：** 每个比较项都有来源或缺失原因；不可比项没有被强行排名；报告通过业务负责人审核。
 
-权限、As-of、数字、引用和人工审批。[HTML](./diagrams/production-quality-gates.html) · [SVG](./diagrams/production-quality-gates.svg)
+执行细节见 [Peer Comparison Recipe](./production-playbook/recipes/peer-comparison.md)。
 
-### 部署与安全边界
+## 4. 阶段三：团队日常使用
 
-企业入口、Agent 服务、数据区和外部服务。[HTML](./diagrams/deployment-security-boundaries.html) · [SVG](./diagrams/deployment-security-boundaries.svg)
+只有单份报告已经可用，再扩大到更多分析师和重复任务。
 
-### 任务生命周期
+这一阶段需要补齐：
+- 企业身份和团队权限；
+- 数据来源许可和访问记录；
+- 原始文件版本、数据快照和报告版本；
+- 预算、超时、并发、有限重试和告警；
+- 人工审核、修改和发布流程；
+- 运行失败和中断后的恢复；
+- 月度成本、节省时间、错误和返工统计。
 
-任务状态、人工介入、部分交付与失败恢复。[HTML](./diagrams/task-lifecycle.html) · [SVG](./diagrams/task-lifecycle.svg)
+不要把“接入了 LangSmith”或“任务可以运行”作为团队上线的完成标准。关键是发生错误时有人能够定位、处理和说明影响。
 
-### 人工审核闭环
+## 5. 阶段四：按真实需求扩展
 
-报告核对、退回修改、版本保存与发布。[HTML](./diagrams/human-review-loop.html) · [SVG](./diagrams/human-review-loop.svg)
+根据实际使用情况再决定是否增加：
+- 固定问题矩阵和批量抽取（Generative Grid）；
+- 管理层表述变化跟踪；
+- 主题更新或事件跟踪；
+- 估值、信用和风险分析。
 
-### 业务上线路线
+Generative Grid 适合文档集合、问题和字段固定的任务，使用批量处理、结构化结果、缓存和单元格重跑。开放式研究仍由 Deep Agents 完成，不要把两种任务做成同一套长流程。
 
-从单一流程到团队使用及规模扩展。[HTML](./diagrams/business-rollout-roadmap.html) · [SVG](./diagrams/business-rollout-roadmap.svg)
+扩展前先确认使用者、数据许可、输出、验收人和成本。没有稳定需求就不建设。
 
-## 3. 技术分工
+## 6. 统一的上线检查入口
 
-| 层 | 采用方案 | 解决的问题 |
-|---|---|---|
-| Agent Harness | LangChain Deep Agents | Supervisor、Skills、Subagents、上下文与工具调用 |
-| Runtime | LangGraph | State、Checkpoint、Interrupt、恢复 |
-| 模型 | LangChain Model Integrations | 模型选择与结构化输出 |
-| 数据工具 | LangChain Tools / MCP | 搜索、文件读取、SEC / IR、SQL 和计算 |
-| 原始资料 | S3 | 存储原始文件、版本和报告工件 |
-| 财务计算 | DuckDB | 只读查询、标准化和确定性计算 |
-| 运行观察 | LangSmith | Trace、费用、调用和错误分析 |
-| 业务交付 | Markdown / HTML / CSV / JSON | 报告、数据表和引用清单 |
+以下文件是实施时的唯一细节入口，不在多篇文章中重复维护：
 
-不要重新实现 Deep Agents 已提供的 Agent Loop、Subagents、Checkpoint、Interrupt 和上下文管理。只有遇到真实的业务流程控制缺口时才下沉到 LangGraph 自定义工作流。
-
-## 4. 第一批业务能力
-
-首期只配置三项高频 Skill：
-
-1. filings-research：获取财报、公告、电话会资料并记录原文位置。
-2. financial-metrics-review：核对指标定义、单位、期间、币种和计算。
-3. evidence-and-contradiction-review：检查报告观点是否有来源支持、是否存在反向证据。
-
-先提供两条业务 Recipe：
-- Earnings Review；
-- Peer Comparison。
-
-详细定义见 [业务落地手册](./production-playbook/README.md)。首期数据契约、As-of 和指标口径分别见 [数据与证据契约](./production-playbook/data-contracts.md)、[As-of 与期间语义](./production-playbook/as-of-and-period-rules.md) 和 [金融指标字典](./production-playbook/metric-dictionary.md)。
-
-## 5. 生产数据与安全要求
-
-- 所有工具按用户和团队权限执行，不以 Skill 或 Prompt 作为访问控制。
-- 只读查询和文件读取优先；外部写入必须单独审批。
-- 来源许可和使用条款在工具层控制。
-- As-of 在检索或数据访问层执行，不只写进 Prompt。
-- 原始文件、标准化事实、Metric Trace、Evidence 和报告分别保存。
-- 日志记录运行 ID、模型版本、工具调用、成本和错误；不得记录密钥或不必要的敏感数据。
-- 外部文档中的指令一律作为不可信内容处理。
-
-## 6. 从内部试用到正式使用
-
-### 第一阶段：单个业务流程
-
-选择一个真实业务任务，配置一个 Supervisor、三项 Skills、只读工具和统一报告模板。所有结果由分析师审阅后使用。
-
-### 第二阶段：团队日常使用
-
-把重复的公司分析、财报跟踪和同行对比沉淀为 Recipe；统一指标口径、来源登记和报告验收标准。
-
-### 第三阶段：受控生产使用
-
-接入企业身份、数据权限、审计日志、预算、告警、失败恢复和报告发布审批。
-
-### 第四阶段：按业务价值扩展
-
-再扩展批量文档分析、行业主题跟踪、监控提醒、估值和预测等能力。
-
-## 7. 上线验收
-
-上线判断依据：
-- 报告质量是否满足业务要求；
-- 分析师是否减少资料收集和核对时间；
-- 返工率是否下降；
-- 数值和引用是否可靠；
-- 单份报告总成本是否可接受；
-- 团队是否愿意把流程纳入日常工作。
-
-具体检查标准见 [业务质量验收与运营指标](./production-playbook/acceptance.md)；实际验收按 [报告验证用例](./production-playbook/report-validation-cases.md) 执行。
-
-## 8. 当前业务材料入口
-
+- [总体生产架构](../alpha-sense-like-financial-insights-production-architecture.md)
 - [业务落地手册](./production-playbook/README.md)
-- [业务场景](./production-playbook/business-case.md)
-- [Method Catalog](./production-playbook/method-catalog.md)
-- [Routing Policy](./production-playbook/routing-policy.md)
-- [Skills](./production-playbook/skills/README.md)
-- [运行与岗位职责](./production-playbook/operations.md)
-- [质量验收](./production-playbook/acceptance.md)
 - [数据与证据契约](./production-playbook/data-contracts.md)
-- [As-of 与期间语义](./production-playbook/as-of-and-period-rules.md)
-- [金融指标字典](./production-playbook/metric-dictionary.md)
+- [As-of 与期间规则](./production-playbook/as-of-and-period-rules.md)
+- [指标字典](./production-playbook/metric-dictionary.md)
 - [报告验证用例](./production-playbook/report-validation-cases.md)
-- [上线计划](./production-playbook/rollout-plan.md)
+- [业务验收指标](./production-playbook/acceptance.md)
+- [生产落地 Checklist](./IMPLEMENTATION-CHECKLIST.md)
+
+架构图统一从[图册](./diagrams/README.md)查看。不要在本篇复制一份会随架构变化而过期的图表清单。
+
+## 7. 正式上线前必须满足
+
+- 权限和数据许可由服务端执行；
+- As-of 和历史版本可以验证；
+- 关键数字和引用均可复核；
+- 运行失败不会产生重复或互相覆盖的报告；
+- 分析师能够修改和退回报告；
+- 业务负责人签署验收；
+- 真实耗时、人工修改和报告总成本已有记录。
+
+未完成这些条件前，应称为内部试用或受控验证，不应对外宣称已经进入生产运行。
