@@ -90,7 +90,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 明确报告写入幂等键、expected_version 乐观锁和 run_id 工件目录。
 - [x] 完成 Source / Fact / Evidence / Claim / Run 全量 JSON Schema，并将其指定为唯一机器字段来源；生产 Tool / ETL 集成校验仍待实施。
 - [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
-- [ ] 将 report-validation-cases.md 全部确定性用例转换为可运行夹具与断言；当前 POC 覆盖 13 项查询与期间规则测试，尚未覆盖完整用例集。
+- [ ] 将 report-validation-cases.md 全部确定性用例转换为可运行夹具与断言；当前 POC 覆盖 16 项查询与期间规则测试，尚未覆盖完整用例集。
 - [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
 - [ ] 选取 3–5 个固定 As-of 的历史任务，完成至少两位分析师参与的匿名盲评；记录关键问题召回、非共识洞察、无依据洞察和关键遗漏。
 - [ ] 在 Deep Agents + 已批准 Tools / MCP + DuckDB 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件、数据快照和运行 Trace。
