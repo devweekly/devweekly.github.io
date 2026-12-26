@@ -1,15 +1,15 @@
 ---
-title: "Deep Research 方法与 POC 系列 02：Task Router 与 Deep Agents Supervisor"
+title: "Deep Research 生产落地系列 02：任务分派与 Deep Agents Supervisor"
 date: 2026-12-26
 description: "设计确定性预路由与 Deep Agents Supervisor，让研究方法选择可解释、可复核。"
 tags: [Deep Research, Task Router, Routing, TypeScript]
 ---
 
-# Deep Research 方法与 POC 系列 02：Task Router 与 Deep Agents Supervisor
+# 任务分派与 Deep Agents Supervisor
 
-> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+> 当前实施口径：当前采用轻量确定性预检查 + Deep Agents Supervisor，不建设独立 Router 服务。预检查负责实体、期间、As-of、来源许可、工具和预算；Supervisor 决定使用哪些 Skills、Recipe 和 Subagents，并说明选择理由。
 
-## 1. Router 的职责不是替用户写研究计划
+## 1. Supervisor 的职责是分派工作，而不是替用户决定业务结论
 
 Task Router 只负责回答：
 
@@ -396,16 +396,16 @@ declare function buildStructuredProposal(
 
 ## Deep Agents 落地方式：规则预路由 + Supervisor
 
-POC 路由规则已整理为 [Deep Agents Supervisor Routing Policy](./poc/routing-policy.md)，并提供 [Supervisor Decision Record 所需字段](./poc/routing-policy.md#supervisor-决策记录必须写明)。
+内部业务试用 路由规则已整理为 [Deep Agents Supervisor Routing Policy](./poc/routing-policy.md)，并提供 [Supervisor Decision Record 所需字段](./poc/routing-policy.md#supervisor-决策记录必须写明)。
 
-POC 不开发独立 Task Router 服务。保留两阶段决策思想，但将第二阶段直接交给 Deep Agents Supervisor：
+当前不开发独立 Task Router 服务。保留两阶段决策思想，但将第二阶段直接交给 Deep Agents Supervisor：
 
 1. **Deterministic Pre-router**：在 Agent 启动前整理用户明确的实体、期间、As-of、来源范围、预算和输出格式，并做最基本的工具可用性检查。
 2. **Deep Agents Supervisor**：根据请求和可用 Skills / Tools 决定研究步骤、是否委派 Subagents、如何整合输出，并生成结构化决策记录。
 
 Supervisor 的选择应能被复核，建议记录 Selected Skills、Subagents、Recipe、预算、停止条件、假设、被拒绝的备选方案及原因。不要将模型输出视为权限授权；ACL、License、As-of 和只读访问必须在工具或数据层执行。
 
-POC 第一轮先固定一个 Supervisor Prompt 和 3 个 Skills；观察路由失败后再更新规则。不要为每个 Task Archetype 建一个 Agent，也不要先实现复杂置信度模型。
+内部业务试用 第一轮先固定一个 Supervisor Prompt 和 3 个 Skills；观察路由失败后再更新规则。不要为每个 Task Archetype 建一个 Agent，也不要先实现复杂置信度模型。
 
 Deep Agents 支持同步和异步 Subagents；其任务规划工具需要按需启用。参考：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customization](https://docs.langchain.com/oss/javascript/deepagents/customization)。
 
