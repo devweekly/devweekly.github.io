@@ -14,6 +14,6 @@
 - 来源为三家公司 Investor Relations 和 SEC 披露，均在该截止时间前公开。
 - 报告中的百分比、利润率和同比变化均列出计算依据。
 - 公司自定义 KPI、报告分部、RPO / Backlog 和 CapEx 口径分开记录，不强行统一。
-- 本轮属于人工按 Recipe 执行的来源核验；没有通过 Deep Agents / MCP / DuckDB / S3 / LangSmith 正式生产环境运行，也没有业务分析师签核。
+- 本轮属于人工按 Recipe 执行的来源核验；没有通过必选的 Deep Agents + Snowflake 端到端 POC 运行，也没有业务分析师签核。MCP、DuckDB、S3 和 LangSmith 均为可选组件，本轮未使用。
 - DB-01 仅示范如何把已核验数字组织为基准、驱动、反方解释和失效信号；不代表已完成历史盲评或分析师签核。
 - 正式通过状态以报告验证用例和 Checklist 为准。
