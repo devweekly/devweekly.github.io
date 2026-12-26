@@ -9,6 +9,8 @@ tags: [AlphaSense, Financial Research, Market Intelligence, RAG, AI Agents, FinT
 
 **资料核对日期：2026-12-25**
 
+当前项目生产路线见：[金融 Research Workbench 生产架构](./alpha-sense-like-financial-insights-production-architecture.md)；Deep Research 与固定问题矩阵的区别见：[两类金融研究业务的生产架构](./alpha-sense-like-deep-research-and-generative-grid-production-design.md)。本篇用于市场产品和企业数据集成选型，不替代生产架构与上线 Checklist。
+
 ## 1. 产品定位
 
 AlphaSense 属于金融研究与市场情报平台。它把公司披露、卖方研究、专家访谈、新闻、行业资料、内部文件和结构化金融数据放在同一套研究流程中。
@@ -202,7 +204,7 @@ Agent 不应猜物理表名和列名。为研究任务建立稳定的业务语�
 
 每个指标需要定义表达式、聚合粒度、币种、调整规则和不可加总的维度。Semantic View Autopilot 可以生成初稿，但生成的关系和指标仍要通过真实查询和业务校验。
 
-MVP 中，Agent 后端建议通过 Snowflake Python Connector 调用参数化 SQL 或 Semantic Views。不要直接给 LLM 一个高权限 SQL 工具。Snowflake MCP 可用于 POC，或把审核过的业务工具包装为 MCP；它不应绕过工具白名单、权限检查和查询限制。
+首期实现中，Agent 后端建议通过 Snowflake Python Connector 调用参数化 SQL 或 Semantic Views。不要直接给 LLM 一个高权限 SQL 工具。Snowflake MCP 可用于开发接入和工具层评估；正式使用时应把审核过的业务工具包装为 MCP 或 LangChain Tool，并确保它不绕过工具白名单、权限检查和查询限制。
 
 首批 Typed Tools 可以控制在以下范围：
 
@@ -266,7 +268,7 @@ Insight 不只保存生成的报告文字。至少保留：
 | 项目 | 能力 | 建议在本项目中的位置 |
 |---|---|---|
 | [dbt Core](https://github.com/dbt-labs/dbt-core) + dbt-snowflake | SQL 建模、增量转换、数据测试、文档和依赖管理 | 推荐用于 Snowflake CORE 层 |
-| [Snowflake-Labs/mcp](https://github.com/Snowflake-Labs/mcp) | Snowflake MCP server、SQL 和 Semantic View 工具接入 | 用于 POC 和工具层参考；生产访问仍要有业务工具白名单 |
+| [Snowflake-Labs/mcp](https://github.com/Snowflake-Labs/mcp) | Snowflake MCP server、SQL 和 Semantic View 工具接入 | 可作为连接器和工具层实现参考；正式访问仍须使用业务工具白名单 |
 | [Docling](https://github.com/docling-project/docling) | PDF、Office、HTML 和表格解析，保留文档结构 | 文档解析服务；需要保留页码、表格位置和版本 |
 | [OpenSearch](https://github.com/opensearch-project/OpenSearch) | BM25、向量检索、Hybrid Search 和过滤 | 授权文档索引；小规模阶段可先使用现有检索服务 |
 | [LangGraph](https://github.com/langchain-ai/langgraph) | 有状态工作流、checkpoint、恢复和流式执行 | 推荐作为 Agent 编排层；第一版用一个 Graph |
@@ -303,19 +305,19 @@ OpenBB 和 FinRobot 更适合作为参考或补充数据来源，不是必须的
 
 ### 阶段 B：建立 Snowflake 数据层
 
-在自有数据库（例如 FIN_RESEARCH_MVP）中建立 CORE、SEMANTIC、RESEARCH_OPS 和 DOC_CATALOG。供应商 Share 保持只读。
+在自有数据库（例如 FIN_RESEARCH_WORKBENCH）中建立 CORE、SEMANTIC、RESEARCH_OPS 和 DOC_CATALOG。供应商 Share 保持只读。
 
 首版 CORE 只建完成公司研究所需的 DIM_ISSUER、DIM_INSTRUMENT、ID_CROSSWALK、FACT_FUNDAMENTALS、FACT_PRICE 和 FACT_ESTIMATES。MSCI 风险和 ESG 字段只有在首个业务场景需要时才纳入。
 
-用 dbt 建模和测试；建立 3–5 个 Semantic Views。配置独立 WH_RESEARCH_MVP、ROLE_RESEARCH_READER、ROLE_RESEARCH_WRITER 和 ROLE_DATA_BUILD。读写角色分离，研究查询使用专用 Warehouse、statement timeout、resource monitor 和 Query Tag。
+用 dbt 建模和测试；建立 3–5 个 Semantic Views。配置独立 WH_RESEARCH_WORKBENCH、ROLE_RESEARCH_READER、ROLE_RESEARCH_WRITER 和 ROLE_DATA_BUILD。读写角色分离，研究查询使用专用 Warehouse、statement timeout、resource monitor 和 Query Tag。
 
 完成标准：固定测试公司的关键财务指标、估计和市场数据能通过受限视图查询，口径和时间字段可解释，Query ID 可追溯。
 
 ### 阶段 C：建立 Agent 服务
 
-使用 FastAPI 接收任务，LangGraph 执行一个有状态工作流，Postgres 保存 checkpoint。LLM 只调用已注册工具，不访问任意数据库表。
+采用 LangChain Deep Agents 作为 Agent Harness，负责 Supervisor、Skills、Subagents 和工具调用；需要严格顺序、审批或恢复控制的步骤再使用其底层 LangGraph 能力。可由 FastAPI 提供业务 API，Postgres 或已批准的 Checkpointer 保存运行状态。LLM 只调用已注册业务工具，不访问任意数据库表。
 
-Graph 先实现以下步骤：
+首期业务流程可按以下步骤配置；不要为每个步骤单独开发 Agent：
 
 1. validate_request：检查用户、任务类型、公司范围和权限。
 2. resolve_entity：解析 issuer / instrument。
@@ -328,7 +330,7 @@ Graph 先实现以下步骤：
 
 工具至少包括 resolve_entity、get_company_fundamentals、get_market_series、get_peer_comparison、compute_financial_metrics 和 persist_insight。输出用 Pydantic / JSON Schema 固定结构，携带单位、币种、期间、来源 ID 和 Query ID。
 
-长任务用 run_id 异步执行；API 提供状态查询或 SSE。支持取消、重试、进程重启恢复和幂等写入。
+长任务用 run_id 异步执行；API 提供状态查询或 SSE。支持取消、重试、进程重启恢复和幂等写入。Deep Agents 可采用 LangSmith Managed Agents 托管运行，也可使用 Deep Agents SDK / Agent Server 自行托管；具体选项由企业数据处理、网络、工具连接和运维要求决定。
 
 ### 阶段 D：接入文档检索
 
@@ -344,11 +346,11 @@ Watchlist、Thesis Monitoring、定时研究、Portfolio Risk Insight 和多 Age
 
 ### 生产部署与运行时序
 
-![Financial Research Insight MVP：Snowflake 数据层与 Agent 应用部署架构](../public/diagrams/alphasense-mvp-target-architecture.svg)
+![Financial Research Insight 生产部署：Snowflake 数据层与 Agent 应用架构](../public/diagrams/alphasense-mvp-target-architecture.svg)
 
 *图：Snowflake 保存结构化数据和研究记录；Agent 服务通过受控工具访问数据，文档索引只处理获得授权的内容。*
 
-[打开 MVP 部署架构 HTML 版本](../public/diagrams/alphasense-mvp-target-architecture.html)
+[打开 生产部署架构 HTML 版本](../public/diagrams/alphasense-mvp-target-architecture.html)
 
 ![Company Deep Research 端到端时序图](../public/diagrams/alphasense-mvp-research-sequence.svg)
 
