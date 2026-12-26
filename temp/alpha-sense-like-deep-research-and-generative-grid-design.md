@@ -12,6 +12,7 @@ tags: [AI, Finance, AlphaSense, Deep Research, Generative Grid, AWS, DuckDB, Ope
 > 说明：本文的 Options、预算上限和架构是本方案的设计建议，不是 AlphaSense 对其内部实现的披露，也不是对其功能或性能的复刻承诺。
 
 ## 1. 为什么必须拆成两种不同的任务系统？
+- **Deep Research 完整版本（全量 Options、方法论和业界实践）：** [金融 Deep Research：完整 Options、研究方法论与业界最佳实践](./alpha-sense-like-deep-research-industry-best-practices.md)。本篇保留 Deep Research 与 Generative Grid 的双任务总体设计，具体 Deep Research 以新文档为准。
 
 上一份 POC 设计把 Deep Research 和 Generative Grid 作为两个重点能力。它们都可能大量调用模型，但计算形态根本不同：
 
