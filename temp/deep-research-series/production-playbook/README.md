@@ -1,0 +1,64 @@
+---
+title: "金融 Deep Research 业务落地手册"
+date: 2026-12-26
+description: "以 LangChain Deep Agents 为基础，定义业务场景、研究方法、Agent 分工、数据证据、运行控制和上线验收。"
+tags: [Deep Research, Deep Agents, Finance, Production, Business]
+---
+
+# 金融 Deep Research 业务落地手册
+
+本手册面向实际投研、财务分析和企业研究业务。目标是把用户问题转成**有来源、有计算依据、可审阅、可交付的业务报告**，并逐步进入团队日常工作流。
+
+不建设新的 Agent 框架。主框架采用 **LangChain Deep Agents**，利用其 Supervisor、Skills、Subagents、工具调用和上下文管理；底层运行能力使用 LangGraph；运行追踪和质量分析使用 LangSmith。
+
+## 业务架构
+
+- [业务交付流程图](../diagrams/business-delivery-flow.html) · [SVG](../diagrams/business-delivery-flow.svg)
+- [Deep Agents 分工架构图](../diagrams/deep-agents-team.html) · [SVG](../diagrams/deep-agents-team.svg)
+- [资料与证据数据链](../diagrams/evidence-data-chain.html) · [SVG](../diagrams/evidence-data-chain.svg)
+- [生产质量门禁图](../diagrams/production-quality-gates.html) · [SVG](../diagrams/production-quality-gates.svg)
+
+## 业务材料
+
+| 内容 | 用途 |
+|---|---|
+| [业务场景与目标](./business-case.md) | 明确第一条实际业务流程和交付物 |
+| [研究方法目录](./method-catalog.md) | 明确每种业务问题该用什么方法 |
+| [任务分派规则](./routing-policy.md) | Supervisor 何时顺序执行、何时委派 |
+| [运行控制与岗位职责](./operations.md) | 权限、来源、预算、人工审批和日常运营 |
+| [质量验收标准](./acceptance.md) | 报告质量、准确率、可追溯性和业务价值 |
+| [上线计划](./rollout-plan.md) | 从内部试用到正式业务使用的阶段 |
+| [来源登记表](./source-register.md) | 原始来源、发布时间和使用约束 |
+| [财务数据参考表](./financial-data-baseline.md) | 首个业务场景的已知数据和核对事项 |
+| [运行记录模板](./run-record-template.md) | 记录每次业务任务的成本、耗时和问题 |
+
+## Deep Agents 可直接使用的业务材料
+
+- [三个业务 Skills](./skills/README.md)
+- [Supervisor 指令](./prompts/supervisor.md)
+- [专业 Agent 职责](./prompts/subagent-roles.md)
+- [Earnings Review 流程](./recipes/earnings-review.md)
+- [Peer Comparison 流程](./recipes/peer-comparison.md)
+
+## 首期业务场景
+
+对比 Microsoft、Amazon、Alphabet 的云业务、AI 基础设施投入和利润变化。使用固定历史截止日期，是为了让每次运行都能还原当时已公开的信息；进入正式业务后，截止日期改为用户选择的 As-of Date。
+
+交付不是“回答一段话”，而是：
+
+1. 管理层可以直接阅读的结论摘要；
+2. 公司与期间可比的财务指标；
+3. 重要经营表述的变化；
+4. 关键结论的原始来源；
+5. 反向证据、口径差异和待核实事项；
+6. 后续需要跟踪的经营信号。
+
+## 设计原则
+
+- **先保证数字与来源，再追求分析深度。**
+- 能由 SQL、财务规则或确定性工具计算的，不让模型猜。
+- Skills 负责稳定的方法和检查步骤；Tools / MCP 负责实际取数、读取和计算。
+- Subagents 只负责边界清楚、结果可独立验收的工作。
+- 简单问题直接完成，不为了使用多 Agent 而增加复杂度。
+- 数据权限、来源许可、As-of 和写操作控制必须在工具或服务端执行。
+- 报告输出保留事实、计算、管理层表述和分析判断的区别。
