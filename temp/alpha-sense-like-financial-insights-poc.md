@@ -622,6 +622,7 @@ POC Demo 可以围绕一个明确问题完成：
 17. [Batch API](https://developers.openai.com/api/docs/guides/batch)
 
 ### 仓库内相关设计
+- [Deep Research 与 Generative Grid：任务拆解、Options 与双架构设计](./alpha-sense-like-deep-research-and-generative-grid-design.md)
 
 18. [用自有 Agent 实现 Snowflake Query Insights](./snowflake-query-result-insights-chrome-extension-plan.md)
 19. [Snowflake Semantic View 实验室](./snowflake-semantic-view/README.md)
