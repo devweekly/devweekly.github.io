@@ -19,7 +19,7 @@ tags: [Finance, Earnings Review, Microsoft, Cloud, AI Infrastructure]
 | As-of | 2025-11-01 23:59:59 America/New_York |
 | 来源范围 | Microsoft Investor Relations、SEC Form 10-Q |
 | 运行编号 | RUN-ER-01-2026-12-26-MANUAL |
-| 数据快照 | 未建立正式 S3 / Parquet 快照；本报告使用下列固定文件版本 |
+| 数据快照 | 未建立 Snowflake 数据版本 / Snapshot；本报告使用下列固定来源版本。S3 / Parquet 归档为可选 |
 | 方法字典 | 首期金融指标字典；具体字段见本文 |
 | 报告状态 | Draft for analyst review |
 | 生产链状态 | 尚未通过必选的 Deep Agents + Snowflake POC 运行；待分析师核验和签字 |
@@ -164,7 +164,7 @@ RPO 是收入确认前的履约义务指标，受合同期限、客户使用和�
 | S1 | Microsoft FY2026 Q1 Earnings Release | 2025-10-29（网页只显示日期，未显示时分） | 2026-12-26T04:03:26Z | 官方 IR 页面；未保存原始字节，未计算 SHA-256 | 截至 2025-09-30 的季度 | [Microsoft Investor Relations](https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q1/press-release-webcast) |
 | S2 | Microsoft Form 10-Q，Accession 0001193125-25-256321 | SEC Accepted：2025-10-29 16:10:48；Filing Date：2025-10-29 | 2026-12-26T04:03:26Z | Accession 0001193125-25-256321；未保存原始字节，未计算 SHA-256 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm) |
 
-S1 / S2 的公开时间早于 As-of。资料在本次复核时重新读取，检索时间为 2026-12-26；本报告按原始披露公开时间还原 2025-11-01 的可用信息。未使用 As-of 后发布的公司季度报告。原始字节、SHA-256 和 S3 归档 URI 尚未采集，故本次来源链未达到正式数据契约的完整归档要求。
+S1 / S2 的公开时间早于 As-of。资料在本次复核时重新读取，检索时间为 2026-12-26；本报告按原始披露公开时间还原 2025-11-01 的可用信息。未使用 As-of 后发布的公司季度报告。原始字节和 SHA-256 尚未采集；对象存储归档属于可选增强。本次未连接必选 Snowflake 数据源，因此尚未建立正式数据版本 / Snapshot。
 
 ## 9. 审核与交付记录
 
@@ -175,8 +175,8 @@ S1 / S2 的公开时间早于 As-of。资料在本次复核时重新读取，检
 | As-of / 许可 | 本次只使用公开官方 IR / SEC 文件；公开时间在截止前 |
 | 反向证据 | 已纳入分部成本增加、AI 基础设施对毛利率的影响和 RPO 确认限制 |
 | LangSmith Trace | 未生成 |
-| DuckDB / Parquet Snapshot | 未生成 |
-| S3 工件版本 | 未写入生产存储 |
+| Snowflake 数据版本 / Snapshot | 未生成 |
+| 原始文件归档 | 未写入对象存储（可选能力） |
 | 人工基线 / 节省时间 | 未测量 |
 | 模型、工具与数据总成本 | 未测量 |
 | 交付状态 | Draft for analyst review；不是生产验收 PASS |
