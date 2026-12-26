@@ -1,6 +1,6 @@
 # 金融研究数据与证据契约
 
-本文定义 Research Workbench 中需要长期保持一致的数据对象和字段语义。它是 S3 / Parquet / DuckDB、Tools / MCP、Deep Agents Skills 与报告模板之间的业务契约，不是要求另建一套数据平台或通用框架。
+本文定义 Research Workbench 中需要长期保持一致的数据对象和字段语义。它是 Snowflake、Deep Agents Tool、Skills 与报告模板之间的业务契约；不绑定 S3、Parquet、DuckDB、MCP 或某一种报告存储。
 
 ## 1. 基本约束
 
@@ -92,7 +92,7 @@
 - metric_trace_id、metric_id、definition_version；
 - issuer_id、segment_id、period_start、period_end；
 - input_fact_ids；
-- formula 或 SQL / query 标识及版本；
+- formula 或 query 标识及版本；
 - 精确输入值、输出值、单位和币种；
 - rounding_rule；
 - data_snapshot_id；
@@ -189,6 +189,6 @@ LangSmith Trace 记录运行过程，不代替 Source Document、Evidence 或 Me
 
 ## 6. 适用边界
 
-当前阶段把这些契约用于 S3 文件元数据、Parquet 表、DuckDB 查询、Evidence / Claim 工件和报告模板。不要仅为这些字段创建独立微服务，也不要提前建设通用 Schema Registry。只有出现跨团队共享、版本兼容或多数据源治理的真实问题后，再评估集中式注册服务。
+当前阶段以 Snowflake 作为必选结构化数据源，将这些契约映射到 Snowflake 的实际表 / 视图，并用于 Deep Agents Tool 的输入输出、Evidence / Claim 工件和报告模板。S3、Parquet、DuckDB、MCP、独立查询服务和集中式 Schema Registry 都是可选项；只有出现明确的规模、格式、集成或治理需求后再评估。
 
 核心对象的机器可读契约统一维护在 [data-contract.schema.json](../poc/data-contract.schema.json)，覆盖 Source Document、Source Location、Financial Fact、Metric Definition、Metric Trace、Evidence、Claim、Claim Evidence Link、Run Manifest、Report Artifact 和 Financial Data Query。查询工具入口 [query-tool.schema.json](../poc/query-tool.schema.json) 只引用其中的 Financial Data Query 定义，不再复制字段。此 Schema 是后续 Tool / ETL / 数据校验的唯一字段来源；本文表格解释字段语义，不另行发明字段。相关规则见：[As-of 与期间语义](./as-of-and-period-rules.md)、[金融指标字典](./metric-dictionary.md)、[报告验证用例](./report-validation-cases.md)。
