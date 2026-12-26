@@ -42,7 +42,7 @@
 <path class="arrow" d="M760 216 V396 H800"/>
 <path class="arrow" d="M1000 396 H1032"/>
 <path class="arrow-accent" d="M1168 396 H1216"/>
-<path class="arrow" d="M1300 452 V580 H1144"/>
+<path class="arrow" d="M1300 452 V580 H1208"/>
 <path class="arrow" d="M1100 580 H1008 Q1000 580 1000 572 V452"/>
 <path class="async" d="M1300 344 V216 H1360"/>
 <g><rect class="node" x="64" y="176" width="184" height="80" rx="12"/>
