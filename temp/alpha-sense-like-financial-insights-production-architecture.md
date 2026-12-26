@@ -9,7 +9,7 @@ tags: [Finance, Deep Agents, S3, DuckDB, LangChain, Production, Architecture]
 
 **目标不是做一个更会聊天的财报机器人，而是把分析师经常重复的资料收集、指标核对、同行比较和报告整理工作，变成团队可以持续使用的业务流程。**
 
-首期技术基线为 **S3 + DuckDB + LangChain Deep Agents**。模型先通过 LangChain 的 OpenAI 集成接入；后续可按企业数据要求切换其他模型。Deep Agents 负责组织工作，DuckDB 负责确定性数据查询，原始披露和正式报告保存在业务侧受控存储中。
+首期技术基线为 **S3 + DuckDB + LangChain Deep Agents**。模型通过 LangChain Model Integrations 接入经批准的模型，OpenAI 为首批候选；最终供应商和版本须经企业数据与安全审批。Deep Agents 负责组织工作，DuckDB 负责确定性数据查询，原始披露和正式报告保存在业务侧受控存储中。
 
 本文是目标生产架构，不代表当前已经完成部署。实际接入、权限、模型服务、数据许可和业务验收见 [上线 Checklist](./deep-research-series/IMPLEMENTATION-CHECKLIST.md)。
 
@@ -57,10 +57,10 @@ tags: [Finance, Deep Agents, S3, DuckDB, LangChain, Production, Architecture]
 |---|---|---|---|
 | Agent Harness | LangChain Deep Agents | Supervisor、Skills、Subagents、工具调用、上下文管理 | 企业数据权限和财务事实权威性 |
 | Runtime | LangGraph（Deep Agents 底层） | 运行状态、Checkpoint、中断和恢复 | 原始资料归档和报告版本管理 |
-| Model Integration | LangChain OpenAI integration | 模型调用和结构化输出 | 业务流程和工具授权 |
+| Model Integration | LangChain Model Integrations | 接入经批准的模型并提供结构化输出 | 业务流程和工具授权 |
 | Tool Access | LangChain Tools / MCP | SEC、公司 IR、文件读取、数据库查询 | 绕过企业权限或来源许可 |
 | Raw Data Store | Amazon S3 | 原始文件、快照、解析结果和交付工件 | 多任务并发状态控制 |
-| Financial Query | DuckDB + Parquet | 财务指标查询、确定性计算、跨期和同行分析 | 模型式解释和人工判断 |
+| Financial Query | 服务端参数化查询 + DuckDB / Parquet | 在固定 SQL 模板或物化快照上执行 As-of、ACL 和确定性计算 | Agent 任意 SQL、模型式解释和人工判断 |
 | Run Observability | LangSmith | 调用追踪、工具错误、时延和成本 | 正式财务档案 |
 | Business Access | 企业身份 / API / IAM | 用户、团队、数据权限、审计和发布审批 | Agent 的研究内容组织 |
 
@@ -126,7 +126,7 @@ s3://<research-bucket>/
 
 ### 4.2 DuckDB：业务查询和确定性计算
 
-DuckDB 首期负责本地或受控查询进程中的只读分析；结构化数据以 Parquet 为主，原始文件和规模化对象存储留在 S3。
+DuckDB 首期负责受控查询进程中的确定性分析；结构化数据以 Parquet 为主，原始文件和规模化对象存储留在 S3。Agent 不直接连接 DuckDB，也不提交自由 SQL；只调用服务端参数化 Financial Data Query，由服务端执行 As-of、来源策略和 ACL。DuckDB 的只读连接不是行级权限边界。具体输入和执行规则见[运行与岗位职责](./deep-research-series/production-playbook/operations.md)。
 
 首期核心数据对象：
 
