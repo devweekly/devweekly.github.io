@@ -7,6 +7,8 @@ tags: [Deep Research, Evals, FinanceGym, Benchmark, Evaluation]
 
 # Deep Research 实现系列 06：Router Evals 与金融研究基准
 
+> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+
 ## 1. 为什么 Evals 必须评估方法选择
 
 如果一个 Agent 写出了不错的报告，无法说明它选对了执行方式。一个简单查询即使走了 10 个 Agent 最后也可能答对，但它的成本、延迟和故障面完全不合理。
@@ -210,6 +212,20 @@ LLM Judge 可用于大规模评分，但金融关键事实不能只依赖另一�
 - 失败、取消和中断能恢复或输出明确 Partial。
 
 阈值应由业务风险和标注测试集确定，不要把上述目标冒充为行业统一标准。
+
+## Deep Agents / LangSmith 的轻量评估路径
+
+当前不开发独立 Benchmark Harness。先使用 LangSmith 的 Trace、Dataset 和 Evaluation 能力比较少量 Agent 配置：
+
+- Dataset：保存 10–20 条固定研究问题、As-of、来源范围和参考 Rubric。
+- Experiments：比较 Single Agent、Skills、固定 Subagents 和动态委派。
+- Trace：检查模型调用、工具调用、Subagent 委派、上下文和失败路径。
+- Evaluators：先用人工核对验证数值、期间、引用定位和必需 Claim；LLM Judge 只辅助评价分析完整性。
+- Results：同一问题、模型、资料、权限和预算下比较质量、费用、时延和失败率。
+
+第一轮样本较小，只能支持方向性判断。没有复现的差异、没有控制预算的成本比较、或只看报告流畅度的评测，都不能作为增加 Multi-agent 复杂度的依据。
+
+官方参考：[LangSmith Evaluation Types](https://docs.langchain.com/langsmith/evaluation-types)。
 
 ## 参考
 
