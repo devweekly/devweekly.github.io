@@ -39,9 +39,11 @@ Checkpoint 用来继续一次被中断的运行。正式来源、财务事实、
 
 Trace 显示模型和工具做过什么。Evidence 说明某个报告结论由哪一份原始文件、哪个版本、哪个段落支持。Trace 中出现了某个 URL，不代表引用有效。
 
-### Skill 不等于权限
+### Skill 和框架文件权限都不等于企业数据权限
 
-Skill 可以告诉 Agent 只使用 SEC 和公司 IR，但真正阻止未授权读取的必须是 Tool / MCP Server、数据服务或云端 IAM。不能依靠 Prompt 作为访问控制。
+Skill 可以告诉 Agent 只使用 SEC 和公司 IR。Deep Agents 也提供虚拟文件系统的路径读写规则，但这些规则只约束框架自己的文件工具，不能自动约束 MCP Server、DuckDB 查询、第三方 API 或外部沙箱。真正阻止未授权读取的必须是 Tool / MCP Server、数据服务或云端 IAM；不能依靠 Prompt 或 Agent 内部文件权限替代。
+
+参考：[Deep Agents Overview：Filesystem permissions](https://docs.langchain.com/oss/javascript/deepagents/overview)。
 
 ## 4. 当前选型和部署责任
 
