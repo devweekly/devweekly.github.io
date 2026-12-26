@@ -49,7 +49,7 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 确认 Recipe 是可审阅的研究流程模板；POC 阶段不用自建 DSL / Compiler。
 - [x] 确认 Runtime 采用 Deep Agents + LangGraph 已有能力；只有证明框架不能满足需求时才考虑自定义 LangGraph Graph。
 - [x] 确认 LangSmith 是观察和评估方案，不把 Trace 当作金融 Evidence 的权威来源。
-- [ ] 在系列各专题和总体架构图中完成一致性更新，并检查旧的“自建基础设施”表述。
+- [~] 专题文章已对齐 Deep Agents；总体架构 SVG / HTML 和全目录一致性检查仍待完成。
 
 ## 2. Deep Agents 框架研究
 
@@ -59,7 +59,7 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 梳理 Subagents：通用委派、定制角色、同步/异步委派的适用条件。
 - [x] 梳理 Task Planning 是可选能力，不假设默认自动提供 To-do 工具。
 - [x] 梳理 Checkpointer、Thread、Interrupt、恢复和 Human-in-the-loop 的边界。
-- [ ] 补充 POC 所用 Deep Agents SDK / LangChain / LangGraph 版本、运行方式及限制记录。
+- [ ] 补充 POC 实测时采用的 Deep Agents SDK / LangChain / LangGraph 版本、运行方式及限制记录。
 - [ ] 对 POC 会用到的工具、MCP、文件后端和权限配置做一次最小实测。
 - [ ] 检查 Deep Agents 的文件系统权限与 Sandbox 权限边界，形成 POC 安全配置说明。
 - [ ] 记录托管式 Managed Agents 与自托管 SDK 的选择理由；本阶段优先 SDK，托管方案作为后续选项。
@@ -67,15 +67,15 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 ## 3. 文章系列调整
 
 - [x] 建立 01–08 专题文章初稿。
-- [ ] 01 Method Registry：改为 Method Catalog + Deep Agents Skills 的轻量映射。
-- [ ] 02 Task Router：改为规则预路由 + Deep Agents Supervisor，补充决策记录格式。
-- [ ] 03 Recipe Compiler：改为 Recipe / Research Plan 的可读模板与校验清单，不开发编译器。
-- [ ] 04 Runtime Executor：改为 Deep Agents / LangGraph 能力映射，区分框架已有能力和业务层仍需负责的部分。
-- [ ] 05 金融 Recipe Library：把首批 Recipe 映射为 Skills 和最小工具集合。
-- [ ] 06 Router Evals：补充 LangSmith Trace / Dataset / Experiment 的轻量评估流程。
-- [ ] 07 Provider / Tool Adapter：明确 Deep Agents 是基础框架，模型和工具通过 LangChain / MCP 接入。
-- [ ] 08 POC Blueprint：重写为无生产代码目标的金融研究 POC 设计手册。
-- [x] 09 Deep Agents Framework Mapping：建立框架能力、研究架构和 POC 取舍的专题文章。
+- [x] 01 Method Registry：已补充 Method Catalog + Deep Agents Skills 的轻量映射。
+- [x] 02 Task Router：已补充规则预路由 + Deep Agents Supervisor 和决策记录要求。
+- [x] 03 Recipe Compiler：已明确用可读 Recipe / Research Plan，暂不开发 DSL / Compiler。
+- [x] 04 Runtime Executor：已区分 Deep Agents / LangGraph 已有能力和金融业务侧责任。
+- [x] 05 金融 Recipe Library：已增加首批金融 Skill 映射。
+- [x] 06 Router Evals：已补充 LangSmith Trace / Dataset / Experiment 的轻量评估流程。
+- [x] 07 Provider / Tool Adapter：已明确 Deep Agents 是基础 Harness，模型和工具通过 LangChain / MCP 接入。
+- [x] 08 POC Blueprint：已重写为无生产代码目标的金融研究 POC 设计手册。
+- [x] 09 Deep Agents Framework Mapping：已建立框架能力、研究架构和 POC 取舍专题文章。
 - [ ] 为系列补充 ADR：为什么选 Deep Agents、为什么暂不自建 Runtime / Compiler、为什么先做小型对比实验。
 - [ ] 更新总体架构 SVG / HTML，确保图中不再暗示当前要自研 Runtime。
 - [ ] 对照所有文章检查框架名称、概念和完成状态，消除相互矛盾的描述。
