@@ -8,55 +8,67 @@ status: Accepted
 
 ## 状态
 
-Accepted。适用于当前金融 Deep Research 文章系列与轻量 POC；不等同于永久锁定生产技术栈。
+Accepted。作为当前金融 Deep Research 生产架构的技术基线。正式上线仍需通过企业安全、数据许可、模型服务和业务验收。
 
 ## 背景
 
-目标是验证复杂金融研究任务如何被分解、检索、分析、核验和汇总。当前阶段的核心产出是架构设计、方法论、文章和少量 POC，而不是构建完整的 Agent 平台。
+目标是让投研、财务和战略团队通过统一流程完成披露资料收集、财务指标核验、同行比较和报告交付。
 
-若从底层开始自行实现 Agent Loop、Subagent、上下文管理、文件系统、Checkpoint、Interrupt 和任务调度，会把精力消耗在通用基础设施，而不是金融研究方法和证据质量上。
+如果从底层自行开发 Agent Loop、Subagents、上下文管理、Checkpoint 和任务调度，会重复建设现有框架提供的能力，也会增加长期维护成本。
 
 ## 决策
 
-1. 采用 LangChain Deep Agents SDK 作为主要 Agent Harness。
-2. POC 优先参考 JavaScript / TypeScript SDK；只使用必要的模型、工具和配置，不建设完整业务代码。
-3. 将 LangGraph 视为底层运行时，优先复用其 State、Checkpoint、Streaming、Interrupt 和恢复能力。
-4. 使用 Deep Agents Skills 表达可复用的研究流程知识；使用 Subagents 承担相对独立的专业任务。
-5. 使用 LangChain 模型与工具集成以及 MCP 接入数据能力。
-6. 使用 LangSmith 观察 Trace 并运行小规模 Evaluation。
-7. S3 / DuckDB 作为研究数据和确定性计算平面，不将它们设计成 Agent Runtime。
+1. 采用 LangChain Deep Agents 作为主要 Agent Harness，负责 Supervisor、Skills、Subagents、工具调用和上下文管理。
+2. 使用 Deep Agents 底层的 LangGraph 能力管理 State、Checkpoint、Interrupt 和恢复。
+3. 通过 LangChain Model Integrations 接入批准的模型服务。
+4. 通过 LangChain Tools / MCP 接入 SEC、公司 IR、文件读取和财务数据查询。
+5. 使用 LangSmith 观察调用、耗时、费用和工具错误；不将 Trace 作为金融事实来源。
+6. 使用 S3 或企业文档存储保存原始资料、版本和报告工件。
+7. 使用 DuckDB / Parquet 提供只读财务查询和确定性计算。
+8. 企业身份、数据权限、来源许可、As-of、外部写入和报告发布由业务系统及工具服务端控制。
 
 ## 备选方案
 
-- **自建 Agent Runtime**：拒绝作为当前 POC 路线，通用执行设施并非当前研究问题。
-- **直接使用 LangGraph 从零组织所有 Agent**：暂不采用；只有 Deep Agents 的 Harness 抽象不适合某个具体步骤时才下沉到 LangGraph。
-- **每个供应商使用独立 Agent 框架**：暂不采用；先固定一个主模型和统一 Harness，避免实验变量膨胀。
-- **LangSmith Managed Agents**：保留为后续托管部署选择；当前先以 SDK 验证能力和数据边界。
+- **自建 Agent Runtime**：不采用。Deep Agents / LangGraph 已覆盖首期需要的任务组织和运行能力。
+- **完全使用底层 LangGraph 自建所有流程**：不作为默认做法。只有严格审批、复杂恢复或固定并发流程无法通过 Deep Agents 配置解决时才使用。
+- **每个模型供应商使用独立 Agent 框架**：不采用。模型可替换，业务工作流应保持一致。
+- **使用托管式 Deep Research 服务作为主架构**：暂不作为主路线。数据权限、资料归档、工具控制和业务责任需要由企业侧保持可控。
 
 ## 影响
 
 正向影响：
-- 优先复用现有 Agent Harness 能力；
-- Skills / Subagents / Tools / Middleware 有明确分工；
-- 可专注验证金融研究方法、证据、计算和路由质量；
-- 减少 POC 中自研基础设施。
+- 将开发重点放在业务方法、数据质量和报告可用性；
+- 减少重复实现 Agent 基础设施；
+- Skills、Subagents、Tools 和业务审批之间职责清楚；
+- 模型和数据工具可以逐步替换。
 
 约束和风险：
-- Deep Agents 的抽象与版本演进需要持续跟踪；
-- Harness 不会自动解决金融 Evidence、As-of、数据许可和计算正确性；
-- Subagent 上下文隔离不等于数据权限隔离；
-- 需要用 POC 评估框架默认行为是否符合任务要求。
+- Deep Agents / LangGraph 的版本升级需要验证；
+- Agent Harness 不会自动保证财务数字、引用和指标口径正确；
+- Subagent 的上下文隔离不等于用户数据权限隔离；
+- 模型服务的数据处理条款必须符合企业要求；
+- 需要在真实业务任务中验证成本、时延和恢复行为。
+
+## 上线前必须满足
+
+- 企业身份和数据权限已配置；
+- 数据来源许可已确认；
+- 只读工具和外部写入审批已验证；
+- As-of 在检索或数据层执行；
+- 原始文件与 Agent 生成内容分开保存；
+- 关键财务数字可以复算；
+- 重要结论由业务负责人审核。
 
 ## 重新评估条件
 
 满足以下任一条件时重新评估：
-- Deep Agents 无法满足明确的执行控制或恢复需求；
-- 自定义 LangGraph Graph 可以显著简化关键研究工作流；
-- 现有工具、后端或权限模型无法满足数据安全约束；
-- 对比实验显示其他框架在同样任务和预算下具有稳定优势。
+- Deep Agents 无法满足明确的执行、恢复或权限要求；
+- 自定义 LangGraph 工作流能显著简化实际业务中的固定流程；
+- 现有工具和数据后端无法满足企业安全要求；
+- 实际运营数据显示成本、时延或失败率持续不符合业务要求。
 
 ## 参考
 
 - [Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)
-- [Deep Agents Customization](https://docs.langchain.com/oss/javascript/deepagents/customization)
-- [LangChain Runtimes, Frameworks, and Harnesses](https://docs.langchain.com/oss/javascript/concepts/products)
+- [LangGraph Checkpointers](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)
+- [LangSmith Tracing](https://docs.smith.langchain.com/observability)
