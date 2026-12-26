@@ -78,7 +78,10 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 确认 LangSmith 项目、访问权限、Trace 保留和成本查看责任。
 - [ ] 固定 As-of 检查、来源 allowlist、工具权限和预算上限，并按 as-of-and-period-rules.md 执行时间过滤。
 - [ ] 核验 Microsoft / Amazon / Alphabet 首期指标到官方 Filing / XBRL / IR 字段的映射，登记 metric_id 和 definition_version。
-- [ ] 逐项补齐 financial-data-baseline.md 中候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；核验前保持未验证状态。
+- [x] 对 ER-01 / PC-01 涉及的 2025-09-30 季度核心数字进行人工来源核验和独立计算，报告内保留来源与计算轨迹。
+- [ ] 为上述 Q3 来源下载并归档原始文件，计算 SHA-256，写入 source_document / source_location 正式记录。
+- [ ] 逐项核验 financial-data-baseline.md 中 2025 Q1 / Q2 候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；未核验前保持未验证状态。
+- [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
 - [ ] 执行 report-validation-cases.md 中全部 TIME、PERIOD、DATA、EVID、METRIC 用例。
 - [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
 - [ ] 在 Deep Agents + 已批准 Tools / MCP + DuckDB 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件、数据快照和运行 Trace。
