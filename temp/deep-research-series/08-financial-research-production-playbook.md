@@ -11,7 +11,7 @@ tags: [Deep Research, Finance, Production, Rollout]
 
 第一条流程应选择分析师经常重复、输入资料相对明确、结果容易核对的任务。当前建议先做 Earnings Review，再做 Peer Comparison。
 
-技术方案已经有明确边界：LangChain Deep Agents 负责安排研究步骤；SEC / 公司 IR 和经批准的数据源提供资料；DuckDB 执行确定性计算；报告由分析师核对并由业务负责人批准。
+技术基线已经收敛：Snowflake 是必选结构化数据源，LangChain Deep Agents 是必选 Agent Runtime；通过一个应用内 Tool 读取 Snowflake。S3、DuckDB、Parquet、MCP、LangSmith 和独立工作流服务均按实际需要选用。报告由分析师核对并由业务负责人批准。
 
 这只是设计基线，不代表已经完成真实部署。实际进度以 [生产落地 Checklist](./IMPLEMENTATION-CHECKLIST.md) 为准。
 
