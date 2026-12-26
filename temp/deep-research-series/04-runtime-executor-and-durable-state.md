@@ -7,6 +7,8 @@ tags: [Deep Research, Runtime, Durable Execution, AWS, DuckDB]
 
 # Deep Research 实现系列 04：Runtime Executor 与 Durable State
 
+> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+
 ## 1. Executor 和 Agent 的边界
 
 Executor 不负责决定研究观点，它负责可靠地运行已经通过 Compiler 校验的 Plan。
@@ -250,6 +252,27 @@ Partial Report 要说明：
 - Partial Report 不会将未完成描述为不存在；
 - 变更 Plan 不覆盖旧版本；
 - 任何结论都能找到 Evidence / Metric Trace / Node Trace。
+
+## Deep Agents 落地方式：复用 Harness 和 LangGraph，不自建 Executor
+
+当前 POC 不实现本篇中的完整状态机、Event Store、分布式 Scheduler 或预算事务服务。它们是面向生产级平台的设计议题，不是验证研究方法的前置条件。
+
+优先复用：
+- Deep Agents：Agent Loop、Subagents、Skills、虚拟文件系统、上下文管理和 Middleware；
+- LangGraph：Thread State、Checkpoint、Streaming、Interrupt 和恢复；
+- LangSmith：运行 Trace、失败诊断和实验对比；
+- S3 / DuckDB：保存来源文件、研究工件和执行确定性金融查询。
+
+仍需在业务层明确的事项：
+- As-of、ACL、License、数据范围和工具权限；
+- Evidence / Claim / Metric Trace 的格式与权威性；
+- 预算上限和 POC 停止条件；
+- 结果部分完成时如何披露缺口；
+- 关键结论的人工审阅门槛。
+
+不要混淆 Thread Checkpoint 和研究档案：Checkpoint 用来恢复 Agent 的图状态；研究 Evidence、财务 Fact 和最终报告应保存为独立、可复核的工件。官方 Checkpointer 文档说明其保存图状态，并支持中断、恢复、时间回溯和容错；这并不会自动定义金融领域的 Evidence 数据模型。参考：[LangGraph Checkpointers](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)。
+
+本篇其余状态机与存储细节保留为未来复杂化时的参考设计，不应作为当前 checklist 的代码任务。
 
 ## 参考
 
