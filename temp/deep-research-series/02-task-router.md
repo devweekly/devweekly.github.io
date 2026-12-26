@@ -7,6 +7,8 @@ tags: [Deep Research, Task Router, Routing, TypeScript]
 
 # Deep Research 实现系列 02：Task Router 与方法选择
 
+> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+
 ## 1. Router 的职责不是替用户写研究计划
 
 Task Router 只负责回答：
@@ -391,6 +393,19 @@ declare function buildStructuredProposal(
 - 没有备用方案，Provider 暂时不支持就直接失败。
 - 用同一套分类标签覆盖金融计算、法律研究和开放式发现。
 - 运行时静默改变研究目标或覆盖旧 Route。
+
+## Deep Agents 落地方式：规则预路由 + Supervisor
+
+POC 不开发独立 Task Router 服务。保留两阶段决策思想，但将第二阶段直接交给 Deep Agents Supervisor：
+
+1. **Deterministic Pre-router**：在 Agent 启动前整理用户明确的实体、期间、As-of、来源范围、预算和输出格式，并做最基本的工具可用性检查。
+2. **Deep Agents Supervisor**：根据请求和可用 Skills / Tools 决定研究步骤、是否委派 Subagents、如何整合输出，并生成结构化决策记录。
+
+Supervisor 的选择应能被复核，建议记录 Selected Skills、Subagents、Recipe、预算、停止条件、假设、被拒绝的备选方案及原因。不要将模型输出视为权限授权；ACL、License、As-of 和只读访问必须在工具或数据层执行。
+
+POC 第一轮先固定一个 Supervisor Prompt 和 3 个 Skills；观察路由失败后再更新规则。不要为每个 Task Archetype 建一个 Agent，也不要先实现复杂置信度模型。
+
+Deep Agents 支持同步和异步 Subagents；其任务规划工具需要按需启用。参考：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customization](https://docs.langchain.com/oss/javascript/deepagents/customization)。
 
 ## 参考
 
