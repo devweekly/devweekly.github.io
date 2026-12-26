@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Agents 金融研究分工架构 · 金融 Deep Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F9F6EF;--ink:#221C17;--muted:#65584D;--soft:#75695F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC',sans-serif}
+main{max-width:1520px;margin:0 auto;padding:32px 24px 24px}
+header{margin:0 16px 18px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--soft);font-weight:600}
+h1{font-size:27px;font-weight:600;line-height:1.4;margin:10px 0 6px}
+header p{font-size:14px;line-height:1.8;color:var(--muted);margin:0}
+.diagram-container{width:100%;overflow-x:auto}
+.diagram-container svg{display:block;width:100%;min-width:1280px;height:auto}
+footer{padding:14px 16px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;color:var(--soft);line-height:1.7}
+@media print{body{background:#fff}main{max-width:none;padding:0}.diagram-container{overflow:visible}.diagram-container svg{min-width:0}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">FINANCIAL RESEARCH / PRODUCTION DESIGN</div>
+<h1>Deep Agents 金融研究分工架构</h1>
+<p>Supervisor、专业 Subagents、Skills、工具、数据来源和运行管理之间的职责边界。 本图采用 diagram-design 的 Soft Dependency Canvas 视觉规范。</p>
+</header>
+<div class="diagram-container">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="deep-agents-team-root" width="1440" height="740" viewBox="0 0 1440 740" role="img" aria-labelledby="deep-agents-team-title deep-agents-team-desc">
+<title id="deep-agents-team-title">Deep Agents 金融研究分工架构</title>
+<desc id="deep-agents-team-desc">展示 Supervisor、专业 Subagents、Skills、工具、数据来源和运行管理之间的职责边界。</desc>
+<defs>
+  <filter id="deep-agents-team-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+  <marker id="deep-agents-team-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+  <marker id="deep-agents-team-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  <marker id="deep-agents-team-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  
+<style>
+##deep-agents-team-root#{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+##deep-agents-team-root# .lane{fill:#F1EDE4;stroke:none}
+##deep-agents-team-root# .lane-line{stroke:#CFC5B8;stroke-width:1}
+##deep-agents-team-root# .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+##deep-agents-team-root# .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#deep-agents-team-shadow#)}
+##deep-agents-team-root# .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#deep-agents-team-shadow#)}
+##deep-agents-team-root# .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+##deep-agents-team-root# .title{font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:600;fill:#221C17}
+##deep-agents-team-root# .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+##deep-agents-team-root# .chip{stroke:none}
+##deep-agents-team-root# .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+##deep-agents-team-root# .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-agents-team-arrow#)}
+##deep-agents-team-root# .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-agents-team-arrow-accent#)}
+##deep-agents-team-root# .arrow-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-agents-team-arrow-link#)}
+##deep-agents-team-root# .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+##deep-agents-team-root# .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+##deep-agents-team-root# .decision{fill:#F5E7D4;stroke:#8B5A2B;stroke-width:1.4;filter:url(#deep-agents-team-shadow#)}
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#F9F6EF"/>
+
+<text class="heading" x="48" y="56">Deep Agents 在金融研究中的分工</text>
+<rect class="lane" x="40" y="100" width="1360" height="560" rx="16"/>
+<text class="lane-label" x="64" y="128">业务入口</text>
+<text class="lane-label" x="400" y="128">Agent 与专业能力</text>
+<text class="lane-label" x="1032" y="128">工具、数据与运维</text>
+<path class="arrow-accent" d="M252 360 H312"/>
+<path class="arrow" d="M516 360 H556 Q564 360 564 352 V224 H600"/>
+<path class="arrow" d="M516 360 H556 Q564 360 564 368 V504 H600"/>
+<path class="arrow" d="M800 224 H840 Q848 224 848 232 V360 H880"/>
+<path class="arrow" d="M800 504 H840 Q848 504 848 488 V388 H880"/>
+<path class="arrow-link" d="M1080 360 H1128"/>
+<path class="arrow" d="M516 360 H536 Q544 360 544 368 V616 H880"/>
+<path class="arrow" d="M980 404 V572 H1128"/>
+<path class="async" d="M980 316 V188 H1128"/>
+<path class="arrow" d="M1200 260 V312"/>
+<g><rect class="node" x="64" y="316" width="188" height="88" rx="12"/>
+<rect class="chip" x="80" y="328" width="71" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="115.5" y="340" text-anchor="middle">REQUEST</text>
+<text class="title" x="80" y="371">研究员 / 业务系统</text>
+<text class="sub" x="80" y="392">需求 · 范围 · 输出</text></g>
+<g><rect class="focal" x="312" y="316" width="204" height="88" rx="12"/>
+<rect class="chip" x="328" y="328" width="71" height="18" rx="9" fill="#F5E7D4"/>
+<text class="chiptext" x="363.5" y="340" text-anchor="middle">HARNESS</text>
+<text class="title" x="328" y="371">Deep Agents Supervisor</text>
+<text class="sub" x="328" y="392">计划 · 路由 · 汇总</text></g>
+<g><rect class="node" x="600" y="180" width="200" height="88" rx="12"/>
+<rect class="chip" x="616" y="192" width="92" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="662" y="204" text-anchor="middle">DELEGATION</text>
+<text class="title" x="616" y="235">专业 Subagents</text>
+<text class="sub" x="616" y="256">披露整理 · 财务分析</text></g>
+<g><rect class="node" x="600" y="460" width="200" height="88" rx="12"/>
+<rect class="chip" x="616" y="472" width="71" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="651.5" y="484" text-anchor="middle">METHODS</text>
+<text class="title" x="616" y="515">Skills / Recipes</text>
+<text class="sub" x="616" y="536">稳定流程 · 研究标准</text></g>
+<g><rect class="node" x="880" y="316" width="200" height="88" rx="12"/>
+<rect class="chip" x="896" y="328" width="92" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="942" y="340" text-anchor="middle">CONNECTORS</text>
+<text class="title" x="896" y="371">只读 Tools / MCP</text>
+<text class="sub" x="896" y="392">搜索 · 读取 · SQL</text></g>
+<g><rect class="store" x="1128" y="144" width="216" height="88" rx="12"/>
+<rect class="chip" x="1144" y="156" width="71" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="1179.5" y="168" text-anchor="middle">SOURCES</text>
+<text class="title" x="1144" y="199">SEC / 公司 IR</text>
+<text class="sub" x="1144" y="220">财报 · 公告 · 电话会</text></g>
+<g><rect class="store" x="1128" y="316" width="216" height="88" rx="12"/>
+<rect class="chip" x="1144" y="328" width="56" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="1172" y="340" text-anchor="middle">DATA</text>
+<text class="title" x="1144" y="371">S3 + DuckDB</text>
+<text class="sub" x="1144" y="392">资料归档 · 财务计算</text></g>
+<g><rect class="node" x="880" y="572" width="200" height="76" rx="12"/>
+<rect class="chip" x="896" y="584" width="71" height="18" rx="9" fill="#F0DDEB"/>
+<text class="chiptext" x="931.5" y="596" text-anchor="middle">RUNTIME</text>
+<text class="title" x="896" y="627">LangGraph</text>
+<text class="sub" x="896" y="648">状态 · Checkpoint</text></g>
+<g><rect class="node" x="1128" y="572" width="216" height="76" rx="12"/>
+<rect class="chip" x="1144" y="584" width="92" height="18" rx="9" fill="#F0DDEB"/>
+<text class="chiptext" x="1190" y="596" text-anchor="middle">OPERATIONS</text>
+<text class="title" x="1144" y="627">LangSmith</text>
+<text class="sub" x="1144" y="648">追踪 · 成本 · 验收</text></g>
+<text class="note" x="64" y="704">Supervisor 选择并组合已有方法；Skills 不负责取数，Tools 不替模型做结论；所有关键数据和来源保存在业务侧可复核的位置。</text>
+
+</svg>
+</div>
+<footer>这张图用于决定何时使用 Skills、何时委派 Subagents，以及哪些能力应由现成工具承担。</footer>
+</main></body></html>
