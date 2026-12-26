@@ -98,3 +98,14 @@
 - `BLOCKED`：因来源许可、数据访问或时间信息不足无法执行。
 
 不能因为 Agent 返回了完整文本，就把报告标记为 PASS。
+
+## 7. 首批报告的实际执行记录
+
+已完成两份基于官方原始披露的人工来源核验草稿：
+
+- [ER-01：Microsoft FY2026 Q1 Earnings Review](./reports/ER-01-microsoft-fy2026-q1.md)，运行记录见 [ER-01 Run Record](./run-records/ER-01-run-record.md)。
+- [PC-01：Microsoft / Amazon / Alphabet 2025 Q3 Peer Comparison](./reports/PC-01-cloud-hyperscalers-q3-2025.md)，运行记录见 [PC-01 Run Record](./run-records/PC-01-run-record.md)。
+
+这两次执行完成了公开时间核对、原始披露读取、关键数字复算、公司口径差异说明和报告草稿整理。它们是人工按 Recipe 执行的来源核验，不是 Deep Agents 生产应用的端到端运行：没有正式 MCP 工具记录、DuckDB 数据快照、S3 原始文件 Hash 或 LangSmith Trace，也没有业务分析师和负责人签核。
+
+因此当前结果统一标记为 `SOURCE_VERIFIED_DRAFT`；正式系统验收仍是 `BLOCKED`。不能把这两份草稿计入生产报告通过率、系统节省时间或单份报告成本。
