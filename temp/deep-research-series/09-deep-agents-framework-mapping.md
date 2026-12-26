@@ -47,14 +47,13 @@ Skill 可以告诉 Agent 只使用 SEC 和公司 IR。Deep Agents 也提供虚�
 
 ## 4. 当前选型和部署责任
 
-首期采用：
-- LangChain Deep Agents：组织研究步骤；
-- LangGraph：提供运行状态、中断和恢复；
-- LangChain Model Integrations：连接经批准的模型；
-- Tools / MCP：读取来源和执行查询；
-- S3 / 企业文档存储：保存原始文件、快照和报告；
-- DuckDB / Parquet：保存和查询标准化财务事实；
-- LangSmith：观察运行调用、费用和错误。
+POC 固定两项技术：
+- **LangChain Deep Agents：必选 Agent Runtime。**
+- **Snowflake：必选结构化数据源。**
+- **Snowflake Tool：必需的薄应用适配，直接注册到 Deep Agents；不要求 MCP 或独立数据服务。**
+- 兼容模型：运行时需要，供应商可替换。
+
+以下均为可选组件：独立 LangGraph 编排、LangSmith、S3、DuckDB、Parquet、MCP、独立查询 API、向量检索、调度服务和额外存储。
 
 托管运行和自托管是部署选择，不改变以上业务责任。选择之前必须检查数据处理条款、部署区域、内部网络连接、工具访问方式和运维责任。具体决策见 [ADR-001](./decisions/ADR-001-deep-agents-as-primary-harness.md)。
 
@@ -64,8 +63,8 @@ Skill 可以告诉 Agent 只使用 SEC 和公司 IR。Deep Agents 也提供虚�
 
 1. 先检查业务步骤和报告要求是否写清楚；
 2. 再修改 Skill、Recipe 或 Supervisor 指令；
-3. 如果缺少数据操作，再增加一个边界明确的只读 Tool / MCP；
-4. 如果必须固定审批顺序、失败分支或恢复路径，再使用 LangGraph 编排；
+3. 如果缺少数据操作，先在 Deep Agents 内增加一个边界明确的只读 Tool；只有跨进程或复用需求成立时才增加 MCP；
+4. 如果 Deep Agents 自身无法满足固定审批顺序、失败分支或恢复路径，再补充少量 LangGraph 编排；
 5. 只有反复遇到同一类缺口且影响质量、成本或时效时，才考虑独立服务。
 
 每个定制组件都必须有业务负责人、输入输出、权限范围、失败处理和运营成本。没有这些信息，不应仅为了“架构完整”而添加组件。
