@@ -64,6 +64,19 @@ tags: [Finance, Deep Agents, S3, DuckDB, LangChain, Production, Architecture]
 
 **原则：优先复用 Deep Agents 和 LangGraph 已有能力。** 不再自建 Agent Loop、通用 Scheduler、Event Store、Method Registry 微服务或 Recipe Compiler。只有真实业务出现现有框架无法覆盖的流程控制缺口时，才考虑增加少量 LangGraph 编排。
 
+## 3.1 Deep Agents 的部署方式
+
+Deep Agents 的运行方式需要在企业部署评审时单独确定。当前官方提供两条路线：
+
+| 路线 | 适合情况 | 需要确认的事项 |
+|---|---|---|
+| LangSmith Managed Agents | 希望由 LangChain 托管 Agent Server、运行环境和相关基础设施，团队不想自行维护运行服务 | 数据处理条款、区域、网络访问、工具连接、日志保留、费用和企业采购要求 |
+| Deep Agents SDK / Agent Server 自行托管 | 必须运行在企业云账户或私有网络，需要自定义 S3 / DuckDB 访问、IAM、网络和运行控制 | 容器 / 服务部署、Checkpointer、Store、密钥、扩缩容、升级和故障处理 |
+
+首期不预设一定自托管或一定使用 Managed Agents。先确认企业数据是否允许交由托管服务处理，以及 SEC / IR、S3、DuckDB 和企业内部系统是否能在目标网络边界内被安全访问，再选运行方式。两种方式使用同一套业务 Skills、Tools 和报告规则。
+
+官方说明：[Deep Agents Overview — Managed Agents 与 SDK](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customize Deep Agents](https://docs.langchain.com/oss/javascript/deepagents/customization)。
+
 ## 4. 数据架构：原始资料、业务事实和报告分开保存
 
 ### 4.1 S3：原始文件和交付工件
