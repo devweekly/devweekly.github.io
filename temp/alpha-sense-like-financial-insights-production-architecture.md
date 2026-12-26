@@ -143,9 +143,9 @@ DuckDB 首期负责受控查询进程中的确定性分析；结构化数据以 
 
 财报中的现金流数据经常按年初至今累计披露。季度值不能直接抄累计金额：
 
-[
+$
 Quarter_t = YTD_t - YTD_{t-1}
-]
+$
 
 计算时要确认同一公司、同一财年、同一字段口径和相同币种。跨财年不能直接用上年累计数相减。对于季度差分、重述和 As-of 版本选择，按 [As-of 与财务期间语义](./deep-research-series/production-playbook/as-of-and-period-rules.md) 执行。
 
