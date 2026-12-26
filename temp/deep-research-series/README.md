@@ -11,6 +11,12 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 **核心决策：采用 LangChain Deep Agents 作为 Agent Harness；不从零开发 Agent 框架。** 用 Skills 维护专业方法，Supervisor 选择执行步骤，Subagents 处理边界清晰的并行工作，Tools / MCP 提供真实数据和确定性计算，业务负责人保留重要结论的审核权。
 
+## 总体生产架构
+
+[金融 Research Workbench：S3 + DuckDB + LangChain Deep Agents 生产架构](../alpha-sense-like-financial-insights-production-architecture.md)
+
+本文档说明整体产品范围、技术分层、数据架构、Agent 工作流、权限控制和分阶段上线；本系列继续展开各项业务流程。
+
 ## 生产架构图
 
 [打开八张图的图册](./diagrams/README.md)
@@ -68,4 +74,4 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 ## 旧资料说明
 
-此前 POC 目录中的材料已转入当前业务落地手册的表达体系；旧路径仅为历史链接兼容入口。此前的 TypeScript 工程蓝图、公共金融基准集和研究对比方案不再是当前项目主线。
+历史方案和旧实现目录不再作为当前实施入口。相关业务方法、Skills、Recipes 和运行要求已整理到生产业务手册；旧路径只保留必要的链接兼容说明。
