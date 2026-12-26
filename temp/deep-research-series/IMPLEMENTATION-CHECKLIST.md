@@ -56,6 +56,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 确认首批使用团队、报告读者、审批人和业务负责人。
 - [ ] 将公司、期间、指标口径和报告模板确认成团队标准。
 - [ ] 确认实际模型供应商、模型版本、数据处理条款和费用账户。
+- [ ] 在 LangSmith Managed Agents 与 Deep Agents SDK / Agent Server 自行托管之间做出部署选择。
+- [ ] 核验托管服务的数据处理、部署区域和网络连接，或核验自托管的 Checkpointer、Store、密钥、扩缩容和故障恢复责任。
 - [ ] 确认 SEC / 公司 IR / 电话会资料的访问方式和许可边界。
 - [ ] 确认 S3 原始文件存储、版本、Hash、加密和保留周期。
 - [ ] 确认 DuckDB / Parquet 财务数据的更新和只读查询方式。
