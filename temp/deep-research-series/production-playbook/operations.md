@@ -18,6 +18,8 @@
 
 ## 2. Deep Agents 部署方式
 
+最小 POC 直接使用 Deep Agents SDK。下表中的 Managed Agents 和 Agent Server 是部署选项，不是 POC 的必选组件。
+
 | 部署方式 | 适用情况 | 企业侧要承担 / 核验的事项 |
 |---|---|---|
 | LangSmith Managed Agents | 希望由服务托管 Agent Server、运行环境和调度能力 | 数据处理条款、部署区域、网络访问、工具连接、日志保留、费用和供应商审查 |
@@ -64,8 +66,8 @@ Snowflake Tool 执行时必须依次完成：
 1. 从已认证会话取得 user / tenant / dataset 权限，不接受 Agent 自报身份；
 2. 校验 issuer、metric、期间是否在授权范围；
 3. 校验 source_policy_version 是否为该任务批准的版本；
-4. 将查询参数绑定到固定 SQL 模板或预先物化的数据集；
-5. 在数据层强制应用 `public_available_at <= as_of_instant`、来源 allowlist、版本有效性和 ACL；
+4. 将查询参数绑定到 Snowflake 固定 SQL 模板或批准的 View；不接受 SQL 片段、表名或列名；
+5. 在 Snowflake 授权对象及固定查询条件中执行 `public_available_at <= as_of_instant`、来源 allowlist、版本有效性和数据范围过滤；
 6. 返回结果时附带 `data_snapshot_id`、`as_of_instant`、实际使用的 Fact IDs、来源版本及过滤策略版本；
 7. 对拒绝、空结果、时间不确定和工具错误返回不同状态，不得用空数组混淆。
 
