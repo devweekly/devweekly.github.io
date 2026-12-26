@@ -4,7 +4,7 @@
 
 ## 1. 基本约束
 
-1. 原始来源、标准化事实、计算结果、证据和分析结论必须分层保存，不能把模型生成的文本当成原始事实。
+1. 原始来源、标准化事实、计算结果、证据和分析结论必须分层保存，不能把模型生成的文本当成原始事实。\n2. 不能确认首次公开时刻时，不得构造午夜时间戳；应保存 public_available_date 与 public_available_time_precision，并由 As-of 规则判断是否足以纳入。
 2. 每个对象有稳定 ID 和版本；引用通过 ID 关联，不依赖文件名或行号猜测。
 3. 原始文件和已发布报告不可覆盖。更正、重述和重新抽取必须创建新版本，并保留 supersedes 关系。
 4. 所有时间字段使用带时区的 ISO 8601 时间戳；仅日期字段必须明确其语义。
@@ -21,7 +21,7 @@
 | issuer_id | 条件必需 | 公司主体 ID；非公司来源可为空 |
 | title / document_type | 是 | 文件标题和类型，如 10-Q、10-K、Earnings Release、Transcript |
 | canonical_url | 是 | 原始来源 URL 或来源系统中的稳定地址 |
-| public_available_at | 是 | 该版本首次公开可获得的时间；用于 As-of 过滤 |
+| public_available_at | 条件必需 | 能核验到具体时刻时记录带时区时间戳；不得猜测午夜或用抓取时间替代 |\n| public_available_date | 条件必需 | 来源只公布日期时记录 YYYY-MM-DD，配合时间精度字段使用 |\n| public_available_time_precision | 是 | second / minute / date / unknown；标记公开时间的真实精度 |
 | accepted_at | 条件必需 | 监管机构接收时间；不能自动等同于公开时间 |
 | period_start / period_end | 条件必需 | 文件所描述的财务期间 |
 | retrieved_at | 是 | 系统实际获取时间；不得替代公开时间 |

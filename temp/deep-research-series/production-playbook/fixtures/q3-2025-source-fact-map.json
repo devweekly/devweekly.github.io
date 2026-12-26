@@ -1,0 +1,1125 @@
+{
+  "dataset_id": "FIN-2025Q3-ER01-PC01-MAPPING",
+  "schema_version": "1.0.0",
+  "status": "MAPPING_ONLY_NOT_INGESTED",
+  "as_of_instant": "2025-11-01T23:59:59-04:00",
+  "period": {
+    "start": "2025-07-01",
+    "end": "2025-09-30",
+    "type": "duration"
+  },
+  "notes": [
+    "S1-S6 是来源登记编号；L-* / F-* 是人工种子编号，不是数据库主键。",
+    "所有金额值使用字符串，避免 JSON number 的二进制浮点精度问题。",
+    "content_sha256 和 raw_uri 为 null，表示原始文件尚未归档；不能当作归档完成。",
+    "accepted_at_display 保留 SEC 来源原始显示值，不代表已完成时区归一化，也不自动替代 public_available_at。",
+    "IR 页面仅精确到发布日期时，保留 public_available_date 和 time_precision=date，不合成午夜时间戳。",
+    "Company KPI、GAAP 报表项目和计算结果分层保存。"
+  ],
+  "source_documents": [
+    {
+      "source_document_id": "S1",
+      "issuer_id": "MSFT",
+      "document_type": "earnings_release",
+      "title": "Microsoft FY2026 Q1 Earnings Release",
+      "canonical_url": "https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q1/press-release-webcast",
+      "public_available_date": "2025-10-29",
+      "public_available_at": null,
+      "time_precision": "date",
+      "accepted_at_display": null,
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "source_version": "IR page dated 2025-10-29",
+      "retrieved_at": "2026-12-26T04:03:26Z",
+      "content_sha256": null,
+      "raw_uri": null,
+      "license_status": "PUBLIC_ACCESS_REVIEW_REQUIRED",
+      "allowed_use": [
+        "internal_reference",
+        "citation_link"
+      ],
+      "ingestion_status": "METADATA_ONLY_ARCHIVE_PENDING"
+    },
+    {
+      "source_document_id": "S2",
+      "issuer_id": "MSFT",
+      "document_type": "10-Q",
+      "title": "Microsoft Form 10-Q",
+      "canonical_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm",
+      "public_available_date": "2025-10-29",
+      "public_available_at": null,
+      "time_precision": "date",
+      "accepted_at_display": "2025-10-29 16:10:48",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "source_version": "0001193125-25-256321",
+      "retrieved_at": "2026-12-26T04:03:26Z",
+      "content_sha256": null,
+      "raw_uri": null,
+      "license_status": "PUBLIC_ACCESS_REVIEW_REQUIRED",
+      "allowed_use": [
+        "internal_reference",
+        "citation_link"
+      ],
+      "ingestion_status": "METADATA_ONLY_ARCHIVE_PENDING"
+    },
+    {
+      "source_document_id": "S3",
+      "issuer_id": "AMZN",
+      "document_type": "earnings_release",
+      "title": "Amazon Q3 2025 Earnings Release",
+      "canonical_url": "https://ir.aboutamazon.com/news-release/news-release-details/2025/Amazon-com-Announces-Third-Quarter-Results/default.aspx",
+      "public_available_date": "2025-10-30",
+      "public_available_at": null,
+      "time_precision": "date",
+      "accepted_at_display": null,
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "source_version": "IR page dated 2025-10-30",
+      "retrieved_at": "2026-12-26T04:03:26Z",
+      "content_sha256": null,
+      "raw_uri": null,
+      "license_status": "PUBLIC_ACCESS_REVIEW_REQUIRED",
+      "allowed_use": [
+        "internal_reference",
+        "citation_link"
+      ],
+      "ingestion_status": "METADATA_ONLY_ARCHIVE_PENDING"
+    },
+    {
+      "source_document_id": "S4",
+      "issuer_id": "AMZN",
+      "document_type": "10-Q",
+      "title": "Amazon Form 10-Q",
+      "canonical_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000123/amzn-20250930.htm",
+      "public_available_date": "2025-10-30",
+      "public_available_at": null,
+      "time_precision": "date",
+      "accepted_at_display": "2025-10-30 18:18:21",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "source_version": "0001018724-25-000123",
+      "retrieved_at": "2026-12-26T04:03:26Z",
+      "content_sha256": null,
+      "raw_uri": null,
+      "license_status": "PUBLIC_ACCESS_REVIEW_REQUIRED",
+      "allowed_use": [
+        "internal_reference",
+        "citation_link"
+      ],
+      "ingestion_status": "METADATA_ONLY_ARCHIVE_PENDING"
+    },
+    {
+      "source_document_id": "S5",
+      "issuer_id": "GOOGL",
+      "document_type": "8-K Exhibit 99.1",
+      "title": "Alphabet Q3 2025 Earnings Release",
+      "canonical_url": "https://d18rn0p25nwr6d.cloudfront.net/CIK-0001652044/0a2dacfc-84b9-4ca4-b759-7c5ffa143414.html",
+      "public_available_date": "2025-10-29",
+      "public_available_at": null,
+      "time_precision": "date",
+      "accepted_at_display": "2025-10-29 16:02:10",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "source_version": "8-K Exhibit received 2025-10-29",
+      "retrieved_at": "2026-12-26T04:03:26Z",
+      "content_sha256": null,
+      "raw_uri": null,
+      "license_status": "PUBLIC_ACCESS_REVIEW_REQUIRED",
+      "allowed_use": [
+        "internal_reference",
+        "citation_link"
+      ],
+      "ingestion_status": "METADATA_ONLY_ARCHIVE_PENDING"
+    },
+    {
+      "source_document_id": "S6",
+      "issuer_id": "GOOGL",
+      "document_type": "10-Q",
+      "title": "Alphabet Form 10-Q",
+      "canonical_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm",
+      "public_available_date": "2025-10-29",
+      "public_available_at": null,
+      "time_precision": "date",
+      "accepted_at_display": "2025-10-29 21:55:01",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "source_version": "0001652044-25-000091",
+      "retrieved_at": "2026-12-26T04:03:26Z",
+      "content_sha256": null,
+      "raw_uri": null,
+      "license_status": "PUBLIC_ACCESS_REVIEW_REQUIRED",
+      "allowed_use": [
+        "internal_reference",
+        "citation_link"
+      ],
+      "ingestion_status": "METADATA_ONLY_ARCHIVE_PENDING"
+    }
+  ],
+  "source_locations": [
+    {
+      "source_location_id": "L-MSFT-S2-TOTAL",
+      "source_document_id": "S2",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Part I / Item 1 / Note 16 — Segment Information",
+        "table": "Three Months Ended September 30",
+        "row": "Total",
+        "columns": [
+          "Revenue",
+          "Operating income"
+        ],
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions"
+      },
+      "observed_html_lines": "1598-1605",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-MSFT-S2-IC",
+      "source_document_id": "S2",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Note 16 — Segment Information",
+        "table": "Three Months Ended September 30",
+        "row": "Intelligent Cloud",
+        "columns": [
+          "Revenue",
+          "Operating income"
+        ],
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions"
+      },
+      "observed_html_lines": "1578-1585",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-MSFT-S2-PPE",
+      "source_document_id": "S2",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Cash Flows Statements",
+        "table": "Three Months Ended September 30",
+        "row": "Additions to property and equipment",
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions",
+        "raw_sign": "cash_outflow_negative"
+      },
+      "observed_html_lines": "368-369",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-MSFT-S2-DEP",
+      "source_document_id": "S2",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "Note 6 — Property and Equipment",
+        "anchor_text": "Depreciation expense was $7.1 billion and $4.7 billion",
+        "period": "three months ended September 30, 2025 and 2024",
+        "unit": "USD billions, rounded to 0.1"
+      },
+      "observed_html_lines": "1028-1032",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    },
+    {
+      "source_location_id": "L-MSFT-S2-RPO",
+      "source_document_id": "S2",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "Note 11 — Revenue",
+        "anchor_text": "Revenue allocated to remaining performance obligations",
+        "row": "Commercial portion",
+        "period_end": "2025-09-30",
+        "unit": "USD billions"
+      },
+      "observed_html_lines": "1239",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    },
+    {
+      "source_location_id": "L-MSFT-S2-KPI",
+      "source_document_id": "S2",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "MD&A / Q1 FY2026 Highlights",
+        "anchor_text": "Microsoft Cloud revenue increased 26% to $49.1 billion; Azure and other cloud services revenue increased 40%"
+      },
+      "observed_html_lines": "1728-1756",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    },
+    {
+      "source_location_id": "L-AMZN-S4-TOTAL",
+      "source_document_id": "S4",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Consolidated Statements of Operations",
+        "table": "Three Months Ended September 30",
+        "rows": [
+          "Net sales",
+          "Operating income"
+        ],
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions"
+      },
+      "observed_html_lines": "196-200",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-AMZN-S4-AWS-REV",
+      "source_document_id": "S4",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Note 8 — Segment Information",
+        "table": "Net sales by segment",
+        "row": "AWS",
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions"
+      },
+      "observed_html_lines": "1004-1008",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-AMZN-S4-AWS-OI",
+      "source_document_id": "S4",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "MD&A / Operating Income by Segment",
+        "table": "Three Months Ended September 30",
+        "row": "AWS",
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions"
+      },
+      "observed_html_lines": "1116-1127",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-AMZN-S4-CAPEX",
+      "source_document_id": "S4",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "MD&A / Liquidity and Capital Resources",
+        "anchor_text": "Cash capital expenditures were $21.3 billion and $34.2 billion during Q3 2024 and Q3 2025",
+        "unit": "USD billions"
+      },
+      "observed_html_lines": "959-961",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    },
+    {
+      "source_location_id": "L-AMZN-S4-COMMIT",
+      "source_document_id": "S4",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "Unearned Revenue",
+        "anchor_text": "commitments not yet recognized were approximately $200 billion",
+        "period_end": "2025-09-30",
+        "extra": "weighted-average remaining life 3.8 years"
+      },
+      "observed_html_lines": "406-410",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    },
+    {
+      "source_location_id": "L-AMZN-S4-SPECIAL",
+      "source_document_id": "S4",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "Property and Equipment / Operating Income",
+        "anchor_texts": [
+          "useful lives subset servers and networking equipment changed from six years to five years",
+          "Q3 depreciation and amortization increase $392 million",
+          "estimated severance costs approximately $1.8 billion",
+          "FTC settlement approximately $2.5 billion"
+        ]
+      },
+      "observed_html_lines": "330-334; 1111-1127",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    },
+    {
+      "source_location_id": "L-GOOG-S6-TOTAL",
+      "source_document_id": "S6",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Consolidated Statements of Income",
+        "table": "Three Months Ended September 30",
+        "rows": [
+          "Revenues",
+          "Income from operations"
+        ],
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions"
+      },
+      "observed_html_lines": "250-264",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-GOOG-S6-CLOUD",
+      "source_document_id": "S6",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Note 15 — Information about Segments and Geographic Areas",
+        "table": "Segment revenues and operating income",
+        "row": "Google Cloud",
+        "columns": [
+          "Revenue",
+          "Operating income"
+        ],
+        "column_periods": [
+          "2025",
+          "2024"
+        ],
+        "unit": "USD millions"
+      },
+      "observed_html_lines": "1352-1362",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-GOOG-S5-PPE",
+      "source_document_id": "S5",
+      "locator_type": "html_table_row",
+      "locator": {
+        "section": "Cash Flow Statement / Free Cash Flow Reconciliation",
+        "table": "Quarter Ended",
+        "row": "Purchases of property and equipment",
+        "column_periods": [
+          "Q3 2025",
+          "Q3 2024"
+        ],
+        "unit": "USD millions",
+        "raw_sign": "cash_outflow_negative"
+      },
+      "observed_html_lines": "339-340; 440-446",
+      "stable_locator_status": "SECTION_TABLE_ROW_REVIEWED"
+    },
+    {
+      "source_location_id": "L-GOOG-S5-BACKLOG",
+      "source_document_id": "S5",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "CEO Statement / Q3 2025 Highlights",
+        "anchor_text": "Google Cloud accelerated, ending the quarter with $155 billion in backlog",
+        "period_end": "2025-09-30",
+        "unit": "USD billions"
+      },
+      "observed_html_lines": "120-123",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    },
+    {
+      "source_location_id": "L-GOOG-S6-EC",
+      "source_document_id": "S6",
+      "locator_type": "text_span",
+      "locator": {
+        "section": "Note 15 — Segment Expenses",
+        "anchor_text": "Includes the EC fine of $3.5 billion",
+        "segment": "Google Services",
+        "period_end": "2025-09-30"
+      },
+      "observed_html_lines": "1367-1373",
+      "stable_locator_status": "SECTION_ANCHOR_REVIEWED"
+    }
+  ],
+  "financial_facts": [
+    {
+      "fact_id": "F-MSFT-REV-25Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "revenue_consolidated",
+      "raw_value": "77673",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-TOTAL",
+      "fact_status": "reported",
+      "source_tag_status": "NOT_BOUND_TO_XBRL_CONTEXT"
+    },
+    {
+      "fact_id": "F-MSFT-REV-24Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "revenue_consolidated",
+      "raw_value": "65585",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-TOTAL",
+      "fact_status": "reported",
+      "source_tag_status": "NOT_BOUND_TO_XBRL_CONTEXT"
+    },
+    {
+      "fact_id": "F-MSFT-OI-25Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "operating_income_consolidated",
+      "raw_value": "37961",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-TOTAL",
+      "fact_status": "reported",
+      "source_tag_status": "NOT_BOUND_TO_XBRL_CONTEXT"
+    },
+    {
+      "fact_id": "F-MSFT-OI-24Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "operating_income_consolidated",
+      "raw_value": "30552",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-TOTAL",
+      "fact_status": "reported",
+      "source_tag_status": "NOT_BOUND_TO_XBRL_CONTEXT"
+    },
+    {
+      "fact_id": "F-MSFT-IC-REV-25Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "segment_revenue_reported",
+      "segment_id": "microsoft.intelligent_cloud",
+      "raw_value": "30897",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-IC",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-MSFT-IC-REV-24Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "segment_revenue_reported",
+      "segment_id": "microsoft.intelligent_cloud",
+      "raw_value": "24092",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-IC",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-MSFT-IC-OI-25Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "segment_operating_income_reported",
+      "segment_id": "microsoft.intelligent_cloud",
+      "raw_value": "13391",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-IC",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-MSFT-IC-OI-24Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "segment_operating_income_reported",
+      "segment_id": "microsoft.intelligent_cloud",
+      "raw_value": "10503",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-IC",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-MSFT-PPE-25Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "cash_ppe_purchases",
+      "raw_value": "19394",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "cash_flow_statement",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-PPE",
+      "fact_status": "reported",
+      "raw_sign": "negative_cash_outflow",
+      "normalized_display_sign": "positive_spend"
+    },
+    {
+      "fact_id": "F-MSFT-PPE-24Q3",
+      "issuer_id": "MSFT",
+      "concept_id": "cash_ppe_purchases",
+      "raw_value": "14923",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "cash_flow_statement",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-PPE",
+      "fact_status": "reported",
+      "raw_sign": "negative_cash_outflow",
+      "normalized_display_sign": "positive_spend"
+    },
+    {
+      "fact_id": "F-AMZN-REV-25Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "revenue_consolidated",
+      "raw_value": "180169",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-AMZN-REV-24Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "revenue_consolidated",
+      "raw_value": "158877",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-AMZN-OI-25Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "operating_income_consolidated",
+      "raw_value": "17422",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-AMZN-OI-24Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "operating_income_consolidated",
+      "raw_value": "17411",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-AMZN-AWS-REV-25Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "aws_revenue",
+      "segment_id": "amazon.aws",
+      "raw_value": "33006",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-AWS-REV",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-AMZN-AWS-REV-24Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "aws_revenue",
+      "segment_id": "amazon.aws",
+      "raw_value": "27452",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-AWS-REV",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-AMZN-AWS-OI-25Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "segment_operating_income_reported",
+      "segment_id": "amazon.aws",
+      "raw_value": "11434",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-AWS-OI",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-AMZN-AWS-OI-24Q3",
+      "issuer_id": "AMZN",
+      "concept_id": "segment_operating_income_reported",
+      "segment_id": "amazon.aws",
+      "raw_value": "10447",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-AWS-OI",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-REV-25Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "revenue_consolidated",
+      "raw_value": "102346",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-REV-24Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "revenue_consolidated",
+      "raw_value": "88268",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-OI-25Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "operating_income_consolidated",
+      "raw_value": "31228",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-OI-24Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "operating_income_consolidated",
+      "raw_value": "28521",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-TOTAL",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-CLOUD-REV-25Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "google_cloud_revenue",
+      "segment_id": "alphabet.google_cloud",
+      "raw_value": "15157",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-CLOUD",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-CLOUD-REV-24Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "google_cloud_revenue",
+      "segment_id": "alphabet.google_cloud",
+      "raw_value": "11353",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-CLOUD",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-CLOUD-OI-25Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "segment_operating_income_reported",
+      "segment_id": "alphabet.google_cloud",
+      "raw_value": "3594",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-CLOUD",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-CLOUD-OI-24Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "segment_operating_income_reported",
+      "segment_id": "alphabet.google_cloud",
+      "raw_value": "1947",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "GAAP_segment",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-CLOUD",
+      "fact_status": "reported"
+    },
+    {
+      "fact_id": "F-GOOG-PPE-25Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "cash_ppe_purchases",
+      "raw_value": "23953",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "accounting_basis": "cash_flow_statement",
+      "source_document_id": "S5",
+      "source_location_id": "L-GOOG-S5-PPE",
+      "fact_status": "reported",
+      "raw_sign": "negative_cash_outflow",
+      "normalized_display_sign": "positive_spend"
+    },
+    {
+      "fact_id": "F-GOOG-PPE-24Q3",
+      "issuer_id": "GOOGL",
+      "concept_id": "cash_ppe_purchases",
+      "raw_value": "17197",
+      "raw_unit": "USD_million",
+      "currency": "USD",
+      "period_type": "duration",
+      "period_start": "2024-07-01",
+      "period_end": "2024-09-30",
+      "accounting_basis": "cash_flow_statement",
+      "source_document_id": "S5",
+      "source_location_id": "L-GOOG-S5-PPE",
+      "fact_status": "reported",
+      "raw_sign": "negative_cash_outflow",
+      "normalized_display_sign": "positive_spend"
+    }
+  ],
+  "reported_kpis_and_context": [
+    {
+      "item_id": "K-MSFT-CLOUD-REVENUE",
+      "issuer_id": "MSFT",
+      "concept_id": "microsoft_cloud_revenue",
+      "raw_value": "49.1",
+      "raw_unit": "USD_billion",
+      "period_end": "2025-09-30",
+      "period_type": "duration",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-KPI",
+      "classification": "company_defined_kpi"
+    },
+    {
+      "item_id": "K-MSFT-CLOUD-GROWTH",
+      "issuer_id": "MSFT",
+      "concept_id": "microsoft_cloud_revenue_growth_yoy",
+      "raw_value": "26",
+      "raw_unit": "percent",
+      "period_end": "2025-09-30",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-KPI",
+      "classification": "company_defined_kpi"
+    },
+    {
+      "item_id": "K-MSFT-AZURE-GROWTH",
+      "issuer_id": "MSFT",
+      "concept_id": "azure_other_cloud_growth_yoy",
+      "raw_value": "40",
+      "raw_unit": "percent",
+      "period_end": "2025-09-30",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-KPI",
+      "classification": "company_defined_kpi"
+    },
+    {
+      "item_id": "K-MSFT-COMMERCIAL-RPO",
+      "issuer_id": "MSFT",
+      "concept_id": "microsoft_commercial_rpo",
+      "raw_value": "392",
+      "raw_unit": "USD_billion",
+      "period_end": "2025-09-30",
+      "period_type": "instant",
+      "source_document_id": "S2",
+      "source_location_id": "L-MSFT-S2-RPO",
+      "classification": "company_defined_kpi"
+    },
+    {
+      "item_id": "K-AMZN-CASH-CAPEX",
+      "issuer_id": "AMZN",
+      "concept_id": "company_management_capex",
+      "raw_value": "34.2",
+      "prior_period_value": "21.3",
+      "raw_unit": "USD_billion",
+      "period_start": "2025-07-01",
+      "period_end": "2025-09-30",
+      "period_type": "duration",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-CAPEX",
+      "classification": "company_defined_kpi"
+    },
+    {
+      "item_id": "K-AMZN-LONG_TERM_COMMITMENTS",
+      "issuer_id": "AMZN",
+      "concept_id": "aws_long_term_service_commitments",
+      "raw_value": "200",
+      "raw_unit": "USD_billion",
+      "period_end": "2025-09-30",
+      "period_type": "instant",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-COMMIT",
+      "classification": "contract_commitment_disclosure",
+      "caveat": "Original contract terms greater than one year; revenue timing primarily driven by customer usage."
+    },
+    {
+      "item_id": "K-AMZN-CONTRACT-LIFE",
+      "issuer_id": "AMZN",
+      "concept_id": "aws_long_term_contract_weighted_average_remaining_life",
+      "raw_value": "3.8",
+      "raw_unit": "years",
+      "period_end": "2025-09-30",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-COMMIT",
+      "classification": "contract_commitment_disclosure"
+    },
+    {
+      "item_id": "K-AMZN-FTC",
+      "issuer_id": "AMZN",
+      "concept_id": "ftc_settlement_expense",
+      "raw_value": "2.5",
+      "raw_unit": "USD_billion_approx",
+      "period_end": "2025-09-30",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-SPECIAL",
+      "classification": "special_expense_disclosure"
+    },
+    {
+      "item_id": "K-AMZN-SEVERANCE",
+      "issuer_id": "AMZN",
+      "concept_id": "estimated_severance_expense",
+      "raw_value": "1.8",
+      "raw_unit": "USD_billion_approx",
+      "period_end": "2025-09-30",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-SPECIAL",
+      "classification": "special_expense_disclosure"
+    },
+    {
+      "item_id": "K-AMZN-DEPRECIATION-ESTIMATE",
+      "issuer_id": "AMZN",
+      "concept_id": "useful_life_estimate_change_depreciation_effect",
+      "raw_value": "392",
+      "raw_unit": "USD_million",
+      "period_end": "2025-09-30",
+      "source_document_id": "S4",
+      "source_location_id": "L-AMZN-S4-SPECIAL",
+      "classification": "accounting_estimate_effect"
+    },
+    {
+      "item_id": "K-GOOG-CLOUD-BACKLOG",
+      "issuer_id": "GOOGL",
+      "concept_id": "google_cloud_backlog",
+      "raw_value": "155",
+      "raw_unit": "USD_billion",
+      "period_end": "2025-09-30",
+      "period_type": "instant",
+      "source_document_id": "S5",
+      "source_location_id": "L-GOOG-S5-BACKLOG",
+      "classification": "company_defined_kpi"
+    },
+    {
+      "item_id": "K-GOOG-EC-FINE",
+      "issuer_id": "GOOGL",
+      "concept_id": "ec_fine_expense",
+      "raw_value": "3.5",
+      "raw_unit": "USD_billion_approx",
+      "period_end": "2025-09-30",
+      "source_document_id": "S6",
+      "source_location_id": "L-GOOG-S6-EC",
+      "classification": "special_expense_disclosure",
+      "segment_attribution": "Google Services, not Google Cloud"
+    }
+  ],
+  "metric_traces": [
+    {
+      "metric_trace_id": "MT-MSFT-REV-GROWTH",
+      "metric_id": "revenue_growth_yoy",
+      "input_fact_ids": [
+        "F-MSFT-REV-25Q3",
+        "F-MSFT-REV-24Q3"
+      ],
+      "formula": "current / prior - 1",
+      "result": "0.1843",
+      "output_unit": "ratio",
+      "rounding_rule": "percentage_1_decimal",
+      "data_snapshot_id": null,
+      "validation_status": "MAPPING_ONLY"
+    },
+    {
+      "metric_trace_id": "MT-MSFT-IC-MARGIN",
+      "metric_id": "segment_operating_margin",
+      "input_fact_ids": [
+        "F-MSFT-IC-OI-25Q3",
+        "F-MSFT-IC-REV-25Q3"
+      ],
+      "formula": "segment_operating_income / segment_revenue",
+      "result": "0.4334",
+      "output_unit": "ratio",
+      "rounding_rule": "percentage_2_decimals",
+      "data_snapshot_id": null,
+      "validation_status": "MAPPING_ONLY"
+    },
+    {
+      "metric_trace_id": "MT-AMZN-AWS-MARGIN",
+      "metric_id": "segment_operating_margin",
+      "input_fact_ids": [
+        "F-AMZN-AWS-OI-25Q3",
+        "F-AMZN-AWS-REV-25Q3"
+      ],
+      "formula": "segment_operating_income / segment_revenue",
+      "result": "0.3464",
+      "output_unit": "ratio",
+      "rounding_rule": "percentage_2_decimals",
+      "data_snapshot_id": null,
+      "validation_status": "MAPPING_ONLY"
+    },
+    {
+      "metric_trace_id": "MT-GOOG-CLOUD-MARGIN",
+      "metric_id": "segment_operating_margin",
+      "input_fact_ids": [
+        "F-GOOG-CLOUD-OI-25Q3",
+        "F-GOOG-CLOUD-REV-25Q3"
+      ],
+      "formula": "segment_operating_income / segment_revenue",
+      "result": "0.2371",
+      "output_unit": "ratio",
+      "rounding_rule": "percentage_2_decimals",
+      "data_snapshot_id": null,
+      "validation_status": "MAPPING_ONLY"
+    },
+    {
+      "metric_trace_id": "MT-MSFT-PPE-GROWTH",
+      "metric_id": "capex_growth_same_company_basis",
+      "input_fact_ids": [
+        "F-MSFT-PPE-25Q3",
+        "F-MSFT-PPE-24Q3"
+      ],
+      "formula": "current / prior - 1",
+      "result": "0.2996",
+      "output_unit": "ratio",
+      "rounding_rule": "percentage_1_decimal",
+      "data_snapshot_id": null,
+      "validation_status": "MAPPING_ONLY"
+    },
+    {
+      "metric_trace_id": "MT-GOOG-PPE-GROWTH",
+      "metric_id": "capex_growth_same_company_basis",
+      "input_fact_ids": [
+        "F-GOOG-PPE-25Q3",
+        "F-GOOG-PPE-24Q3"
+      ],
+      "formula": "current / prior - 1",
+      "result": "0.3929",
+      "output_unit": "ratio",
+      "rounding_rule": "percentage_1_decimal",
+      "data_snapshot_id": null,
+      "validation_status": "MAPPING_ONLY"
+    }
+  ],
+  "ingestion_gates": {
+    "raw_archive_complete": false,
+    "sha256_complete": false,
+    "public_timestamp_normalized": false,
+    "license_review_complete": false,
+    "source_location_persisted": false,
+    "financial_facts_persisted": false,
+    "metric_traces_persisted": false,
+    "data_snapshot_created": false,
+    "analyst_approved": false
+  }
+}

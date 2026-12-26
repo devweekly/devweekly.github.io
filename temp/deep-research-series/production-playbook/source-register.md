@@ -96,3 +96,11 @@ SEC 文件：[Alphabet EDGAR Filings](https://www.sec.gov/edgar/browse/?CIK=1652
 | 分析师预期 / 付费研究 / 专家访谈 | 不默认接入 | 先取得业务负责人批准、合同 / 许可确认、供应商和费用评估，再纳入来源白名单 |
 
 没有得到授权的数据源不进入 Tools / MCP 白名单。AlphaSense 类产品的内容覆盖能力不能被当成可以无条件抓取或复用第三方内容的许可。
+
+
+## 首批报告的字段摄取映射
+
+- [2025 Q3 首批报告来源与字段摄取映射](./ingestion-mapping-q3-2025.md)
+- [机器可读来源 / Fact 映射样例](./fixtures/q3-2025-source-fact-map.json)
+
+以上为人工核验后的映射准备材料；原始文件归档、SHA-256、许可复核和正式入库仍待执行。

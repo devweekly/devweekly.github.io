@@ -16,6 +16,7 @@
 | `segment_operating_margin` | 分部营业利润率 | Segment Operating Income / Segment Revenue | 对应分部的分子、分母和定义版本 | 同一分部定义下可比；跨公司通常需注释 |
 | `revenue_growth_yoy` | 收入同比 | 本期可比期间收入 / 上年同期收入 - 1 | 两期 Fact、期间、币种、basis | 期间必须匹配；汇率影响应单独说明 |
 | `cash_ppe_purchases` | 现金购买 PPE | 现金流量表中购买物业、厂房及设备的现金支出 | 现金流量表原始项目、期间、正负号规则 | 比管理层 CapEx 口径更接近，但仍需检查分类 |
+| `capex_growth_same_company_basis` | 同公司同定义 CapEx / PPE 支出同比 | 同一公司、同一现金或公司定义口径下的本期 / 上年同期 - 1 | source basis、输入 Fact、币种、期间及是否包含租赁 / 非现金增添 | 只允许同公司、同定义时间序列；不得用来统一排名跨公司 CapEx |
 | `depreciation_and_amortization` | 折旧与摊销 | 公司披露的折旧与摊销 | Fact、期间、范围和合并 / 分部口径 | 跨公司需检查分类和资产范围 |
 | `operating_cash_flow` | 经营活动现金流 | 现金流量表经营活动净现金流 | 报表项目、期间、币种 | 同主体跨期可比；跨公司需谨慎 |
 | `free_cash_flow_company_defined` | 公司定义的自由现金流 | 必须采用该公司明确披露的公式 | 定义版本、所有输入 Fact | 默认不跨公司直接排名 |
