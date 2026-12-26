@@ -54,7 +54,7 @@
 <rect class="node" x="280" y="304" width="180" height="112" rx="12"/>
 <rect class="chip" x="296" y="320" width="72" height="18" rx="9" fill="#D8EEE8"/>
 <text class="chiptext" x="332" y="332" text-anchor="middle">CONTROL</text>
-<text class="title" x="296" y="368">Run API + Runtime Executor</text>
+<text class="title" x="296" y="368">Run Control / Executor</text>
 <text class="sub" x="296" y="391">ACL / allowlist / license / budget</text>
 <text class="sub" x="296" y="405">compiler / events / pause / resume</text>
 
