@@ -11,7 +11,7 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 
 总体架构见：[金融 Research Workbench：Snowflake + Deep Agents 生产架构](../../alpha-sense-like-financial-insights-production-architecture.md)。
 
-不建设新的 Agent 框架。主框架采用 **LangChain Deep Agents**，利用其 Supervisor、Skills、Subagents、工具调用和上下文管理；底层运行能力使用 LangGraph；运行追踪和质量分析使用 LangSmith。
+POC 的两项必选技术是 **Snowflake 数据源**和 **LangChain Deep Agents Runtime**。Deep Agents 底层使用的 LangGraph 不单独选型；LangSmith、S3、DuckDB、Parquet、MCP 和其他独立服务均为可选。
 
 ## 业务架构图
 
@@ -59,12 +59,12 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 
 ## 最小可运行 POC
 
-[Financial Data Query POC](../poc/README.md)：包含查询输入 Schema 和 Node.js 内置测试。当前仅为合成数据规则验证，不是生产 DuckDB 接入。
+[Financial Data Query POC](../poc/README.md)：包含查询输入 Schema 和 Node.js 内置测试。当前仅为合成数据规则验证，尚未完成真实 Snowflake 接入和 Deep Agents 端到端运行。
 
 ## 架构决策
 
-- [ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness](../decisions/ADR-001-deep-agents-as-primary-harness.md)
-- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](../decisions/ADR-002-no-custom-runtime-or-compiler.md)
+- [ADR-001：采用 LangChain Deep Agents 作为必选 Agent Runtime](../decisions/ADR-001-deep-agents-as-primary-harness.md)
+- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](../decisions/ADR-002-no-custom-runtime-or-compiler.md)\n- [ADR-003：Snowflake 数据源与 Deep Agents Runtime 是 POC 的两项必选技术](../decisions/ADR-003-required-snowflake-and-deep-agents.md)
 
 ## Deep Agents 可直接使用的业务材料
 
