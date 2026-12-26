@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金融资料与证据数据链 · 金融 Deep Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F9F6EF;--ink:#221C17;--muted:#65584D;--soft:#75695F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC',sans-serif}
+main{max-width:1520px;margin:0 auto;padding:32px 24px 24px}
+header{margin:0 16px 18px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--soft);font-weight:600}
+h1{font-size:27px;font-weight:600;line-height:1.4;margin:10px 0 6px}
+header p{font-size:14px;line-height:1.8;color:var(--muted);margin:0}
+.diagram-container{width:100%;overflow-x:auto}
+.diagram-container svg{display:block;width:100%;min-width:1280px;height:auto}
+footer{padding:14px 16px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;color:var(--soft);line-height:1.7}
+@media print{body{background:#fff}main{max-width:none;padding:0}.diagram-container{overflow:visible}.diagram-container svg{min-width:0}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">FINANCIAL RESEARCH / PRODUCTION DESIGN</div>
+<h1>金融资料与证据数据链</h1>
+<p>官方原始资料进入归档、解析、财务计算、证据关联并最终形成可回溯报告。 本图采用 diagram-design 的 Soft Dependency Canvas 视觉规范。</p>
+</header>
+<div class="diagram-container">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="evidence-data-chain-root" width="1440" height="800" viewBox="0 0 1440 800" role="img" aria-labelledby="evidence-data-chain-title evidence-data-chain-desc">
+<title id="evidence-data-chain-title">金融资料与证据数据链</title>
+<desc id="evidence-data-chain-desc">展示官方原始资料如何进入归档、解析、财务计算、证据关联并最终形成可回溯报告。</desc>
+<defs>
+  <filter id="evidence-data-chain-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+  <marker id="evidence-data-chain-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+  <marker id="evidence-data-chain-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  <marker id="evidence-data-chain-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  
+<style>
+##evidence-data-chain-root#{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+##evidence-data-chain-root# .lane{fill:#F1EDE4;stroke:none}
+##evidence-data-chain-root# .lane-line{stroke:#CFC5B8;stroke-width:1}
+##evidence-data-chain-root# .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+##evidence-data-chain-root# .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#evidence-data-chain-shadow#)}
+##evidence-data-chain-root# .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#evidence-data-chain-shadow#)}
+##evidence-data-chain-root# .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+##evidence-data-chain-root# .title{font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:600;fill:#221C17}
+##evidence-data-chain-root# .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+##evidence-data-chain-root# .chip{stroke:none}
+##evidence-data-chain-root# .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+##evidence-data-chain-root# .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#evidence-data-chain-arrow#)}
+##evidence-data-chain-root# .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#evidence-data-chain-arrow-accent#)}
+##evidence-data-chain-root# .arrow-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#evidence-data-chain-arrow-link#)}
+##evidence-data-chain-root# .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+##evidence-data-chain-root# .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+##evidence-data-chain-root# .decision{fill:#F5E7D4;stroke:#8B5A2B;stroke-width:1.4;filter:url(#evidence-data-chain-shadow#)}
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#F9F6EF"/>
+
+<text class="heading" x="48" y="56">从原始资料到可复核结论</text>
+<text class="lane-label" x="64" y="116">资料进入</text>
+<text class="lane-label" x="64" y="360">结构化与核验</text>
+<text class="lane-label" x="64" y="620">报告交付</text>
+<rect class="lane" x="40" y="136" width="1360" height="164" rx="12"/>
+<rect class="lane" x="40" y="380" width="1360" height="164" rx="12"/>
+<rect class="lane" x="40" y="624" width="1360" height="112" rx="12"/>
+<path class="arrow" d="M248 218 H304"/>
+<path class="arrow" d="M504 218 H560"/>
+<path class="arrow" d="M760 218 V448 H800"/>
+<path class="arrow" d="M1000 448 H1040"/>
+<path class="arrow-accent" d="M1240 448 V680 H1272"/>
+<path class="async" d="M660 260 V648 H800"/>
+<g><rect class="store" x="64" y="180" width="184" height="76" rx="12"/>
+<rect class="chip" x="80" y="192" width="64" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="112" y="204" text-anchor="middle">SOURCE</text>
+<text class="title" x="80" y="235">SEC / 公司 IR</text>
+<text class="sub" x="80" y="256">原始文件与发布日期</text></g>
+<g><rect class="store" x="304" y="180" width="200" height="76" rx="12"/>
+<rect class="chip" x="320" y="192" width="71" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="355.5" y="204" text-anchor="middle">ARCHIVE</text>
+<text class="title" x="320" y="235">S3 原始资料区</text>
+<text class="sub" x="320" y="256">HTML · PDF · XBRL</text></g>
+<g><rect class="node" x="560" y="180" width="200" height="76" rx="12"/>
+<rect class="chip" x="576" y="192" width="64" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="608" y="204" text-anchor="middle">INGEST</text>
+<text class="title" x="576" y="235">解析与标准化</text>
+<text class="sub" x="576" y="256">主体 · 期间 · 单位</text></g>
+<g><rect class="store" x="800" y="408" width="200" height="80" rx="12"/>
+<rect class="chip" x="816" y="420" width="57" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="844.5" y="432" text-anchor="middle">FACTS</text>
+<text class="title" x="816" y="463">DuckDB 财务事实</text>
+<text class="sub" x="816" y="484">只读查询 · 确定性计算</text></g>
+<g><rect class="focal" x="1040" y="408" width="200" height="80" rx="12"/>
+<rect class="chip" x="1056" y="420" width="57" height="18" rx="9" fill="#F5E7D4"/>
+<text class="chiptext" x="1084.5" y="432" text-anchor="middle">TRACE</text>
+<text class="title" x="1056" y="463">Evidence / Claim</text>
+<text class="sub" x="1056" y="484">来源定位 · 计算轨迹</text></g>
+<g><rect class="node" x="800" y="632" width="200" height="76" rx="12"/>
+<rect class="chip" x="816" y="644" width="85" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="858.5" y="656" text-anchor="middle">SYNTHESIS</text>
+<text class="title" x="816" y="687">Deep Agents 汇总</text>
+<text class="sub" x="816" y="708">解释 · 对比 · 反证</text></g>
+<g><rect class="node" x="1272" y="632" width="112" height="76" rx="12"/>
+<rect class="chip" x="1288" y="644" width="64" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="1320" y="656" text-anchor="middle">OUTPUT</text>
+<text class="title" x="1288" y="687">业务报告</text>
+<text class="sub" x="1288" y="708">可回源</text></g>
+<text class="note" x="64" y="772">关键原则：原始资料不可被 Agent 输出覆盖；财务数值由确定性查询生成；Claim 必须关联原文位置、数据期间和核验状态。</text>
+
+</svg>
+</div>
+<footer>这张图用于明确 S3、DuckDB、Evidence 和 Agent 生成内容的权威性边界。</footer>
+</main></body></html>
