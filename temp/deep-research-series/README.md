@@ -13,6 +13,8 @@ tags: [AI, Deep Research, Finance, Architecture, Series]
 
 **实施总 Checklist：** [IMPLEMENTATION-CHECKLIST.md](./IMPLEMENTATION-CHECKLIST.md)
 
+**参考实现 POC：** [poc/README.md](./poc/README.md)。当前工程正在从 P0 基础合同开始实施；完成状态以 Checklist 的验收结果为准。
+
 目前 01–08 篇是架构设计与 POC 蓝图，不代表对应模块已经完成代码实现。请以 Checklist 中的工程验收状态为准；只有代码、测试和验收全部完成才会标记为完成。
 
 当前执行顺序：P0 工程骨架与领域合同 → P1 Method Registry → P2 Task Router → P3 Recipe Compiler → P4 Runtime Executor → P5 金融 Vertical Slice → P6 Provider / Tool Adapter → P7 Evals → P8 产品化 → P9 方法库扩展。
