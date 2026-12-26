@@ -7,13 +7,13 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 
 # 金融 Deep Research 生产落地 Checklist
 
-> 本清单跟踪业务落地，不跟踪自研 Agent 基础设施。完成的定义是业务材料已就绪、实际流程跑通、报告通过验收、团队能够持续使用。
+> 本清单跟踪业务落地，不跟踪自研 Agent 基础设施。POC 的两项必选技术是 Snowflake 数据源和 Deep Agents Runtime；S3、DuckDB、Parquet、MCP、LangSmith、独立 LangGraph 编排及其他基础设施均为可选。完成的定义是业务材料已就绪、实际流程跑通、报告通过验收、团队能够持续使用。
 
 ## A. 架构与业务范围
 
 - [x] 建立总体生产架构文档：[Financial Research Workbench](../alpha-sense-like-financial-insights-production-architecture.md)。
 
-- [x] 确定 LangChain Deep Agents 为主要 Agent Harness。
+- [x] 确定 LangChain Deep Agents 为必选 Agent Runtime。
 - [x] 确定 LangGraph 用于底层运行状态、Checkpoint、Interrupt 和恢复。
 - [x] 确定 LangSmith 用于运行追踪、成本和错误分析。
 - [x] 明确 Research Method、Skill、Tool、Recipe、Supervisor 和 Subagent 的边界。
@@ -72,18 +72,18 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 在 LangSmith Managed Agents 与 Deep Agents SDK / Agent Server 自行托管之间做出部署选择。
 - [ ] 核验托管服务的数据处理、部署区域和网络连接，或核验自托管的 Checkpointer、Store、密钥、扩缩容和故障恢复责任。
 - [ ] 确认 SEC / 公司 IR / 电话会资料的访问方式和许可边界，并为每类来源确定可核验的 public_available_at。
-- [ ] 确认 S3 原始文件存储、版本、Hash、加密和保留周期；原始文件与更正版本不可覆盖。
+- [ ] 如业务要求归档原始 PDF / 网页快照，再选择企业文档平台或对象存储并定义版本、Hash、加密和保留周期；S3 不作为 POC 前置条件。
 - [x] 明确查询安全设计：Agent 不直接连接 DuckDB、不提交任意 SQL；Financial Data Query 服务端统一执行 As-of、来源策略和 ACL。
 - [ ] 将上述参数化查询服务接入真实 DuckDB / Parquet 数据，并完成权限与 As-of 集成测试。
 - [ ] 为 SEC / IR / Transcript 来源建立 source_document 与 source_location 样例记录。
 - [ ] 明确 SEC accepted_at 与实际公开可获得时间的映射规则；无法判断时标记 TIME_UNCERTAIN。
 - [ ] 建立包含原始版本和后续重述版本的 point-in-time 数据快照。
 - [ ] 配置 Deep Agents Skills、Supervisor 指令和首批只读 Tools / MCP。
-- [ ] 确认 LangSmith 项目、访问权限、Trace 保留和成本查看责任。
+- [ ] 如需要更细粒度的 Agent Trace，再配置 LangSmith；否则先使用现有应用日志。
 - [ ] 固定 As-of 检查、来源 allowlist、工具权限和预算上限，并按 as-of-and-period-rules.md 执行时间过滤。
 - [ ] 核验 Microsoft / Amazon / Alphabet 首期指标到官方 Filing / XBRL / IR 字段的映射，登记 metric_id 和 definition_version。
 - [x] 对 ER-01 / PC-01 涉及的 2025-09-30 季度核心数字进行人工来源核验和独立计算，报告内保留来源与计算轨迹。
-- [ ] 为上述 Q3 来源下载并归档原始文件，计算 SHA-256，写入 source_document / source_location 正式记录。
+- [ ] 如归档原始 Q3 文件有业务需要，再下载并保存原始字节及 SHA-256；此项不是 Snowflake + Deep Agents POC 的启动条件。
 - [ ] 逐项核验 financial-data-baseline.md 中 2025 Q1 / Q2 候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；未核验前保持未验证状态。
 - [x] 完成 S1–S6 首批来源到表格 / 行 / 列 / 指标的人工字段映射，并提供 JSON 种子样例（仅映射准备，不等于已摄取）。
 - [x] 建立 Financial Data Query 输入 Schema（引用统一数据契约）和 Node.js 内置测试 POC；16 项合成夹具测试已通过，不等于生产接入。
@@ -128,7 +128,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 明确数据保留、删除、审计和隐私要求。
 - [ ] 由业务负责人批准扩大到更多团队和任务类型。
 
-## G. 明确不作为当前任务的事项
+## G. 可选组件与明确不作为当前任务的事项\n\n以下组件都不是 POC 的前置依赖；只有出现明确需求后才评估：\n\n- [x] S3 / 其他对象存储、DuckDB、Parquet。\n- [x] MCP Server、独立 Financial Data Query 服务。\n- [x] LangSmith、独立 LangGraph 编排、额外 Scheduler / Event Store / Checkpointer。\n- [x] BM25 / Embedding / 向量数据库及额外数据源。\n
 
 - [x] 不一次性覆盖所有研究场景、工作流和检索模式。
 - [x] 不自建通用 Method Registry、Task Router 服务和 Recipe Compiler。
