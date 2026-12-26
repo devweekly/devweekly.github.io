@@ -8,9 +8,9 @@
 2. 不能确认首次公开时刻时，不得构造午夜时间戳；应保存 public_available_date 与 public_available_time_precision，并由 As-of 规则判断是否足以纳入。
 2. 每个对象有稳定 ID 和版本；引用通过 ID 关联，不依赖文件名或行号猜测。
 3. 原始文件和已发布报告不可覆盖。更正、重述和重新抽取必须创建新版本，并保留 supersedes 关系。
-4. 所有时间字段使用带时区的 ISO 8601 时间戳；仅日期字段必须明确其语义。
-5. 金额使用 Decimal / 精确数值类型，不以二进制浮点数作为财务事实的存储精度。
-6. 业务数据对象应能追溯到 source document 和 source location；无法回溯的字段不得标记为已核验。
+5. 所有时间字段使用带时区的 ISO 8601 时间戳；仅日期字段必须明确其语义。
+6. 金额使用 Decimal / 精确数值类型，不以二进制浮点数作为财务事实的存储精度。
+7. 业务数据对象应能追溯到 source document 和 source location；无法回溯的字段不得标记为已核验。
 
 ## 2. 核心对象
 
@@ -142,7 +142,7 @@
 
 `NEEDS_REVIEW` 只能由明确的人工审批 / 输入中断触发；LangGraph interrupt 发生后写入 `interrupt_ref`。人工恢复后先记录审批结果，再由 Runtime 将状态迁回 `RUNNING`。预算服务端触顶时停止新增非关键调用并设置 `PARTIAL`；不能由模型自行宣布预算已用尽。状态变更必须追加到 `status_history`，不覆盖历史。
 
-报告状态与运行状态分开：报告状态为 `Draft / In Review / PASS / PASS_WITH_ISSUES / FAIL / BLOCKED`；运行状态不代表报告质量。
+运行状态、报告生命周期和验收结果使用不同字段，不能混为一个状态：\n\n- **Run Status**：`QUEUED / RUNNING / NEEDS_REVIEW / PARTIAL / COMPLETED / FAILED / CANCELLED`，描述一次任务执行到哪里；\n- **Report Status**：`DRAFT / IN_REVIEW / APPROVED / PUBLISHED / ARCHIVED`，描述报告工件处于什么流程阶段；\n- **Acceptance Status**：`PASS / PASS_WITH_ISSUES / FAIL / BLOCKED`，描述报告质量门槛和业务验收结果。\n\n报告未进入审核前，Acceptance Status 可以为空；不能用 `SOURCE_VERIFIED_DRAFT` 代替上述任一枚举。
 
 ### 3.1 幂等写入与并发控制
 
@@ -185,4 +185,4 @@ LangSmith Trace 记录运行过程，不代替 Source Document、Evidence 或 Me
 
 当前阶段把这些契约用于 S3 文件元数据、Parquet 表、DuckDB 查询、Evidence / Claim 工件和报告模板。不要仅为这些字段创建独立微服务，也不要提前建设通用 Schema Registry。只有出现跨团队共享、版本兼容或多数据源治理的真实问题后，再评估集中式注册服务。
 
-Financial Data Query 的机器可读输入 Schema 见 [POC query-tool.schema.json](../poc/query-tool.schema.json)。目前它只覆盖查询工具入参；Source / Fact / Run 等对象的完整机器 Schema 尚未完成，不能把散文契约视为已自动校验。正式接入前应补齐统一 Schema，并让工具与数据校验直接引用。相关规则见：[As-of 与期间语义](./as-of-and-period-rules.md)、[金融指标字典](./metric-dictionary.md)、[报告验证用例](./report-validation-cases.md)。
+核心对象的机器可读契约统一维护在 [data-contract.schema.json](../poc/data-contract.schema.json)，覆盖 Source Document、Source Location、Financial Fact、Metric Definition、Metric Trace、Evidence、Claim、Claim Evidence Link、Run Manifest、Report Artifact 和 Financial Data Query。查询工具入口 [query-tool.schema.json](../poc/query-tool.schema.json) 只引用其中的 Financial Data Query 定义，不再复制字段。此 Schema 是后续 Tool / ETL / 数据校验的唯一字段来源；本文表格解释字段语义，不另行发明字段。相关规则见：[As-of 与期间语义](./as-of-and-period-rules.md)、[金融指标字典](./metric-dictionary.md)、[报告验证用例](./report-validation-cases.md)。
