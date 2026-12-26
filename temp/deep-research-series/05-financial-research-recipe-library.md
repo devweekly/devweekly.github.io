@@ -7,6 +7,8 @@ tags: [Deep Research, Finance, Earnings, Valuation, Forecasting]
 
 # Deep Research 实现系列 05：金融研究 Recipe Library
 
+> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+
 ## 1. Recipe 的格式
 
 每个 Recipe 都应有：
@@ -222,6 +224,17 @@ Recipe 不应该只是一个长 Prompt。它必须能映射到 Method Registry �
 - NOT_SEARCHED。
 
 其中 not_disclosed 只能用于真正检查过应披露位置却未找到披露的情况；not_searched、source_unavailable 不得被合并为“未披露”。
+
+## Deep Agents Skill 映射：从 Recipe 到可复用研究能力
+
+Recipe 是一类研究任务的业务流程模板；Skill 是面向 Deep Agents 的可加载知识包。二者不是同义词：同一个 Recipe 可以被一个 Skill 表达，也可以组合多个已有 Skills 和 Tools。
+
+POC 优先落地三个跨 Recipe 复用的 Skill：
+- **filings-research**：定位并阅读财报、公告和管理层公开表述；
+- **financial-metrics-review**：通过 DuckDB / 只读查询核对指标、单位、期间和公式；
+- **evidence-and-contradiction-review**：将 Claim 绑定 Evidence，标记支持、反驳、未知和来源冲突。
+
+先验证这些 Skill 是否在 Earnings Review、Peer Comparison、Thesis Validation 等任务中重复使用，再决定是否拆出更专用的技能。估值、预测和风险分析中的公式仍应通过确定性数据工具复核，不应仅依赖 LLM 推理。
 
 ## 参考
 
