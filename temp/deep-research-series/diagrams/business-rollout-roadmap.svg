@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="business-rollout-roadmap-root" width="1640" height="680" viewBox="0 0 1640 680" role="img" aria-labelledby="business-rollout-roadmap-title business-rollout-roadmap-desc">
+<title id="business-rollout-roadmap-title">金融 Deep Research 业务上线路线</title><desc id="business-rollout-roadmap-desc">展示从单一流程试用、团队日常使用、受控生产到扩展业务的分阶段推进方式及验收条件。</desc>
+<defs>
+<filter id="business-rollout-roadmap-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+<marker id="business-rollout-roadmap-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="business-rollout-roadmap-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="business-rollout-roadmap-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+
+<style>
+#business-rollout-roadmap-root{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+#business-rollout-roadmap-root .lane{fill:#F1EDE4;stroke:none}
+#business-rollout-roadmap-root .boundary{fill:none;stroke:#A99B8C;stroke-width:1.2;stroke-dasharray:6 5}
+#business-rollout-roadmap-root .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+#business-rollout-roadmap-root .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#business-rollout-roadmap-shadow)}
+#business-rollout-roadmap-root .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#business-rollout-roadmap-shadow)}
+#business-rollout-roadmap-root .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+#business-rollout-roadmap-root .title{font-family:'Noto Sans SC',sans-serif;font-size:16px;font-weight:600;fill:#221C17}
+#business-rollout-roadmap-root .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+#business-rollout-roadmap-root .chip{stroke:none}
+#business-rollout-roadmap-root .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+#business-rollout-roadmap-root .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#business-rollout-roadmap-arrow)}
+#business-rollout-roadmap-root .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#business-rollout-roadmap-arrow-accent)}
+#business-rollout-roadmap-root .arrow-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#business-rollout-roadmap-arrow-link)}
+#business-rollout-roadmap-root .async{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#business-rollout-roadmap-arrow-link)}
+#business-rollout-roadmap-root .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+#business-rollout-roadmap-root .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+#business-rollout-roadmap-root .state{fill:#FFFEFA;stroke:#A99B8C;stroke-width:1.4}
+#business-rollout-roadmap-root .terminal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5}
+</style>
+</defs><rect width="100%" height="100%" fill="#F9F6EF"/>
+<text class="heading" x="48" y="56">从单一流程到团队生产使用</text>
+<rect class="lane" x="40" y="120" width="1560" height="460" rx="16"/>
+<text class="lane-label" x="64" y="152">分阶段推进：每一阶段以业务验收决定是否扩大范围</text>
+<path class="arrow-accent" d="M392 332 H440"/>
+<path class="arrow" d="M768 332 H816"/>
+<path class="arrow" d="M1144 332 H1192"/>
+<g><rect class="focal" x="64" y="224" width="328" height="120" rx="12"/><rect class="chip" x="80" y="236" width="57" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="108.5" y="248" text-anchor="middle">START</text><text class="title" x="80" y="277">第一阶段 · 单一流程试用</text><text class="sub" x="80" y="294">1 个团队 · 1 类任务 · 只读工具</text></g>
+<g><rect class="node" x="440" y="224" width="328" height="120" rx="12"/><rect class="chip" x="456" y="236" width="56" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="484" y="248" text-anchor="middle">TEAM</text><text class="title" x="456" y="277">第二阶段 · 团队日常使用</text><text class="sub" x="456" y="294">统一指标 · Skills · Recipe</text></g>
+<g><rect class="node" x="816" y="224" width="328" height="120" rx="12"/><rect class="chip" x="832" y="236" width="92" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="878" y="248" text-anchor="middle">PRODUCTION</text><text class="title" x="832" y="277">第三阶段 · 受控生产</text><text class="sub" x="832" y="294">企业身份 · 审计 · 预算 · 告警</text></g>
+<g><rect class="node" x="1192" y="224" width="328" height="120" rx="12"/><rect class="chip" x="1208" y="236" width="64" height="18" rx="9" fill="#F4EFC9"/><text class="chiptext" x="1240" y="248" text-anchor="middle">EXPAND</text><text class="title" x="1208" y="277">第四阶段 · 扩展业务</text><text class="sub" x="1208" y="294">新行业 · 批量任务 · 定期跟踪</text></g>
+<rect class="store" x="64" y="396" width="328" height="112" rx="10"/>
+<rect class="store" x="440" y="396" width="328" height="112" rx="10"/>
+<rect class="store" x="816" y="396" width="328" height="112" rx="10"/>
+<rect class="store" x="1192" y="396" width="328" height="112" rx="10"/>
+<text class="title" x="84" y="430" font-size="14">阶段验收</text><text class="sub" x="84" y="460">数字可复算 · 引用可回源</text><text class="sub" x="84" y="480">业务负责人确认报告有用</text>
+<text class="title" x="460" y="430" font-size="14">阶段验收</text><text class="sub" x="460" y="460">分析师返工下降</text><text class="sub" x="460" y="480">不同用户输出稳定</text>
+<text class="title" x="836" y="430" font-size="14">阶段验收</text><text class="sub" x="836" y="460">权限、审计、恢复和预算有效</text><text class="sub" x="836" y="480">运营责任明确</text>
+<text class="title" x="1212" y="430" font-size="14">阶段验收</text><text class="sub" x="1212" y="460">新场景有明确使用需求</text><text class="sub" x="1212" y="480">收益大于维护成本</text>
+<text class="note" x="64" y="636">不按 Agent 数量或技术功能扩展；只有前一阶段通过业务验收，才扩大用户、数据和任务范围。</text>
+</svg>
