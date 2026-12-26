@@ -68,6 +68,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 确认 LangSmith 项目、访问权限、Trace 保留和成本查看责任。
 - [ ] 固定 As-of 检查、来源 allowlist、工具权限和预算上限。
 - [ ] 运行首份完整业务报告：从问题输入、来源检索、数字核验到人工审核。
+- [ ] 选择一项重复频率高、问题模板固定的业务，评估是否适合 Generative Grid。
+- [ ] 若采用 Grid，确认文档版本、问题版本、输出 Schema、缓存键和单元格重跑规则。
 
 ## E. 质量与业务验收
 
@@ -80,6 +82,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 计算单份报告的模型、工具、数据和人工总成本。
 - [ ] 根据真实使用情况调整 Skills、Recipe 和路由规则。
 - [ ] 由业务负责人签署首批流程验收。
+- [ ] 若启用 Generative Grid，抽查单元格完成率、字段有效率、来源定位、缓存命中、重跑率和每千格成本。
 
 ## F. 正式上线与日常运营
 
