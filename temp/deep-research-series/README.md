@@ -71,7 +71,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 | 06 | [怎样衡量一份研究报告是否真的有用](./06-production-quality-and-operations.md) | 怎样测量准确性、人工时间和总成本？ |
 | 07 | [模型、数据源和工具怎样接入](./07-provider-and-tool-adapters.md) | 工具要返回什么字段，权限和失败如何处理？ |
 | 08 | [从首份报告到团队使用](./08-financial-research-production-playbook.md) | 每个阶段要交付什么，达到什么条件才能继续？ |
-| 09 | [Deep Agents 与业务系统的职责边界](./09-deep-agents-framework-mapping.md) | 哪些事情框架能做，哪些必须由业务系统保证？ |
+| 09 | [Deep Agents 与业务系统的职责边界](./09-deep-agents-framework-mapping.md) | 哪些事情框架能做，哪些必须由业务系统保证？ |\n| 10 | [对标 AlphaSense：从证据正确到判断增量](./10-alphasense-benchmark-gap-audit.md) | 怎样让研究报告提供相对基准的判断增量？ |
 
 ## 实施进度
 
