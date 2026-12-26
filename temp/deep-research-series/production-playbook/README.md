@@ -53,7 +53,7 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [研究报告模板](./report-template.md) | 统一摘要、指标、Claim、Evidence、限制和审批记录 |
 | [研究任务说明与一页决策简报模板](./research-brief-and-decision-memo-template.md) | 检索前明确决策问题，交付时突出相对基准的判断变化 |
 | [历史任务盲评](./historical-blind-review.md) | 用固定 As-of 的历史任务比较系统与分析师输出 |
-| [首批真实报告](./reports/README.md) | ER-01 Microsoft FY2026 Q1 与 PC-01 三家公司 Q3 2025 比较 |
+| [首批真实报告与判断简报样例](./reports/README.md) | ER-01、PC-01 以及 DB-01 一页研究判断示例 |
 | [运行记录](./run-records/README.md) | 区分人工来源核验与正式应用链运行 |
 | [运行记录模板](./run-record-template.md) | 记录每次业务任务的数据快照、成本、耗时和问题 |
 
