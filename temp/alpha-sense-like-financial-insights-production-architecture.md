@@ -1,15 +1,15 @@
 ---
-title: "金融 Research Workbench：S3 + DuckDB + LangChain Deep Agents 生产架构"
+title: "金融 Research Workbench：Snowflake + Deep Agents 生产架构"
 date: 2026-12-26
 description: "面向投研与企业分析团队的生产架构：管理原始披露、财务数据、Agent 工作流、证据链、权限和报告交付。"
-tags: [Finance, Deep Agents, S3, DuckDB, LangChain, Production, Architecture]
+tags: [Finance, Snowflake, Deep Agents, Production, Architecture]
 ---
 
 # 金融 Research Workbench：生产架构
 
 **目标不是做一个更会聊天的财报机器人，而是把分析师经常重复的资料收集、指标核对、同行比较和报告整理工作，变成团队可以持续使用的业务流程。**
 
-首期技术基线为 **S3 + DuckDB + LangChain Deep Agents**。模型通过 LangChain Model Integrations 接入经批准的模型，OpenAI 为首批候选；最终供应商和版本须经企业数据与安全审批。Deep Agents 负责组织工作，DuckDB 负责确定性数据查询，原始披露和正式报告保存在业务侧受控存储中。
+POC 的硬性技术约束只有两项：**Snowflake 是必选数据源，Deep Agents 是必选 Agent Runtime**。金融结构化数据必须从 Snowflake 读取；研究流程必须运行在 Deep Agents 上。模型供应商需要配置，但不锁定某一家。S3、DuckDB、Parquet、MCP、LangSmith、独立 LangGraph 编排、向量数据库和其他存储或计算组件都属于可选项，只有实际需求证明其价值后才引入。
 
 本文是目标生产架构，不代表当前已经完成部署。实际接入、权限、模型服务、数据许可和业务验收见 [上线 Checklist](./deep-research-series/IMPLEMENTATION-CHECKLIST.md)。
 
@@ -83,61 +83,21 @@ Deep Agents 的运行方式需要在企业部署评审时单独确定。当前�
 
 数据对象的完整字段定义以 [金融研究数据与证据契约](./deep-research-series/production-playbook/data-contracts.md) 为准；时间过滤和期间计算以 [As-of 与财务期间语义](./deep-research-series/production-playbook/as-of-and-period-rules.md) 为准；指标定义和同行可比边界以 [金融指标字典](./deep-research-series/production-playbook/metric-dictionary.md) 为准。本节的表格只呈现架构层级，不替代这些契约。
 
-### 4.1 S3：原始文件和交付工件
+### 4.1 文件与交付工件：存储方案可选
 
-建议按数据生命周期组织：
+POC 不要求配置 S3。原始披露可以通过 Snowflake 中的来源元数据与官方 URL 回溯；报告先以 Markdown / JSON 输出即可。若后续需要归档大量 PDF、网页快照、解析结果或版本化报告，再接入企业已有文档平台、对象存储或 S3。
 
-```text
-s3://<research-bucket>/
-  raw/
-    sec/{issuer_id}/{accession_or_document_id}/{source_version}/
-    issuer-ir/{issuer_id}/{document_id}/{source_version}/
-    transcripts/{issuer_id}/{event_id}/{source_version}/
-    licensed-data/{provider}/{dataset}/{source_version}/
-  normalized/
-    documents/{source_document_id}/{source_version}/
-    tables/{source_document_id}/{source_version}/
-    snapshots/{data_snapshot_id}/
-  evidence/
-    source-locations/{source_document_id}/{source_version}/
-    claim-links/{report_id}/v{version}/
-  runs/
-    {run_id}/
-      run-manifest.json
-      tool-logs/
-      checkpoints/
-      temporary-outputs/
-  reports/
-    {report_id}/
-      v{version}/
-        report.md
-        metadata.json
-        approvals/
-```
+无论采用哪种存储，文件版本都应保留来源地址、文件类型、发布时间、抓取时间、内容 Hash、许可状态和 supersedes 关系。原始资料不能被 Agent 覆盖；报告版本和审批记录也不能静默覆盖。这里要求的是可追溯能力，不是指定某个存储产品。
 
-每个原始文件至少保存：
+### 4.2 Snowflake：必选结构化数据源
 
-- source URL / document ID；
-- issuer / entity；
-- 文件类型和来源类别；
-- publication date；
-- reporting period / period end；
-- ingestion timestamp；
-- content hash；
-- license / usage status；
-- 访问级别和保留策略。
+Snowflake 是首期唯一必选的结构化财务数据源。POC 从已授权的 Snowflake 数据库 / Schema / View 读取财务事实、指标定义、期间和来源追溯字段。Deep Agents 通过一个最小 Snowflake Tool 访问数据：Tool 只接受 issuer、metric、period、as_of 等业务参数，内部执行固定参数化查询；Agent 不拿到数据库凭据，也不能提交任意 SQL。物理表名和字段映射以实际 Snowflake 数据集为准，不在 POC 中虚构企业现有 Schema。
 
-原始文件不可被 Agent 覆盖。标准化文件和报告使用新版本写入，不能覆盖历史输入。每个文件版本必须记录 public_available_at、retrieved_at、内容 Hash、许可状态和 supersedes 关系；仅有网页 URL 不足以还原某次历史运行。
+数据对象的字段、必填项、状态枚举和类型统一以 [机器可读数据契约](./deep-research-series/poc/data-contract.schema.json) 为准。该契约定义逻辑对象，不绑定 Snowflake 以外的物理存储格式；POC 负责把 Snowflake 实际字段映射到 FinancialFact、MetricDefinition、SourceDocument 和 SourceLocation。
 
-### 4.2 DuckDB：业务查询和确定性计算
-
-DuckDB 首期负责受控查询进程中的确定性分析；结构化数据以 Parquet 为主，原始文件和规模化对象存储留在 S3。Agent 不直接连接 DuckDB，也不提交自由 SQL；只调用服务端参数化 Financial Data Query，由服务端执行 As-of、来源策略和 ACL。DuckDB 的只读连接不是行级权限边界。具体输入和执行规则见[运行与岗位职责](./deep-research-series/production-playbook/operations.md)。
-
-数据对象的字段、必填项、状态枚举和类型统一以 [机器可读数据契约](./deep-research-series/poc/data-contract.schema.json) 为准。该文件覆盖主体、Source Document、Source Location、Financial Fact、Metric Definition、Metric Trace、Evidence、Claim、Claim Evidence Link、Run Manifest、Report Artifact 和 Financial Data Query。本节不再复制字段表，避免架构文档与数据契约出现 entity_id / issuer_id、claim.text / claim_text 等字段漂移。
-
-生产工具必须按这份 JSON Schema 校验输入与输出。新增或修改字段时，先更新 Schema，再同步契约说明、Tool 实现和验证夹具；不能只修改某一份文档。
+生产工具必须按这份 JSON Schema 校验输入与输出。新增或修改字段时，先更新 Schema，再同步 Snowflake 映射、Tool 实现和验证夹具；不能只修改某一份文档。
  
-财务数据必须保留原始单位、币种、期间和口径。标准化数据不能替代公司原始披露。
+财务数据必须保留原始单位、币种、期间和口径。As-of 由 Financial Data Query 的固定条件明确执行；访问范围由 Snowflake 最小权限角色、授权对象 / 视图及 Tool 参数校验共同限定。若当前 Snowflake Edition 与治理配置支持 Row Access Policy，可用于加强行级过滤，但不把它作为 POC 的额外产品前提。Snowflake Row Access Policies 的适用版本见[官方文档](https://docs.snowflake.com/en/user-guide/security-row-intro)。标准化数据不能替代公司原始披露。
 
 ### 4.3 单季度值与累计值
 
@@ -225,7 +185,7 @@ Supervisor 负责：
 - 复核状态；
 - 反向证据和适用限制。
 
-**不要把 LangSmith Trace 当成 Evidence。** Trace 记录 Agent 做了什么；Evidence 记录业务结论由什么原始资料支持。Claim、Evidence、Source Location 和 Metric Trace 的稳定 ID 与关联字段，统一遵循 [数据与证据契约](./deep-research-series/production-playbook/data-contracts.md)。
+**若启用 LangSmith，也不要把 Trace 当成 Evidence。** Trace 记录 Agent 做了什么；Evidence 记录业务结论由什么原始资料支持。Claim、Evidence、Source Location 和 Metric Trace 的稳定 ID 与关联字段，统一遵循 [数据与证据契约](./deep-research-series/production-playbook/data-contracts.md)。
 
 ## 8. 产品能力分层
 
@@ -234,7 +194,7 @@ Supervisor 负责：
 | 财报与公告检索 | SEC / IR 原始来源 | 更多合规授权来源 |
 | Earnings Review | 先落地 | 多行业模板和跟踪 |
 | Peer Comparison | 先落地 | 大规模公司清单 |
-| 财务计算 | DuckDB 只读查询 | 更多指标和数据集 |
+| 财务计算 | Snowflake 固定查询 + 确定性代码 | 更多指标和数据集；DuckDB 仅在确有额外计算需求时选用 |
 | 引用与证据 | 原文位置、Claim 关联 | 报告差异和历史追踪 |
 | Generative Search | 面向指定公司和期间的自然语言检索 | 跨主题发现 |
 | Generative Grid | 后续阶段：先选择固定字段和小批量文档集 | 大批量文档、多维度处理 |
@@ -280,7 +240,7 @@ Supervisor 负责：
 
 ### 阶段 2：团队日常使用
 
-统一公司主体、指标定义、报告模板和来源登记；把重复步骤维护为 Skills 和 Recipes；通过 LangSmith 检查失败、费用和耗时。
+统一公司主体、指标定义、报告模板和来源登记；把重复步骤维护为 Skills 和 Recipes；按现有日志记录失败、费用和耗时；需要更完整追踪时再接入 LangSmith。
 
 ### 阶段 3：受控生产
 
