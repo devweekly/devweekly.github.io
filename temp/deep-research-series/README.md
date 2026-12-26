@@ -9,6 +9,14 @@ tags: [AI, Deep Research, Finance, Architecture, Series]
 
 本系列承接 [金融 Deep Research：完整 Options、研究方法论与业界最佳实践](../alpha-sense-like-deep-research-industry-best-practices.md) 和 [金融 Deep Research：方法 Options、任务路由与执行策略目录](../alpha-sense-like-deep-research-method-options-and-routing.md)，把大文档拆成可独立阅读、可逐步实现的专题。
 
+## 工程实施进度
+
+**实施总 Checklist：** [IMPLEMENTATION-CHECKLIST.md](./IMPLEMENTATION-CHECKLIST.md)
+
+目前 01–08 篇是架构设计与 POC 蓝图，不代表对应模块已经完成代码实现。请以 Checklist 中的工程验收状态为准；只有代码、测试和验收全部完成才会标记为完成。
+
+当前执行顺序：P0 工程骨架与领域合同 → P1 Method Registry → P2 Task Router → P3 Recipe Compiler → P4 Runtime Executor → P5 金融 Vertical Slice → P6 Provider / Tool Adapter → P7 Evals → P8 产品化 → P9 方法库扩展。
+
 ## 核心设计
 
 **Research Runtime 统一，Research Method 可组合，Task Router 可解释，Recipe Compiler 负责编译，Executor 负责持久化运行，Evals 决定是否值得升级复杂度。**
