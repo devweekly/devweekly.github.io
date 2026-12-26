@@ -76,7 +76,8 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 07 Provider / Tool Adapter：已明确 Deep Agents 是基础 Harness，模型和工具通过 LangChain / MCP 接入。
 - [x] 08 POC Blueprint：已重写为无生产代码目标的金融研究 POC 设计手册。
 - [x] 09 Deep Agents Framework Mapping：已建立框架能力、研究架构和 POC 取舍专题文章。
-- [ ] 为系列补充 ADR：为什么选 Deep Agents、为什么暂不自建 Runtime / Compiler、为什么先做小型对比实验。
+- [x] 已补充 ADR-001：采用 Deep Agents 作为主要 Harness。
+- [x] 已补充 ADR-002：POC 阶段不自建 Runtime / Registry 服务 / Recipe Compiler。
 - [ ] 更新总体架构 SVG / HTML，确保图中不再暗示当前要自研 Runtime。
 - [ ] 对照所有文章检查框架名称、概念和完成状态，消除相互矛盾的描述。
 
