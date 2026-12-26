@@ -42,12 +42,13 @@
 
 ## 4. 工具权限与查询边界
 
-首期默认只开放：
-- Search / Fetch：限定 SEC 和公司 IR 域名；
-- Read File：仅开放指定资料桶和业务文件目录；
-- Financial Data Query：参数化查询接口，不向 Agent 暴露任意 SQL；
-- Evidence Lookup：按 Evidence ID 读取原文位置；
-- Export：只写入本次任务的输出目录。
+POC 的必需数据工具只有一个：
+- **Snowflake Financial Data Query**：作为 Deep Agents 内的应用 Tool，按固定业务参数读取已授权的 Snowflake 对象 / View，不向 Agent 暴露任意 SQL 或数据库凭据。
+
+以下工具按实际数据覆盖和业务流程选用，不是 POC 前置依赖：
+- SEC / 公司 IR Search / Fetch：Snowflake 未覆盖原文或需要独立核对时再接入；
+- Read File / Evidence Lookup：来源原文需要文件级回读、且 Snowflake 未提供所需内容时再接入；
+- Export：如应用已有报告输出功能，直接复用；需要独立文件管理时再扩展。
 
 默认关闭：
 - Shell 和任意命令执行；
