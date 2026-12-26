@@ -50,7 +50,7 @@ Accepted。Deep Agents 是 POC 和后续演进的必选 Agent Runtime；Snowflak
 
 ## 部署方式选择
 
-上线前必须明确采用 Managed Agents 还是 SDK / Agent Server 自行托管，并完成数据处理、网络访问、工具连接、权限和费用审查。不要将某一种部署方式写成 Deep Agents 的唯一生产模式。
+最小 POC 使用 Deep Agents SDK 即可，不要求先部署 Agent Server 或 Managed Agents。正式生产若选择托管运行环境或独立 Agent Server，再完成数据处理、网络访问、工具连接、权限和费用审查；部署选项不改变 Deep Agents Runtime 的必选地位。
 
 ## 上线前必须满足
 
