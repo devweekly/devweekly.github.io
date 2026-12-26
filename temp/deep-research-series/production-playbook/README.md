@@ -40,6 +40,11 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [财务数据参考表](./financial-data-baseline.md) | 首个业务场景的已知数据和核对事项 |
 | [运行记录模板](./run-record-template.md) | 记录每次业务任务的成本、耗时和问题 |
 
+## 架构决策
+
+- [ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness](../decisions/ADR-001-deep-agents-as-primary-harness.md)
+- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](../decisions/ADR-002-no-custom-runtime-or-compiler.md)
+
 ## Deep Agents 可直接使用的业务材料
 
 - [三个业务 Skills](./skills/README.md)
