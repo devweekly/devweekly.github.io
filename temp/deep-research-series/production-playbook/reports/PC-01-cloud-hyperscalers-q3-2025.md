@@ -149,7 +149,7 @@ Microsoft 还披露：
 | Claim ID | 结论 | 类型 | 状态 | 支持证据 | 限制 / 反向证据 |
 |---|---|---|---|---|---|
 | C-01 | 三家公司集团收入同比均增长 | calculated_fact | SUPPORTED | E-PC-01、E-PC-02、E-PC-03 | 集团业务组合不同，增长率也受汇率影响 |
-| C-02 | 三家公司云业务收入均同比增长，且各自披露增速高于或接近集团收入增速 | analyst_inference | SUPPORTED | E-PC-04、E-PC-05、E-PC-06 | 各公司云业务定义不同；该判断只比较公司内部增速，不构成跨公司同口径排名 |
+| C-02a | 三家公司披露的云业务收入均同比增长 | reported_fact | SUPPORTED | E-PC-04、E-PC-05、E-PC-06 | 各公司云业务定义不同；不能据此作跨公司同口径排名 |\n| C-02b | 按各公司自身口径计算，云业务收入增速均高于各自集团收入增速 | calculated_fact | SUPPORTED | E-PC-04、E-PC-05、E-PC-06；MT-PC-MSFT-IC-REV-GROWTH、MT-PC-AMZN-AWS-REV-GROWTH、MT-PC-GOOG-CLOUD-REV-GROWTH | 仅比较公司内部增长率；不同云业务范围仍不可直接排名 |
 | C-03 | 云分部利润增长速度和利润率变化不同 | calculated_fact | SUPPORTED | E-PC-07、E-PC-08、E-PC-09 | 成本分配、折旧和特殊费用不同 |
 | C-04 | 三家公司基础设施投入同比增加 | reported_fact | SUPPORTED | E-PC-10、E-PC-11、E-PC-12 | CapEx 口径不统一，不能据此排序 |
 | C-05 | 三家公司均披露未来合同或履约承诺 | reported_fact | SUPPORTED | E-PC-13、E-PC-14、E-PC-15 | RPO / Backlog / 合同承诺定义不同 |
@@ -159,9 +159,9 @@ Microsoft 还披露：
 
 | Metric Trace ID | 计算 | 结果 |
 |---|---|---:|
-| MT-PC-MSFT-REV-GROWTH | 77,673 / 65,585 - 1 | 18.43% |
-| MT-PC-AMZN-REV-GROWTH | 180,169 / 158,877 - 1 | 13.40% |
-| MT-PC-GOOG-REV-GROWTH | 102,346 / 88,268 - 1 | 15.97% |
+| MT-PC-MSFT-REV-GROWTH | 77,673 / 65,585 - 1 | 18.43% |\n| MT-PC-MSFT-IC-REV-GROWTH | 30,897 / 24,092 - 1 | 28.24% |
+| MT-PC-AMZN-REV-GROWTH | 180,169 / 158,877 - 1 | 13.40% |\n| MT-PC-AMZN-AWS-REV-GROWTH | 33,006 / 27,452 - 1 | 20.23% |
+| MT-PC-GOOG-REV-GROWTH | 102,346 / 88,268 - 1 | 15.97% |\n| MT-PC-GOOG-CLOUD-REV-GROWTH | 15,157 / 11,353 - 1 | 33.51% |
 | MT-PC-MSFT-IC-MARGIN | 13,391 / 30,897 | 43.34% |
 | MT-PC-AMZN-AWS-MARGIN | 11,434 / 33,006 | 34.64% |
 | MT-PC-GOOG-CLOUD-MARGIN | 3,594 / 15,157 | 23.71% |
