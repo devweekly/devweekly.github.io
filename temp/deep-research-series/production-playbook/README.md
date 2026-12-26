@@ -42,7 +42,7 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [运行控制与岗位职责](./operations.md) | 权限、来源、预算、人工审批和日常运营 |
 | [质量验收标准](./acceptance.md) | 报告质量、准确率、可追溯性和业务价值 |
 | [上线计划](./rollout-plan.md) | 从内部试用到正式业务使用的阶段 |
-| [来源登记表](./source-register.md) | 原始来源、发布时间和使用约束 |
+| [来源登记表](./source-register.md) | 原始来源、发布时间和使用约束 |\n| [Q3 来源与字段摄取映射](./ingestion-mapping-q3-2025.md) | S1–S6 到 Source Location、Financial Fact 和 Metric Trace 的字段映射 |\n| [机器可读映射样例](./fixtures/q3-2025-source-fact-map.json) | 可供 ETL / DuckDB 摄取开发使用的 JSON 种子样例，尚未入库 |
 | [财务数据参考表](./financial-data-baseline.md) | Q3 部分数值已人工核验；Q1 / Q2 和正式数据入库仍待完成 |
 | [数据与证据契约](./data-contracts.md) | 定义 Source、Fact、Metric Trace、Evidence、Claim 和 Run 的字段及关系 |
 | [As-of 与期间语义](./as-of-and-period-rules.md) | 规定公开时间、重述、财年、YTD 和历史数据过滤 |
