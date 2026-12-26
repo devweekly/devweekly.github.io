@@ -29,7 +29,7 @@
 | S3 / S4 | Amazon Q3 Release / 10-Q | Release 2025-10-30；10-Q Accepted 2025-10-30 18:18:21，Filing Date 10-31 |
 | S5 / S6 | Alphabet Q3 8-K Exhibit / 10-Q | 8-K 2025-10-29；10-Q Accepted 2025-10-29 21:55:01，Filing Date 10-30 |
 
-六份资料均早于 As-of 2025-11-01。历史纳入依据为原始公开 / Accepted 时间，不是本次重新读取时间。
+六份资料均早于 As-of 2025-11-01。历史纳入依据为原始公开 / Accepted 时间，不是本次重新读取时间。原始字节未归档，SHA-256 未计算，raw_uri 未建立；source_location 使用报告中记录的 SEC 章节 / 表格定位，尚未形成正式数据库记录。
 
 ## 交付检查
 
