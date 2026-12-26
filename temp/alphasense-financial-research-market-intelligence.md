@@ -1,13 +1,13 @@
 ---
-title: "AlphaSense 与金融 Research Insight 平台：产品、技术路线与 MVP"
+title: "AlphaSense 与金融 Research Insight 平台：产品、生产架构与实施路线"
 date: 2026-12-25
 categories: [AI, Finance, Research]
 tags: [AlphaSense, Financial Research, Market Intelligence, RAG, AI Agents, FinTech]
 ---
 
-# AlphaSense 与金融 Research Insight 平台：产品、技术路线与 MVP
+# AlphaSense 与金融 Research Insight 平台：产品、生产架构与实施路线
 
-**研究日期：2026-12-25**
+**资料核对日期：2026-12-25**
 
 ## 1. 产品定位
 
@@ -133,7 +133,7 @@ Entitlement 应由服务端统一判断，不能只在搜索结果展示时隐�
 | Agent / Research Plane | 规划和执行研究任务 | Agent runtime、Typed Tools、计算服务、任务状态、Evidence |
 | Product / Control Plane | 用户体验和访问治理 | SSO、Entitlement、Workspace、Insight、通知和审计 |
 
-Snowflake 是结构化金融数据的事实来源。Agent 部署在 Snowflake 外部，由应用服务调用受限的 Snowflake Role 和业务工具。Cortex Agents、Cortex Search 可以作为可选组件，不应成为 MVP 的前置条件；如果账户或区域不能使用 Cortex AI，外部 Agent 路线仍然成立。
+Snowflake 是结构化金融数据的事实来源。Agent 部署在 Snowflake 外部，由应用服务调用受限的 Snowflake Role 和业务工具。Cortex Agents、Cortex Search 可以作为可选组件，不应成为 首期版本 的前置条件；如果账户或区域不能使用 Cortex AI，外部 Agent 路线仍然成立。
 
 ![Snowflake-first Financial Research Insight 参考架构](../public/diagrams/snowflake-financial-research-target-architecture.svg)
 
@@ -287,21 +287,21 @@ Insight 不只保存生成的报告文字。至少保留：
 
 OpenBB 和 FinRobot 更适合作为参考或补充数据来源，不是必须的运行时依赖。Wren AI 和 Dagster 也不应在首版为了“架构完整”而引入。
 
-## 7. MVP 实施顺序
+## 7. 生产实施顺序
 
-第一版建议限定为**一个行业、20–50 家公司、一个 Company Deep Research / Earnings Review 工作流**。输出公司 Brief、近几个季度的指标变化和 5–10 家公司的同业比较。先验证研究结果是否正确、可追溯和符合授权，再扩大覆盖面。
+首期应限定为**一个明确的行业范围、一组经批准的公司数据、一个 Company Deep Research / Earnings Review 工作流**。交付公司 Brief、近几个季度的指标变化和小范围同业比较。先让分析师实际使用，并确认数字、来源、权限和报告流程达到要求，再扩大覆盖面。
 
-### P0：数据和许可盘点
+### 阶段 A：数据和许可盘点
 
-建立 Source Matrix，列明每个供应商产品对应的 Snowflake database/share、字段、更新时间、历史覆盖、用户 entitlement，以及存储、检索、embedding、LLM inference、衍生数据和导出许可。
+建立来源与许可登记表，列明每个供应商产品对应的 Snowflake database/share、字段、更新时间、历史覆盖、用户 entitlement，以及存储、检索、embedding、LLM inference、衍生数据和导出许可。
 
 选定公司范围，建立内部 issuer_id / instrument_id 与 LEI、CIK、ISIN、PermID 等标识的 Crosswalk。Ticker 不能作为唯一 join key。
 
-用 20–30 个真实研究问题建立人工核对集，覆盖供应商口径冲突、公司改名、证券变更、财报重述、币种和 fiscal period。
+选取真实业务任务作为上线验收样例，覆盖供应商口径冲突、公司改名、证券变更、财报重述、币种和 fiscal period。
 
-**退出条件：** 能确定每个字段从哪里来、谁可以用、模型是否可以处理，以及结果是否可以保存和展示。
+**阶段门槛：** 每个字段的来源、用户权限、模型处理许可及结果保存和展示范围均已确认。
 
-### P1：建立 Snowflake 数据层
+### 阶段 B：建立 Snowflake 数据层
 
 在自有数据库（例如 FIN_RESEARCH_MVP）中建立 CORE、SEMANTIC、RESEARCH_OPS 和 DOC_CATALOG。供应商 Share 保持只读。
 
@@ -311,7 +311,7 @@ OpenBB 和 FinRobot 更适合作为参考或补充数据来源，不是必须的
 
 完成标准：固定测试公司的关键财务指标、估计和市场数据能通过受限视图查询，口径和时间字段可解释，Query ID 可追溯。
 
-### P2：建立 Agent 服务
+### 阶段 C：建立 Agent 服务
 
 使用 FastAPI 接收任务，LangGraph 执行一个有状态工作流，Postgres 保存 checkpoint。LLM 只调用已注册工具，不访问任意数据库表。
 
@@ -330,19 +330,19 @@ Graph 先实现以下步骤：
 
 长任务用 run_id 异步执行；API 提供状态查询或 SSE。支持取消、重试、进程重启恢复和幂等写入。
 
-### P3：接入文档检索
+### 阶段 D：接入文档检索
 
 先接入公司 IR、监管披露和已有授权 transcript。Docling 解析后保存文档版本、页码、表格位置和解析器版本；仅把合同允许的内容写入 OpenSearch。每个 chunk 继承文档授权元数据，检索过滤由服务端执行。
 
 完成标准：研究报告中的重要文本结论能回到具体文档版本和页码；越权用户无法通过搜索、摘要或邻近片段获取受限内容。
 
-### P4：产品化和第二个场景
+### 阶段 E：产品化和第二个场景
 
 第一版 UI 只需公司工作区、研究任务、指标比较和 Evidence 查看。等报告结构稳定后，再增加 Excel / PowerPoint 导出。
 
 Watchlist、Thesis Monitoring、定时研究、Portfolio Risk Insight 和多 Agent 协作放在下一阶段。不要在基础数据与证据链还未通过验收时先做自动监控。
 
-### MVP 部署与研究时序
+### 生产部署与运行时序
 
 ![Financial Research Insight MVP：Snowflake 数据层与 Agent 应用部署架构](../public/diagrams/alphasense-mvp-target-architecture.svg)
 
@@ -356,9 +356,9 @@ Watchlist、Thesis Monitoring、定时研究、Portfolio Risk Insight 和多 Age
 
 [打开研究时序图 HTML 版本](../public/diagrams/alphasense-mvp-research-sequence.html)
 
-## 8. POC 验收
+## 8. 生产验收与运营指标
 
-POC 应使用真实研究问题和固定数据快照，不要只演示几个容易回答的问题。
+上线验收必须使用真实业务任务和固定数据版本，不以简单问答演示代替业务验收。
 
 | 验收维度 | 检查内容 |
 |---|---|
@@ -370,7 +370,7 @@ POC 应使用真实研究问题和固定数据快照，不要只演示几个容�
 | 可恢复性 | 任务能通过 run_id 追踪、恢复、取消和幂等重试 |
 | 成本 | 记录 Snowflake credits、模型 token、检索耗时、任务总时长和人工修改比例 |
 
-固定验收集中的核心数字和引用应全部通过核对。开放问题若证据不足，应返回数据缺口或来源冲突，而不是给出推测性结论。
+正式使用前抽查的关键数字和引用必须全部通过核对。开放问题若证据不足，应返回数据缺口或来源冲突，而不是给出推测性结论。
 
 供应商产品评估还要把数据订阅、席位、专家访谈、API、实施服务、存储和模型调用纳入 TCO。连接器能否接入，不等于内容已经包含在软件价格或许可范围内。
 
