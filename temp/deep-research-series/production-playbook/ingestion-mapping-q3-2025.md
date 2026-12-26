@@ -7,7 +7,7 @@ tags: [Finance, Data Ingestion, Source Mapping]
 
 # 2025 Q3 首批报告来源与字段摄取映射
 
-> **状态：MAPPING_READY_NOT_INGESTED。** 本文是人工核验后的摄取字段映射，不是已运行的 ETL。原始文件归档、SHA-256、许可审批、DuckDB 入库和数据快照仍未完成。
+> **状态：MAPPING_READY_NOT_INGESTED。** 本文是人工核验后的摄取字段映射，不是已运行的 ETL。原始文件归档、SHA-256、许可审批、Snowflake 字段映射、数据源接入和数据版本标识仍未完成；原始文件归档与 SHA-256 属于可选归档能力。
 
 ## 1. 范围
 
