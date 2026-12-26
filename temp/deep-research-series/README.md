@@ -11,7 +11,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Architecture, Series]
 
 **总 Checklist：** [IMPLEMENTATION-CHECKLIST.md](./IMPLEMENTATION-CHECKLIST.md)（文件名沿用，内容已改为研究与 POC 跟踪，不代表软件工程任务清单）。
 
-**POC 工作区：** [poc/README.md](./poc/README.md)。已有 [实验矩阵](./poc/experiment-matrix.md)、[评分 Rubric](./poc/evaluation-rubric.md) 和 [Scenario 模板](./poc/research-scope-template.md)；实际运行结果待后续实验填写。架构决策见 [ADR-001](./decisions/ADR-001-deep-agents-as-primary-harness.md) 与 [ADR-002](./decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。
+**POC 工作区：** [poc/README.md](./poc/README.md)。已有 [Method Catalog](./poc/method-catalog.md)、[Routing Policy](./poc/routing-policy.md)、[Skills 样例](./poc/skills/README.md)、[Earnings Review Recipe](./poc/recipes/earnings-review.md)、[Peer Comparison Recipe](./poc/recipes/peer-comparison.md)、[实验矩阵](./poc/experiment-matrix.md)、[评分 Rubric](./poc/evaluation-rubric.md) 和 [Scenario 模板](./poc/research-scope-template.md)；实际运行结果待后续实验填写。架构决策见 [ADR-001](./decisions/ADR-001-deep-agents-as-primary-harness.md) 与 [ADR-002](./decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。
 
 ## 当前架构决策
 
