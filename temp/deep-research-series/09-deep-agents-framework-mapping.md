@@ -1,11 +1,11 @@
 ---
-title: "Deep Research 方法与 POC 系列 09：Deep Agents 框架与研究架构映射"
+title: "Deep Research 生产落地系列 09：Deep Agents 生产架构与职责边界"
 date: 2026-12-26
 description: "把 LangChain Deep Agents 的 Harness、Skills、Subagents、Middleware 和 LangGraph 持久化能力映射到金融研究架构，明确哪些能力直接复用、哪些属于业务方法。"
 tags: [Deep Research, Deep Agents, LangChain, LangGraph, Architecture]
 ---
 
-# Deep Agents 框架与研究架构映射
+# Deep Agents 生产架构与职责边界
 
 ## 1. 先选择合适的抽象层
 
@@ -15,12 +15,12 @@ LangChain 生态不是单一的 Agent 框架。需要区分：
 |---|---|---|
 | LangChain | 模型、工具、Agent Loop 及集成抽象 | Model / Tool Integration |
 | LangGraph | 有状态图执行、Checkpoint、Streaming、Interrupt | 底层 Runtime |
-| Deep Agents | 带规划、文件系统、上下文管理和委派能力的 Agent Harness | 本 POC 采用的主要框架 |
+| Deep Agents | 带规划、文件系统、上下文管理和委派能力的 Agent Harness | 本 首期采用的主要框架 |
 | LangSmith | Trace、观察、Evaluation、Dataset 和实验对比 | Observability / Evaluation |
 
 Deep Agents 是建立在 LangChain 和 LangGraph 之上的 Agent Harness。它提供面向多步骤任务的默认能力和可扩展 Middleware，而不是替金融应用定义研究目标、证据标准和财务语义。
 
-官方文档同时提供 Python 与 JavaScript / TypeScript SDK。本系列 POC 采用 JavaScript / TypeScript SDK 作为主要研究入口；本文重点是架构和实验，不要求构建完整代码项目。
+官方文档同时提供 Python 与 JavaScript / TypeScript SDK。本系列首期业务落地 采用 JavaScript / TypeScript SDK 作为主要研究入口；本文重点是架构和实验，不要求构建完整代码项目。
 
 参考：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Runtimes, Frameworks, and Harnesses](https://docs.langchain.com/oss/javascript/concepts/products)。
 
@@ -75,7 +75,7 @@ Supervisor 的建议不是权限授权。用户硬约束、来源许可、数据
 
 ### 3.3 Recipe Compiler → Versioned Recipe + Reviewable Plan
 
-POC 不需要自研 Recipe DSL 或编译器。先用 Markdown Recipe 表达：
+当前不需要自研 Recipe DSL 或编译器。先用 Markdown Recipe 表达：
 
 - 研究目标和范围；
 - 前置条件；
@@ -89,7 +89,7 @@ Supervisor 可以将 Recipe 转成实际任务清单，也可以根据未知发�
 
 ### 3.4 Runtime Executor → Deep Agents + LangGraph
 
-POC 采用 Deep Agents 已有的 Agent Harness 和 LangGraph 能力：
+首期采用 Deep Agents 已有的 Agent Harness 和 LangGraph 能力：
 
 - Agent Loop / Subagents：执行研究任务和委派；
 - Middleware：按需扩展工具、上下文和审批行为；
@@ -107,7 +107,7 @@ POC 采用 Deep Agents 已有的 Agent Harness 和 LangGraph 能力：
 - Research Artifacts：某次研究产生的文件、表格、报告和分析工件；
 - Authoritative Evidence / Financial Data：来自原始来源或确定性数据层的事实。
 
-后两类不应只存于 Agent Memory。POC 可用 S3 / Parquet / DuckDB 和版本化文件保存；未来再按需求选择专门存储。
+后两类不应只存于 Agent Memory。内部业务试用 可用 S3 / Parquet / DuckDB 和版本化文件保存；未来再按需求选择专门存储。
 
 ### 3.5 Router Evals → LangSmith + Financial Research Rubric
 
@@ -140,7 +140,7 @@ flowchart TB
   WF --> H[Human Review / Research Memo]
 ~~~
 
-架构中没有单独的自建 Runtime、Scheduler、Registry 服务或 DAG Compiler。POC 只需要验证框架已有能力是否覆盖真实研究流程。
+架构中没有单独的自建 Runtime、Scheduler、Registry 服务或 DAG Compiler。内部业务试用 只需要验证框架已有能力是否覆盖真实研究流程。
 
 ## 5. 哪些应由框架提供，哪些由业务方法提供
 
@@ -163,7 +163,7 @@ flowchart TB
 - Earnings、Peer、Valuation、Forecast 等研究 Recipe；
 - 报告质量 Rubric、研究深度和 Stop Condition。
 
-### POC 阶段先不建设
+### 首期业务阶段先不建设
 
 - 通用 Method Registry 数据库；
 - 通用 Plan DSL / Compiler；
@@ -174,7 +174,7 @@ flowchart TB
 
 ## 6. 选择 SDK 还是 Managed Agents
 
-Deep Agents 提供自托管 SDK 和 LangSmith Managed Agents 两种运行方式。对当前研究型 POC，建议先用 SDK：
+Deep Agents 提供自托管 SDK 和 LangSmith Managed Agents 两种运行方式。对当前研究型 内部业务试用，建议先用 SDK：
 
 - 便于理解真实 Harness 的配置、Skills、Tools、Subagents 和 Backend；
 - 可以控制数据路径和实验变量；
@@ -191,13 +191,13 @@ Managed Agents 可作为后续部署评估项。其 Beta / Preview 状态和可�
 - Skill 是按需加载的指令包，不是安全边界；权限控制必须在 Tool / Data Access 层实施。
 - Task Planning 是可选 Middleware；不要假设所有版本或默认配置都自动提供同样的 To-do 工具。
 
-## 8. 需要通过 POC 回答的问题
+## 8. 需要通过 内部业务试用 回答的问题
 
 - Skills 是否比长 Prompt 更易维护，是否能提高正确加载率？
 - 固定专家 Subagents 与动态 Subagents 哪种更稳定？
 - 哪些金融研究步骤真正可以并行？
 - Agent 文件系统是否足以管理研究过程工件？哪些需要外部存储？
-- Checkpointer 能否满足 POC 中断与恢复需求？
+- Checkpointer 能否满足 内部业务试用 中断与恢复需求？
 - LangSmith 是否能清楚定位重复检索、工具失败、错误路由和成本来源？
 - 哪些不足必须通过自定义 LangGraph Graph 补足？
 
