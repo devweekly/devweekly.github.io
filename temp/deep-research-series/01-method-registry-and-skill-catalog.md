@@ -19,7 +19,7 @@ tags: [Deep Research, Deep Agents, Skills, Finance, Operations]
 |---|---|---|
 | Method | 描述一项工作怎么做、何时适用、做到什么程度 | 财务指标核验 |
 | Skill | 让 Deep Agents 按统一步骤完成一类工作 | financial-metrics-review |
-| Tool / MCP | 连接真实数据或执行确定性操作 | SEC 文件读取、DuckDB 查询 |
+| Tool / MCP | 连接真实数据或执行确定性操作 | Snowflake 参数化查询、SEC / IR 原文读取（可选） |
 | Recipe | 将多项工作组合成完整业务流程 | Earnings Review |
 
 一个 Skill 可以使用多个 Tool，也可以组合数项 Method；一个 Recipe 则可以调用多个 Skills。
@@ -45,7 +45,7 @@ tags: [Deep Research, Deep Agents, Skills, Finance, Operations]
 | Skill | 负责内容 | 主要工具 |
 |---|---|---|
 | filings-research | 找到原始披露并准确定位内容 | SEC / IR Search、文件读取 |
-| financial-metrics-review | 核对口径、期间和数字 | XBRL / DuckDB / 计算工具 |
+| financial-metrics-review | 核对口径、期间和数字 | Snowflake / 确定性计算工具 |
 | evidence-and-contradiction-review | 检查结论、来源和反向证据 | Evidence Lookup、Search、文件读取 |
 
 三个实际维护的 Skill 文件分别写明适用场景、输入、步骤、输出、检查要求和工具边界。共享的财务定义不复制到 Skill 里，统一引用[指标字典](./production-playbook/metric-dictionary.md)、[数据与证据契约](./production-playbook/data-contracts.md)和[As-of 规则](./production-playbook/as-of-and-period-rules.md)。目前仓库没有单独的 references 目录，不应在文章中暗示它已经存在。
