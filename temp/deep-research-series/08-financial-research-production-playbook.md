@@ -83,7 +83,7 @@ Supervisor、Skills、Subagents、Tools 和运行服务。[HTML](./diagrams/deep
 - Earnings Review；
 - Peer Comparison。
 
-详细定义见 [业务落地手册](./production-playbook/README.md)。
+详细定义见 [业务落地手册](./production-playbook/README.md)。首期数据契约、As-of 和指标口径分别见 [数据与证据契约](./production-playbook/data-contracts.md)、[As-of 与期间语义](./production-playbook/as-of-and-period-rules.md) 和 [金融指标字典](./production-playbook/metric-dictionary.md)。
 
 ## 5. 生产数据与安全要求
 
@@ -123,7 +123,7 @@ Supervisor、Skills、Subagents、Tools 和运行服务。[HTML](./diagrams/deep
 - 单份报告总成本是否可接受；
 - 团队是否愿意把流程纳入日常工作。
 
-具体检查标准见 [业务质量验收与运营指标](./06-production-quality-and-operations.md)。
+具体检查标准见 [业务质量验收与运营指标](./production-playbook/acceptance.md)；实际验收按 [报告验证用例](./production-playbook/report-validation-cases.md) 执行。
 
 ## 8. 当前业务材料入口
 
@@ -134,4 +134,8 @@ Supervisor、Skills、Subagents、Tools 和运行服务。[HTML](./diagrams/deep
 - [Skills](./production-playbook/skills/README.md)
 - [运行与岗位职责](./production-playbook/operations.md)
 - [质量验收](./production-playbook/acceptance.md)
+- [数据与证据契约](./production-playbook/data-contracts.md)
+- [As-of 与期间语义](./production-playbook/as-of-and-period-rules.md)
+- [金融指标字典](./production-playbook/metric-dictionary.md)
+- [报告验证用例](./production-playbook/report-validation-cases.md)
 - [上线计划](./production-playbook/rollout-plan.md)
