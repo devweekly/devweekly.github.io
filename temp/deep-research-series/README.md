@@ -37,7 +37,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Architecture, Series]
 | 05 | [金融研究 Recipe Library](./05-financial-research-recipe-library.md) | 不同金融研究任务如何拆解？ | Earnings、Peer、Thesis、Valuation 等研究模板 |
 | 06 | [Research Evals 与金融研究基准](./06-router-evals-and-benchmarking.md) | 如何用相同任务和预算验证研究方法？ | LangSmith 实验设计、Rubric、指标 |
 | 07 | [模型与工具集成策略](./07-provider-and-tool-adapters.md) | Deep Agents 如何接入模型、MCP 和数据工具？ | LangChain / MCP 接入与替换边界 |
-| 08 | [金融研究轻量 POC 方案](./08-typescript-poc-implementation-blueprint.md) | 如何用最少实验验证整套架构？ | POC 场景、对照组、数据、评分 |
+| 08 | [金融研究轻量 POC 方案](./08-financial-research-lightweight-poc.md) | 如何用最少实验验证整套架构？ | POC 场景、对照组、数据、评分 |
 | 09 | [Deep Agents 框架与研究架构映射](./09-deep-agents-framework-mapping.md) | 为什么选 Deep Agents，如何映射原有五层设计？ | 框架能力矩阵、架构图、取舍 |
 
 ## 推荐阅读路径
