@@ -79,7 +79,7 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 已补充 ADR-001：采用 Deep Agents 作为主要 Harness。
 - [x] 已补充 ADR-002：POC 阶段不自建 Runtime / Registry 服务 / Recipe Compiler。
 - [x] 更新总体架构 SVG / HTML，现已明确 Deep Agents Harness、LangGraph Runtime、数据平面和 LangSmith。
-- [~] 已更新系列文章、总体 POC 文章和架构图；仍需最后逐篇核对引用、旧术语和所有相互链接。
+- [x] 已逐项核对系列文章、总体 POC 文章、内部链接、方法状态枚举和架构 SVG / HTML 一致性。
 
 - [x] 已建立 POC 实验矩阵、金融研究评分 Rubric 和 Scenario Scope 模板。
 - [x] 已建立 5 项金融研究 Method Catalog。
