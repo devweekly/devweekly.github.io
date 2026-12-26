@@ -1,369 +1,238 @@
 ---
-title: "Deep Research 实现系列 08：TypeScript POC 纵向实现蓝图"
+title: "Deep Research 方法与 POC 系列 08：金融研究轻量 POC 方案"
 date: 2026-12-26
-description: "把 Method Registry、Task Router、Recipe Compiler 和 Durable Executor 落成可实现的 TypeScript 模块与服务接口。"
-tags: [Deep Research, TypeScript, Zod, POC, Architecture]
+description: "使用 LangChain Deep Agents 设计少量可复现的金融研究实验，验证 Skills、Supervisor、Subagents、证据和评估方法。"
+tags: [Deep Research, Deep Agents, Finance, POC, Evaluation]
 ---
 
-# Deep Research 实现系列 08：TypeScript POC 纵向实现蓝图
+# 金融研究轻量 POC 方案
 
-## 1. 目标：先实现一条端到端 Vertical Slice
+## 1. 本篇目标：验证架构假设，而不是建设平台
 
-前面的文章分别定义了组件。本篇将其收敛成可执行的 POC 开发蓝图。
+POC 的问题不是“能不能写出一个复杂 Agent 系统”，而是：
 
-第一条 Vertical Slice 建议选择：
+1. Deep Agents 能否承载我们需要的长流程研究任务？
+2. Method Catalog 和 Skills 是否比一个超长 System Prompt 更容易维护？
+3. 哪些任务适合 Single Agent，哪些值得使用固定或动态 Subagents？
+4. Research Plan 是否需要显式 DAG，还是 Recipe + Supervisor + To-do 足以覆盖早期场景？
+5. S3 / DuckDB / 原始文件工具如何提供证据和确定性数字？
+6. LangSmith Trace 和简单 Rubric 能否帮助定位方法选择和研究质量的问题？
 
-> 比较三家上市公司最近八个季度的收入与毛利率，解释主要变化，并检查管理层对需求和订单的表述是否与数字一致。
+本阶段以 LangChain Deep Agents SDK 为基础框架。优先采用 JavaScript / TypeScript SDK 的官方接口作为实验入口，但文章以配置、架构图、实验方案和观察结果为主要交付，不要求开发完整代码项目。
 
-它能够验证 Task Router、Method Registry、Recipe Compiler、Executor、Evidence / Metric Trace、Budget、Partial 和报告交付。第一版可以先使用 Mock Provider / Mock Tool 测试运行时，不必一开始接所有真实数据源。
+## 2. POC 范围
 
-## 2. TypeScript 模块结构
+### 研究任务
 
-按职责组织，不按每一种 Agent 都创建一个 Service：
+选取三家公开上市公司，覆盖最近 2–4 个可比季度：
 
-~~~text
-src/
-  domain/
-    research-request.ts
-    task-profile.ts
-    method.ts
-    recipe.ts
-    research-plan.ts
-    research-run.ts
-    evidence.ts
-    metric-trace.ts
-    report.ts
-  registry/
-    method-registry.ts
-    skill-registry.ts
-    registry-snapshot.ts
-    compatibility.ts
-  router/
-    deterministic-pre-router.ts
-    feature-extractor.ts
-    llm-task-planner.ts
-    route-validator.ts
-    route-decision.ts
-  compiler/
-    recipe-instantiator.ts
-    dependency-graph.ts
-    type-checker.ts
-    policy-checker.ts
-    budget-allocator.ts
-    plan-compiler.ts
-  runtime/
-    run-service.ts
-    scheduler.ts
-    node-executor.ts
-    budget-controller.ts
-    checkpoint-service.ts
-    retry-policy.ts
-    event-store.ts
-    replan-service.ts
-  providers/
-    model-provider.ts
-    agent-runtime-provider.ts
-    openai/
-    google/
-    anthropic/
-    mock/
-  tools/
-    tool-registry.ts
-    tool-gateway.ts
-    document-search/
-    financial-metrics/
-    entity-resolution/
-    evidence-reader/
-  storage/
-    run-repository.ts
-    artifact-store.ts
-    evidence-store.ts
-    duckdb/
-    s3/
-  evaluation/
-    route-evaluator.ts
-    method-evaluator.ts
-    evidence-evaluator.ts
-    financial-evaluator.ts
-    datasets/
-  api/
-    research-routes.ts
-    run-events.ts
+> 比较公司的收入、毛利率和关键经营指标变化，结合财报与管理层公开表述，解释主要变化，并列出数字与叙述之间仍需核实的矛盾。
+
+将问题控制在一个清晰的 As-of Date、少量来源和有限预算内。POC 不追求全行业覆盖，也不尝试完整估值模型。
+
+### 必须固定的实验条件
+
+- 公司列表、财报期间和 As-of Date；
+- 来源集合与来源许可；
+- 模型版本、Temperature 等关键参数；
+- 可用 Tools / MCP Server；
+- 每次 Run 的 Token、工具调用、文档数或费用预算；
+- 输出格式与人工评分 Rubric。
+
+任何对照实验都应尽量只改变一个主要变量。
+
+### 不在范围内
+
+- 完整的多租户平台、账户系统和生产级权限中心；
+- 自研通用 Runtime、Scheduler、Event Store、Checkpoint 服务；
+- 通用 Method Registry 微服务或 Recipe 编译器；
+- 20+ 种任务和方法的全量实现；
+- 自动交易、外部写入或其他有副作用工具；
+- 以报告篇幅或 Agent 数量作为质量指标。
+
+## 3. 参考架构
+
+~~~mermaid
+flowchart TD
+  U[Research Request] --> P[Deterministic Preflight]
+  P --> S[Deep Agents Supervisor]
+  S --> SK[Skills / Method Catalog]
+  S --> A1[Filings Researcher]
+  S --> A2[Financial Data Analyst]
+  S --> A3[Skeptical Reviewer]
+  SK --> T[Read-only Tools / MCP]
+  A1 --> FS[Deep Agents Virtual Filesystem]
+  A2 --> FS
+  A3 --> FS
+  T --> D[S3 Source Files]
+  T --> Q[DuckDB Financial Queries]
+  FS --> R[Evidence + Claims + Draft Report]
+  S --> LG[LangGraph State / Checkpoint / Interrupt]
+  S --> LS[LangSmith Trace / Evaluation]
+  R --> H[Human Review]
 ~~~
 
-领域层不依赖具体 Provider；Router 依赖 Registry 和接口，不直接依赖 OpenAI SDK；Executor 调用标准 Node Handler，由 Provider Adapter 执行模型相关节点。
+说明：
 
-## 3. Zod Schema：先固定核心合同
+- **Deep Agents Supervisor** 负责理解请求、决定是否委派、整合子任务和形成答案。
+- **Skills** 保存可复用的研究方法、步骤、标准、参考资料和工具使用说明。
+- **Subagents** 只在任务相对独立、上下文隔离或并行能带来明确收益时使用。
+- **Tools / MCP** 负责来源检索、文件读取、DuckDB 查询和确定性计算。
+- **Virtual Filesystem** 用于研究过程中的工作材料和大结果卸载；不要将其自动视为权威数据仓库。
+- **LangGraph** 提供底层运行状态与 Checkpoint 等能力。
+- **LangSmith** 用于观察执行过程和评估实验结果。
+- **S3 / DuckDB** 是数据与分析平面，不是另建一套 Agent Runtime。
 
-第一版 Request Schema 可以从下列结构开始。生产实现应继续补充错误码、数值范围、单位/币种和版本兼容策略。
+## 4. 只准备少量 Skills
 
-~~~ts
-import { z } from "zod";
+POC 第一轮控制在 3 个核心 Skill：
 
-export const ResearchRequestSchema = z.object({
-  schemaVersion: z.literal("1.0"),
-  question: z.string().min(1),
-  entities: z.array(z.string()).default([]),
-  asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  templateId: z.string().optional(),
-  objective: z.string().optional(),
-  sourcePolicyId: z.string(),
-  evidencePolicy: z.enum(["strict", "balanced", "exploratory"]),
-  depth: z.enum(["quick", "standard", "comprehensive", "diligence"]),
-  autonomy: z.enum(["plan_only", "supervised", "adaptive"]),
-  outputFormats: z.array(z.enum(["markdown", "json"])).default(["markdown"]),
-  budgetProfile: z.enum(["quick", "standard", "comprehensive"])
-});
+| Skill | 负责什么 | 主要输入 | 主要输出 |
+|---|---|---|---|
+| filings-research | 查找并阅读财报、公告、管理层公开表述 | 公司、期间、As-of、来源策略 | 来源清单、摘录、原文定位 |
+| financial-metrics-review | 通过只读数据工具核对指标、单位、期间和公式 | 标准化财务数据 / DuckDB 查询结果 | Metric Trace、可复算数字 |
+| evidence-and-contradiction-review | 检查 Claim 是否有证据、是否存在冲突或缺口 | Claims、Evidence、Metric Trace | 支持/反驳/未知状态、待核实项 |
 
-export type ResearchRequest = z.infer<typeof ResearchRequestSchema>;
-~~~
+Skill 应把稳定的专业方法和约束放在文件中；实时数据通过 Tool 获取；计算通过确定性工具完成。不要把会变化的财报数字写进 Skill，也不要将每一条提示语都拆成 Skill。
 
-用户指定的实体、As-of、来源策略和预算是输入事实；Router 不得以模型建议覆盖这些字段。
+## 5. 五个小实验
 
-### 3.1 RouteDecision
+### Experiment A：Single Agent Baseline
 
-~~~ts
-export const RouteDecisionSchema = z.object({
-  routeId: z.string(),
-  routerVersion: z.string(),
-  registrySnapshotId: z.string(),
-  taskArchetypes: z.array(z.object({
-    id: z.string(),
-    confidence: z.number().min(0).max(1)
-  })).min(1),
-  selectedRecipeId: z.string(),
-  rejectedAlternatives: z.array(z.object({
-    recipeId: z.string(),
-    reason: z.string()
-  })),
-  assumptions: z.array(z.string()),
-  clarificationQuestions: z.array(z.string()),
-  fallbacks: z.array(z.string()),
-  approvalRequired: z.boolean()
-});
+- 一个 Supervisor，不声明专业 Subagents。
+- 提供相同的只读检索和金融数据工具。
+- 允许它自行拆分研究步骤，但先不启用额外角色。
+- 记录是否出现来源遗漏、重复检索、数值混淆和证据交接问题。
 
-export type RouteDecision = z.infer<typeof RouteDecisionSchema>;
-~~~
+目标：建立可比较的最小基线，不追求最复杂的工作流。
 
-Router 只引用 Registry 中存在的 Recipe 和 Method ID，不直接输出可任意执行的 Node Code。
+### Experiment B：Skills vs. Long Prompt
 
-## 4. 核心服务接口
+对比两种知识组织方式：
 
-先定义平台接口，再实现具体 AWS / OpenAI 技术：
+- A 组：将全部研究规则放在一个较长的 System Prompt。
+- B 组：基础指令简短，按需加载 3 个 Skills。
 
-~~~ts
-export interface MethodRegistry {
-  getMethod(id: string, version?: string): Promise<MethodManifest | null>;
-  listMethods(filter: MethodFilter): Promise<MethodSummary[]>;
-  getSnapshot(snapshotId: string): Promise<RegistrySnapshot>;
-}
+观察：上下文占用、任务成功率、Skill 加载正确性、工具使用、报告质量和维护难度。
 
-export interface PolicyService {
-  authorizeRequest(request: ResearchRequest, actor: Actor): Promise<PolicyDecision>;
-  authorizeNode(node: PlanNode, context: RunContext): Promise<PolicyDecision>;
-}
+判断标准不是 Skill 越多越好；只有在重复使用和专业边界清晰时才应形成 Skill。
 
-export interface TaskRouter {
-  route(
-    request: ResearchRequest,
-    capabilities: CapabilitySnapshot
-  ): Promise<RouteDecision>;
-}
+### Experiment C：Fixed Subagents vs. Dynamic Delegation
 
-export interface PlanCompiler {
-  compile(
-    request: ResearchRequest,
-    route: RouteDecision,
-    snapshot: RegistrySnapshot
-  ): Promise<CompileResult>;
-}
+对比：
 
-export interface RunRepository {
-  create(run: ResearchRun): Promise<void>;
-  get(runId: string): Promise<ResearchRun | null>;
-  appendEvent(event: RunEvent): Promise<void>;
-  compareAndSetState(
-    runId: string,
-    expectedVersion: number,
-    nextState: RunState
-  ): Promise<boolean>;
-}
+1. Single Agent；
+2. 固定三个角色：Filings Researcher、Financial Data Analyst、Skeptical Reviewer；
+3. 允许 Supervisor 根据任务动态调用通用或定制 Subagent。
 
-export interface DurableExecutor {
-  start(runId: string): Promise<void>;
-  pause(runId: string): Promise<void>;
-  resume(runId: string): Promise<void>;
-  cancel(runId: string): Promise<void>;
-}
-~~~
+重点观察并行收益是否大于委派、上下文传递、结果合并、重复检索和矛盾消解的成本。
 
-各接口的数据结构应来自共享 Domain Schema，不要在 API、Router、Executor 之间重复定义相似但不兼容的 DTO。
+### Experiment D：Sequential vs. Fan-out / Fan-in
 
-## 5. 一次研究请求的应用服务
+使用同一组公司研究任务：
 
-应用服务只串接组件，不在这里实现研究策略：
+- Sequential：逐家公司完成资料和指标核对后再汇总。
+- Fan-out / Fan-in：公司之间并行研究，最后统一比较。
 
-~~~ts
-export async function createResearchRun(
-  rawRequest: unknown,
-  actor: Actor,
-  deps: ApplicationDependencies
-): Promise<{ runId: string; plan: ResearchPlan }> {
-  const request = ResearchRequestSchema.parse(rawRequest);
+只有在子任务具备独立输入、独立输出、明确边界时才进行 Fan-out。需要依赖前一步结果的任务应保留顺序。
 
-  // 首先验证用户、来源授权和预算，不能等到工具调用时才发现越权。
-  const policy = await deps.policy.authorizeRequest(request, actor);
-  if (!policy.allowed) {
-    throw new PolicyDeniedError(policy.reason);
-  }
+### Experiment E：Evidence / Numeric Verification
 
-  const snapshot = await deps.registry.getSnapshot("active");
-  const capabilities = await deps.capabilities.getSnapshot();
+- 抽取报告中的 10–20 个关键 Claim。
+- 人工确认原始来源与对应文本位置。
+- 抽取 5–10 个关键数字，用 DuckDB 或独立计算复算。
+- 测试不同财报口径、单位、期间、重述和 As-of 截止。
+- 检查 Reviewer 能否找出无来源陈述、错误计算和相互矛盾的资料。
 
-  const route = await deps.router.route(request, capabilities);
-  const validatedRoute = RouteDecisionSchema.parse(route);
+目标：确认框架的 Agent 能力没有替代金融研究所需的证据和计算责任。
 
-  if (validatedRoute.clarificationQuestions.length > 0) {
-    // 真实 API 可返回 awaiting_user_input 状态和问题列表。
-    throw new ClarificationRequiredError(validatedRoute.clarificationQuestions);
-  }
+## 6. Research Plan 的表达方式
 
-  const compiled = await deps.compiler.compile(
-    request,
-    validatedRoute,
-    snapshot
-  );
+POC 不需要自研 DSL。每个 Recipe 先用 Markdown 表格表达：
 
-  if (!compiled.ok) {
-    throw new PlanCompileError(compiled.errors);
-  }
+| 步骤 | 研究动作 | 前置条件 | 交付物 | 完成条件 |
+|---|---|---|---|---|
+| 1 | 明确公司、期间、As-of 与来源范围 | 用户请求 | Research Scope | 约束无歧义 |
+| 2 | 获取原始财报与公告 | Scope 已确认 | Source Inventory | 覆盖必需期间 |
+| 3 | 查询并标准化财务数据 | 数据权限已确认 | Metric Table | 单位/币种/期间明确 |
+| 4 | 分析管理层表述 | 原始文本已获取 | Claim List | 关键 Claim 有原文定位 |
+| 5 | 核对数字与叙述 | Claim 与 Metric 已准备 | Reconciliation | 冲突和未知项明确 |
+| 6 | 整合报告并人工审阅 | 上述步骤完成 | Research Memo | 引用完整、限制透明 |
 
-  // 先持久化 Run 和不可变 Plan，再向 Executor 发出调度请求。
-  const run = await deps.runService.create({
-    request,
-    route: validatedRoute,
-    plan: compiled.plan,
-    actor
-  });
+如果 Supervisor 的动态计划难以复现，可以先把这张表作为固定 Recipe；若未来出现严格依赖、并发和重试控制需求，再评估是否需要显式 LangGraph Workflow。
 
-  await deps.executor.start(run.runId);
+## 7. 数据、工具和安全边界
 
-  return { runId: run.runId, plan: compiled.plan };
-}
-~~~
+- 原始财报、公告、文档快照放入 S3 或本地只读资料目录。
+- 财务数据以只读 Parquet / DuckDB 查询提供给 Agent。
+- 检索与文件工具只开放 POC 必需的来源和目录。
+- 关键 As-of 检查应在数据查询工具或数据准备环节执行，不能只依赖 Prompt。
+- 默认不提供 Shell、文件覆盖、外部写入或交易类工具。
+- 来源许可、使用条款和公开/授权边界在实验前记录。
+- Deep Agents 文件系统权限并不自动等于所有 Sandbox 执行权限；POC 不应开放未经审查的任意命令执行。
+- Agent Memory、Thread State 和临时工作文件不能作为金融事实的最终依据。
 
-ClarificationRequired 不一定需要抛 HTTP 错误；真实 API 可以返回 awaiting_user_input 状态。重点是不能在研究范围尚未确认时悄悄执行不同任务。
+## 8. Evaluation：小数据集、明确 Rubric
 
-## 6. Node Handler：大多数节点不需要 Agent
+第一轮准备 10–20 个研究问题即可。每个问题至少标注：
 
-节点执行器根据 Node Kind / Method ID 选择 Handler：
+- 问题范围、公司、期间和 As-of；
+- 必需来源；
+- 必须回答的 Claim；
+- 关键数字与复算口径；
+- 接受的研究方法和不可接受的错误；
+- 预算上限；
+- 人工评分说明。
 
-~~~ts
-export interface NodeHandler<TInput = unknown, TOutput = unknown> {
-  methodId: string;
-  inputSchema: z.ZodType<TInput>;
-  outputSchema: z.ZodType<TOutput>;
-  execute(
-    input: TInput,
-    context: NodeExecutionContext
-  ): Promise<TOutput>;
-}
+评分分开记录：
 
-export class NodeHandlerRegistry {
-  private readonly handlers = new Map<string, NodeHandler>();
-
-  register(handler: NodeHandler): void {
-    if (this.handlers.has(handler.methodId)) {
-      throw new Error("Method Handler 重复注册：" + handler.methodId);
-    }
-    this.handlers.set(handler.methodId, handler);
-  }
-
-  get(methodId: string): NodeHandler {
-    const handler = this.handlers.get(methodId);
-    if (!handler) {
-      throw new Error("找不到已注册的 Handler：" + methodId);
-    }
-    return handler;
-  }
-}
-~~~
-
-第一版 Handler 类型：
-- Code Handler：实体映射、时间处理、去重、SQL、财务公式和对账；
-- Search Handler：关键词、Hybrid、Source-native Search；
-- Model Handler：结构化抽取、Issue Tree、解释和综合；
-- Provider Agent Handler：只有需要委派独立长任务时才调用；
-- Human Handler：审批、假设确认和发布复核。
-
-## 7. 标准 Vertical Slice：三家公司八个季度
-
-建议 DAG：
-
-1. Resolve Entities：校验三个公司主体和别名。
-2. Freeze Snapshot：记录 As-of、Financial Facts 和文件版本。
-3. Retrieve Metrics：读取收入、毛利率、订单等可用指标。
-4. Compute Trends：DuckDB 计算 YoY / QoQ、Margin Bridge 和趋势。
-5. Fan-out Disclosures：按公司和季度读取 IR / Filings / 有授权的 Transcript。
-6. Extract Signals：抽取需求、订单、定价、库存和指引表述。
-7. Compare Language：对比管理层措辞变化和数字是否一致。
-8. Build Claims：将观察、事实、解释与证据绑定。
-9. Validate：数字、引用、期间、口径和覆盖检查。
-10. Synthesize：生成报告和 Unresolved。
-11. Review：必要时由分析师批准。
-
-前五项可按依赖关系部分并行；Compute 不应该等待所有文本 Track；最终综合等待必需 Claim 和验证器。
-
-## 8. POC 数据表
-
-如果使用 PostgreSQL 作为控制面，可以先有以下表：
-
-| Table | 主要字段 |
+| 维度 | 评价方式 |
 |---|---|
-| research_runs | run_id、actor_id、state、request_json、route_id、plan_version、budget |
-| research_plans | plan_id、run_id、version、plan_hash、registry_snapshot_id、approval_state |
-| plan_nodes | node_id、plan_id、method_id、depends_on、state、input_hash、output_artifact_ids |
-| run_events | run_id、sequence、event_type、payload_json、occurred_at |
-| budget_ledger | run_id、reservation_id、budget_type、reserved、consumed、released |
-| artifacts | artifact_id、run_id、artifact_type、s3_uri、content_hash、schema_version |
-| checkpoints | run_id、node_id、attempt、input_hash、checkpoint_uri、state |
-| route_decisions | route_id、router_version、selected_recipe、alternatives、reason_json |
-| approvals | approval_id、run_id、plan_version、actor_id、decision、comment |
+| Task Completion | 是否回答用户问题，是否漏掉必需部分 |
+| Evidence Coverage | 必需来源和关键事实是否覆盖 |
+| Citation Quality | 引用是否真实、准确、能支持 Claim |
+| Numeric Accuracy | 公式、单位、币种和期间是否正确 |
+| Contradiction Handling | 是否保留反证、不确定性和口径差异 |
+| Cost / Latency | Token、Tool Calls、总费用、耗时 |
+| Workflow Efficiency | 是否存在不必要的委派、重复检索和冗余步骤 |
+| Reviewability | 人类能否复核结论和来源 |
 
-S3 保存不可变的大对象和快照；PostgreSQL / DynamoDB 保存需要原子更新和条件写入的控制数据；DuckDB 用于分析读取，不作为多 Worker 共享状态协调器。
+优先使用确定性检查和人工抽样。LLM-as-Judge 可以辅助整理，但金融关键数字和重大 Claim 不应只由另一个 LLM 判分。
 
-## 9. POC 开发阶段
+## 9. 记录每次实验
 
-| 阶段 | 代码交付 | 验收 |
-|---|---|---|
-| P0 | Zod Domain Schema + Registry Loader | 未注册 Method 无法被选择 |
-| P1 | Deterministic Pre-router + LLM Planner Adapter | 路由结果可解释、可校验 |
-| P2 | Plan Compiler + DAG Validator | 环、Schema、权限和预算错误在执行前拦截 |
-| P3 | Sequential + Fan-out + Map-Reduce Executor | 可执行第一条 Vertical Slice |
-| P4 | Run Store + Event + Checkpoint + Budget | 进程重启后可恢复 |
-| P5 | Evidence / Metric Validator + Report Manifest | 结论可复核、报告可重放 |
-| P6 | Router Evals + Finance Evals | 用同等预算评估方法选择 |
+建议统一记录：
 
-不要在 P0 引入所有 Agent SDK，也不要一次性做所有金融 Recipe。
+- Experiment ID、日期和负责人；
+- Question / Scope / As-of；
+- Deep Agents SDK 与 LangChain 相关版本；
+- Model、Prompt、Skill 和 Subagent 配置版本；
+- Tool / MCP 清单；
+- 输入资料快照；
+- Budget 和实际消耗；
+- LangSmith Trace URL；
+- 输出文件与 Evidence 清单；
+- 人工评分、失败案例和结论；
+- 本次实验改变了什么，仍有哪些混杂变量。
 
-## 10. Definition of Done
+## 10. 成功标准与停止条件
 
-第一条 Vertical Slice 完成应同时满足：
+POC 成功不代表“多 Agent 一定更好”。它应回答以下问题：
 
-- Request、Route、Plan、Run、Evidence 和 Report 均有独立 Schema。
-- Method Registry 和 Tool Registry 是显式的；模型不能发明未注册能力。
-- Router 对简单任务不会过度启动多 Agent。
-- Compiler 在执行前验证依赖、Schema、ACL、License 和 Budget。
-- Executor 支持 Run / Node 状态、事件、检查点和幂等。
-- 财务事实由受控 SQL / 工具计算。
-- 所有关键 Claim 都能回溯到 Evidence 或 Metric Trace。
-- 来源不全时报告 Partial，不编造“没有披露”。
-- 有测试验证 Pause、Resume、Cancel、Retry、Budget Exhaustion 和动态 Re-route。
-- 完整 Run Trace 可以用于 Router Evals。
+1. Skills 是否改善专业知识组织和重复使用？
+2. Subagents 是否在可并行工作上带来可测量收益？
+3. Supervisor 是否能给出可理解的任务拆解和理由？
+4. Evidence / Metric 工具是否减少不可核验的结论和财务数字错误？
+5. LangSmith 是否足以支持第一轮实验观察和回归比较？
+6. 哪些复杂能力可以直接使用 Deep Agents，哪些确实需要自定义 LangGraph？
+
+当某个实验没有显示可重复收益时，保留更简单的方案。小样本只能提供方向性证据，不能宣称已证明对所有金融研究任务有效。
 
 ## 参考
 
-- [Zod](https://zod.dev/)
-- [OpenAI Responses API](https://developers.openai.com/api/docs/guides/tools)
-- [LangGraph Persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
-- [FinanceHarness / FinanceGym](https://aclanthology.org/2026.findings-emnlp.2251/)
+- [Deep Agents Overview — JavaScript](https://docs.langchain.com/oss/javascript/deepagents/overview)
+- [Deep Agents Customization](https://docs.langchain.com/oss/javascript/deepagents/customization)
+- [Deep Agents Skills](https://docs.langchain.com/oss/javascript/deepagents/skills)
+- [Deep Agents Subagents](https://docs.langchain.com/oss/javascript/deepagents/subagents)
+- [LangGraph Checkpointers](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)
+- [LangSmith Evaluation Types](https://docs.langchain.com/langsmith/evaluation-types)
