@@ -210,11 +210,11 @@ Snowflake 内容服务提供的是更完整的数据供给，研究层仍需完�
 - 已收窄首期用户和决策场景，并新增检索前研究任务说明与一页决策简报模板；
 - 已将判断基准、指引变化、驱动桥、Debate Map、替代解释、观点变化和失效信号加入 Earnings / Peer Recipe 与 Reviewer Skill；
 - 已将研究判断质量维度加入验收标准，并创建历史任务盲评步骤和评分表；
-- 已明确 DuckDB 不向 Agent 暴露任意 SQL，As-of、来源策略和 ACL 由服务端参数化查询执行；
+- 已明确 Snowflake 是必选数据源，Deep Agents 是必选 Runtime；Agent 仅通过固定参数化 Tool 读取授权的 Snowflake 对象，不暴露任意 SQL；
 - 已建立统一的数据对象 JSON Schema、查询参数 Schema 和 16 项 Node.js 合成夹具测试；
 - 已定义 Run、Report 和 Acceptance 三套状态，并补充预算执行、幂等写入和乐观锁规则。
 
-仍待执行：生产 DuckDB / 企业身份接入、完整确定性用例自动化、3–5 个历史案例的匿名盲评、ER-01 / PC-01 正式业务链重跑和分析师签核。上述文档和合成 POC 不能代替真实运行结果。
+仍待执行：真实 Snowflake / Deep Agents 集成、完整确定性用例自动化、3–5 个历史案例的匿名盲评、ER-01 / PC-01 正式业务链重跑和分析师签核。上述文档和合成 POC 不能代替真实运行结果。
 
 ## 参考来源
 
