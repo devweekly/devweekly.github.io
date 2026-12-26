@@ -22,19 +22,13 @@ footer{padding:16px 12px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;
 @media print{body{background:#fff}main{max-width:none;padding:0}.diagram-container{overflow:visible}.diagram-container svg{min-width:0}}
 </style>
 </head>
-<body>
-<main>
-<header>
-<div class="eyebrow">SYSTEM ARCHITECTURE / GENERATIVE GRID</div>
-<h1>Generative Grid：文档 × 问题矩阵</h1>
-<p>文档级共享证据包 + 按题型分组执行 + 单元格级缓存、校验和重试。</p>
-</header>
-<div class="diagram-container">
-<svg xmlns="http://www.w3.org/2000/svg" id="generative-grid-architecture-root" viewBox="0 0 1280 720" role="img" aria-labelledby="grid-title grid-desc">
+<body><main>
+<header><div class="eyebrow">SYSTEM ARCHITECTURE / GENERATIVE GRID</div><h1>Generative Grid：文档 × 问题矩阵</h1><p>文档级共享证据包 + 按题型分组执行 + 单元格级缓存、校验和重试。</p></header>
+<div class="diagram-container"><svg xmlns="http://www.w3.org/2000/svg" id="generative-grid-architecture-root" viewBox="0 0 1280 720" role="img" aria-labelledby="grid-title grid-desc">
 <title id="grid-title">Generative Grid 文档问题矩阵与批处理架构</title>
 <desc id="grid-desc">分析师配置文档行和问题列，系统生成版本化运行清单和单元格任务，SQS 限流分发至证据包 Worker 与 DuckDB 指标 Worker，文本问题调用 OpenAI Responses 或 Batch，最后逐格校验并写入 S3 结果缓存。</desc>
 <defs>
-<marker id="grid-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="grid-arrow" markerWidth="8" height="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#65584D"/></marker>
 <filter id="grid-shadow" x="-12%" y="-12%" width="124%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#221C17" flood-opacity=".09"/></filter>
 <style>
 #generative-grid-architecture-root{font-family:'IBM Plex Mono','Noto Sans SC',monospace}
@@ -48,7 +42,6 @@ footer{padding:16px 12px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;
 #generative-grid-architecture-root .chip{stroke:none}
 #generative-grid-architecture-root .chiptext{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.06em;font-weight:600;fill:#221C17}
 #generative-grid-architecture-root .arrow{fill:none;stroke:#65584D;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#grid-arrow)}
-#generative-grid-architecture-root .async{fill:none;stroke:#75695F;stroke-width:1.1;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#grid-arrow)}
 #generative-grid-architecture-root .heading{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:26px;font-weight:500;fill:#221C17}
 #generative-grid-architecture-root .subtitle{font-family:'Noto Sans SC',sans-serif;font-size:13px;fill:#65584D}
 </style>
@@ -62,19 +55,18 @@ footer{padding:16px 12px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;
 <text class="zone-label" x="48" y="158">ANALYST WORKSPACE</text>
 <text class="zone-label" x="284" y="158">CUSTOMER AWS GRID PLANE</text>
 <text class="zone-label" x="1010" y="158">OPENAI API BOUNDARY</text>
-<!-- Connectors: orthogonal, behind nodes. -->
+<!-- Connectors: rounded orthogonal paths, behind nodes. -->
 <path class="arrow" d="M212 360 H240 Q248 360 248 352 V230 Q248 222 256 222 H280"/>
 <path class="arrow" d="M374 276 V364"/>
 <path class="arrow" d="M468 420 H510 Q518 420 518 412 V333 Q518 325 526 325 H540"/>
-<path class="arrow" d="M730 300 H750 Q758 300 758 292 V222 Q758 214 766 214 H790"/>
-<path class="arrow" d="M730 350 H762 Q770 350 770 358 V398 Q770 406 778 406 H790"/>
-<path class="arrow" d="M600 520 V500 H770 V280 H875 V268"/>
-<path class="arrow" d="M660 520 V508 H780 V472 H875 V463"/>
-<path class="arrow" d="M960 214 H986 V307 Q986 315 994 315 H1010"/>
-<path class="arrow" d="M960 406 H990 V517 Q990 525 998 525 H1010"/>
+<path class="arrow" d="M730 300 H732 Q740 300 740 292 V222 Q740 214 748 214 H790"/>
+<path class="arrow" d="M730 368 H790"/>
+<path class="arrow" d="M374 472 V520"/>
+<path class="arrow" d="M960 214 H978 Q986 214 986 222 V299 Q986 307 994 307 H1010"/>
+<path class="arrow" d="M960 406 H982 Q990 406 990 414 V509 Q990 517 998 517 H1010"/>
 <path class="arrow" d="M1110 370 V470"/>
-<path class="arrow" d="M1010 540 H990 V632 Q990 640 982 640 H748 Q740 640 740 632 V578 Q740 570 732 570 H730"/>
-<path class="arrow" d="M540 570 H252 Q244 570 244 562 V398 Q244 390 236 390 H212"/>
+<path class="arrow" d="M1010 540 H990 Q982 540 982 548 V632 Q982 640 974 640 H484 Q476 640 476 632 V578 Q476 570 468 570"/>
+<path class="arrow" d="M280 570 H256 Q248 570 248 562 V398 Q248 390 240 390 H212"/>
 <!-- Nodes -->
 <rect class="node" x="48" y="304" width="164" height="112" rx="12"/>
 <rect class="chip" x="64" y="320" width="66" height="18" rx="9" fill="#DCE5F4"/>
@@ -82,55 +74,47 @@ footer{padding:16px 12px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;
 <text class="title" x="64" y="368">Grid 工作台</text>
 <text class="sub" x="64" y="390">builder / template</text>
 <text class="sub" x="64" y="404">matrix / CSV / review</text>
-
 <rect class="node" x="280" y="168" width="188" height="108" rx="12"/>
 <rect class="chip" x="296" y="184" width="72" height="18" rx="9" fill="#D8EEE8"/>
 <text class="chiptext" x="332" y="196" text-anchor="middle">CONFIG</text>
 <text class="title" x="296" y="232">Universe + Grid Spec</text>
 <text class="sub" x="296" y="254">docs / date / source / ACL</text>
 <text class="sub" x="296" y="268">typed prompts / output schema</text>
-
 <rect class="node" x="280" y="364" width="188" height="108" rx="12"/>
 <rect class="chip" x="296" y="380" width="74" height="18" rx="9" fill="#F4EFC9"/>
 <text class="chiptext" x="333" y="392" text-anchor="middle">MANIFEST</text>
 <text class="title" x="296" y="428">Run + Cell Manifest</text>
 <text class="sub" x="296" y="450">doc × prompt → cell_id</text>
 <text class="sub" x="296" y="464">version / cache key / status</text>
-
 <rect class="focal" x="540" y="270" width="190" height="110" rx="12"/>
 <rect class="chip" x="556" y="286" width="72" height="18" rx="9" fill="#F5E7D4"/>
 <text class="chiptext" x="592" y="298" text-anchor="middle">SCHEDULER</text>
 <text class="title" x="556" y="334">SQS 有界任务队列</text>
 <text class="sub" x="556" y="356">WIP ≤ 12 groups (POC)</text>
 <text class="sub" x="556" y="370">back-pressure / DLQ</text>
-
 <rect class="node" x="790" y="160" width="170" height="108" rx="12"/>
 <rect class="chip" x="806" y="176" width="72" height="18" rx="9" fill="#DCE5F4"/>
 <text class="chiptext" x="842" y="188" text-anchor="middle">RETRIEVAL</text>
 <text class="title" x="806" y="224">证据包 Worker</text>
 <text class="sub" x="806" y="246">per-doc shared context</text>
 <text class="sub" x="806" y="260">question spans / citations</text>
-
 <rect class="node" x="790" y="355" width="170" height="108" rx="12"/>
 <rect class="chip" x="806" y="371" width="76" height="18" rx="9" fill="#D8EEE8"/>
 <text class="chiptext" x="844" y="383" text-anchor="middle">ANALYTICS</text>
 <text class="title" x="806" y="419">DuckDB 指标 Worker</text>
 <text class="sub" x="806" y="441">numeric / exact counts</text>
 <text class="sub" x="806" y="455">approved metric definitions</text>
-
-<rect class="store" x="540" y="520" width="190" height="100" rx="12"/>
-<rect class="chip" x="556" y="536" width="52" height="18" rx="9" fill="#F5E7D4"/>
-<text class="chiptext" x="582" y="548" text-anchor="middle">S3</text>
-<text class="title" x="556" y="580">原文、证据与缓存</text>
-<text class="sub" x="556" y="602">source versions / cell results</text>
-
+<rect class="store" x="280" y="520" width="188" height="100" rx="12"/>
+<rect class="chip" x="296" y="536" width="52" height="18" rx="9" fill="#F5E7D4"/>
+<text class="chiptext" x="322" y="548" text-anchor="middle">S3</text>
+<text class="title" x="296" y="580">原文、证据与缓存</text>
+<text class="sub" x="296" y="602">source versions / cell results</text>
 <rect class="node" x="1010" y="260" width="210" height="110" rx="12"/>
 <rect class="chip" x="1026" y="276" width="76" height="18" rx="9" fill="#F0DDEB"/>
 <text class="chiptext" x="1064" y="288" text-anchor="middle">MODEL API</text>
 <text class="title" x="1026" y="324">OpenAI Responses</text>
 <text class="sub" x="1026" y="346">interactive / grouped prompts</text>
 <text class="sub" x="1026" y="360">Batch API for offline runs</text>
-
 <rect class="node" x="1010" y="470" width="210" height="110" rx="12"/>
 <rect class="chip" x="1026" y="486" width="82" height="18" rx="9" fill="#F4EFC9"/>
 <text class="chiptext" x="1067" y="498" text-anchor="middle">VALIDATION</text>
@@ -138,9 +122,6 @@ footer{padding:16px 12px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;
 <text class="sub" x="1026" y="556">schema / evidence / null state</text>
 <text class="sub" x="1026" y="570">retry only changed cells</text>
 <text class="subtitle" x="40" y="700">每个单元格可独立追溯；文档版本或问题定义变化时，只重算受影响的单元格。</text>
-</svg>
-</div>
+</svg></div>
 <footer>Architecture · doc-wide 1280 × 720 · Builder Weekly Soft Dependency Canvas · generative-grid</footer>
-</main>
-</body>
-</html>
+</main></body></html>
