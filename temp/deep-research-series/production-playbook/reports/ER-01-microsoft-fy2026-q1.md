@@ -111,7 +111,7 @@ RPO 是收入确认前的履约义务指标，受合同期限、客户使用和�
 |---|---|---|---|---|---|---|
 | C-01 | 收入、营业利润和集团营业利润率同比改善 | calculated_fact | SUPPORTED | E-MSFT-01、E-MSFT-02 | 仅覆盖单季度，不能据此推断全年 | Medium |
 | C-02 | Microsoft Cloud、Azure 增长较快，Commercial RPO 增长 | reported_fact | SUPPORTED | E-MSFT-03、E-MSFT-04 | 公司 KPI 与分部口径不同；RPO 不等于短期收入 | Medium |
-| C-03 | Intelligent Cloud 增长同时伴随成本率上升 | calculated_fact + management_statement | SUPPORTED | E-MSFT-05、E-MSFT-06 | 分部数据不能分离 Azure 与 AI 工作负载的独立利润 | High |
+| C-03 | Intelligent Cloud 收入和营业利润同比增长，分部营业利润率略降 | calculated_fact | SUPPORTED | E-MSFT-05 | 分部数据不能分离 Azure 与 AI 工作负载的独立利润 | High |\n| C-03b | 管理层将 Intelligent Cloud 毛利率承压部分归因于 AI 基础设施规模化 | management_statement | SUPPORTED | E-MSFT-06 | 管理层解释不能单独证明 AI 投入的因果贡献 | High |
 | C-04 | 固定资产投入与折旧同比明显增加 | calculated_fact | SUPPORTED | E-MSFT-07、E-MSFT-08 | 固定资产新增并非全部归属于云或 AI | Medium |
 | C-05 | RPO 提供未来履约义务信号 | reported_fact | SUPPORTED | E-MSFT-04、E-MSFT-09 | 未披露的客户使用节奏和取消 / 延期风险不能推断 | Medium |
 
