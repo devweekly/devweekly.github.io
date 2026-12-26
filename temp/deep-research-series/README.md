@@ -74,7 +74,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 | 09 | [Deep Agents 与业务系统的职责边界](./09-deep-agents-framework-mapping.md) | 哪些事情框架能做，哪些必须由业务系统保证？ |
 | 10 | [对标 AlphaSense：从证据正确到判断增量](./10-alphasense-benchmark-gap-audit.md) | 怎样让研究报告提供相对基准的判断增量？ |
 
-## 最小可运行 POC
+## 判断质量与盲评\n\n- [研究任务说明与一页决策简报模板](./production-playbook/research-brief-and-decision-memo-template.md)\n- [历史任务盲评方案](./production-playbook/historical-blind-review.md)\n- [统一机器可读数据契约](./poc/data-contract.schema.json)\n\n## 最小可运行 POC
 
 [Financial Data Query POC](./poc/README.md)：验证参数化查询、As-of 过滤、ACL 边界和基本财务期间规则。当前使用合成夹具，不代表已接入生产 DuckDB 或 Deep Agents。
 
