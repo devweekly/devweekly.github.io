@@ -44,14 +44,14 @@ description: Audit research claims against source evidence and calculation trace
 
 只能在以下状态中选择：
 
-- supported：当前证据足以支持；
-- partially_supported：仅部分内容得到支持或适用范围受限；
-- contradicted：存在可靠证据直接反驳；
-- unverified：尚无足够证据确认；
-- not_disclosed：已检查合理的来源范围，未找到公司披露；
-- not_searched：尚未完成必要检索；
-- source_unavailable：来源存在但当前无法读取或访问；
-- not_applicable：该问题不适用于当前主体或期间。
+- SUPPORTED：当前证据足以支持；
+- PARTIALLY_SUPPORTED：仅部分内容得到支持或适用范围受限；
+- CONTRADICTED：存在可靠证据直接反驳；
+- UNVERIFIED：尚无足够证据确认；
+- NOT_DISCLOSED：已检查合理的来源范围，未找到公司披露；
+- NOT_SEARCHED：尚未完成必要检索；
+- SOURCE_UNAVAILABLE：来源存在但当前无法读取或访问；
+- NOT_APPLICABLE：该问题不适用于当前主体或期间。
 
 not_disclosed、not_searched 和 source_unavailable 必须严格区分。
 
