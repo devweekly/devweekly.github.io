@@ -9,6 +9,8 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 
 本手册面向实际投研、财务分析和企业研究业务。目标是把用户问题转成**有来源、有计算依据、可审阅、可交付的业务报告**，并逐步进入团队日常工作流。
 
+总体架构见：[金融 Research Workbench：S3 + DuckDB + LangChain Deep Agents 生产架构](../../alpha-sense-like-financial-insights-production-architecture.md)。
+
 不建设新的 Agent 框架。主框架采用 **LangChain Deep Agents**，利用其 Supervisor、Skills、Subagents、工具调用和上下文管理；底层运行能力使用 LangGraph；运行追踪和质量分析使用 LangSmith。
 
 ## 业务架构图
