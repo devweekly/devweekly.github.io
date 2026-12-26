@@ -30,7 +30,7 @@
 | S1 | 2025-10-29 | Microsoft FY2026 Q1 Earnings Release |
 | S2 | 2025-10-29，SEC Accepted 16:10:48 | Microsoft Form 10-Q，Accession 0001193125-25-256321 |
 
-两个来源均早于 As-of。检索时重新读取了官方页面；原始公开日期与本次重新读取时间分开保存。
+两个来源均早于 As-of。检索时重新读取了官方页面；原始公开日期与本次重新读取时间分开保存。原始字节未归档，SHA-256 未计算，raw_uri 未建立；source_location 使用报告中记录的 SEC 章节 / 表格定位，尚未形成正式数据库记录。
 
 ## 交付检查
 
