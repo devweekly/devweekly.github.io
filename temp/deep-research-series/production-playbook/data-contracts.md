@@ -112,16 +112,44 @@
 
 每次研究运行固定记录：
 
-- run_id、用户请求、scope、issuer 集合和期间；
+- run_id、report_id、用户请求、scope、issuer 集合和期间；
+- status、status_history、interrupt_ref；
 - as_of_instant 及 timezone；
 - source_policy_version、metric_dictionary_version；
 - 输入 document IDs / versions 和 data_snapshot_id；
 - model provider / model ID、Skills 版本、Tools 配置；
 - Agent / LangSmith trace 引用；
-- 输出 report_id、报告版本和审批状态；
-- 成本、耗时、重试、失败和人工修改记录。
+- 输出报告版本、审批状态、idempotency_key 和 content_sha256；
+- 成本、耗时、重试、失败和人工修改记录；
+- 写入版本控制字段 expected_version / updated_at，供乐观锁检查。
 
-## 3. 关系与数据流
+## 3. 运行状态与写入规则
+
+任务状态统一使用以下枚举：
+
+| 状态 | 含义 | 设置方 / 触发条件 | 允许的后续状态 |
+|---|---|---|---|
+| QUEUED | 已受理，尚未执行 | API / 调度入口 | RUNNING、CANCELLED |
+| RUNNING | 正在执行 | Runtime 在开始或恢复时设置 | NEEDS_REVIEW、PARTIAL、COMPLETED、FAILED、CANCELLED |
+| NEEDS_REVIEW | 等待人工输入或审批 | Runtime 收到 interrupt / approval request | RUNNING、CANCELLED |
+| PARTIAL | 预算耗尽或非关键步骤失败，已有可用部分结果 | 服务端预算控制或 Supervisor 汇总 | RUNNING（获批续跑）、COMPLETED、FAILED |
+| COMPLETED | 执行结束，工件已保存 | Runtime / 最终写入确认 | 不可变终态 |
+| FAILED | 无法继续且无可交付结果 | Runtime 在不可恢复错误后设置 | 不可变终态；新尝试创建新 run_id |
+| CANCELLED | 用户或授权管理员取消 | API / Runtime | 不可变终态 |
+
+`NEEDS_REVIEW` 只能由明确的人工审批 / 输入中断触发；LangGraph interrupt 发生后写入 `interrupt_ref`。人工恢复后先记录审批结果，再由 Runtime 将状态迁回 `RUNNING`。预算服务端触顶时停止新增非关键调用并设置 `PARTIAL`；不能由模型自行宣布预算已用尽。状态变更必须追加到 `status_history`，不覆盖历史。
+
+报告状态与运行状态分开：报告状态为 `Draft / In Review / PASS / PASS_WITH_ISSUES / FAIL / BLOCKED`；运行状态不代表报告质量。
+
+### 3.1 幂等写入与并发控制
+
+- 每次报告写入使用稳定的 `report_id + version + idempotency_key`；相同幂等键重复请求必须返回同一写入结果，不得创建重复版本。
+- 更新现有报告时必须提交 `expected_version`；服务端仅在当前版本匹配时写入新版本，否则返回冲突并要求重新读取。
+- 同一正式报告只允许一个最终整合写入者；Subagent 不直接覆盖正式报告。
+- 每个 run 的工件放入 `runs/{run_id}/...`，报告版本放入 `reports/{report_id}/v{version}/...`；不可把不同 run 的临时文件平铺到共享报告目录。
+- 写入超时后先按 idempotency_key 查询结果，禁止盲目重试。
+
+## 4. 关系与数据流
 
 ```text
 Source Document
@@ -139,7 +167,7 @@ Claim + Evidence / Metric Trace
 
 LangSmith Trace 记录运行过程，不代替 Source Document、Evidence 或 Metric Trace。
 
-## 4. 最低数据质量规则
+## 5. 最低数据质量规则
 
 - 外键引用必须存在，不能留下悬空 Evidence ID、Fact ID 或 Claim ID。
 - 原始文件 Hash、来源版本和许可状态不可缺失。
@@ -150,8 +178,8 @@ LangSmith Trace 记录运行过程，不代替 Source Document、Evidence 或 Me
 - 所有计算结果可由输入 Fact 和公式重新计算。
 - 未知、未检索、未披露和不可访问是不同状态。
 
-## 5. 适用边界
+## 6. 适用边界
 
 当前阶段把这些契约用于 S3 文件元数据、Parquet 表、DuckDB 查询、Evidence / Claim 工件和报告模板。不要仅为这些字段创建独立微服务，也不要提前建设通用 Schema Registry。只有出现跨团队共享、版本兼容或多数据源治理的真实问题后，再评估集中式注册服务。
 
-相关规则见：[As-of 与期间语义](./as-of-and-period-rules.md)、[金融指标字典](./metric-dictionary.md)、[报告验证用例](./report-validation-cases.md)。
+机器可读查询输入 Schema 见 [POC query-tool.schema.json](../poc/query-tool.schema.json)；它目前只覆盖 Financial Data Query 入参，不宣称覆盖全部业务对象。正式接入时，工具实现必须以 Schema 为校验依据。相关规则见：[As-of 与期间语义](./as-of-and-period-rules.md)、[金融指标字典](./metric-dictionary.md)、[报告验证用例](./report-validation-cases.md)。
