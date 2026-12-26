@@ -41,8 +41,8 @@
 | 4 | 比较财年、分部、币种、GAAP / Non-GAAP 和定义差异 | 可比性检查 | 口径矩阵 |
 | 5 | 建立业务与 KPI 树 | 拆分核心业务驱动、单位经济、资本投入和盈利能力指标 | Business / KPI Tree |
 | 6 | 比较经营主题和管理层表述 | 管理层表述比较 | 披露变化对比 |
-| 6 | 独立审查异常数字和重大结论 | evidence-and-contradiction-review | 冲突和缺口清单 |
-| 7 | Supervisor 汇总 | 结果整合 | Peer Research Memo |
+| 8 | 独立审查异常数字和重大结论 | evidence-and-contradiction-review | Debate Map、冲突和缺口清单 |
+| 9 | Supervisor 汇总 | 形成相对基准的判断、失效信号和后续跟踪 | 一页简报 / Peer Research Memo |
 
 ## 并行处理规则
 
