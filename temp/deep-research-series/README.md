@@ -27,6 +27,7 @@ tags: [AI, Deep Research, Finance, Architecture, Series]
 | 05 | [金融研究 Recipe Library](./05-financial-research-recipe-library.md) | 不同金融研究任务到底如何执行？ | Earnings、Peer、Thesis、Valuation、Forecast、Event 等 Recipe |
 | 06 | [Router Evals 与金融研究基准](./06-router-evals-and-benchmarking.md) | 如何证明路由和方法真的选对了？ | Gold Set、指标、实验和基准使用边界 |
 | 07 | [Provider / Tool Adapter](./07-provider-and-tool-adapters.md) | 如何替换模型和托管式 Deep Research Runtime？ | Adapter Contract、能力协商和降级 |
+| 08 | [TypeScript POC 纵向实现蓝图](./08-typescript-poc-implementation-blueprint.md) | 如何把各层落成可执行的 TypeScript 服务？ | 模块结构、Zod 合同、接口、Vertical Slice 和 DoD |
 
 ## 推荐阅读顺序
 
@@ -34,7 +35,7 @@ tags: [AI, Deep Research, Finance, Architecture, Series]
 
 落地金融 POC：01 → 02 → 03 → 04 → 05 → 06。
 
-评估不同模型 / Agent Runtime：06 → 07，再回到 02 调整路由策略。
+评估不同模型 / Agent Runtime：06 → 07，再回到 02 调整路由策略；准备开始编码：08。
 
 ## 系统边界
 
