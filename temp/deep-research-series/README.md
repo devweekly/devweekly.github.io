@@ -56,6 +56,8 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 - [金融指标字典与同行可比规则](./production-playbook/metric-dictionary.md)
 - [报告验证用例](./production-playbook/report-validation-cases.md)
 - [研究报告模板](./production-playbook/report-template.md)
+- [首批真实研究报告 ER-01 / PC-01](./production-playbook/reports/README.md)
+- [首批报告运行记录](./production-playbook/run-records/README.md)
 
 ## 系列文章
 
