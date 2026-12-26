@@ -227,6 +227,8 @@ Recipe 不应该只是一个长 Prompt。它必须能映射到 Method Registry �
 
 ## Deep Agents Skill 映射：从 Recipe 到可复用研究能力
 
+POC 已提供两个可审阅 Recipe：[Earnings Review](./poc/recipes/earnings-review.md) 和 [Peer Comparison](./poc/recipes/peer-comparison.md)，以及 [三个基础 Skills](./poc/skills/README.md)。
+
 Recipe 是一类研究任务的业务流程模板；Skill 是面向 Deep Agents 的可加载知识包。二者不是同义词：同一个 Recipe 可以被一个 Skill 表达，也可以组合多个已有 Skills 和 Tools。
 
 POC 优先落地三个跨 Recipe 复用的 Skill：
