@@ -19,7 +19,7 @@
 - 未建立 DuckDB / Parquet 数据集和 data_snapshot_id；
 - 未将来源原始字节归档到 S3，未计算 SHA-256；
 - 未生成正式 source_location / fact / evidence / metric_trace 数据记录；
-- 未生成 LangSmith Trace；
+- 未生成 LangSmith Trace（可选组件，未接入不构成阻塞）；
 - 未由分析师和业务负责人签核；
 - 未测量人工时间、系统耗时和单份报告总成本。
 
