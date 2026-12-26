@@ -2,7 +2,7 @@
 title: "Deep Research 生产落地系列 09：Deep Agents 与业务系统的职责边界"
 date: 2026-12-26
 description: "把框架负责的任务组织与企业必须自己承担的数据、权限、财务和审批责任分开。"
-tags: [Deep Research, Deep Agents, LangGraph, Finance, Architecture]
+tags: [Deep Research, Deep Agents, Snowflake, Finance, Architecture]
 ---
 
 # Deep Agents 与业务系统的职责边界
@@ -20,7 +20,7 @@ LangChain Deep Agents 是本 POC 唯一指定且必须使用的 Agent Runtime，
 | 组织任务 | Deep Agents Supervisor | 用户范围、任务预算、停止条件 |
 | 重复操作说明 | Deep Agents Skills | 维护方法、指标口径和业务负责人 |
 | 独立子任务 | Deep Agents Subagents | 决定是否值得委派、检查输出和冲突 |
-| 工具调用 | LangChain Tools / MCP | 服务端身份、ACL、许可、As-of 和只读限制 |
+| 工具调用 | Deep Agents 原生 Tool；MCP 可选 | Snowflake 最小权限、ACL、许可、As-of 和只读限制 |
 | 运行状态 | Deep Agents Runtime 自身提供的运行能力 | 业务 Run Manifest、报告版本和恢复政策；底层 LangGraph 不作为独立选型 |
 | 运行观察 | 现有应用日志；LangSmith 可选 | 原始来源档案、数字复核和业务验收 |
 | 文件与数据访问 | Deep Agents Tool + Snowflake 连接 | Snowflake 数据授权、来源版本、As-of 和查询边界；S3 / DuckDB / Parquet 可选 |
