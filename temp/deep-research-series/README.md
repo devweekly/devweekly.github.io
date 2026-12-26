@@ -82,6 +82,11 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 - [ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness](./decisions/ADR-001-deep-agents-as-primary-harness.md)
 - [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](./decisions/ADR-002-no-custom-runtime-or-compiler.md)
 
+## 审核与分析
+
+- [系列审核报告（2026-12-26）：文档 / POC / 架构的一致性与可执行性](./REVIEW-2026-12-26.md)
+- [对标 AlphaSense：从证据正确到判断增量](./10-alphasense-benchmark-gap-audit.md)
+
 ## 业务实施原则
 
 1. 先解决一个真实且高频的业务问题，再扩大任务范围。
