@@ -21,7 +21,8 @@ node --test temp/deep-research-series/poc/*.test.mjs
 - 通过服务端上下文检查主体、指标、来源策略和快照权限；
 - 只返回 As-of 前公开且属于固定快照的记录；
 - public_available_at 未知时拒绝确定性纳入；
-- instant 事实不允许作为 YTD 差分输入；\n- YTD 差分按 Decimal 字符串做精确运算。
+- instant 事实不允许作为 YTD 差分输入；
+- YTD 差分按 Decimal 字符串做精确运算。
 - 口径、维度不一致或缺失数值时拒绝差分。
 
 ## 生产接入前仍需完成
