@@ -97,11 +97,11 @@
 
 ## 8. 来源清单
 
-| source_document_id | 文件标题 | 来源类型 | 版本 / accession | public_available_at | period_end | source_location_id | URL / URI | 许可状态 |
-|---|---|---|---|---|---|---|---|---|
+| source_document_id | 文件标题 | 来源类型 | 版本 / accession | public_available_at | retrieved_at | content_sha256 / 存档状态 | period_end | source_location_id | URL / URI | 许可状态 |
+|---|---|---|---|---|---|---|---|---|---|---|
 | | | | | | | | | |
 
-正式报告中的引用必须指向本表中的具体文件版本和原文定位。后续更新的网页不能静默替代历史版本。
+正式报告中的引用必须指向本表中的具体文件版本和原文定位。后续更新的网页不能静默替代历史版本。原始字节没有归档或 Hash 未计算时必须明确填写，不能假定网页 URL 本身就是不可变版本。
 
 ## 9. 计算说明
 
