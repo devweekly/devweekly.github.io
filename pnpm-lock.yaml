@@ -27,8 +27,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@24.10.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1))
       '@tencent-ai/agent-sdk':
-        specifier: ^0.3.321
-        version: 0.3.321(zod@4.6.7)
+        specifier: ^0.3.322
+        version: 0.3.322(zod@4.6.7)
       astro:
         specifier: ^7.5.3
         version: 7.5.3(@astrojs/markdown-remark@7.4.0)(@types/node@24.10.1)(@typescript-eslint/types@8.65.0)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1)
@@ -2004,8 +2004,8 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tencent-ai/agent-sdk@0.3.321':
-    resolution: {integrity: sha512-yOsA32D5JOhCXTegEhOsWWh+FniDC4fbrJIahidKtZr4jOR5x1nh+grN23/TI75z7NQ4xeQb+SNg+Atsy2SBhA==}
+  '@tencent-ai/agent-sdk@0.3.322':
+    resolution: {integrity: sha512-++wayVpQdjHneLZlfmrkWdzCV/ONG24TuzNj9QGQJ5LVi48wd1108gwgBEnhXxdgi8VNQ6y0eBiVIcoGI8YScA==}
     peerDependencies:
       zod: ^4.0.0
 
@@ -7164,7 +7164,7 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.6(@types/node@24.10.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.46.0)(yaml@2.9.1)
 
-  '@tencent-ai/agent-sdk@0.3.321(zod@4.6.7)':
+  '@tencent-ai/agent-sdk@0.3.322(zod@4.6.7)':
     dependencies:
       '@agentclientprotocol/sdk': 2.13.2(zod@4.6.7)
       '@modelcontextprotocol/sdk': 1.32.3(zod@4.6.7)
