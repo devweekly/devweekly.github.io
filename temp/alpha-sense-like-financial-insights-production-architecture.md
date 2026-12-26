@@ -133,13 +133,15 @@ DuckDB 首期负责本地或受控查询进程中的只读分析；结构化数�
 | 对象 | 主要字段 | 用途 |
 |---|---|---|
 | company | entity_id、ticker、CIK、name、aliases | 统一公司主体 |
-| filing | document_id、entity_id、form、published_at、period_end、source_uri | 财报和公告索引 |
-| financial_fact | entity_id、metric_id、period、value、unit、currency、basis、source_fact_id | 标准化财务事实 |
-| metric_definition | metric_id、definition、formula、scope、comparability_notes | 指标口径 |
-| source_location | source_id、page、section、table、paragraph、text_span | 原文定位 |
-| claim | claim_id、report_id、claim_type、text、status | 报告中的关键结论 |
-| claim_evidence | claim_id、source_location_id、relation、review_status | Claim 与证据关系 |
-| run_manifest | run_id、user_id、scope、as_of、model、skills、tool_config、status | 运行记录 |
+| source_document | source_document_id、issuer_id、document_type、public_available_at、accepted_at、retrieved_at、source_version、content_sha256、license_status | 原始文件及其可用时间、版本和许可 |
+| source_location | source_location_id、source_document_id、source_version、page / section / table / paragraph / XBRL locator | 稳定原文定位 |
+| financial_fact | fact_id、entity_id、concept_id、period、dimensions、value、unit、currency、basis、source_location_id | 原始财务事实 |
+| metric_definition | metric_id、definition_version、formula、scope、period_semantics、comparability_status | 指标口径 |
+| metric_trace | metric_trace_id、metric_id、input_fact_ids、formula / query、result、data_snapshot_id、as_of_instant | 可复算计算轨迹 |
+| evidence | evidence_id、source_document_id、source_location_id、evidence_type、excerpt | 结论支持或反向证据 |
+| claim | claim_id、report_id、claim_type、text、status、risk_level | 报告中的关键结论 |
+| claim_evidence | claim_id、evidence_id / metric_trace_id、relation、review_status | Claim 与证据 / 计算结果关系 |
+| run_manifest | run_id、user_id、scope、as_of_instant、source_policy_version、metric_dictionary_version、data_snapshot_id、model、skills、status | 可还原的运行记录 |
 | report_artifact | report_id、run_id、version、uri、approval_status | 报告版本和审批 |
 
 财务数据必须保留原始单位、币种、期间和口径。标准化数据不能替代公司原始披露。
