@@ -212,14 +212,14 @@ Recipe 不应该只是一个长 Prompt。它必须能映射到 Method Registry �
 ## 11. 研究 Recipe 的统一状态与完成条件
 
 所有 Recipe 的 Track 结果必须归一为：
-- supported；
-- partially_supported；
-- contradicted；
-- unverified；
-- not_disclosed；
-- not_applicable；
-- source_unavailable；
-- not_searched。
+- SUPPORTED；
+- PARTIALLY_SUPPORTED；
+- CONTRADICTED；
+- UNVERIFIED；
+- NOT_DISCLOSED；
+- NOT_APPLICABLE；
+- SOURCE_UNAVAILABLE；
+- NOT_SEARCHED。
 
 其中 not_disclosed 只能用于真正检查过应披露位置却未找到披露的情况；not_searched、source_unavailable 不得被合并为“未披露”。
 
