@@ -36,12 +36,12 @@
 | Skeptical Reviewer | 检查反向证据和结论过度延伸 | 重大争议由业务负责人裁决 |
 | 平台 / 数据管理员 | 数据、工具权限、来源、运行成本 | 新工具、新来源、写权限 |
 
-## 4. 工具权限
+## 4. 工具权限与查询边界
 
 首期默认只开放：
 - Search / Fetch：限定 SEC 和公司 IR 域名；
 - Read File：仅开放指定资料桶和业务文件目录；
-- DuckDB：只读 SQL；
+- Financial Data Query：参数化查询接口，不向 Agent 暴露任意 SQL；
 - Evidence Lookup：按 Evidence ID 读取原文位置；
 - Export：只写入本次任务的输出目录。
 
@@ -52,7 +52,24 @@
 - 未经审批的外部数据源；
 - 任意文件删除和覆盖。
 
-Skill 和 Agent 虚拟文件系统权限都不是完整的数据访问边界。文件路径规则只控制框架自己的文件工具；数据库、MCP、外部 API 和沙箱仍须由各自服务端执行身份、租户和数据集权限。所有业务数据访问控制必须在 Tool、MCP Server、数据服务或云端 IAM 策略中实施。
+### 4.1 As-of 与 ACL 的唯一执行点
+
+DuckDB 本身不提供可依赖的行级安全边界。只读权限只能阻止写入，不能阻止 Agent 通过任意 SELECT 绕过 As-of 条件或读取未授权数据。因此，Agent 不得提交自由 SQL，也不得直接连接生产 DuckDB 文件。
+
+Financial Data Query 由服务端实现，输入仅接受经过 Schema 校验的参数：`issuer_ids`、`metric_ids`、`period_start`、`period_end`、`as_of_instant`、`source_policy_version`，以及可选的 `segment_ids`。禁止接收 SQL 片段、表名、列名或任意表达式。
+
+服务端必须依次执行：
+1. 从已认证会话取得 user / tenant / dataset 权限，不接受 Agent 自报身份；
+2. 校验 issuer、metric、期间是否在授权范围；
+3. 校验 source_policy_version 是否为该任务批准的版本；
+4. 将查询参数绑定到固定 SQL 模板或预先物化的数据集；
+5. 在数据层强制应用 `public_available_at <= as_of_instant`、来源 allowlist、版本有效性和 ACL；
+6. 返回结果时附带 `data_snapshot_id`、`as_of_instant`、实际使用的 Fact IDs、来源版本及过滤策略版本；
+7. 对拒绝、空结果、时间不确定和工具错误返回不同状态，不得用空数组混淆。
+
+唯一执行点是 Financial Data Query 服务端；Prompt、Skill 和 Agent 文件权限只是辅助约束，不能作为安全边界。若采用每次运行物化快照的方案，Agent 只能查询与该 Run 绑定的快照，不能自行选择其他快照。
+
+**验收要求：** AUTH-01、TIME-02、TIME-05 和 QUERY-01/02 必须证明：缺少 As-of 参数会被拒绝；指定未授权 issuer 会被拒绝；任意 SQL 输入会在 Schema 层拒绝；同一参数在固定快照上返回可复现结果。
 
 ## 5. 来源与时间控制
 
