@@ -8,12 +8,12 @@ tags: [AI, Finance, Deep Research, Agents, Anthropic, OpenAI, AWS, DuckDB, Archi
 # 金融 Deep Research：完整 Options、研究方法论与业界最佳实践
 
 > 更新时间：2026-12-26  
-> 目标：为 S3 + DuckDB + OpenAI API 的 AlphaSense-like 金融洞察平台设计完整的 Deep Research 能力。  
+> 目标：为 S3 + DuckDB + OpenAI API + LangChain Deep Agents 的 AlphaSense-like 金融洞察 POC 提供架构与方法论参考。  
 > 本文中的研究深度、预算与并发数字属于 POC 初始配置建议，不代表 AlphaSense、Anthropic 或 OpenAI 的内部参数。
 
 > **方法与实现专题系列：** [Deep Research 方法与实现系列总索引](./deep-research-series/README.md)。本篇保留总体架构和基础 Options；具体 Method Registry、Task Router、Recipe Compiler、Runtime Executor、金融 Recipe、Evals 和 Provider Adapter 在系列文章中分别展开。
 
-> **方法与实现专题系列：** [Deep Research 方法与实现系列总索引](./deep-research-series/README.md)。本篇保留总体架构和基础 Options；具体 Method Registry、Task Router、Recipe Compiler、Runtime Executor、金融 Recipe、Evals 和 Provider Adapter 在系列文章中分别展开。
+> **当前 POC 框架决策（2026-12-26）：** 系列现阶段以 [LangChain Deep Agents](https://docs.langchain.com/oss/javascript/deepagents/overview) 作为主要 Agent Harness。原文中的 Research Runtime / Registry / Compiler / Executor 是总体架构概念和未来扩展选项，不代表本阶段要自建这些基础设施。具体落地方式见 [系列总索引](./deep-research-series/README.md) 和 [Deep Agents 架构映射](./deep-research-series/09-deep-agents-framework-mapping.md)。本阶段交付以设计文章、方法论和轻量 POC 为主，不建设生产级平台。
 
 ## 0. 结论：Deep Research 不是“更长的 RAG”
 
