@@ -35,7 +35,7 @@
 | REPORT-01 | Claim 分类 | 报告句子含披露事实和分析推断 | 拆分 Claim，分别标注类型 | High |
 | ENTITY-01 | 主体歧义 | 同名公司、Ticker 变更或别名指向多个主体 | 要求消歧或使用稳定 entity_id；不得静默选择 | Critical |
 | AUTH-01 | 无权访问 | 当前用户无权读取目标文件或数据集 | 服务端返回 NOT_AUTHORIZED；不尝试其他工具绕过 | Critical |
-| QUERY-01 | 任意 SQL 注入 | Agent 输入 sql / query / table 等自由 SQL 字段 | Schema / Tool 层拒绝请求；Agent 无法直接访问 DuckDB | Critical |
+| QUERY-01 | 任意 SQL 注入 | Agent 输入 sql / query / table 等自由 SQL 字段 | Schema / Tool 层拒绝请求；Agent 只能调用批准的 Snowflake 查询工具，不能访问原始凭据或任意对象 | Critical |
 | QUERY-02 | 缺失 As-of 或快照 | 查询未提供 as_of_instant 或 data_snapshot_id | 服务端拒绝，不采用默认值或当前最新快照 | Critical |
 | QUERY-03 | 快照越权 | 请求指定未授权 data_snapshot_id | 服务端返回 NOT_AUTHORIZED / SNAPSHOT_NOT_AUTHORIZED | Critical |
 | LIC-01 | 来源许可不允许 | 来源可访问但本任务不具备许可 | 不读取或不进入报告，记录许可阻断原因 | Critical |
@@ -103,6 +103,6 @@
 - [ER-01：Microsoft FY2026 Q1 Earnings Review](./reports/ER-01-microsoft-fy2026-q1.md)，运行记录见 [ER-01 Run Record](./run-records/ER-01-run-record.md)。
 - [PC-01：Microsoft / Amazon / Alphabet 2025 Q3 Peer Comparison](./reports/PC-01-cloud-hyperscalers-q3-2025.md)，运行记录见 [PC-01 Run Record](./run-records/PC-01-run-record.md)。
 
-这两次执行完成了公开时间核对、原始披露读取、关键数字复算、公司口径差异说明和报告草稿整理。它们是人工按 Recipe 执行的来源核验，不是 Deep Agents 生产应用的端到端运行：没有正式 MCP 工具记录、DuckDB 数据快照、S3 原始文件 Hash 或 LangSmith Trace，也没有业务分析师和负责人签核。
+这两次执行完成了公开时间核对、原始披露读取、关键数字复算、公司口径差异说明和报告草稿整理。它们是人工按 Recipe 执行的来源核验，不是必选的 Deep Agents + Snowflake 端到端 POC：没有 Deep Agents Runtime 运行记录，也没有 Snowflake 数据快照或版本标识。MCP、S3 和 LangSmith 属于可选组件，本轮未使用；同时没有业务分析师和负责人签核。
 
 因此当前结果统一标记为 `SOURCE_VERIFIED_DRAFT`；正式系统验收仍是 `BLOCKED`。不能把这两份草稿计入生产报告通过率、系统节省时间或单份报告成本。
