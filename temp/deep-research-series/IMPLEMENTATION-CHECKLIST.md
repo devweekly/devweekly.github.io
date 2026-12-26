@@ -39,6 +39,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 建立首期金融指标字典和云业务同行可比边界。
 - [x] 建立确定性数据验证用例及 Earnings Review / Peer Comparison 验收方案。
 - [x] 建立统一研究报告模板，包含 Claim、Evidence、Metric Trace、来源版本、限制和审批字段。
+- [x] 完成 ER-01 Microsoft FY2026 Q1 人工来源核验报告草稿及运行记录。
+- [x] 完成 PC-01 Microsoft / Amazon / Alphabet 2025 Q3 人工来源核验比较报告草稿及运行记录。
 - [x] 建立从内部试用到正式使用的分阶段上线计划。
 
 ## C. 架构图与文档
@@ -79,14 +81,16 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 逐项补齐 financial-data-baseline.md 中候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；核验前保持未验证状态。
 - [ ] 执行 report-validation-cases.md 中全部 TIME、PERIOD、DATA、EVID、METRIC 用例。
 - [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
-- [ ] 运行 ER-01：完整 Earnings Review，从范围输入、检索、数字核验到人工签核。
-- [ ] 运行 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，完成分部口径和不可比项审查。
+- [ ] 在 Deep Agents + 已批准 Tools / MCP + DuckDB 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件、数据快照和运行 Trace。
+- [ ] 在同一正式业务链中重跑 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，保留公司分部定义、不可比状态和数据快照。
+- [ ] 由覆盖 Microsoft 的分析师签核 ER-01，记录关键数字抽查和报告修改。
+- [ ] 由三家公司覆盖分析师共同签核 PC-01，记录口径差异和不可比项目审查。
 - [ ] 选择一项重复频率高、问题模板固定的业务，评估是否适合 Generative Grid。
 - [ ] 若采用 Grid，确认文档版本、问题版本、输出 Schema、缓存键和单元格重跑规则。
 
 ## E. 质量与业务验收
 
-- [ ] 由业务分析师逐项核对报告中的关键数字，并将结果与 input_fact_ids / Metric Trace 对照。
+- [ ] 由业务分析师逐项核对报告中的关键数字，并将结果与 input_fact_ids / Metric Trace 对照。当前报告内的 Fact / Evidence / Metric Trace ID 仅是人工核验草稿编号，正式系统运行时须重新生成并验证数据库关联。
 - [ ] 抽查所有重要 Claim 的原始引用位置，Critical Claim 必须全部核验。
 - [ ] 核查期间、币种、单位、GAAP / Non-GAAP 和分部口径。
 - [ ] 核查 As-of 之后信息没有进入报告；至少覆盖截止后披露、截止后重述和截止后抓取的负面场景。
