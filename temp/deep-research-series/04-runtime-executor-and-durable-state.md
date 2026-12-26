@@ -1,11 +1,11 @@
 ---
-title: "Deep Research 实现系列 04：Runtime Executor 与 Durable State"
+title: "Deep Research 方法与 POC 系列 04：Deep Agents Runtime 与 LangGraph 持久化边界"
 date: 2026-12-26
-description: "设计能暂停、恢复、取消、部分交付和增量重跑的 Research Runtime 执行器。"
+description: "梳理 Deep Agents 与 LangGraph 已有的状态、Checkpoint、Interrupt 和恢复能力，区分框架与业务责任。"
 tags: [Deep Research, Runtime, Durable Execution, AWS, DuckDB]
 ---
 
-# Deep Research 实现系列 04：Runtime Executor 与 Durable State
+# Deep Research 方法与 POC 系列 04：Deep Agents Runtime 与 LangGraph 持久化边界
 
 > 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
 
