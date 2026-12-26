@@ -46,7 +46,10 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 建立业务任务生命周期图（HTML + SVG）。
 - [x] 建立人工审核闭环图（HTML + SVG）。
 - [x] 建立业务上线路线图（HTML + SVG）。
+- [x] 建立 Deep Research 开放式研究流程图（HTML + SVG）。
+- [x] 建立 Generative Grid 批量处理图（HTML + SVG）。
 - [x] 建立首期业务场景与交付要求。
+- [x] 将 Deep Research 与 Generative Grid 拆分为两类生产业务流程，并明确共用服务。
 - [x] 建立来源登记表和财务数据参考表。
 - [ ] 完成所有图的浏览器视觉检查、SVG XML 检查和小屏布局检查。
 - [ ] 对照实际部署环境复核部署图、网络边界和身份权限细节。
