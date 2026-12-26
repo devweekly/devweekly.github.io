@@ -16,7 +16,7 @@ tags: [AI, Deep Research, Finance, Agents, Research Methods, Routing, OpenAI, Go
 
 > **系列文章总索引：** [Deep Research 方法与实现系列](./deep-research-series/README.md)。本篇保留完整 Options / Method Catalog；Registry、Router、Compiler、Executor、金融 Recipe 和 Evals 分别拆到专题文章深入说明。
 
-> **系列文章总索引：** [Deep Research 方法与实现系列](./deep-research-series/README.md)。本篇保留完整 Options / Method Catalog；Registry、Router、Compiler、Executor、金融 Recipe 和 Evals 分别拆到专题文章深入说明。
+> **当前 POC 框架决策（2026-12-26）：** 方法目录用于研究和选择策略，不要求一次性实现全部任务、Workflow 或 Retrieval。POC 采用 [LangChain Deep Agents](https://docs.langchain.com/oss/javascript/deepagents/overview)，由 Method Catalog / Skills 表达研究方法，由 Supervisor 进行方法选择；当前不开发独立 Registry 服务、Recipe Compiler 或 Runtime。各类 Option 是否值得实现，由小型对照实验决定。详见 [系列总索引](./deep-research-series/README.md)。
 
 ## 0. 核心结论：Research Runtime 统一，Research Method 不统一
 
