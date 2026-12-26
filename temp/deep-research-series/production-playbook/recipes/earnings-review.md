@@ -31,7 +31,8 @@
 |---|---|---|---|
 | 1 | 研究问题定义 | 确认读者、决策时点、核心问题、当前假设和主要不确定性 | 一页以内的研究任务说明 |
 | 2 | filings-research | 获取 Filing、Earnings Release、Presentation 和相关文本 | 来源清单、原文定位 |
-| 3 | financial-metrics-review | 核对指标、单位、币种、期间、GAAP / Non-GAAP | 指标表、计算记录 |\n| 4 | 基准与预期差 | 对照公司指引、历史趋势、同行或获准的一致预期；说明基准缺失 | 基准表、预期差 |
+| 3 | financial-metrics-review | 核对指标、单位、币种、期间、GAAP / Non-GAAP | 指标表、计算记录 |
+| 4 | 基准与预期差 | 对照公司指引、历史趋势、同行或获准的一致预期；说明基准缺失 | 基准表、预期差 |
 | 4 | 管理层表述比较 | 与上一可比期间比较重点经营表述 | 表述变化摘要 |
 | 5 | evidence-and-contradiction-review | 审查主要结论、数字和反向证据 | 审阅意见 |
 | 6 | Supervisor 汇总 | 形成结论、限制、资料缺口和待核实事项 | Earnings Memo |
