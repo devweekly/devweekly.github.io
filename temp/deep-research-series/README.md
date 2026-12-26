@@ -25,6 +25,8 @@ tags: [AI, Deep Research, Deep Agents, Finance, Architecture, Series]
 - 金融证据、财务指标、As-of 和来源许可仍属于业务方法与数据工具的责任，不能交给 Agent Memory 或模型自由判断。
 - LangSmith 负责 Trace 与 Evaluation；S3 / DuckDB 负责研究资料和确定性数据分析，不替代 Agent Runtime。
 
+**当前架构图：** [SVG](../deep-research-industry-architecture.svg) · [HTML 交互/浏览版](../deep-research-industry-architecture.html)。
+
 ## 系列文章
 
 | 顺序 | 文章 | 解决的问题 | 主要交付 |
