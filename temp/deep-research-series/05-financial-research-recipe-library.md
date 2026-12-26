@@ -1,13 +1,13 @@
 ---
-title: "Deep Research 方法与 POC 系列 05：金融研究 Recipe Library 与 Skills"
+title: "Deep Research 生产落地系列 05：金融研究 Recipe Library 与 Skills"
 date: 2026-12-26
 description: "将 Earnings、Peer、Thesis、Valuation、Forecast、Credit、Event 和 Supply Chain 等金融研究任务具体化为可编译的 Recipe。"
 tags: [Deep Research, Finance, Earnings, Valuation, Forecasting]
 ---
 
-# Deep Research 方法与 POC 系列 05：金融研究 Recipe Library 与 Skills
+# 金融研究 Recipe Library 与 Skills
 
-> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+> 当前实施口径：当前先落地 Earnings Review 和 Peer Comparison 两条高频业务流程，并复用三项核心 Skills。其他 Recipe 只有在业务团队有稳定需求、数据来源和验收标准时才纳入。
 
 ## 1. Recipe 的格式
 
@@ -227,11 +227,11 @@ Recipe 不应该只是一个长 Prompt。它必须能映射到 Method Registry �
 
 ## Deep Agents Skill 映射：从 Recipe 到可复用研究能力
 
-POC 已提供两个可审阅 Recipe：[Earnings Review](./poc/recipes/earnings-review.md) 和 [Peer Comparison](./poc/recipes/peer-comparison.md)，以及 [三个基础 Skills](./poc/skills/README.md)。
+内部业务试用 已提供两个可审阅 Recipe：[Earnings Review](./poc/recipes/earnings-review.md) 和 [Peer Comparison](./poc/recipes/peer-comparison.md)，以及 [三个基础 Skills](./poc/skills/README.md)。
 
 Recipe 是一类研究任务的业务流程模板；Skill 是面向 Deep Agents 的可加载知识包。二者不是同义词：同一个 Recipe 可以被一个 Skill 表达，也可以组合多个已有 Skills 和 Tools。
 
-POC 优先落地三个跨 Recipe 复用的 Skill：
+内部业务试用 优先落地三个跨 Recipe 复用的 Skill：
 - **filings-research**：定位并阅读财报、公告和管理层公开表述；
 - **financial-metrics-review**：通过 DuckDB / 只读查询核对指标、单位、期间和公式；
 - **evidence-and-contradiction-review**：将 Claim 绑定 Evidence，标记支持、反驳、未知和来源冲突。
