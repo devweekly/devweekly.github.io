@@ -1,11 +1,11 @@
 ---
-title: "Deep Research 实现系列 01：Method Registry 与 Skill Catalog"
+title: "Deep Research 方法与 POC 系列 01：Method Catalog 与 Deep Agents Skills"
 date: 2026-12-26
-description: "为研究方法定义稳定的标识、能力声明、输入输出合同、预算、风险、依赖和版本，支持按需发现与组合。"
+description: "设计轻量 Method Catalog 与 Deep Agents Skills，组织可复用的金融研究方法。"
 tags: [Deep Research, Method Registry, Skills, Architecture]
 ---
 
-# Deep Research 实现系列 01：Method Registry 与 Skill Catalog
+# Deep Research 方法与 POC 系列 01：Method Catalog 与 Deep Agents Skills
 
 > 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
 
