@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" id="task-lifecycle-root" width="1640" height="740" viewBox="0 0 1640 740" role="img" aria-labelledby="task-lifecycle-title task-lifecycle-desc">
 <title id="task-lifecycle-title">业务任务生命周期</title><desc id="task-lifecycle-desc">展示业务请求的正常执行、人工审核、返工、部分完成、失败和取消状态。</desc>
 <defs>
@@ -39,10 +40,10 @@
 <path class="arrow" d="M888 236 H936"/>
 <path class="arrow" d="M1112 236 H1160"/>
 <path class="arrow" d="M800 284 V436 H888"/>
-<path class="arrow" d="M976 476 H1040 Q1048 476 1048 468 V284"/>
-<path class="arrow" d="M800 284 V568 H1160"/>
-<path class="arrow" d="M800 284 V600 H1368"/>
-<path class="async" d="M800 284 V428 H1368"/>
+<path class="arrow" d="M888 476 H696 Q688 476 688 468 V244 Q688 236 680 236 H664"/>
+<path class="arrow" d="M624 284 V588 H960"/>
+<path class="arrow" d="M648 284 V620 H1208"/>
+<path class="async" d=""/>
 <circle cx="68" cy="236" r="7" fill="#221C17"/>
 <circle cx="1540" cy="236" r="9" fill="none" stroke="#8B5A2B" stroke-width="2"/><circle cx="1540" cy="236" r="5" fill="#8B5A2B"/>
 <g><rect class="node" x="96" y="196" width="120" height="80" rx="12"/><rect class="chip" x="112" y="208" width="78" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="151" y="220" text-anchor="middle">RECEIVED</text><text class="title" x="112" y="249">已接收</text><text class="sub" x="112" y="266">请求与用户</text></g>
