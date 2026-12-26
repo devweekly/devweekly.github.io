@@ -14,11 +14,11 @@
 
 - 执行类型：人工按 Recipe 进行的来源核验与计算复核。
 - Deep Agents SDK：未运行。
-- LangGraph Checkpoint：未生成。
-- LangSmith Trace：未生成。
-- SEC / IR 工具：通过公开网页资料核对，不是项目内部 MCP 工具。
-- DuckDB / Parquet：未建立数据集或快照。
-- S3：未写入生产资料桶。
+- Deep Agents Runtime：未运行。
+- LangSmith Trace：未生成（可选组件，当前未接入）。
+- SEC / IR：通过公开网页资料人工核对；外部检索工具不是 POC 必选依赖。
+- Snowflake：未连接必选数据源，未建立数据集或快照。
+- S3：未使用（可选存储组件）。
 - 正式报告 Schema：按仓库的 Markdown 报告模板手工填写。
 
 因此，本记录不能作为应用系统实际运行成功的证据。
@@ -55,7 +55,7 @@
 - 系统等待时间：不适用，本次未运行应用系统。
 - 模型 / 工具 / 数据许可成本：未测量。
 - LangSmith Trace URL：无。
-- DuckDB / S3 快照：无。
+- Snowflake 数据版本 / Snapshot：无。
 
 ## 结果
 
