@@ -36,15 +36,17 @@ poc/
     evidence-checklist.md
     numeric-validation.md
   05-evaluation/
-    dataset.md
-    rubric.md
+    experiment-matrix.md
+    evaluation-rubric.md
     results.md
-  decisions/
-    ADR-001-deep-agents-as-harness.md
-    ADR-002-no-custom-runtime-for-poc.md
+  research-scope-template.md
+
+../decisions/
+  ADR-001-deep-agents-as-primary-harness.md
+  ADR-002-no-custom-runtime-or-compiler-for-poc.md
 ~~~
 
-上面是建议的材料结构，不要求一次建齐。每个实验只保存足以复现和审阅的输入、模型/工具配置、预算、Trace、结果和人工评价。
+上面是建议的材料结构。当前已提供 [实验矩阵](./experiment-matrix.md)、[评估 Rubric](./evaluation-rubric.md) 和 [Scenario Scope 模板](./research-scope-template.md)；运行结果尚待实际 POC 后填写。架构决策见 [ADR-001](../decisions/ADR-001-deep-agents-as-primary-harness.md) 和 [ADR-002](../decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。每个实验只保存足以复现和审阅的输入、模型/工具配置、预算、Trace、结果和人工评价。
 
 ## 运行原则
 
