@@ -82,6 +82,10 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [~] 已更新系列文章、总体 POC 文章和架构图；仍需最后逐篇核对引用、旧术语和所有相互链接。
 
 - [x] 已建立 POC 实验矩阵、金融研究评分 Rubric 和 Scenario Scope 模板。
+- [x] 已建立 5 项金融研究 Method Catalog。
+- [x] 已建立 3 项 Deep Agents Skill 草案（filings-research / financial-metrics-review / evidence-and-contradiction-review）。
+- [x] 已建立 Earnings Review 与 Peer Comparison 两个 Recipe。
+- [x] 已建立 Deep Agents Supervisor Routing Policy。
 
 ## 4. 轻量 POC：只验证关键假设
 
@@ -134,12 +138,12 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 
 ## 5. 方法论与研究结论
 
-- [ ] 给出何时使用 Single Agent、Sequential、Fan-out/Fan-in、Map-Reduce 和 Dynamic Subagents 的决策表。
-- [ ] 给出何时使用确定性 SQL / DuckDB、何时使用 LLM、何时必须人工复核的边界。
-- [ ] 给出 Skill 的粒度、命名、输入输出、引用资料和版本管理建议。
-- [ ] 给出 Supervisor 的职责、路由依据、拒绝备选项和降级规则。
-- [ ] 给出 Evidence / Claim / Metric Trace 的最小报告格式。
-- [ ] 给出 Stop Condition：覆盖充分、来源边际收益、预算耗尽、关键不确定性。
+- [x] 已建立何时使用 Single Agent、Sequential、Fan-out/Fan-in、Map-Reduce 和 Dynamic Subagents 的路由决策表。
+- [x] 已通过 Method Catalog、金融 Skills 和 POC Rubric 定义确定性 SQL / DuckDB、LLM 与人工复核的初始边界。
+- [x] 已定义第一批 Skill 粒度、命名、输入输出、引用资料和版本注意事项。
+- [x] 已定义 Supervisor 职责、路由优先级、决策记录和降级原则。
+- [x] 已在 3 个 Skill、POC Rubric 和 Method Catalog 中定义 Evidence / Claim / Metric Trace 的最小记录要求。
+- [x] 已在 Earnings Review / Peer Comparison Recipe 中定义覆盖、证据、预算和不确定性 Stop Condition。
 - [ ] 用 POC 的真实 Trace 与人工检查结果更新方法论，不凭经验假设实验结论。
 
 ## 6. 完成定义
