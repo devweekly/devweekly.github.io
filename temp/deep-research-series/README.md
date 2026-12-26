@@ -55,6 +55,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 - [As-of 与财务期间语义](./production-playbook/as-of-and-period-rules.md)
 - [金融指标字典与同行可比规则](./production-playbook/metric-dictionary.md)
 - [报告验证用例](./production-playbook/report-validation-cases.md)
+- [研究报告模板](./production-playbook/report-template.md)
 
 ## 系列文章
 
