@@ -11,6 +11,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 
 ## A. 架构与业务范围
 
+- [x] 建立总体生产架构文档：[Financial Research Workbench](../alpha-sense-like-financial-insights-production-architecture.md)。
+
 - [x] 确定 LangChain Deep Agents 为主要 Agent Harness。
 - [x] 确定 LangGraph 用于底层运行状态、Checkpoint、Interrupt 和恢复。
 - [x] 确定 LangSmith 用于运行追踪、成本和错误分析。
@@ -19,7 +21,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 建立 ADR-001：采用 Deep Agents 作为主要 Harness。
 - [x] 建立 ADR-002：优先复用框架能力，不重复建设通用基础设施。
 - [x] 将原有生产架构拆分为业务交付、Agent 分工、数据证据和质量门禁四张图。
-- [x] 明确当前主目标为投研和企业分析业务，不以公共学术基准或论文复现作为交付目标。
+- [x] 建立总体生产架构文档，明确业务范围、技术分层、数据架构和安全边界。
+- [x] 明确用业务交付质量、分析师节省时间、返工率和单份报告成本衡量成效。
 
 ## B. 业务方法与工作资料
 
@@ -87,11 +90,11 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 
 ## G. 明确不作为当前任务的事项
 
-- [x] 不一次性实现 20 种 Task、18 种 Workflow 和 20 种 Retrieval。
+- [x] 不一次性覆盖所有研究场景、工作流和检索模式。
 - [x] 不自建通用 Method Registry、Task Router 服务和 Recipe Compiler。
 - [x] 不自建通用 Scheduler、Event Store 或 Checkpoint 服务。
 - [x] 不为了架构完整而增加多 Agent。
-- [x] 不以报告篇幅、Agent 数量、Token 数量或公共 Benchmark 分数作为业务价值。
+- [x] 不以报告篇幅、Agent 数量或 Token 数量单独代表业务价值。
 - [x] 代码量不是验收指标；只有真实业务缺口才允许引入少量定制配置或工作流。
 
 ## 完成定义
