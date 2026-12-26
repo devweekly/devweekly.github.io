@@ -21,7 +21,8 @@
 | metric_dictionary_version | |
 | data_snapshot_id | |
 | run_id | |
-| 报告生命周期状态 | DRAFT / IN_REVIEW / APPROVED / PUBLISHED / ARCHIVED |\n| 验收结果 | PASS / PASS_WITH_ISSUES / FAIL / BLOCKED / 待验收 |
+| 报告生命周期状态 | DRAFT / IN_REVIEW / APPROVED / PUBLISHED / ARCHIVED |
+| 验收结果 | PASS / PASS_WITH_ISSUES / FAIL / BLOCKED / 待验收 |
 | 审批人 / 审批日期 | |
 
 ## 1. 执行摘要
