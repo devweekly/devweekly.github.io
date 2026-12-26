@@ -238,7 +238,7 @@ POC 现有材料：[Method Catalog](./poc/method-catalog.md) · [Skill 样例](.
 
 第一轮只需要少量 Skills：财报资料研究、财务指标核对、Evidence / Contradiction Review。只有被重复使用且具有明确输入输出边界的方法才值得独立成 Skill。
 
-官方 Deep Agents Skills 使用渐进式加载；可先阅读 Skill 的元信息，再在任务需要时加载完整指令。参考：[Deep Agents Skills](https://docs.langchain.com/oss/javascript/deepagents/skills)。
+官方 Deep Agents Skills 使用渐进式加载：Agent 启动时先读取 Skill 的 name / description，任务匹配后再读取 SKILL.md，所需的 references / assets 再按需载入。当前官方 JavaScript 文档注明 Skills 需要 deepagents >= 1.7.0；POC 应记录实际使用版本，不要把该版本号永久写死。官方也建议避免过多职责重叠的 Skills，必要时合并成少量边界清晰的能力。参考：[Deep Agents Skills](https://docs.langchain.com/oss/javascript/deepagents/skills)。
 
 ## 参考
 
