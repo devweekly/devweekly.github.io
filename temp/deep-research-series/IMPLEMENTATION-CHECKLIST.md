@@ -69,7 +69,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 核验托管服务的数据处理、部署区域和网络连接，或核验自托管的 Checkpointer、Store、密钥、扩缩容和故障恢复责任。
 - [ ] 确认 SEC / 公司 IR / 电话会资料的访问方式和许可边界，并为每类来源确定可核验的 public_available_at。
 - [ ] 确认 S3 原始文件存储、版本、Hash、加密和保留周期；原始文件与更正版本不可覆盖。
-- [x] 明确查询安全设计：Agent 不直接连接 DuckDB、不提交任意 SQL；Financial Data Query 服务端统一执行 As-of、来源策略和 ACL。\n- [ ] 将上述参数化查询服务接入真实 DuckDB / Parquet 数据，并完成权限与 As-of 集成测试。
+- [x] 明确查询安全设计：Agent 不直接连接 DuckDB、不提交任意 SQL；Financial Data Query 服务端统一执行 As-of、来源策略和 ACL。
+- [ ] 将上述参数化查询服务接入真实 DuckDB / Parquet 数据，并完成权限与 As-of 集成测试。
 - [ ] 为 SEC / IR / Transcript 来源建立 source_document 与 source_location 样例记录。
 - [ ] 明确 SEC accepted_at 与实际公开可获得时间的映射规则；无法判断时标记 TIME_UNCERTAIN。
 - [ ] 建立包含原始版本和后续重述版本的 point-in-time 数据快照。
@@ -81,7 +82,10 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 为上述 Q3 来源下载并归档原始文件，计算 SHA-256，写入 source_document / source_location 正式记录。
 - [ ] 逐项核验 financial-data-baseline.md 中 2025 Q1 / Q2 候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；未核验前保持未验证状态。
 - [x] 完成 S1–S6 首批来源到表格 / 行 / 列 / 指标的人工字段映射，并提供 JSON 种子样例（仅映射准备，不等于已摄取）。
-- [x] 建立 Financial Data Query 参数 Schema 和 Node.js 内置测试 POC；12 项合成夹具测试已通过，不等于生产接入。\n- [x] 明确 Run 状态迁移、LangGraph interrupt 映射、预算触顶后的 PARTIAL 状态。\n- [x] 明确报告写入幂等键、expected_version 乐观锁和 run_id 工件目录。\n- [ ] 完成 Source / Fact / Evidence / Claim / Run 全量 JSON Schema 或 DuckDB DDL，并作为唯一机器校验来源。
+- [x] 建立 Financial Data Query 参数 Schema 和 Node.js 内置测试 POC；12 项合成夹具测试已通过，不等于生产接入。
+- [x] 明确 Run 状态迁移、LangGraph interrupt 映射、预算触顶后的 PARTIAL 状态。
+- [x] 明确报告写入幂等键、expected_version 乐观锁和 run_id 工件目录。
+- [ ] 完成 Source / Fact / Evidence / Claim / Run 全量 JSON Schema 或 DuckDB DDL，并作为唯一机器校验来源。
 - [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
 - [ ] 将 report-validation-cases.md 全部确定性用例转换为可运行夹具与断言；当前 POC 覆盖 12 项核心查询与期间规则，尚未覆盖完整用例集。
 - [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
