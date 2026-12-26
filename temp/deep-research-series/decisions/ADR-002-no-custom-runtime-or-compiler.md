@@ -24,11 +24,11 @@ Accepted。适用于当前生产路线。若实际业务出现持续、可量化
 | Task Router | 确定性预检查 + Deep Agents Supervisor | 范围、权限、预算和分派规则 |
 | Recipe Compiler | 可审阅的 Markdown Recipe | 流程步骤、输入输出和审批点 |
 | Runtime Executor | Deep Agents + LangGraph | 任务记录、报告存档和运营管理 |
-| 运行质量评估 | LangSmith 运行追踪 + 业务质量验收 | 数字抽查、引用检查、返工率和节省时间 |
-| Provider Adapter | LangChain Model Integrations + Tools / MCP | 批准的模型、数据工具和服务配置 |
-| Evidence Store | S3 / 企业文档存储 + DuckDB | 原始来源、事实数据和报告的版本管理 |
+| 运行质量评估 | 业务质量验收 + 现有日志；LangSmith 可选 | 数字抽查、引用检查、返工率和节省时间 |
+| Provider Adapter | 兼容模型配置 + Deep Agents 内的 Snowflake Tool | 批准的模型、Snowflake 查询范围和数据映射 |
+| Evidence Store | Snowflake 来源元数据 + 可选的企业文档存储 | 原始来源、事实数据和报告的版本管理 |
 
-## 当前明确不建设
+## 当前固定的两项技术选择\n\n- Snowflake 是 POC 必选数据源；DuckDB / Parquet 不作为主数据层。\n- Deep Agents 是 POC 必选 Agent Runtime；LangGraph 仅作为其底层实现细节。\n- S3、MCP、LangSmith、独立查询服务、向量库和额外调度设施均为可选。\n\n## 当前明确不建设
 
 - 不建设独立 Method Registry 微服务；
 - 不开发通用 Task Router 服务；
