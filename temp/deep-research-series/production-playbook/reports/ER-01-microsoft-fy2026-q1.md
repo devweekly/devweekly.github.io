@@ -24,7 +24,7 @@ tags: [Finance, Earnings Review, Microsoft, Cloud, AI Infrastructure]
 | 报告状态 | Draft for analyst review |
 | 生产链状态 | 未通过 Deep Agents / DuckDB 正式应用链运行；待分析师核验和签字 |
 
-> 本报告是一份按既定 Recipe 执行的来源核验报告草稿。资料来自官方披露，数字和计算已独立复算；但本次没有连接项目的 Deep Agents、MCP、S3、DuckDB 或 LangSmith 生产环境，也没有业务分析师签核。因此不能将它记为生产系统验收通过。
+> 本报告是一份按既定 Recipe 执行的来源核验报告草稿。资料来自官方披露，数字和计算已独立复算；但本次没有连接项目的 Deep Agents、MCP、S3、DuckDB 或 LangSmith 生产环境，也没有业务分析师签核。因此不能将它记为生产系统验收通过。本文的 Fact ID、Evidence ID 和 Metric Trace ID 是报告内的追溯编号，不代表已写入正式数据表。
 
 ## 1. 执行摘要
 
@@ -158,12 +158,12 @@ RPO 是收入确认前的履约义务指标，受合同期限、客户使用和�
 
 ## 8. 来源清单
 
-| Source Document ID | 文件 | 公开 / 接收时间 | 报告期 | URL |
-|---|---|---|---|---|
-| S1 | Microsoft FY2026 Q1 Earnings Release | 2025-10-29 | 截至 2025-09-30 的季度 | [Microsoft Investor Relations](https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q1/press-release-webcast) |
-| S2 | Microsoft Form 10-Q，Accession 0001193125-25-256321 | SEC Accepted：2025-10-29 16:10:48；Filing Date：2025-10-29 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm) |
+| Source Document ID | 文件 | 首次公开 / SEC 接收时间 | 本次重新读取 | 版本 / Hash | 报告期 | URL |
+|---|---|---|---|---|---|---|
+| S1 | Microsoft FY2026 Q1 Earnings Release | 2025-10-29（网页只显示日期，未显示时分） | 2026-12-26T04:03:26Z | 官方 IR 页面；未保存原始字节，未计算 SHA-256 | 截至 2025-09-30 的季度 | [Microsoft Investor Relations](https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q1/press-release-webcast) |
+| S2 | Microsoft Form 10-Q，Accession 0001193125-25-256321 | SEC Accepted：2025-10-29 16:10:48；Filing Date：2025-10-29 | 2026-12-26T04:03:26Z | Accession 0001193125-25-256321；未保存原始字节，未计算 SHA-256 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm) |
 
-S1 / S2 的公开时间早于 As-of。资料在本次复核时重新读取，检索时间为 2026-12-26；本报告按原始披露公开时间还原 2025-11-01 的可用信息。未使用 As-of 后发布的公司季度报告。
+S1 / S2 的公开时间早于 As-of。资料在本次复核时重新读取，检索时间为 2026-12-26；本报告按原始披露公开时间还原 2025-11-01 的可用信息。未使用 As-of 后发布的公司季度报告。原始字节、SHA-256 和 S3 归档 URI 尚未采集，故本次来源链未达到正式数据契约的完整归档要求。
 
 ## 9. 审核与交付记录
 
