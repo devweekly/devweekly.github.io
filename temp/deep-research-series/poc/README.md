@@ -25,6 +25,9 @@ poc/
   method-catalog.md
   routing-policy.md
   research-scope-template.md
+  prompts/
+    supervisor.md
+    subagent-roles.md
   experiment-matrix.md
   evaluation-rubric.md
   skills/
@@ -43,7 +46,7 @@ poc/
   ADR-002-no-custom-runtime-or-compiler-for-poc.md
 ~~~
 
-上面是建议的材料结构。当前已提供 [Method Catalog](./method-catalog.md)、[Routing Policy](./routing-policy.md)、[三项 Skills](./skills/README.md)、[Earnings Review Recipe](./recipes/earnings-review.md)、[Peer Comparison Recipe](./recipes/peer-comparison.md)、[实验矩阵](./experiment-matrix.md)、[评估 Rubric](./evaluation-rubric.md) 和 [Scenario Scope 模板](./research-scope-template.md)；运行结果尚待实际 POC 后填写。架构决策见 [ADR-001](../decisions/ADR-001-deep-agents-as-primary-harness.md) 和 [ADR-002](../decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。每个实验只保存足以复现和审阅的输入、模型/工具配置、预算、Trace、结果和人工评价。
+上面是建议的材料结构。当前已提供 [Method Catalog](./method-catalog.md)、[Routing Policy](./routing-policy.md)、[Supervisor Prompt](./prompts/supervisor.md)、[Subagent 角色 Prompt](./prompts/subagent-roles.md)、[三项 Skills](./skills/README.md)、[Earnings Review Recipe](./recipes/earnings-review.md)、[Peer Comparison Recipe](./recipes/peer-comparison.md)、[实验矩阵](./experiment-matrix.md)、[评估 Rubric](./evaluation-rubric.md) 和 [Scenario Scope 模板](./research-scope-template.md)；运行结果尚待实际 POC 后填写。架构决策见 [ADR-001](../decisions/ADR-001-deep-agents-as-primary-harness.md) 和 [ADR-002](../decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。每个实验只保存足以复现和审阅的输入、模型/工具配置、预算、Trace、结果和人工评价。
 
 ## 版本与能力注意\n\nDeep Agents 官方当前 Skills 文档要求 deepagents >= 1.7.0。实际 POC 开始时记录 SDK、LangChain、LangGraph 和模型集成的版本；不要依赖未经核对的示例版本。第一轮 Skill 只使用 Markdown 指令和参考资料，不使用 Skill 内嵌脚本或自定义 Skill Tools。\n\n## 运行原则
 
