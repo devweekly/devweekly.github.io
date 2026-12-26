@@ -58,3 +58,26 @@ SEC 文件：[Alphabet EDGAR Filings](https://www.sec.gov/edgar/browse/?CIK=1652
 - 同一公告的多家转载不算多份独立来源；
 - 来源无法访问时应记录原因，不能伪装成已检查；
 - As-of 之后的资料只能用于新版本任务，不能回填旧版本结果。
+
+## 来源接入时必须补齐的元数据
+
+每个具体文件版本必须登记到 Source Document，而不是只登记一个长期有效的网页 URL：
+
+- source_document_id、issuer_id、document_type、title、canonical_url；
+- public_available_at、accepted_at（若有）、retrieved_at；
+- period_start / period_end、fiscal_year / fiscal_period；
+- source_version / accession number、content_sha256、raw_uri；
+- license_status、allowed_use、supersedes_document_id；
+- 解析状态和具体 source_location_id。
+
+### 数据来源边界
+
+| 来源类型 | 首期处理 | 进入正式报告的条件 |
+|---|---|---|
+| SEC / 监管披露 | 核心一手来源 | 保留提交 / 公开时间、原始 Filing、XBRL context 和定位 |
+| 公司 IR / Earnings Release | 核心一手来源 | 保存首次公开版本、发布时间和原始链接 |
+| 公司官方电话会 / Transcript | 用于管理层表述和指引 | 分别记录事件时间与 Transcript 首次公开时间；核实是否有正式文本及使用条件 |
+| 新闻 / 行业资料 | 仅作补充线索，首期不是财务数字权威来源 | 需业务需要、来源许可、发布日期和独立性检查 |
+| 分析师预期 / 付费研究 / 专家访谈 | 不默认接入 | 先取得业务负责人批准、合同 / 许可确认、供应商和费用评估，再纳入来源白名单 |
+
+没有得到授权的数据源不进入 Tools / MCP 白名单。AlphaSense 类产品的内容覆盖能力不能被当成可以无条件抓取或复用第三方内容的许可。
