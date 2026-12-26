@@ -142,7 +142,13 @@
 
 `NEEDS_REVIEW` 只能由明确的人工审批 / 输入中断触发；LangGraph interrupt 发生后写入 `interrupt_ref`。人工恢复后先记录审批结果，再由 Runtime 将状态迁回 `RUNNING`。预算服务端触顶时停止新增非关键调用并设置 `PARTIAL`；不能由模型自行宣布预算已用尽。状态变更必须追加到 `status_history`，不覆盖历史。
 
-运行状态、报告生命周期和验收结果使用不同字段，不能混为一个状态：\n\n- **Run Status**：`QUEUED / RUNNING / NEEDS_REVIEW / PARTIAL / COMPLETED / FAILED / CANCELLED`，描述一次任务执行到哪里；\n- **Report Status**：`DRAFT / IN_REVIEW / APPROVED / PUBLISHED / ARCHIVED`，描述报告工件处于什么流程阶段；\n- **Acceptance Status**：`PASS / PASS_WITH_ISSUES / FAIL / BLOCKED`，描述报告质量门槛和业务验收结果。\n\n报告未进入审核前，Acceptance Status 可以为空；不能用 `SOURCE_VERIFIED_DRAFT` 代替上述任一枚举。
+运行状态、报告生命周期和验收结果使用不同字段，不能混为一个状态：
+
+- **Run Status**：`QUEUED / RUNNING / NEEDS_REVIEW / PARTIAL / COMPLETED / FAILED / CANCELLED`，描述一次任务执行到哪里；
+- **Report Status**：`DRAFT / IN_REVIEW / APPROVED / PUBLISHED / ARCHIVED`，描述报告工件处于什么流程阶段；
+- **Acceptance Status**：`PASS / PASS_WITH_ISSUES / FAIL / BLOCKED`，描述报告质量门槛和业务验收结果。
+
+报告未进入审核前，Acceptance Status 可以为空；不能用 `SOURCE_VERIFIED_DRAFT` 代替上述任一枚举。
 
 ### 3.1 幂等写入与并发控制
 
