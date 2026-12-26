@@ -9,6 +9,8 @@ description: Verify public-company financial metrics, period alignment, units, c
 
 使用经批准的只读金融数据工具核对财务指标。语言模型负责提出检查问题和解释结果；关键数值、公式和期间对齐必须由数据工具或独立计算复核。
 
+指标 ID、定义版本和可比性状态遵循 [金融指标字典](../../metric-dictionary.md)；财务事实和计算轨迹字段遵循 [数据契约](../../data-contracts.md)；历史数据过滤遵循 [As-of 与期间语义](../../as-of-and-period-rules.md)。
+
 ## 开始前检查
 
 确认：
@@ -58,8 +60,12 @@ description: Verify public-company financial metrics, period alignment, units, c
 - input_fact_ids；
 - source_document_ids；
 - query_or_calculation_trace_id；
-- data_as_of；
+- as_of_instant；
+- public_available_at（相关输入 Fact 的公开时间）；
+- data_snapshot_id；
+- metric_definition_version；
 - validation_status；
+- comparability_status（COMPARABLE / COMPARE_WITH_NOTES / NOT_COMPARABLE）；
 - comparability_notes。
 
 ## 校验规则
@@ -69,7 +75,7 @@ description: Verify public-company financial metrics, period alignment, units, c
 - 不能把百分比和百分点混淆。
 - 不得将公司调整后指标标记为 GAAP。
 - 对重述值，要同时保留原始报告期间和重述后的口径信息。
-- 缺失值不得自动填零。
+- 缺失值不得自动填零；区分 NOT_REPORTED、NOT_SEARCHED、SOURCE_UNAVAILABLE 和真实数值 0。
 - 估算值必须标注为估算，不能伪装成披露值。
 - 若工具返回的单位、期间或 Fact ID 不完整，停止给出确定数值。
 
@@ -83,3 +89,4 @@ description: Verify public-company financial metrics, period alignment, units, c
 - 不得根据文本摘要推断未披露的精确值。
 - 不得让模型输出覆盖只读工具返回的原始数值。
 - 不得把不同财年结束日的公司季度不加说明地视为完全同期。
+- 不得将公司自定义 KPI 仅凭名称相似映射为通用指标；先核对 metric_id、定义版本和分部范围。
