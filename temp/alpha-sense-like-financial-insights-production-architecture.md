@@ -53,31 +53,28 @@ POC 的硬性技术约束只有两项：**Snowflake 是必选数据源，Deep Ag
 
 ## 3. 技术架构与职责
 
-| 组成 | 首期选择 | 负责什么 | 不负责什么 |
+| 类别 | 组件 | 是否必选 | 负责什么 |
 |---|---|---|---|
-| Agent Harness | LangChain Deep Agents | Supervisor、Skills、Subagents、工具调用、上下文管理 | 企业数据权限和财务事实权威性 |
-| Runtime | LangGraph（Deep Agents 底层） | 运行状态、Checkpoint、中断和恢复 | 原始资料归档和报告版本管理 |
-| Model Integration | LangChain Model Integrations | 接入经批准的模型并提供结构化输出 | 业务流程和工具授权 |
-| Tool Access | LangChain Tools / MCP | SEC、公司 IR、文件读取、数据库查询 | 绕过企业权限或来源许可 |
-| Raw Data Store | Amazon S3 | 原始文件、快照、解析结果和交付工件 | 多任务并发状态控制 |
-| Financial Query | 服务端参数化查询 + DuckDB / Parquet | 在固定 SQL 模板或物化快照上执行 As-of、ACL 和确定性计算 | Agent 任意 SQL、模型式解释和人工判断 |
-| Run Observability | LangSmith | 调用追踪、工具错误、时延和成本 | 正式财务档案 |
-| Business Access | 企业身份 / API / IAM | 用户、团队、数据权限、审计和发布审批 | Agent 的研究内容组织 |
+| Agent Runtime | LangChain Deep Agents | **必选** | Supervisor、Skills、Subagents、工具调用和上下文管理；POC 不替换为其他 Agent Runtime |
+| 结构化数据源 | Snowflake | **必选** | 财务事实、指标定义、期间和来源追溯字段；POC 的数据从 Snowflake 读取 |
+| 数据访问 | Deep Agents 内的 Snowflake Tool | 必需的薄适配代码 | 只暴露固定业务参数和批准对象，不要求 MCP 或独立查询服务 |
+| 模型 | 任一 Deep Agents 兼容模型 | 运行时需要，供应商可替换 | 理解问题、组织研究和结构化输出；不作为财务事实来源 |
+| 计算 | Snowflake 查询或确定性 TypeScript 计算 | 能力必需，实现可选 | 具体计算放在最合适的位置，不预设 DuckDB |
+| 文件 / 对象存储 | 企业现有文档平台、S3 或其他存储 | 可选 | 归档大量 PDF、网页快照和正式报告版本时再接入 |
+| 辅助查询引擎 | DuckDB、Parquet 等 | 可选 | 只作为本地分析、文件处理或缓存补充，不作为必选数据层 |
+| 工具协议 | Deep Agents 原生 Tool、MCP 或内部 API | MCP / 独立 API 可选 | 跨进程、跨团队复用时才增加协议或服务层 |
+| 可观测性 | 应用日志、LangSmith 或现有平台 | LangSmith 可选 | 运行、错误和成本诊断 |
+| 搜索增强 | FTS / BM25 / Embedding / 向量数据库 | 可选 | 根据实际语料规模与召回效果决定 |
 
-**原则：优先复用 Deep Agents 和 LangGraph 已有能力。** 不再自建 Agent Loop、通用 Scheduler、Event Store、Method Registry 微服务或 Recipe Compiler。只有真实业务出现现有框架无法覆盖的流程控制缺口时，才考虑增加少量 LangGraph 编排。
+**POC 技术约束只有 Snowflake 和 Deep Agents 两项。** Deep Agents 底层的 LangGraph 是框架实现细节，不另行选型为必选 Runtime。其他技术产品均按需接入；身份校验、最小权限、As-of、来源追溯、审计和人工审批是必须满足的业务控制，但不要求采购某个独立产品。
 
 ## 3.1 Deep Agents 的部署方式
 
-Deep Agents 的运行方式需要在企业部署评审时单独确定。当前官方提供两条路线：
+Deep Agents 是必选 Runtime；运行方式可按环境选择。最小 POC 可直接使用 Deep Agents SDK，在一个应用进程中配置模型和 Snowflake Tool，不要求先部署 Agent Server、LangSmith Managed Agents、独立调度服务或专门的 Checkpointer / Store。
 
-| 路线 | 适合情况 | 需要确认的事项 |
-|---|---|---|
-| LangSmith Managed Agents | 希望由 LangChain 托管 Agent Server、运行环境和相关基础设施，团队不想自行维护运行服务 | 数据处理条款、区域、网络访问、工具连接、日志保留、费用和企业采购要求 |
-| Deep Agents SDK / Agent Server 自行托管 | 必须运行在企业云账户或私有网络，需要自定义 S3 / DuckDB 访问、IAM、网络和运行控制 | 容器 / 服务部署、Checkpointer、Store、密钥、扩缩容、升级和故障处理 |
+正式部署时，可以使用企业认可的托管运行环境，也可以自行托管 Deep Agents。部署模式、网络、密钥、日志保留、扩缩容和数据处理条款属于部署评估，不改变 Deep Agents 是必选 Runtime 这一决定。
 
-首期不预设一定自托管或一定使用 Managed Agents。先确认企业数据是否允许交由托管服务处理，以及 SEC / IR、S3、DuckDB 和企业内部系统是否能在目标网络边界内被安全访问，再选运行方式。两种方式使用同一套业务 Skills、Tools 和报告规则。
-
-官方说明：[Deep Agents Overview — Managed Agents 与 SDK](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customize Deep Agents](https://docs.langchain.com/oss/javascript/deepagents/customization)。
+官方说明：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customize Deep Agents](https://docs.langchain.com/oss/javascript/deepagents/customization)。
 
 ## 4. 数据架构：原始资料、业务事实和报告分开保存
 
@@ -274,6 +271,7 @@ Supervisor 负责：
 - [金融指标字典](./deep-research-series/production-playbook/metric-dictionary.md)
 - [报告验证用例](./deep-research-series/production-playbook/report-validation-cases.md)
 - [Deep Agents 生产架构与职责边界](./deep-research-series/09-deep-agents-framework-mapping.md)
+- [ADR-003：Snowflake + Deep Agents 是 POC 的两项必选技术](./deep-research-series/decisions/ADR-003-required-snowflake-and-deep-agents.md)
 - [Deep Research 与 Generative Grid 双工作流设计](./alpha-sense-like-deep-research-and-generative-grid-production-design.md)
 - [官方 Deep Agents 文档](https://docs.langchain.com/oss/javascript/deepagents/overview)
 - [LangGraph Checkpointers](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)
