@@ -1,13 +1,13 @@
 ---
-title: "Deep Research 方法与 POC 系列 04：Deep Agents Runtime 与 LangGraph 持久化边界"
+title: "Deep Research 生产落地系列 04：Deep Agents 运行与持久化边界"
 date: 2026-12-26
 description: "梳理 Deep Agents 与 LangGraph 已有的状态、Checkpoint、Interrupt 和恢复能力，区分框架与业务责任。"
 tags: [Deep Research, Runtime, Durable Execution, AWS, DuckDB]
 ---
 
-# Deep Research 方法与 POC 系列 04：Deep Agents Runtime 与 LangGraph 持久化边界
+# Deep Agents 运行与持久化边界
 
-> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+> 当前实施口径：当前运行优先复用 Deep Agents 与 LangGraph 已有能力，不开发自有 Executor、Scheduler、Event Store 或 Checkpoint 服务。业务侧仍需负责来源、权限、预算、Evidence、财务口径和最终审批。
 
 ## 1. Executor 和 Agent 的边界
 
@@ -204,7 +204,7 @@ S3 适合存不可变文件、Evidence、Checkpoint Snapshot、Trace 和报告�
 
 ### Control Store
 
-Run、Node 状态、预算预留、事件 Sequence、幂等键和审批记录应放在支持事务/条件写入的控制面存储，例如 DynamoDB 或 PostgreSQL。POC 可以用 Postgres；若选择 DynamoDB，需要设计 Partition Key、条件更新和 Query 模式。
+Run、Node 状态、预算预留、事件 Sequence、幂等键和审批记录应放在支持事务/条件写入的控制面存储，例如 DynamoDB 或 PostgreSQL。内部业务试用 可以用 Postgres；若选择 DynamoDB，需要设计 Partition Key、条件更新和 Query 模式。
 
 ### DuckDB
 
@@ -255,7 +255,7 @@ Partial Report 要说明：
 
 ## Deep Agents 落地方式：复用 Harness 和 LangGraph，不自建 Executor
 
-当前 POC 不实现本篇中的完整状态机、Event Store、分布式 Scheduler 或预算事务服务。它们是面向生产级平台的设计议题，不是验证研究方法的前置条件。
+当前生产路线 不实现本篇中的完整状态机、Event Store、分布式 Scheduler 或预算事务服务。它们是面向生产级平台的设计议题，不是验证研究方法的前置条件。
 
 优先复用：
 - Deep Agents：Agent Loop、Subagents、Skills、虚拟文件系统、上下文管理和 Middleware；
@@ -266,7 +266,7 @@ Partial Report 要说明：
 仍需在业务层明确的事项：
 - As-of、ACL、License、数据范围和工具权限；
 - Evidence / Claim / Metric Trace 的格式与权威性；
-- 预算上限和 POC 停止条件；
+- 预算上限和 内部业务试用 停止条件；
 - 结果部分完成时如何披露缺口；
 - 关键结论的人工审阅门槛。
 
