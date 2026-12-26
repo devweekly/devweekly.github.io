@@ -81,7 +81,9 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 更新总体架构 SVG / HTML，现已明确 Deep Agents Harness、LangGraph Runtime、数据平面和 LangSmith。
 - [~] 已更新系列文章、总体 POC 文章和架构图；仍需最后逐篇核对引用、旧术语和所有相互链接。
 
-- [x] 已建立 POC 实验矩阵、金融研究评分 Rubric 和 Scenario Scope 模板。\n\n## 4. 轻量 POC：只验证关键假设
+- [x] 已建立 POC 实验矩阵、金融研究评分 Rubric 和 Scenario Scope 模板。
+
+## 4. 轻量 POC：只验证关键假设
 
 ### POC-0：数据与任务准备
 
