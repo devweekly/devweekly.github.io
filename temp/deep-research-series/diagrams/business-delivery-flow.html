@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从业务问题到可交付报告 · 金融 Deep Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F9F6EF;--ink:#221C17;--muted:#65584D;--soft:#75695F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC',sans-serif}
+main{max-width:1520px;margin:0 auto;padding:32px 24px 24px}
+header{margin:0 16px 18px}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--soft);font-weight:600}
+h1{font-size:27px;font-weight:600;line-height:1.4;margin:10px 0 6px}
+header p{font-size:14px;line-height:1.8;color:var(--muted);margin:0}
+.diagram-container{width:100%;overflow-x:auto}
+.diagram-container svg{display:block;width:100%;min-width:1280px;height:auto}
+footer{padding:14px 16px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;color:var(--soft);line-height:1.7}
+@media print{body{background:#fff}main{max-width:none;padding:0}.diagram-container{overflow:visible}.diagram-container svg{min-width:0}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">FINANCIAL RESEARCH / PRODUCTION DESIGN</div>
+<h1>从业务问题到可交付报告</h1>
+<p>业务需求通过 Deep Agents、专业能力和数据工具处理，经过证据复核后形成可追溯报告。 本图采用 diagram-design 的 Soft Dependency Canvas 视觉规范。</p>
+</header>
+<div class="diagram-container">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="business-delivery-flow-root" width="1440" height="780" viewBox="0 0 1440 780" role="img" aria-labelledby="business-delivery-flow-title business-delivery-flow-desc">
+<title id="business-delivery-flow-title">金融研究业务交付流程</title>
+<desc id="business-delivery-flow-desc">展示业务需求如何通过 Deep Agents、专业能力和数据工具，经过证据复核后形成可追溯报告。</desc>
+<defs>
+  <filter id="business-delivery-flow-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+  <marker id="business-delivery-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+  <marker id="business-delivery-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  <marker id="business-delivery-flow-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  
+<style>
+##business-delivery-flow-root#{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+##business-delivery-flow-root# .lane{fill:#F1EDE4;stroke:none}
+##business-delivery-flow-root# .lane-line{stroke:#CFC5B8;stroke-width:1}
+##business-delivery-flow-root# .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+##business-delivery-flow-root# .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#business-delivery-flow-shadow#)}
+##business-delivery-flow-root# .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#business-delivery-flow-shadow#)}
+##business-delivery-flow-root# .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+##business-delivery-flow-root# .title{font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:600;fill:#221C17}
+##business-delivery-flow-root# .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+##business-delivery-flow-root# .chip{stroke:none}
+##business-delivery-flow-root# .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+##business-delivery-flow-root# .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#business-delivery-flow-arrow#)}
+##business-delivery-flow-root# .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#business-delivery-flow-arrow-accent#)}
+##business-delivery-flow-root# .arrow-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#business-delivery-flow-arrow-link#)}
+##business-delivery-flow-root# .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+##business-delivery-flow-root# .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+##business-delivery-flow-root# .decision{fill:#F5E7D4;stroke:#8B5A2B;stroke-width:1.4;filter:url(#business-delivery-flow-shadow#)}
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#F9F6EF"/>
+
+<text class="heading" x="48" y="56">从业务问题到可交付报告</text>
+<rect class="lane" x="40" y="92" width="1360" height="140" rx="12"/>
+<rect class="lane" x="40" y="248" width="1360" height="148" rx="12"/>
+<rect class="lane" x="40" y="412" width="1360" height="176" rx="12"/>
+<rect class="lane" x="40" y="604" width="1360" height="116" rx="12"/>
+<text class="lane-label" x="56" y="116">业务负责人</text>
+<text class="lane-label" x="56" y="272">Deep Agents</text>
+<text class="lane-label" x="56" y="436">专业执行与数据工具</text>
+<text class="lane-label" x="56" y="628">交付与复核</text>
+<!-- connectors first -->
+<path class="arrow" d="M248 174 H304 Q312 174 312 182 V300 H336"/>
+<path class="arrow-accent" d="M536 300 H584"/>
+<path class="arrow" d="M784 300 H816 Q824 300 824 292 V188 H856"/>
+<path class="arrow" d="M784 300 H816 Q824 300 824 308 V500 H856"/>
+<path class="arrow" d="M1040 188 H1080 Q1088 188 1088 196 V300 H1112"/>
+<path class="arrow" d="M1040 500 H1080 Q1088 500 1088 484 V324 H1112"/>
+<path class="arrow" d="M1224 348 V640"/>
+<!-- nodes -->
+<g><rect class="node" x="64" y="136" width="184" height="76" rx="12"/>
+<rect class="chip" x="80" y="148" width="57" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="108.5" y="160" text-anchor="middle">INPUT</text>
+<text class="title" x="80" y="191">业务需求</text>
+<text class="sub" x="80" y="212">目标 · 公司 · 期间</text></g>
+<g><rect class="node" x="336" y="260" width="200" height="80" rx="12"/>
+<rect class="chip" x="352" y="272" width="56" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="380" y="284" text-anchor="middle">GATE</text>
+<text class="title" x="352" y="315">范围与权限检查</text>
+<text class="sub" x="352" y="336">As-of · 来源 · 预算</text></g>
+<g><rect class="focal" x="584" y="260" width="200" height="80" rx="12"/>
+<rect class="chip" x="600" y="272" width="99" height="18" rx="9" fill="#F5E7D4"/>
+<text class="chiptext" x="649.5" y="284" text-anchor="middle">ORCHESTRATE</text>
+<text class="title" x="600" y="315">Deep Agents Supervisor</text>
+<text class="sub" x="600" y="336">拆解任务 · 选方法</text></g>
+<g><rect class="node" x="856" y="148" width="184" height="80" rx="12"/>
+<rect class="chip" x="872" y="160" width="57" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="900.5" y="172" text-anchor="middle">SKILL</text>
+<text class="title" x="872" y="203">披露资料整理</text>
+<text class="sub" x="872" y="224">财报 · 公告 · 纪要</text></g>
+<g><rect class="node" x="856" y="460" width="184" height="80" rx="12"/>
+<rect class="chip" x="872" y="472" width="56" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="900" y="484" text-anchor="middle">TOOL</text>
+<text class="title" x="872" y="515">财务数据核验</text>
+<text class="sub" x="872" y="536">指标 · 期间 · 计算</text></g>
+<g><rect class="node" x="1112" y="260" width="224" height="88" rx="12"/>
+<rect class="chip" x="1128" y="272" width="64" height="18" rx="9" fill="#F0DDEB"/>
+<text class="chiptext" x="1160" y="284" text-anchor="middle">REVIEW</text>
+<text class="title" x="1128" y="315">证据与结论复核</text>
+<text class="sub" x="1128" y="336">引用 · 反证 · 未知项</text></g>
+<g><rect class="node" x="1112" y="612" width="224" height="80" rx="12"/>
+<rect class="chip" x="1128" y="624" width="71" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="1163.5" y="636" text-anchor="middle">DELIVER</text>
+<text class="title" x="1128" y="667">业务报告交付</text>
+<text class="sub" x="1128" y="688">结论 · 数据 · 来源链</text></g>
+<text class="note" x="64" y="752">流程原则：任务可并行但结论必须汇总复核；数字由确定性数据工具计算；业务负责人保留最终发布和签核责任。</text>
+
+</svg>
+</div>
+<footer>这张图用于明确业务负责人、Supervisor、专业执行和交付复核的责任分工。</footer>
+</main></body></html>
