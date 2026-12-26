@@ -396,6 +396,8 @@ declare function buildStructuredProposal(
 
 ## Deep Agents 落地方式：规则预路由 + Supervisor
 
+POC 路由规则已整理为 [Deep Agents Supervisor Routing Policy](./poc/routing-policy.md)，并提供 [Supervisor Decision Record 所需字段](./poc/routing-policy.md#supervisor-决策记录必须写明)。
+
 POC 不开发独立 Task Router 服务。保留两阶段决策思想，但将第二阶段直接交给 Deep Agents Supervisor：
 
 1. **Deterministic Pre-router**：在 Agent 启动前整理用户明确的实体、期间、As-of、来源范围、预算和输出格式，并做最基本的工具可用性检查。
