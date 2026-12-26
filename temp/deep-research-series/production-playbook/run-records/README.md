@@ -15,9 +15,9 @@
 
 ## 尚未完成
 
-- 未通过项目内 Deep Agents SDK、MCP 或 LangGraph 实际执行；
-- 未建立 DuckDB / Parquet 数据集和 data_snapshot_id；
-- 未将来源原始字节归档到 S3，未计算 SHA-256；
+- 尚未通过项目内必选的 Deep Agents Runtime 实际执行；
+- 尚未连接必选的 Snowflake 数据源，也未建立 data_snapshot_id / 数据版本标识；
+- 未归档原始文件和 SHA-256；对象存储归档属于可选能力，不是 POC 启动条件；
 - 未生成正式 source_location / fact / evidence / metric_trace 数据记录；
 - 未生成 LangSmith Trace（可选组件，未接入不构成阻塞）；
 - 未由分析师和业务负责人签核；
