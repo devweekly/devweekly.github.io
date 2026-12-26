@@ -3,6 +3,12 @@
 ## 任务信息
 
 - Run ID：
+- Report ID / Version：
+- Run Status（QUEUED / RUNNING / NEEDS_REVIEW / PARTIAL / COMPLETED / FAILED / CANCELLED）：
+- Status History：
+- Interrupt Reference：
+- Idempotency Key：
+- Expected Version / Content SHA-256：
 - 业务团队 / 分析师：
 - 任务类型：
 - 公司 / 主题：
@@ -25,6 +31,8 @@
 - metric_dictionary_version：
 - as_of_instant / timezone：
 - data_snapshot_id：
+- source_policy_version：
+- query_schema_version：
 - source_document_ids / versions：
 - 数据来源版本：
 - 预算上限：
@@ -63,6 +71,11 @@
 - 数据快照与报告版本是否固定：
 
 ## 运行结论
+
+- 最终运行状态：
+- 报告状态：
+- 是否发生 interrupt / 恢复：
+- 幂等写入结果 / 版本冲突：
 
 - 是否可交付：
 - 是否需要人工补充：
