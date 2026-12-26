@@ -80,7 +80,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 - [历史任务盲评方案](./production-playbook/historical-blind-review.md)
 - [统一机器可读数据契约](./poc/data-contract.schema.json)
 
-## 最小可运行 POC
+## POC 契约测试与集成路径
 
 [Financial Data Query POC](./poc/README.md)：验证参数化查询、As-of 过滤、ACL 边界和基本财务期间规则。当前使用合成夹具，尚未连接真实 Snowflake，也尚未启动 Deep Agents；它只验证查询契约和确定性规则。
 
@@ -104,7 +104,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 1. 先解决一个真实且高频的业务问题，再扩大任务范围。
 2. 数字、期间、口径和来源准确是第一优先级。
 3. 确定性数据从 Snowflake 读取，计算交给 Snowflake SQL 或确定性代码，不让模型猜数字。
-4. Skills 维护稳定的业务步骤；Tools / MCP 执行真实查询。
+4. Skills 维护稳定的业务步骤；Deep Agents 内的 Snowflake Tool 执行必需数据查询；MCP 仅为可选传输方式。
 5. 只有真正独立的工作才委派 Subagents。
 6. 报告必须允许业务人员核对、修改和审批。
 7. 上线价值以节省时间、减少返工、提高来源覆盖和降低单份报告成本衡量。
