@@ -54,6 +54,8 @@ Skill 不是权限边界。所有访问控制必须在 Tool、MCP Server、数�
 
 ## 5. 来源与时间控制
 
+数据字段及对象关系以 [金融研究数据与证据契约](./data-contracts.md) 为准；历史时间过滤以 [As-of 与期间语义](./as-of-and-period-rules.md) 为准。
+
 每个资料对象需记录：
 - 来源 URL / 文档 ID；
 - 发布日期；
@@ -61,9 +63,13 @@ Skill 不是权限边界。所有访问控制必须在 Tool、MCP Server、数�
 - 文件版本或内容 Hash；
 - 许可 / 使用条款状态；
 - 下载 / 入库时间；
-- As-of 是否通过。
+- public_available_at（首次公开可获得时间）；
+- accepted_at / filed_at（监管接收 / 提交时间，单独保存）；
+- retrieved_at / ingested_at（系统获取 / 入库时间，单独保存）；
+- As-of 是否通过及判定依据；
+- 原始版本、重述版本和 supersedes 关系。
 
-历史 As-of 查询必须在数据查询层过滤；无法确认发布时间的文件不能作为截止日期前事实使用。
+历史 As-of 查询必须在来源查询或数据查询层执行 public_available_at 过滤。period_end 早于 As-of 不代表资料在 As-of 时已经公开；retrieved_at 也不能代替公开时间。只有 retrieved_at、没有可核验公开时间的来源必须标记 TIME_UNCERTAIN，不得自动纳入确定性结论。
 
 ## 6. 费用与运行限制
 
