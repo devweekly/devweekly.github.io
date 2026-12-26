@@ -13,14 +13,14 @@ tags: [Deep Research, Deep Agents, LangGraph, Operations, Finance]
 
 | 数据 | 例子 | 保存位置 | 谁负责 |
 |---|---|---|---|
-| Agent 运行状态 | 当前步骤、工具调用上下文、暂停位置 | Deep Agents / LangGraph Checkpointer | 运行框架与部署方 |
-| 原始资料 | SEC Filing、业绩公告、电话会文件 | S3 或受控文档存储 | 数据接入流程 |
-| 财务事实与计算 | 原始 Fact、指标定义、计算输入和结果 | Parquet / DuckDB 或企业数据库 | 数据流程 |
+| Agent 运行状态 | 当前步骤、工具调用上下文、暂停位置 | Deep Agents Runtime；持久化后端按需配置 | 运行框架与部署方 |
+| 原始资料 | SEC Filing、业绩公告、电话会文件 | Snowflake 来源元数据与官方 URL；原文归档存储可选 | 数据接入流程 |
+| 财务事实与计算 | 原始 Fact、指标定义、计算输入和结果 | Snowflake（必选数据源） | 数据流程 |
 | 研究证据 | Evidence、Claim、引用位置、审阅状态 | 业务数据存储及报告工件 | 研究业务 |
-| 最终交付 | 报告、修改记录和审批版本 | S3 或文档管理系统 | 报告流程 |
-| 运行观察 | 模型、工具调用、延迟和错误 | LangSmith 等追踪系统 | 平台运营 |
+| 最终交付 | 报告、修改记录和审批版本 | Markdown / JSON 输出；正式存储平台按需接入 | 报告流程 |
+| 运行观察 | 模型、工具调用、延迟和错误 | 应用日志；LangSmith 等工具可选 | 平台运营 |
 
-Checkpointer 用来恢复一次运行，不是财务事实库；LangSmith Trace 用来调查运行过程，也不能替代原文和计算记录。
+Checkpoint（如启用）用来恢复一次运行，不是财务事实库；Trace（如接入 LangSmith）用来调查运行过程，也不能替代原文和计算记录。
 
 具体字段及关联见[数据与证据契约](./production-playbook/data-contracts.md)。
 
@@ -39,7 +39,7 @@ Checkpointer 用来恢复一次运行，不是财务事实库；LangSmith Trace 
 | FAILED | 无法继续 | 保存错误类别、最后成功步骤和恢复建议 |
 | CANCELLED | 用户或管理员取消 | 停止后续工作，保留已产生的审计记录 |
 
-业务状态应保存在 Run Manifest 或现有业务任务系统中。LangGraph Checkpoint 保存恢复运行所需的状态。不要让某个 UI 标签成为唯一的运行记录，也不要把 LangGraph 内部节点名称直接暴露给业务用户。
+业务状态应保存在 Run Manifest 或现有业务任务系统中。Deep Agents 负责 Agent Runtime；其底层 LangGraph 状态机制不作为独立 POC 组件。是否配置持久化 Checkpointer，按恢复和部署要求决定。不要让某个 UI 标签成为唯一的运行记录，也不要把框架内部节点名称直接暴露给业务用户。
 
 ## 3. 一次任务需要能够被还原
 
@@ -96,7 +96,7 @@ Memory 可以帮助 Agent 延续一般任务上下文，但下列信息必须保
 - 原始文件只读，不允许 Agent 覆盖或删除；
 - 每次运行写入独立目录，报告草稿和正式报告分开；
 - 多个 Subagent 不得同时修改同一份正式报告；
-- DuckDB / Parquet 的更新由单独的数据流程执行，研究任务默认只读；
+- Snowflake 数据更新由独立的数据接入流程执行，研究 Tool 默认只读；
 - 写入、发布和外部通知必须通过审批；
 - 文件访问权限与 Shell / Sandbox 执行权限分开控制。
 
