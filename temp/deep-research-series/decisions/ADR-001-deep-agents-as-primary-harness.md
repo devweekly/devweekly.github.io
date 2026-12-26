@@ -1,5 +1,5 @@
 ---
-title: "ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness"
+title: "ADR-001：LangChain Deep Agents 是必选 Agent Runtime"
 date: 2026-12-26
 status: Accepted
 ---
@@ -18,14 +18,12 @@ Accepted。Deep Agents 是 POC 和后续演进的必选 Agent Runtime；Snowflak
 
 ## 决策
 
-1. 采用 LangChain Deep Agents 作为主要 Agent Harness，负责 Supervisor、Skills、Subagents、工具调用和上下文管理。
-2. 使用 Deep Agents 底层的 LangGraph 能力管理 State、Checkpoint、Interrupt 和恢复。
-3. 通过 LangChain Model Integrations 接入批准的模型服务。
-4. 通过 LangChain Tools / MCP 接入 SEC、公司 IR、文件读取和财务数据查询。
-5. 使用 LangSmith 观察调用、耗时、费用和工具错误；不将 Trace 作为金融事实来源。
-6. 使用 S3 或企业文档存储保存原始资料、版本和报告工件。
-7. 使用 DuckDB / Parquet 提供只读财务查询和确定性计算。
-8. 企业身份、数据权限、来源许可、As-of、外部写入和报告发布由业务系统及工具服务端控制。
+1. LangChain Deep Agents 是 POC 唯一指定且必选的 Agent Runtime，负责 Supervisor、Skills、Subagents、工具调用和上下文管理。
+2. LangGraph 是 Deep Agents 的底层实现依赖，不作为单独 Runtime 选型或 POC 前置条件。
+3. 运行时需要一个 Deep Agents 兼容模型；具体供应商和连接器可替换，不绑定某一家模型或 LangChain Model Integrations。
+4. Snowflake 是必选结构化数据源；通过 Deep Agents 内最小参数化 Tool 访问批准的数据库对象 / View，不暴露任意 SQL。Snowflake 的详细约束见 ADR-003。
+5. MCP、独立查询服务、LangSmith、S3、DuckDB、Parquet、向量检索和额外调度设施均为可选，不得成为 POC 启动的先决条件。
+6. 最小权限、As-of、来源追溯、审计、预算和人工审批属于必须满足的业务控制；可复用 Snowflake 权限、现有企业服务或少量应用代码实现。
 
 ## 备选方案
 
