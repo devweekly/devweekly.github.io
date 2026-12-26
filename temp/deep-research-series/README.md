@@ -1,80 +1,71 @@
 ---
-title: "Deep Research 方法与实现系列：总索引"
+title: "Deep Research 方法与 POC 系列：总索引"
 date: 2026-12-26
-description: "从任务分类、方法注册、路由、计划编译、持久化执行、金融 Recipe 到评估，构建可组合的 Research Runtime。"
-tags: [AI, Deep Research, Finance, Architecture, Series]
+description: "以 LangChain Deep Agents 为基础框架，研究金融 Deep Research 的架构、方法、Skills、路由、研究流程与评估，并通过轻量 POC 验证。"
+tags: [AI, Deep Research, Deep Agents, Finance, Architecture, Series]
 ---
 
-# Deep Research 方法与实现系列：总索引
+# Deep Research 方法与 POC 系列：总索引
 
-本系列承接 [金融 Deep Research：完整 Options、研究方法论与业界最佳实践](../alpha-sense-like-deep-research-industry-best-practices.md) 和 [金融 Deep Research：方法 Options、任务路由与执行策略目录](../alpha-sense-like-deep-research-method-options-and-routing.md)，把大文档拆成可独立阅读、可逐步实现的专题。
+本系列承接 [金融 Deep Research：完整 Options、研究方法论与业界最佳实践](../alpha-sense-like-deep-research-industry-best-practices.md) 和 [金融 Deep Research：方法 Options、任务路由与执行策略目录](../alpha-sense-like-deep-research-method-options-and-routing.md)，但当前实施路线已明确收敛为：**以 LangChain Deep Agents 为主要 Agent 框架，重点做架构研究、方法论文章和轻量 POC，不开发生产级通用 Runtime。**
 
-## 工程实施进度
+**总 Checklist：** [IMPLEMENTATION-CHECKLIST.md](./IMPLEMENTATION-CHECKLIST.md)（文件名沿用，内容已改为研究与 POC 跟踪，不代表软件工程任务清单）。
 
-**实施总 Checklist：** [IMPLEMENTATION-CHECKLIST.md](./IMPLEMENTATION-CHECKLIST.md)
+**POC 工作区：** [poc/README.md](./poc/README.md)。保存实验方案、运行记录、Trace、评分表和研究结论；不是生产代码项目。
 
-**参考实现 POC：** [poc/README.md](./poc/README.md)。当前工程正在从 P0 基础合同开始实施；完成状态以 Checklist 的验收结果为准。
+## 当前架构决策
 
-目前 01–08 篇是架构设计与 POC 蓝图，不代表对应模块已经完成代码实现。请以 Checklist 中的工程验收状态为准；只有代码、测试和验收全部完成才会标记为完成。
+**Deep Agents 提供 Agent Harness；Research Method 是策略目录；Task Router 是选择方法的决策职责。**
 
-当前执行顺序：P0 工程骨架与领域合同 → P1 Method Registry → P2 Task Router → P3 Recipe Compiler → P4 Runtime Executor → P5 金融 Vertical Slice → P6 Provider / Tool Adapter → P7 Evals → P8 产品化 → P9 方法库扩展。
-
-## 核心设计
-
-**Research Runtime 统一，Research Method 可组合，Task Router 可解释，Recipe Compiler 负责编译，Executor 负责持久化运行，Evals 决定是否值得升级复杂度。**
-
-不要将全部能力塞进一个万能 Agent，也不要为每种任务复制一套完全独立的 Runtime。平台保留一套稳定的状态、权限、预算、证据和审计基础设施；通过版本化 Method Registry 组合不同方法。
+- Deep Agents 提供 Agent Loop、Skills、Subagents、虚拟文件系统、上下文管理和人工审批等已有能力。
+- LangGraph 是 Deep Agents 底层的运行时，负责 State、Checkpoint、Streaming、Interrupt 等能力。
+- Research Method 描述如何完成研究子任务；Skill 是将方法、指令、参考资料和工具使用说明打包为按需加载的能力。
+- Task Router 由确定性预路由与 Deep Agents Supervisor 配合完成，不另建通用路由服务。
+- Recipe 是可阅读、可审阅、可版本化的研究流程模板；POC 阶段不开发通用 DSL / DAG Compiler。
+- 金融证据、财务指标、As-of 和来源许可仍属于业务方法与数据工具的责任，不能交给 Agent Memory 或模型自由判断。
+- LangSmith 负责 Trace 与 Evaluation；S3 / DuckDB 负责研究资料和确定性数据分析，不替代 Agent Runtime。
 
 ## 系列文章
 
 | 顺序 | 文章 | 解决的问题 | 主要交付 |
 |---|---|---|---|
-| 00 | [总索引](./README.md) | 系列如何阅读和落地 | 路线与依赖 |
-| 01 | [Method Registry 与 Skill Catalog](./01-method-registry-and-skill-catalog.md) | 系统有哪些可用方法？如何描述、组合、校验和版本化？ | MethodSpec、Capability、Skill Manifest |
-| 02 | [Task Router：任务识别与方法选择](./02-task-router.md) | 给定研究问题，为什么选择某种方法？ | Router Pipeline、决策合同、TypeScript 示例 |
-| 03 | [Recipe Compiler：从方法组合到 ResearchPlan](./03-recipe-compiler-and-plan-dsl.md) | 如何把方法组合编译成有依赖的 DAG？ | Plan DSL、编译校验、动态重规划 |
-| 04 | [Runtime Executor：持久化执行与恢复](./04-runtime-executor-and-durable-state.md) | 如何执行、暂停、恢复、取消、重试和部分交付？ | State Machine、Run Event、Checkpoint、S3 / DuckDB 实现 |
-| 05 | [金融研究 Recipe Library](./05-financial-research-recipe-library.md) | 不同金融研究任务到底如何执行？ | Earnings、Peer、Thesis、Valuation、Forecast、Event 等 Recipe |
-| 06 | [Router Evals 与金融研究基准](./06-router-evals-and-benchmarking.md) | 如何证明路由和方法真的选对了？ | Gold Set、指标、实验和基准使用边界 |
-| 07 | [Provider / Tool Adapter](./07-provider-and-tool-adapters.md) | 如何替换模型和托管式 Deep Research Runtime？ | Adapter Contract、能力协商和降级 |
-| 08 | [TypeScript POC 纵向实现蓝图](./08-typescript-poc-implementation-blueprint.md) | 如何把各层落成可执行的 TypeScript 服务？ | 模块结构、Zod 合同、接口、Vertical Slice 和 DoD |
+| 00 | [总索引](./README.md) | 系列如何阅读与跟踪 | 架构边界、任务路线 |
+| 01 | [Method Catalog 与 Deep Agents Skills](./01-method-registry-and-skill-catalog.md) | 如何把研究方法组织成可发现、可复用的 Skills？ | Method / Skill / Tool / Recipe 边界 |
+| 02 | [Task Router 与 Supervisor](./02-task-router.md) | 如何选择研究策略并解释为什么？ | 规则预路由、Supervisor、决策记录 |
+| 03 | [Recipe 与 Research Plan](./03-recipe-compiler-and-plan-dsl.md) | 如何表达研究步骤、依赖和停止条件？ | Recipe 模板、可审阅计划、轻量校验 |
+| 04 | [Deep Agents Runtime 与持久化](./04-runtime-executor-and-durable-state.md) | 哪些执行能力由框架提供，哪些属于业务侧？ | Harness / LangGraph 映射、持久化边界 |
+| 05 | [金融研究 Recipe Library](./05-financial-research-recipe-library.md) | 不同金融研究任务如何拆解？ | Earnings、Peer、Thesis、Valuation 等研究模板 |
+| 06 | [Research Evals 与金融研究基准](./06-router-evals-and-benchmarking.md) | 如何用相同任务和预算验证研究方法？ | LangSmith 实验设计、Rubric、指标 |
+| 07 | [模型与工具集成策略](./07-provider-and-tool-adapters.md) | Deep Agents 如何接入模型、MCP 和数据工具？ | LangChain / MCP 接入与替换边界 |
+| 08 | [金融研究轻量 POC 方案](./08-typescript-poc-implementation-blueprint.md) | 如何用最少实验验证整套架构？ | POC 场景、对照组、数据、评分 |
+| 09 | [Deep Agents 框架与研究架构映射](./09-deep-agents-framework-mapping.md) | 为什么选 Deep Agents，如何映射原有五层设计？ | 框架能力矩阵、架构图、取舍 |
 
-## 推荐阅读顺序
+## 推荐阅读路径
 
-第一次了解设计：00 → 01 → 02 → 03 → 04。
+- 先理解框架：09 → 01 → 02 → 03 → 04。
+- 先看金融研究方法：05 → 01 → 02 → 03。
+- 设计和执行 POC：08 → 06，再回到 02 / 05 更新方法。
+- 深入了解数据和模型接入：07 → 04。
 
-落地金融 POC：01 → 02 → 03 → 04 → 05 → 06。
+## POC 顺序
 
-评估不同模型 / Agent Runtime：06 → 07，再回到 02 调整路由策略；准备开始编码：08。
+1. 固定一个小型金融研究问题、公司集合、期间、As-of 和来源。
+2. 建立 Single Deep Agent Baseline。
+3. 加入 2–3 个 Skills，比较 Skill 渐进加载与长 Prompt。
+4. 对比固定 Subagents、动态委派与单 Agent。
+5. 用 DuckDB 核对关键数值、用原始文件核对 Claim 与引用。
+6. 用 LangSmith Trace 和小型 Rubric 比较质量、成本、时延与失败类型。
+7. 根据证据更新 Skills、Recipe 和 Router Rules。
 
-## 系统边界
+## 不在当前范围内
 
-| 层 | 归属 | 不应承担的职责 |
-|---|---|---|
-| Research Request | 用户需求、研究范围、来源约束 | 决定内部执行细节 |
-| Method Registry | 方法和工具能力的静态定义 | 运行时保存任务状态 |
-| Task Router | 识别任务并推荐方法组合 | 绕过 ACL / License / Budget |
-| Recipe Compiler | 将方法组合成可执行 Plan | 自行扩大用户授权 |
-| Runtime Executor | 持久化运行、Checkpoint、重试和事件 | 决定研究结论真假 |
-| Provider Adapter | 调用具体模型、Agent 或托管研究服务 | 定义金融研究业务语义 |
-| Evidence / Metric Services | 原始证据、事实、计算轨迹 | 由模型自由写入未验证数值 |
-| Evaluation | 量化质量、成本、延迟和路由表现 | 用单一总分掩盖错误类型 |
-
-## POC 实施顺序
-
-1. 先建立 Method Registry 和 8–12 个常用 Method，不先实现所有目录项。
-2. 建立 Rule-based Pre-router，覆盖直接事实、财务计算、固定财报流程、Grid 和增量更新。
-3. 只对开放式、混合式任务启用 LLM Task Planner。
-4. Recipe Compiler 先支持 Sequential、Fan-out/Fan-in、Map-Reduce、Bounded DAG。
-5. Executor 先实现 Run / Track State、Budget、Checkpoint、Idempotency、Partial Result。
-6. 用路由测试集证明该方法选择优于“所有任务统一走 Agent Loop”。
-7. 最后接入多 Agent 和托管式 Deep Research Provider。
+本系列现阶段不实现自研通用 Method Registry 服务、Task Router 服务、Recipe DSL / Compiler、Scheduler、Event Store、分布式 Budget Controller、Provider Adapter 平台和完整生产 UI。上述设计可以作为未来扩展参考，但只有轻量 POC 证明存在真实缺口时才考虑新增复杂度。
 
 ## 设计资料
 
 - [总体设计与基础 Options](../alpha-sense-like-deep-research-industry-best-practices.md)
 - [方法选项与路由总目录](../alpha-sense-like-deep-research-method-options-and-routing.md)
-- [OpenAI Responses Multi-agent](https://developers.openai.com/api/docs/guides/responses-multi-agent)
-- [Anthropic Agent Workflow Patterns](https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them)
-- [LangGraph Persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
-- [FinanceHarness / FinanceGym](https://aclanthology.org/2026.findings-emnlp.2251/)
+- [Deep Agents 官方概览（JavaScript）](https://docs.langchain.com/oss/javascript/deepagents/overview)
+- [Deep Agents 自定义与 Middleware](https://docs.langchain.com/oss/javascript/deepagents/customization)
+- [LangGraph Checkpointers（JavaScript）](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)
+- [LangSmith Evaluation Types](https://docs.langchain.com/langsmith/evaluation-types)
