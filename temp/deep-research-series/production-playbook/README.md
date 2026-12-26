@@ -53,7 +53,7 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [运行记录](./run-records/README.md) | 区分人工来源核验与正式应用链运行 |
 | [运行记录模板](./run-record-template.md) | 记录每次业务任务的数据快照、成本、耗时和问题 |
 
-## 架构决策
+## 最小可运行 POC\n\n[Financial Data Query POC](../poc/README.md)：包含查询输入 Schema 和 Node.js 内置测试。当前仅为合成数据规则验证，不是生产 DuckDB 接入。\n\n## 架构决策
 
 - [ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness](../decisions/ADR-001-deep-agents-as-primary-harness.md)
 - [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](../decisions/ADR-002-no-custom-runtime-or-compiler.md)
