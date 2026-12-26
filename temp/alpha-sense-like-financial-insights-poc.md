@@ -9,11 +9,11 @@ tags: [AI, Finance, DuckDB, AWS, OpenAI, Architecture, RAG]
 
 > 更新日期：2026-12-26  
 > 状态：POC 架构提案  
-> 技术边界：AWS S3 + DuckDB + OpenAI API；不依赖 Snowflake Cortex，不假设拥有 AlphaSense 的专有数据授权。
+> 技术边界：AWS S3 + DuckDB + LangChain Deep Agents SDK（模型先使用 OpenAI 集成）；不依赖 Snowflake Cortex，不假设拥有 AlphaSense 的专有数据授权。POC 以架构验证和方法论为目标，不建设生产级运行平台。
 
 > **Deep Research 方法实现专题：** [系列总索引](./deep-research-series/README.md)。其中分别介绍 Method Registry、Task Router、Recipe Compiler、Runtime Executor、金融研究 Recipe 和 Router Evals。
 
-> **Deep Research 方法实现专题：** [系列总索引](./deep-research-series/README.md)。其中分别介绍 Method Registry、Task Router、Recipe Compiler、Runtime Executor、金融研究 Recipe 和 Router Evals。
+> **框架更新：** Agent Harness 采用 [LangChain Deep Agents](https://docs.langchain.com/oss/javascript/deepagents/overview)，LangGraph 负责底层状态与持久化能力，LangSmith 用于 Trace 和 Evaluation。S3 / DuckDB 是数据与分析平面，不是 Agent Runtime。当前只做轻量 POC、架构设计和研究文章；不开发自有通用 Runtime、Scheduler 或 DAG Compiler。详见 [Deep Agents 架构映射](./deep-research-series/09-deep-agents-framework-mapping.md) 与 [POC 方案](./deep-research-series/08-typescript-poc-implementation-blueprint.md)。
 
 ## 1. 目标：复制研究工作流，而不是复制一个聊天框
 
