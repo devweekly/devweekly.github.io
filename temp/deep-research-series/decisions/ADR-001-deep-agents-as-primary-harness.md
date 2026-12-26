@@ -4,11 +4,11 @@ date: 2026-12-26
 status: Accepted
 ---
 
-# ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness
+# ADR-001：LangChain Deep Agents 是必选 Agent Runtime
 
 ## 状态
 
-Accepted。作为当前金融 Deep Research 生产架构的技术基线。正式上线仍需通过企业安全、数据许可、模型服务和业务验收。
+Accepted。Deep Agents 是 POC 和后续演进的必选 Agent Runtime；Snowflake 数据源要求由 ADR-003 补充。正式上线仍需通过企业安全、数据许可、模型服务和业务验收。
 
 ## 背景
 
@@ -30,10 +30,10 @@ Accepted。作为当前金融 Deep Research 生产架构的技术基线。正式
 ## 备选方案
 
 - **自建 Agent Runtime**：不采用。Deep Agents / LangGraph 已覆盖首期需要的任务组织和运行能力。
-- **完全使用底层 LangGraph 自建所有流程**：不作为默认做法。只有严格审批、复杂恢复或固定并发流程无法通过 Deep Agents 配置解决时才使用。
+- **直接使用底层 LangGraph 自建所有流程**：不作为替代 Agent Runtime 的方案。只有 Deep Agents 无法覆盖某个明确的流程控制缺口时，才补充少量编排。
 - **每个模型供应商使用独立 Agent 框架**：不采用。模型可替换，业务工作流应保持一致。
-- **LangSmith Managed Agents**：作为正式部署选项。适合企业允许使用托管运行环境且外部数据连接符合安全要求的场景。
-- **Deep Agents SDK / Agent Server 自行托管**：作为另一条正式部署选项。适合需要将运行环境放在企业云账户、私有网络或自定义数据边界内的场景。是否采用由企业安全、网络、数据处理和运维要求决定。
+- **LangSmith Managed Agents / LangSmith Tracing**：可选部署或可观测性能力，不是使用 Deep Agents 的前置条件。
+- **Deep Agents SDK / Agent Server 自行托管**：可选部署方式。POC 可直接使用 Deep Agents SDK，不要求单独部署 Agent Server。
 
 ## 影响
 
