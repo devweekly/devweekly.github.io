@@ -12,14 +12,17 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 ## A. 架构与业务范围
 
 - [x] 建立总体生产架构文档：[Financial Research Workbench](../alpha-sense-like-financial-insights-production-architecture.md)。
-
-- [x] 确定 LangChain Deep Agents 为必选 Agent Runtime。
-- [x] 确定 LangGraph 用于底层运行状态、Checkpoint、Interrupt 和恢复。
-- [x] 确定 LangSmith 用于运行追踪、成本和错误分析。
-- [x] 明确 Research Method、Skill、Tool、Recipe、Supervisor 和 Subagent 的边界。
+- [x] 确定 Snowflake 是 POC 必选结构化数据源。
+- [x] 确定 LangChain Deep Agents 是 POC 必选 Agent Runtime。
+- [x] 确定模型供应商可替换，不绑定某家模型厂商。
+- [x] 明确 Snowflake 通过 Deep Agents 内的薄 Tool 接入，不要求 MCP 或独立查询服务。
+- [x] 明确 S3、DuckDB、Parquet、LangSmith、MCP、独立 LangGraph 编排、向量检索和额外存储均为可选组件。
+- [x] 明确 LangGraph 是 Deep Agents 底层实现细节，不作为独立 Runtime 选型。
+- [x] 明确身份、最小权限、As-of、来源追溯、审计和人工审批是必须满足的业务控制。
 - [x] 明确不自建通用 Agent Runtime、Scheduler、Registry 服务或 Recipe Compiler。
-- [x] 建立 ADR-001：采用 Deep Agents 作为主要 Harness。
-- [x] 建立 ADR-002：优先复用框架能力，不重复建设通用基础设施。
+- [x] 建立 ADR-001：Deep Agents 是必选 Agent Runtime。
+- [x] 建立 ADR-002：优先复用框架能力，不重复建设通用执行平台。
+- [x] 建立 ADR-003：Snowflake 数据源 + Deep Agents Runtime 是 POC 两项必选技术。
 - [x] 将原有生产架构拆分为业务交付、Agent 分工、数据证据和质量门禁等十张图。
 - [x] 明确用业务交付质量、分析师节省时间、返工率和单份报告成本衡量成效。
 
@@ -71,7 +74,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 确认实际模型供应商、模型版本、数据处理条款和费用账户。
 - [ ] 在 LangSmith Managed Agents 与 Deep Agents SDK / Agent Server 自行托管之间做出部署选择。
 - [ ] 核验托管服务的数据处理、部署区域和网络连接，或核验自托管的 Checkpointer、Store、密钥、扩缩容和故障恢复责任。
-- [ ] 确认 SEC / 公司 IR / 电话会资料的访问方式和许可边界，并为每类来源确定可核验的 public_available_at。
+- [ ] 确认 Snowflake 中首批财务数据集、来源追溯字段、数据版本和可读取范围。
+- [ ] 确认 SEC / 公司 IR / 电话会等外部原文来源的访问方式和许可边界；这些检索能力作为补充，不替代 Snowflake 必选数据源。
 - [ ] 如业务要求归档原始 PDF / 网页快照，再选择企业文档平台或对象存储并定义版本、Hash、加密和保留周期；S3 不作为 POC 前置条件。
 - [x] 明确查询安全设计：Agent 不直接连接 DuckDB、不提交任意 SQL；Financial Data Query 服务端统一执行 As-of、来源策略和 ACL。
 - [ ] 将上述参数化查询服务接入真实 DuckDB / Parquet 数据，并完成权限与 As-of 集成测试。
@@ -128,7 +132,15 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 明确数据保留、删除、审计和隐私要求。
 - [ ] 由业务负责人批准扩大到更多团队和任务类型。
 
-## G. 可选组件与明确不作为当前任务的事项\n\n以下组件都不是 POC 的前置依赖；只有出现明确需求后才评估：\n\n- [x] S3 / 其他对象存储、DuckDB、Parquet。\n- [x] MCP Server、独立 Financial Data Query 服务。\n- [x] LangSmith、独立 LangGraph 编排、额外 Scheduler / Event Store / Checkpointer。\n- [x] BM25 / Embedding / 向量数据库及额外数据源。\n
+## G. 可选组件与明确不作为当前任务的事项
+
+以下组件都不是 POC 的前置依赖；只有出现明确需求后才评估：
+
+- [x] S3 / 其他对象存储、DuckDB、Parquet。
+- [x] MCP Server、独立 Financial Data Query 服务。
+- [x] LangSmith、独立 LangGraph 编排、额外 Scheduler / Event Store / Checkpointer。
+- [x] BM25 / Embedding / 向量数据库及额外数据源。
+
 
 - [x] 不一次性覆盖所有研究场景、工作流和检索模式。
 - [x] 不自建通用 Method Registry、Task Router 服务和 Recipe Compiler。
