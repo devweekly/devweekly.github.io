@@ -104,7 +104,7 @@ export const ResearchRequestSchema = z.object({
   schemaVersion: z.literal("1.0"),
   question: z.string().min(1),
   entities: z.array(z.string()).default([]),
-  asOf: z.string().date().optional(),
+  asOf: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
   templateId: z.string().optional(),
   objective: z.string().optional(),
   sourcePolicyId: z.string(),
