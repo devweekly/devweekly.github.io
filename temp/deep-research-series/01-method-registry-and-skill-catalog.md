@@ -101,7 +101,7 @@ tags: [Deep Research, Deep Agents, Skills, Finance, Operations]
 | financial-metrics-review | 核对口径、期间和数字 | XBRL / DuckDB / 计算工具 |
 | evidence-and-contradiction-review | 检查结论、来源和反向证据 | Evidence Lookup、Search、文件读取 |
 
-Skill 文件统一说明适用场景、输入、执行步骤、输出、完成标准、常见错误和所需工具。涉及公司定义和业务口径的资料放在 references 中，避免每次都塞进所有 Agent 的上下文。
+三个实际维护的 Skill 文件分别写明适用场景、输入、步骤、输出、检查要求和工具边界。共享的财务定义不复制到 Skill 里，统一引用[指标字典](./production-playbook/metric-dictionary.md)、[数据与证据契约](./production-playbook/data-contracts.md)和[As-of 规则](./production-playbook/as-of-and-period-rules.md)。目前仓库没有单独的 references 目录，不应在文章中暗示它已经存在。
 
 ## 5. Skills 如何按需加载
 
