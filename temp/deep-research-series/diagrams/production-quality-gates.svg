@@ -49,40 +49,40 @@
 <rect class="chip" x="80" y="188" width="71" height="18" rx="9" fill="#DCE5F4"/>
 <text class="chiptext" x="115.5" y="200" text-anchor="middle">REQUEST</text>
 <text class="title" x="80" y="231">业务请求</text>
-<text class="sub" x="80" y="252">主体 · 期间 · 目标</text></g>
+<text class="sub" x="80" y="245">主体 · 期间 · 目标</text></g>
 <g><rect class="node" x="304" y="176" width="200" height="80" rx="12"/>
 <rect class="chip" x="320" y="188" width="64" height="18" rx="9" fill="#F0DDEB"/>
 <text class="chiptext" x="352" y="200" text-anchor="middle">POLICY</text>
 <text class="title" x="320" y="231">访问策略检查</text>
-<text class="sub" x="320" y="252">身份 · 来源许可 · As-of</text></g>
+<text class="sub" x="320" y="245">身份 · 来源许可 · As-of</text></g>
 <g><rect class="node" x="560" y="176" width="200" height="80" rx="12"/>
 <rect class="chip" x="576" y="188" width="57" height="18" rx="9" fill="#D8EEE8"/>
 <text class="chiptext" x="604.5" y="200" text-anchor="middle">TOOLS</text>
 <text class="title" x="576" y="231">受控工具调用</text>
-<text class="sub" x="576" y="252">只读 · 预算 · 范围</text></g>
+<text class="sub" x="576" y="245">只读 · 预算 · 范围</text></g>
 <g><rect class="node" x="800" y="356" width="200" height="80" rx="12"/>
 <rect class="chip" x="816" y="368" width="64" height="18" rx="9" fill="#D8EEE8"/>
 <text class="chiptext" x="848" y="380" text-anchor="middle">VERIFY</text>
 <text class="title" x="816" y="411">财务与证据核验</text>
-<text class="sub" x="816" y="432">公式 · 引用 · 反证</text></g>
+<text class="sub" x="816" y="425">公式 · 引用 · 反证</text></g>
 <path class="decision" d="M1100 356 L1168 404 L1100 452 L1032 404 Z"/>
 <text class="title" x="1100" y="400" text-anchor="middle" font-size="15">通过？</text>
-<text class="sub" x="1100" y="420" text-anchor="middle">关键项完整</text>
+<text class="sub" x="1100" y="413" text-anchor="middle">关键项完整</text>
 <g><rect class="focal" x="1216" y="356" width="168" height="96" rx="12"/>
 <rect class="chip" x="1232" y="368" width="78" height="18" rx="9" fill="#F5E7D4"/>
 <text class="chiptext" x="1271" y="380" text-anchor="middle">APPROVAL</text>
 <text class="title" x="1232" y="411">人工审批</text>
-<text class="sub" x="1232" y="432">重大结论 · 发布</text></g>
+<text class="sub" x="1232" y="425">重大结论 · 发布</text></g>
 <g><rect class="node" x="1008" y="548" width="200" height="80" rx="12"/>
 <rect class="chip" x="1024" y="560" width="57" height="18" rx="9" fill="#F4EFC9"/>
 <text class="chiptext" x="1052.5" y="572" text-anchor="middle">READY</text>
 <text class="title" x="1024" y="603">可交付报告</text>
-<text class="sub" x="1024" y="624">数据 · 证据 · 限制</text></g>
+<text class="sub" x="1024" y="617">数据 · 证据 · 限制</text></g>
 <g><rect class="node" x="64" y="548" width="200" height="80" rx="12"/>
 <rect class="chip" x="80" y="560" width="56" height="18" rx="9" fill="#F0DDEB"/>
 <text class="chiptext" x="108" y="572" text-anchor="middle">HOLD</text>
 <text class="title" x="80" y="603">部分结果 / 退回</text>
-<text class="sub" x="80" y="624">补资料 · 修正范围</text></g>
+<text class="sub" x="80" y="617">补资料 · 修正范围</text></g>
 <path class="arrow" d="M1032 404 H288 Q280 404 280 412 V588 Q280 596 272 596 H264"/>
 <text class="note" x="64" y="740">失败不等于“没有结果”：缺少关键证据、来源不可用、权限不足或预算耗尽时，明确标记原因并交付可用部分，禁止把未知写成事实。</text>
 
