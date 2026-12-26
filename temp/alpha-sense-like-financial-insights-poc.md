@@ -13,6 +13,8 @@ tags: [AI, Finance, DuckDB, AWS, OpenAI, Architecture, RAG]
 
 > **Deep Research 方法实现专题：** [系列总索引](./deep-research-series/README.md)。其中分别介绍 Method Registry、Task Router、Recipe Compiler、Runtime Executor、金融研究 Recipe 和 Router Evals。
 
+> **Deep Research 方法实现专题：** [系列总索引](./deep-research-series/README.md)。其中分别介绍 Method Registry、Task Router、Recipe Compiler、Runtime Executor、金融研究 Recipe 和 Router Evals。
+
 ## 1. 目标：复制研究工作流，而不是复制一个聊天框
 
 如果只把 SEC 文件、财报 PDF 和电话会议纪要切块，写入向量库，再接一个 ChatGPT 界面，得到的只是普通文档 RAG。它可以回答“这份财报讲了什么”，但很难稳定回答更有价值的问题：
