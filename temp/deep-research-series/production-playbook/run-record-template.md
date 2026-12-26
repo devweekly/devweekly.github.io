@@ -19,6 +19,11 @@
 - Skills：
 - Subagents：
 - Tools / MCP：
+- source_policy_version：
+- metric_dictionary_version：
+- as_of_instant / timezone：
+- data_snapshot_id：
+- source_document_ids / versions：
 - 数据来源版本：
 - 预算上限：
 - 实际 Token / API Cost：
@@ -30,8 +35,9 @@
 
 - [ ] 用户问题与范围符合要求
 - [ ] 来源在许可范围内
-- [ ] As-of Date 已在数据层执行
-- [ ] 关键财务数字可复算
+- [ ] public_available_at <= as_of_instant 已在来源 / 数据查询层执行
+- [ ] 截止日后发布的更正和重述未回填历史结果
+- [ ] 关键财务数字可通过 input_fact_ids 和公式复算
 - [ ] 引用可以回到原始资料
 - [ ] 管理层表述与分析判断已区分
 - [ ] 重要反向证据已检查
@@ -49,6 +55,9 @@
 - 报告总成本：
 - 返工原因：
 - 发现的来源 / 数据问题：
+- TIME / PERIOD / DATA / EVID / METRIC 用例结果：
+- Critical Claim 总数 / 全部核验数：
+- 数据快照与报告版本是否固定：
 
 ## 运行结论
 
