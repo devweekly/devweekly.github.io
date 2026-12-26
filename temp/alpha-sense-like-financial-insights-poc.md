@@ -29,6 +29,8 @@ tags: [AI, Finance, DuckDB, AWS, OpenAI, Architecture, RAG]
 
 **AlphaSense：将金融领域检索、分析、批量抽取和来源追溯产品化。** 它的 Generative Search 面向自然语言研究问题，输出带精确来源引用的结论；Deep Research 将复杂问题拆成多轮研究；Smart Summaries 面向财报和公司研究；Generative Grid 将同一组问题应用到多份文档；Monitoring 则把研究从被动搜索变为持续跟踪。[AlphaSense Financial Research Platform](https://www.alpha-sense.com/solutions/financial-research-platform/) · [Generative Search 工作方式](https://help.alpha-sense.com/hc/en-us/articles/41666587181203-Interacting-with-Generative-Search) · [Generative Grid](https://help.alpha-sense.com/hc/en-us/articles/41680141048979-Leveraging-Generative-Grid) · [Platform / Monitoring](https://www.alpha-sense.com/platform/)
 
+**Snowflake Query Insights 的交互机制也值得单独继承。** 用户完成一次查询或选定一份研究数据后，点击 Insight，Agent 先检查当前数据集的 schema、粒度、样本和覆盖范围，再根据观察自主调用只读分析工具；每次工具结果都会影响下一步分析，最终输出少量可核验发现，并允许用户围绕同一个数据集继续追问。金融场景把“当前查询结果”扩展成“当前研究范围内的文档、指标和证据集合”：Agent 可以在同一研究会话中交替调用文档检索与 DuckDB 指标工具，但不应把全部文件或结果集塞进模型上下文。仓库中的 [Snowflake Query Insights 机制设计](./snowflake-query-result-insights-chrome-extension-plan.md) 已经描述了这一种 inspect → tool query → verify → follow-up 的交互模式。
+
 POC 最值得复制的不是它们的模型名称或 UI，而是以下能力组合：
 
 | 能力 | 用户真正获得的价值 | 本方案的实现 |
