@@ -90,24 +90,29 @@ Deep Agents 的运行方式需要在企业部署评审时单独确定。当前�
 ```text
 s3://<research-bucket>/
   raw/
-    sec/
-    issuer-ir/
-    transcripts/
-    licensed-data/
+    sec/{issuer_id}/{accession_or_document_id}/{source_version}/
+    issuer-ir/{issuer_id}/{document_id}/{source_version}/
+    transcripts/{issuer_id}/{event_id}/{source_version}/
+    licensed-data/{provider}/{dataset}/{source_version}/
   normalized/
-    documents/
-    tables/
-    company-periods/
+    documents/{source_document_id}/{source_version}/
+    tables/{source_document_id}/{source_version}/
+    snapshots/{data_snapshot_id}/
   evidence/
-    source-locations/
-    claim-links/
-  reports/
-    earnings-review/
-    peer-comparison/
+    source-locations/{source_document_id}/{source_version}/
+    claim-links/{report_id}/v{version}/
   runs/
-    run-manifests/
-    tool-logs/
-    approvals/
+    {run_id}/
+      run-manifest.json
+      tool-logs/
+      checkpoints/
+      temporary-outputs/
+  reports/
+    {report_id}/
+      v{version}/
+        report.md
+        metadata.json
+        approvals/
 ```
 
 每个原始文件至少保存：
@@ -128,22 +133,10 @@ s3://<research-bucket>/
 
 DuckDB 首期负责受控查询进程中的确定性分析；结构化数据以 Parquet 为主，原始文件和规模化对象存储留在 S3。Agent 不直接连接 DuckDB，也不提交自由 SQL；只调用服务端参数化 Financial Data Query，由服务端执行 As-of、来源策略和 ACL。DuckDB 的只读连接不是行级权限边界。具体输入和执行规则见[运行与岗位职责](./deep-research-series/production-playbook/operations.md)。
 
-首期核心数据对象：
+数据对象的字段、必填项、状态枚举和类型统一以 [机器可读数据契约](./deep-research-series/poc/data-contract.schema.json) 为准。该文件覆盖主体、Source Document、Source Location、Financial Fact、Metric Definition、Metric Trace、Evidence、Claim、Claim Evidence Link、Run Manifest、Report Artifact 和 Financial Data Query。本节不再复制字段表，避免架构文档与数据契约出现 entity_id / issuer_id、claim.text / claim_text 等字段漂移。
 
-| 对象 | 主要字段 | 用途 |
-|---|---|---|
-| company | entity_id、ticker、CIK、name、aliases | 统一公司主体 |
-| source_document | source_document_id、issuer_id、document_type、public_available_at、accepted_at、retrieved_at、source_version、content_sha256、license_status | 原始文件及其可用时间、版本和许可 |
-| source_location | source_location_id、source_document_id、source_version、page / section / table / paragraph / XBRL locator | 稳定原文定位 |
-| financial_fact | fact_id、entity_id、concept_id、period、dimensions、value、unit、currency、basis、source_location_id | 原始财务事实 |
-| metric_definition | metric_id、definition_version、formula、scope、period_semantics、comparability_status | 指标口径 |
-| metric_trace | metric_trace_id、metric_id、input_fact_ids、formula / query、result、data_snapshot_id、as_of_instant | 可复算计算轨迹 |
-| evidence | evidence_id、source_document_id、source_location_id、evidence_type、excerpt | 结论支持或反向证据 |
-| claim | claim_id、report_id、claim_type、text、status、risk_level | 报告中的关键结论 |
-| claim_evidence | claim_id、evidence_id / metric_trace_id、relation、review_status | Claim 与证据 / 计算结果关系 |
-| run_manifest | run_id、user_id、scope、as_of_instant、source_policy_version、metric_dictionary_version、data_snapshot_id、model、skills、status | 可还原的运行记录 |
-| report_artifact | report_id、run_id、version、uri、approval_status | 报告版本和审批 |
-
+生产工具必须按这份 JSON Schema 校验输入与输出。新增或修改字段时，先更新 Schema，再同步契约说明、Tool 实现和验证夹具；不能只修改某一份文档。
+ 
 财务数据必须保留原始单位、币种、期间和口径。标准化数据不能替代公司原始披露。
 
 ### 4.3 单季度值与累计值
