@@ -61,8 +61,8 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 梳理 Checkpointer、Thread、Interrupt、恢复和 Human-in-the-loop 的边界。
 - [ ] 补充 POC 实测时采用的 Deep Agents SDK / LangChain / LangGraph 版本、运行方式及限制记录。
 - [ ] 对 POC 会用到的工具、MCP、文件后端和权限配置做一次最小实测。
-- [ ] 检查 Deep Agents 的文件系统权限与 Sandbox 权限边界，形成 POC 安全配置说明。
-- [ ] 记录托管式 Managed Agents 与自托管 SDK 的选择理由；本阶段优先 SDK，托管方案作为后续选项。
+- [x] 已在架构文章中记录文件系统权限与 Sandbox 执行权限的边界；实际配置与实测仍待 POC。
+- [x] 已通过 ADR 记录优先自托管 SDK、将 Managed Agents 留作后续部署选项的理由。
 
 ## 3. 文章系列调整
 
@@ -79,7 +79,7 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 已补充 ADR-001：采用 Deep Agents 作为主要 Harness。
 - [x] 已补充 ADR-002：POC 阶段不自建 Runtime / Registry 服务 / Recipe Compiler。
 - [x] 更新总体架构 SVG / HTML，现已明确 Deep Agents Harness、LangGraph Runtime、数据平面和 LangSmith。
-- [ ] 对照所有文章检查框架名称、概念和完成状态，消除相互矛盾的描述。
+- [~] 已更新系列文章、总体 POC 文章和架构图；仍需最后逐篇核对引用、旧术语和所有相互链接。
 
 - [x] 已建立 POC 实验矩阵、金融研究评分 Rubric 和 Scenario Scope 模板。\n\n## 4. 轻量 POC：只验证关键假设
 
