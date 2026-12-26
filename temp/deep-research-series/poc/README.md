@@ -1,6 +1,6 @@
-# 最小可运行 POC
+# Snowflake + Deep Agents POC：集成设计与契约测试
 
-本目录当前提供 Financial Data Query 的契约与确定性单元测试。**完整 POC 的固定架构只有 Snowflake 数据源和 Deep Agents Runtime**：Snowflake 提供结构化财务数据，Deep Agents 负责研究执行。当前 16 项测试使用合成夹具，不连接真实 Snowflake，也没有启动 Deep Agents；它们只验证查询参数、授权上下文和期间计算规则。
+本目录当前提供 Financial Data Query 的契约、确定性单元测试和端到端集成路径设计。当前尚不是已经连接 Snowflake 并启动 Deep Agents 的完整运行样例。**完整 POC 的固定架构只有 Snowflake 数据源和 Deep Agents Runtime**：Snowflake 提供结构化财务数据，Deep Agents 负责研究执行。当前 16 项测试使用合成夹具，不连接真实 Snowflake，也没有启动 Deep Agents；它们只验证查询参数、授权上下文和期间计算规则。
 
 统一数据对象定义见 [data-contract.schema.json](./data-contract.schema.json)，查询工具 Schema 通过 Schema 引用语法关联其中的 FinancialDataQuery，避免两处字段定义漂移。POC 代码用显式参数校验演示边界；Snowflake 连接器、Deep Agents Tool 集成和真实身份接入仍待实现。
 
