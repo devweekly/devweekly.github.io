@@ -123,7 +123,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 ## F. 正式上线与日常运营
 
 - [ ] 接入企业身份和团队权限。
-- [ ] 在 Tool / MCP / 数据层实施 ACL、来源许可、参数化查询和 As-of 过滤；禁止 Agent 任意 SQL。
+- [ ] 在 Snowflake 授权对象和 Deep Agents Snowflake Tool 中实施最小权限、来源许可、参数化查询和 As-of 过滤；禁止 Agent 任意 SQL。
 - [ ] 建立密钥、日志、文件和数据访问的安全配置。
 - [ ] 建立服务端预算计数、并发保护、超时、有限重试、幂等键和乐观锁，并发冲突需可审计。
 - [ ] 验证中断后恢复、部分结果交付和失败原因显示。
