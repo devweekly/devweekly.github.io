@@ -2,10 +2,10 @@
 
 本目录保存按业务 Recipe 编写的真实公司披露研究报告。报告以指定 As-of 还原可用信息，保留 Source Document、Evidence、Fact 和 Metric Trace 标识。
 
-| 编号 | 报告 | 范围 | 当前状态 |
-|---|---|---|---|
-| ER-01 | [Microsoft FY2026 Q1 Earnings Review](./ER-01-microsoft-fy2026-q1.md) | Microsoft，季度截至 2025-09-30 | 来源核验草稿，待分析师签核 |
-| PC-01 | [Microsoft / Amazon / Alphabet 2025 Q3 Peer Comparison](./PC-01-cloud-hyperscalers-q3-2025.md) | 三家公司，季度截至 2025-09-30 | 来源核验草稿，待分析师签核 |
+| 编号 | 报告 | 范围 | 运行记录 | 当前状态 |
+|---|---|---|---|---|
+| ER-01 | [Microsoft FY2026 Q1 Earnings Review](./ER-01-microsoft-fy2026-q1.md) | Microsoft，季度截至 2025-09-30 | [Run Record](../run-records/ER-01-run-record.md) | 来源核验草稿，待分析师签核 |
+| PC-01 | [Microsoft / Amazon / Alphabet 2025 Q3 Peer Comparison](./PC-01-cloud-hyperscalers-q3-2025.md) | 三家公司，季度截至 2025-09-30 | [Run Record](../run-records/PC-01-run-record.md) | 来源核验草稿，待分析师签核 |
 
 ## 阅读说明
 
