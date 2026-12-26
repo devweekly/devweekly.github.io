@@ -1,11 +1,11 @@
 ---
-title: "Deep Research 实现系列 07：Provider 与 Tool Adapter"
+title: "Deep Research 方法与 POC 系列 07：Deep Agents 模型与工具集成策略"
 date: 2026-12-26
-description: "将研究方法和平台 Runtime 与 OpenAI、Gemini、Claude、LangGraph 及自建工具执行器解耦。"
+description: "说明 Deep Agents 如何通过 LangChain 和 MCP 接入模型、检索、文件与金融计算工具。"
 tags: [Deep Research, Provider Adapter, OpenAI, Google, Anthropic, MCP]
 ---
 
-# Deep Research 实现系列 07：Provider 与 Tool Adapter
+# Deep Research 方法与 POC 系列 07：Deep Agents 模型与工具集成策略
 
 > 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
 
