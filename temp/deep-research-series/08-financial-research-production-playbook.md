@@ -22,29 +22,39 @@ tags: [Deep Research, Deep Agents, Finance, Production, Architecture]
 
 ## 2. 生产架构图
 
+[打开八张图的图册](./diagrams/README.md)
+
 ### 业务交付流程
 
-[打开 HTML](../diagrams/business-delivery-flow.html) · [查看 SVG](../diagrams/business-delivery-flow.svg)
-
-这张图定义业务负责人、Supervisor、专业执行者和报告审核者之间的责任边界。
+从用户需求到报告交付的岗位分工。[HTML](./diagrams/business-delivery-flow.html) · [SVG](./diagrams/business-delivery-flow.svg)
 
 ### Deep Agents 分工
 
-[打开 HTML](../diagrams/deep-agents-team.html) · [查看 SVG](../diagrams/deep-agents-team.svg)
-
-Supervisor 选择已有 Skills、决定是否委派 Subagents；只读 Tools / MCP 提供资料和数据；LangGraph 管理运行状态，LangSmith 记录执行过程。
+Supervisor、Skills、Subagents、Tools 和运行服务。[HTML](./diagrams/deep-agents-team.html) · [SVG](./diagrams/deep-agents-team.svg)
 
 ### 资料与证据链
 
-[打开 HTML](../diagrams/evidence-data-chain.html) · [查看 SVG](../diagrams/evidence-data-chain.svg)
-
-原始文件、结构化财务数据、Evidence 和 Agent 生成内容必须分开管理，不能让模型输出覆盖原始数据。
+原始来源、文件归档、财务计算和报告引用。[HTML](./diagrams/evidence-data-chain.html) · [SVG](./diagrams/evidence-data-chain.svg)
 
 ### 生产质量门禁
 
-[打开 HTML](../diagrams/production-quality-gates.html) · [查看 SVG](../diagrams/production-quality-gates.svg)
+权限、As-of、数字、引用和人工审批。[HTML](./diagrams/production-quality-gates.html) · [SVG](./diagrams/production-quality-gates.svg)
 
-权限、来源、As-of、数值、引用和人工审批均是报告交付前的检查项。
+### 部署与安全边界
+
+企业入口、Agent 服务、数据区和外部服务。[HTML](./diagrams/deployment-security-boundaries.html) · [SVG](./diagrams/deployment-security-boundaries.svg)
+
+### 任务生命周期
+
+任务状态、人工介入、部分交付与失败恢复。[HTML](./diagrams/task-lifecycle.html) · [SVG](./diagrams/task-lifecycle.svg)
+
+### 人工审核闭环
+
+报告核对、退回修改、版本保存与发布。[HTML](./diagrams/human-review-loop.html) · [SVG](./diagrams/human-review-loop.svg)
+
+### 业务上线路线
+
+从单一流程到团队使用及规模扩展。[HTML](./diagrams/business-rollout-roadmap.html) · [SVG](./diagrams/business-rollout-roadmap.svg)
 
 ## 3. 技术分工
 
