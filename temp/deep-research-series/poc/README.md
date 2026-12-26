@@ -1,8 +1,8 @@
 # 最小可运行 POC
 
-本目录提供一个不依赖外部服务的确定性测试样例，用来验证 Financial Data Query 的参数边界、As-of 过滤、服务端授权范围、固定快照和基本财务期间规则。
+本目录当前提供 Financial Data Query 的契约与确定性单元测试。**完整 POC 的固定架构只有 Snowflake 数据源和 Deep Agents Runtime**：Snowflake 提供结构化财务数据，Deep Agents 负责研究执行。当前 16 项测试使用合成夹具，不连接真实 Snowflake，也没有启动 Deep Agents；它们只验证查询参数、授权上下文和期间计算规则。
 
-统一数据对象定义见 [data-contract.schema.json](./data-contract.schema.json)，查询工具 Schema 通过 Schema 引用语法关联其中的 FinancialDataQuery，避免两处字段定义漂移。POC 代码用显式参数校验演示运行时边界；它尚未接入通用 JSON Schema validator、DuckDB 或真实身份系统。
+统一数据对象定义见 [data-contract.schema.json](./data-contract.schema.json)，查询工具 Schema 通过 Schema 引用语法关联其中的 FinancialDataQuery，避免两处字段定义漂移。POC 代码用显式参数校验演示边界；Snowflake 连接器、Deep Agents Tool 集成和真实身份接入仍待实现。
 
 ## 运行
 
@@ -14,7 +14,7 @@ node --test temp/deep-research-series/poc/*.test.mjs
 
 当前包含 16 项查询与期间规则测试，以及机器可读 Schema 结构检查。财务差分使用 BigInt 定点十进制运算，不把金额转为 JavaScript 二进制浮点数。测试数据是合成夹具，不是公司财务数据。通过只说明样例代码和 Schema 结构符合这些基本规则，不等于生产系统安全认证。
 
-## 当前覆盖
+## 当前单元测试覆盖
 
 - 拒绝任意 SQL 和未定义参数字段；
 - 拒绝缺失 As-of、无效时间戳和非法期间范围；
