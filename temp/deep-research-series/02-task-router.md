@@ -191,6 +191,7 @@ interface RouterInput {
 
 interface CapabilitySnapshot {
   methods: Set<string>;
+  topologies: Set<Topology>;
   tools: Set<string>;
   providers: Set<string>;
   permissions: Set<string>;
@@ -204,6 +205,9 @@ interface RouteProposal {
   verification: string[];
   stop: string[];
   topology: Topology;
+  requiredTools: string[];
+  requiredProviders: string[];
+  requiredPermissions: string[];
   reasons: string[];
   fallbacks: string[];
 }
@@ -231,6 +235,9 @@ function deterministicPreRoute(input: RouterInput): RouteProposal | null {
       verification: ["verification.numeric_reconciliation"],
       stop: ["stop.evidence_sufficiency", "stop.budget_cap"],
       topology: "single_tool",
+      requiredTools: ["tool.financial_metric"],
+      requiredProviders: [],
+      requiredPermissions: ["source.read"],
       reasons: ["请求单一已知财务指标，优先使用结构化数据和确定性计算。"],
       fallbacks: ["retrieval.primary_filing"]
     };
@@ -245,6 +252,9 @@ function deterministicPreRoute(input: RouterInput): RouteProposal | null {
       verification: ["verification.numeric_reconciliation", "verification.coverage"],
       stop: ["stop.required_coverage", "stop.budget_cap"],
       topology: "map_reduce",
+      requiredTools: ["tool.financial_metric", "tool.document_search"],
+      requiredProviders: [],
+      requiredPermissions: ["source.read"],
       reasons: ["多实体比较，且每个实体可独立处理。"],
       fallbacks: ["topology.single_worker_per_entity"]
     };
@@ -257,16 +267,32 @@ function validateCapabilities(
   route: RouteProposal,
   capabilities: CapabilitySnapshot
 ): string[] {
-  const required = [
+  const missing: string[] = [];
+  const methodIds = [
     ...route.workflow,
     ...route.retrieval,
     ...route.analysis,
     ...route.verification,
-    ...route.stop,
-    route.topology
+    ...route.stop
   ];
 
-  return required.filter(id => !capabilities.methods.has(id));
+  for (const id of methodIds) {
+    if (!capabilities.methods.has(id)) missing.push("method:" + id);
+  }
+  if (!capabilities.topologies.has(route.topology)) {
+    missing.push("topology:" + route.topology);
+  }
+  for (const id of route.requiredTools) {
+    if (!capabilities.tools.has(id)) missing.push("tool:" + id);
+  }
+  for (const id of route.requiredProviders) {
+    if (!capabilities.providers.has(id)) missing.push("provider:" + id);
+  }
+  for (const id of route.requiredPermissions) {
+    if (!capabilities.permissions.has(id)) missing.push("permission:" + id);
+  }
+
+  return missing;
 }
 
 export async function routeResearch(
