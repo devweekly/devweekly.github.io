@@ -85,13 +85,12 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 为上述 Q3 来源下载并归档原始文件，计算 SHA-256，写入 source_document / source_location 正式记录。
 - [ ] 逐项核验 financial-data-baseline.md 中 2025 Q1 / Q2 候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；未核验前保持未验证状态。
 - [x] 完成 S1–S6 首批来源到表格 / 行 / 列 / 指标的人工字段映射，并提供 JSON 种子样例（仅映射准备，不等于已摄取）。
-- [x] 建立统一 Financial Research Data JSON Schema，覆盖主体、来源、事实、指标、证据、Claim、Run 和报告对象。
 - [x] 建立 Financial Data Query 输入 Schema（引用统一数据契约）和 Node.js 内置测试 POC；13 项合成夹具测试已通过，不等于生产接入。
 - [x] 明确 Run 状态迁移、LangGraph interrupt 映射、预算触顶后的 PARTIAL 状态。
 - [x] 明确报告写入幂等键、expected_version 乐观锁和 run_id 工件目录。
 - [x] 完成 Source / Fact / Evidence / Claim / Run 全量 JSON Schema，并将其指定为唯一机器字段来源；生产 Tool / ETL 集成校验仍待实施。
 - [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
-- [ ] 将 report-validation-cases.md 全部确定性用例转换为可运行夹具与断言；当前 POC 覆盖 12 项核心查询与期间规则，尚未覆盖完整用例集。
+- [ ] 将 report-validation-cases.md 全部确定性用例转换为可运行夹具与断言；当前 POC 覆盖 13 项查询与期间规则测试，尚未覆盖完整用例集。
 - [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
 - [ ] 选取 3–5 个固定 As-of 的历史任务，完成至少两位分析师参与的匿名盲评；记录关键问题召回、非共识洞察、无依据洞察和关键遗漏。
 - [ ] 在 Deep Agents + 已批准 Tools / MCP + DuckDB 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件、数据快照和运行 Trace。
