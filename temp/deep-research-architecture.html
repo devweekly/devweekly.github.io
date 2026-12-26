@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Research：有界研究 DAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F9F6EF;--ink:#221C17;--muted:#65584D;--soft:#75695F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Mono','Noto Sans SC',monospace}
+main{max-width:1360px;margin:0 auto;padding:36px 28px 28px}
+header{margin:0 12px 22px}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--soft);font-weight:600}
+h1{font-size:28px;font-weight:500;line-height:1.35;margin:12px 0 8px}
+p{font-family:'Noto Sans SC',sans-serif;color:var(--muted);font-size:14px;line-height:1.8;margin:0}
+.diagram-container{width:100%;overflow-x:auto}
+.diagram-container svg{display:block;width:100%;min-width:1280px;height:auto}
+footer{padding:16px 12px 0;font-family:'Noto Sans SC',sans-serif;font-size:12px;color:var(--soft)}
+@media print{body{background:#fff}main{max-width:none;padding:0}.diagram-container{overflow:visible}.diagram-container svg{min-width:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">SYSTEM ARCHITECTURE / DEEP RESEARCH</div>
+<h1>Deep Research：有界研究 DAG</h1>
+<p>多轮研究由协调器规划；检索、财务计算和证据校验分工执行。</p>
+</header>
+<div class="diagram-container">
+<svg xmlns="http://www.w3.org/2000/svg" id="deep-research-architecture-root" viewBox="0 0 1280 720" role="img" aria-labelledby="deep-title deep-desc">
+<title id="deep-title">Deep Research 有界研究 DAG 架构</title>
+<desc id="deep-desc">研究请求进入预算门禁，由协调 Agent 产生研究 DAG，调用混合检索和 DuckDB 指标工具，使用 OpenAI Responses API 执行规划和综合，最后通过证据验证生成可追溯研究报告。</desc>
+<defs>
+<marker id="deep-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#65584D"/></marker>
+<filter id="deep-shadow" x="-12%" y="-12%" width="124%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#221C17" flood-opacity=".09"/></filter>
+<style>
+#deep-research-architecture-root{font-family:'IBM Plex Mono','Noto Sans SC',monospace}
+#deep-research-architecture-root .zone{fill:#F1EDE4;fill-opacity:.55;stroke:#CFC5B8;stroke-width:1;stroke-dasharray:5 4}
+#deep-research-architecture-root .zone-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.15em;fill:#75695F;font-weight:600}
+#deep-research-architecture-root .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#deep-shadow)}
+#deep-research-architecture-root .focal{fill:#F8EFE4;stroke:#8B5A2B;stroke-width:1.5;filter:url(#deep-shadow)}
+#deep-research-architecture-root .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+#deep-research-architecture-root .title{font-family:'Noto Sans SC',sans-serif;font-size:14px;font-weight:600;fill:#221C17}
+#deep-research-architecture-root .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:9px;fill:#65584D}
+#deep-research-architecture-root .chip{stroke:none}
+#deep-research-architecture-root .chiptext{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.06em;font-weight:600;fill:#221C17}
+#deep-research-architecture-root .arrow{fill:none;stroke:#65584D;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-arrow)}
+#deep-research-architecture-root .async{fill:none;stroke:#75695F;stroke-width:1.1;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-arrow)}
+#deep-research-architecture-root .heading{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:26px;font-weight:500;fill:#221C17}
+#deep-research-architecture-root .subtitle{font-family:'Noto Sans SC',sans-serif;font-size:13px;fill:#65584D}
+</style>
+</defs>
+<rect width="1280" height="720" fill="#F9F6EF"/>
+<text class="heading" x="40" y="54">Deep Research · 有界研究 DAG</text>
+<text class="subtitle" x="40" y="82">多轮研究由协调器规划；检索、财务计算和证据校验分工执行</text>
+<rect class="zone" x="28" y="132" width="220" height="526" rx="12"/>
+<rect class="zone" x="264" y="132" width="710" height="526" rx="12"/>
+<rect class="zone" x="990" y="132" width="258" height="526" rx="12"/>
+<text class="zone-label" x="48" y="158">ANALYST WORKSPACE</text>
+<text class="zone-label" x="284" y="158">CUSTOMER AWS RESEARCH PLANE</text>
+<text class="zone-label" x="1010" y="158">OPENAI API BOUNDARY</text>
+<!-- Connectors: orthogonal, behind nodes. -->
+<path class="arrow" d="M208 360 H274"/>
+<path class="arrow" d="M454 366 H482 Q490 366 490 358 V326 Q490 318 498 318 H510"/>
+<path class="arrow" d="M694 290 H722 Q730 290 730 282 V244 Q730 236 738 236 H760"/>
+<path class="arrow" d="M694 340 H714 Q722 340 722 348 V438 Q722 446 730 446 H760"/>
+<path class="arrow" d="M620 520 V500 H738 V300 H840 V292"/>
+<path class="arrow" d="M664 520 V510 H852 V502"/>
+<path class="arrow" d="M602 260 V168 H1110 V250"/>
+<path class="arrow" d="M944 236 H968 Q976 236 976 244 V482 Q976 490 984 490 H1022"/>
+<path class="arrow" d="M944 446 H992 V522 Q992 530 1000 530 H1022"/>
+<path class="arrow" d="M1110 362 V460"/>
+<path class="arrow" d="M1022 550 H1008 Q1000 550 1000 558 V632 Q1000 640 992 640 H470 Q462 640 462 632 V580 Q462 572 454 572 H454"/>
+<!-- Nodes -->
+<rect class="node" x="48" y="306" width="160" height="108" rx="12"/>
+<rect class="chip" x="64" y="322" width="58" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="93" y="334" text-anchor="middle">INPUT</text>
+<text class="title" x="64" y="368">研究工作台</text>
+<text class="sub" x="64" y="390">question / universe</text>
+<text class="sub" x="64" y="404">period / output format</text>
+
+<rect class="node" x="274" y="310" width="180" height="112" rx="12"/>
+<rect class="chip" x="290" y="326" width="72" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="326" y="338" text-anchor="middle">CONTROL</text>
+<text class="title" x="290" y="374">Run API + 预算门禁</text>
+<text class="sub" x="290" y="397">quota / deadline / cost cap</text>
+<text class="sub" x="290" y="411">ACL / run state / cancel</text>
+
+<rect class="focal" x="510" y="260" width="184" height="126" rx="12"/>
+<rect class="chip" x="526" y="276" width="82" height="18" rx="9" fill="#F5E7D4"/>
+<text class="chiptext" x="567" y="288" text-anchor="middle">ORCHESTRATOR</text>
+<text class="title" x="526" y="325">研究规划器</text>
+<text class="sub" x="526" y="349">plan → DAG → execute</text>
+<text class="sub" x="526" y="365">gap check / stop rules</text>
+
+<rect class="node" x="760" y="180" width="184" height="112" rx="12"/>
+<rect class="chip" x="776" y="196" width="72" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="812" y="208" text-anchor="middle">RETRIEVAL</text>
+<text class="title" x="776" y="244">混合检索 Worker</text>
+<text class="sub" x="776" y="266">ACL → BM25 + vectors</text>
+<text class="sub" x="776" y="280">expand spans / dedupe</text>
+
+<rect class="node" x="760" y="390" width="184" height="112" rx="12"/>
+<rect class="chip" x="776" y="406" width="76" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="814" y="418" text-anchor="middle">ANALYTICS</text>
+<text class="title" x="776" y="454">DuckDB 指标工具</text>
+<text class="sub" x="776" y="476">approved metrics / SQL</text>
+<text class="sub" x="776" y="490">peer / period / deltas</text>
+
+<rect class="store" x="510" y="520" width="184" height="104" rx="12"/>
+<rect class="chip" x="526" y="536" width="52" height="18" rx="9" fill="#F5E7D4"/>
+<text class="chiptext" x="552" y="548" text-anchor="middle">S3</text>
+<text class="title" x="526" y="580">语料与证据档案</text>
+<text class="sub" x="526" y="602">versioned docs / spans /</text>
+<text class="sub" x="526" y="616">plan checkpoints / facts</text>
+
+<rect class="node" x="1010" y="250" width="210" height="112" rx="12"/>
+<rect class="chip" x="1026" y="266" width="76" height="18" rx="9" fill="#F0DDEB"/>
+<text class="chiptext" x="1064" y="278" text-anchor="middle">MODEL API</text>
+<text class="title" x="1026" y="314">OpenAI Responses</text>
+<text class="sub" x="1026" y="336">function calling / reasoning</text>
+<text class="sub" x="1026" y="350">plan / synthesis / schema</text>
+
+<rect class="node" x="1022" y="460" width="198" height="112" rx="12"/>
+<rect class="chip" x="1038" y="476" width="82" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="1079" y="488" text-anchor="middle">QUALITY GATE</text>
+<text class="title" x="1038" y="524">证据校验与综合</text>
+<text class="sub" x="1038" y="546">claim ↔ exact source span</text>
+<text class="sub" x="1038" y="560">counter-evidence / caveats</text>
+
+<rect class="node" x="274" y="520" width="180" height="104" rx="12"/>
+<rect class="chip" x="290" y="536" width="66" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="323" y="548" text-anchor="middle">ARTIFACT</text>
+<text class="title" x="290" y="580">研究报告</text>
+<text class="sub" x="290" y="602">memo / citations / run log</text>
+<text class="sub" x="290" y="616">follow-up ready</text>
+<text class="subtitle" x="40" y="700">预算控制的是搜索、模型调用、上下文和运行时间；研究结论必须通过证据门禁。</text>
+</svg>
+</div>
+<footer>Architecture · doc-wide 1280 × 720 · Builder Weekly Soft Dependency Canvas · deep-research</footer>
+</main>
+</body>
+</html>
