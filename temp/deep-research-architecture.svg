@@ -16,7 +16,6 @@
 #deep-research-architecture-root .chip{stroke:none}
 #deep-research-architecture-root .chiptext{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.06em;font-weight:600;fill:#221C17}
 #deep-research-architecture-root .arrow{fill:none;stroke:#65584D;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-arrow)}
-#deep-research-architecture-root .async{fill:none;stroke:#75695F;stroke-width:1.1;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-arrow)}
 #deep-research-architecture-root .heading{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:26px;font-weight:500;fill:#221C17}
 #deep-research-architecture-root .subtitle{font-family:'Noto Sans SC',sans-serif;font-size:13px;fill:#65584D}
 </style>
@@ -30,18 +29,17 @@
 <text class="zone-label" x="48" y="158">ANALYST WORKSPACE</text>
 <text class="zone-label" x="284" y="158">CUSTOMER AWS RESEARCH PLANE</text>
 <text class="zone-label" x="1010" y="158">OPENAI API BOUNDARY</text>
-<!-- Connectors: orthogonal, behind nodes. -->
+<!-- Connectors are rounded orthogonal paths and sit behind nodes. -->
 <path class="arrow" d="M208 360 H274"/>
 <path class="arrow" d="M454 366 H482 Q490 366 490 358 V326 Q490 318 498 318 H510"/>
 <path class="arrow" d="M694 290 H722 Q730 290 730 282 V244 Q730 236 738 236 H760"/>
 <path class="arrow" d="M694 340 H714 Q722 340 722 348 V438 Q722 446 730 446 H760"/>
-<path class="arrow" d="M620 520 V500 H738 V300 H840 V292"/>
-<path class="arrow" d="M664 520 V510 H852 V502"/>
-<path class="arrow" d="M602 260 V168 H1110 V250"/>
-<path class="arrow" d="M944 236 H968 Q976 236 976 244 V482 Q976 490 984 490 H1022"/>
-<path class="arrow" d="M944 446 H992 V522 Q992 530 1000 530 H1022"/>
+<path class="arrow" d="M602 386 V520"/>
+<path class="arrow" d="M602 260 V176 Q602 168 610 168 H1102 Q1110 168 1110 176 V250"/>
+<path class="arrow" d="M944 236 H968 Q976 236 976 244 V392 Q976 400 984 400 H1014 Q1022 400 1022 408 V474 Q1022 482 1014 482 H1022"/>
+<path class="arrow" d="M944 446 H982 Q990 446 990 454 V522 Q990 530 998 530 H1022"/>
 <path class="arrow" d="M1110 362 V460"/>
-<path class="arrow" d="M1022 550 H1008 Q1000 550 1000 558 V632 Q1000 640 992 640 H470 Q462 640 462 632 V580 Q462 572 454 572 H454"/>
+<path class="arrow" d="M1022 550 H1008 Q1000 550 1000 558 V632 Q1000 640 992 640 H470 Q462 640 462 632 V580 Q462 572 454 572"/>
 <!-- Nodes -->
 <rect class="node" x="48" y="306" width="160" height="108" rx="12"/>
 <rect class="chip" x="64" y="322" width="58" height="18" rx="9" fill="#DCE5F4"/>
@@ -49,61 +47,53 @@
 <text class="title" x="64" y="368">研究工作台</text>
 <text class="sub" x="64" y="390">question / universe</text>
 <text class="sub" x="64" y="404">period / output format</text>
-
 <rect class="node" x="274" y="310" width="180" height="112" rx="12"/>
 <rect class="chip" x="290" y="326" width="72" height="18" rx="9" fill="#D8EEE8"/>
 <text class="chiptext" x="326" y="338" text-anchor="middle">CONTROL</text>
 <text class="title" x="290" y="374">Run API + 预算门禁</text>
 <text class="sub" x="290" y="397">quota / deadline / cost cap</text>
 <text class="sub" x="290" y="411">ACL / run state / cancel</text>
-
 <rect class="focal" x="510" y="260" width="184" height="126" rx="12"/>
 <rect class="chip" x="526" y="276" width="82" height="18" rx="9" fill="#F5E7D4"/>
 <text class="chiptext" x="567" y="288" text-anchor="middle">ORCHESTRATOR</text>
 <text class="title" x="526" y="325">研究规划器</text>
 <text class="sub" x="526" y="349">plan → DAG → execute</text>
 <text class="sub" x="526" y="365">gap check / stop rules</text>
-
 <rect class="node" x="760" y="180" width="184" height="112" rx="12"/>
 <rect class="chip" x="776" y="196" width="72" height="18" rx="9" fill="#DCE5F4"/>
 <text class="chiptext" x="812" y="208" text-anchor="middle">RETRIEVAL</text>
 <text class="title" x="776" y="244">混合检索 Worker</text>
 <text class="sub" x="776" y="266">ACL → BM25 + vectors</text>
-<text class="sub" x="776" y="280">expand spans / dedupe</text>
-
+<text class="sub" x="776" y="280">S3 spans / dedupe</text>
 <rect class="node" x="760" y="390" width="184" height="112" rx="12"/>
 <rect class="chip" x="776" y="406" width="76" height="18" rx="9" fill="#D8EEE8"/>
 <text class="chiptext" x="814" y="418" text-anchor="middle">ANALYTICS</text>
 <text class="title" x="776" y="454">DuckDB 指标工具</text>
 <text class="sub" x="776" y="476">approved metrics / SQL</text>
-<text class="sub" x="776" y="490">peer / period / deltas</text>
-
+<text class="sub" x="776" y="490">S3 Parquet / peer deltas</text>
 <rect class="store" x="510" y="520" width="184" height="104" rx="12"/>
 <rect class="chip" x="526" y="536" width="52" height="18" rx="9" fill="#F5E7D4"/>
 <text class="chiptext" x="552" y="548" text-anchor="middle">S3</text>
 <text class="title" x="526" y="580">语料与证据档案</text>
 <text class="sub" x="526" y="602">versioned docs / spans /</text>
-<text class="sub" x="526" y="616">plan checkpoints / facts</text>
-
+<text class="sub" x="526" y="616">DAG checkpoints / facts</text>
 <rect class="node" x="1010" y="250" width="210" height="112" rx="12"/>
 <rect class="chip" x="1026" y="266" width="76" height="18" rx="9" fill="#F0DDEB"/>
 <text class="chiptext" x="1064" y="278" text-anchor="middle">MODEL API</text>
 <text class="title" x="1026" y="314">OpenAI Responses</text>
 <text class="sub" x="1026" y="336">function calling / reasoning</text>
 <text class="sub" x="1026" y="350">plan / synthesis / schema</text>
-
 <rect class="node" x="1022" y="460" width="198" height="112" rx="12"/>
 <rect class="chip" x="1038" y="476" width="82" height="18" rx="9" fill="#F4EFC9"/>
 <text class="chiptext" x="1079" y="488" text-anchor="middle">QUALITY GATE</text>
 <text class="title" x="1038" y="524">证据校验与综合</text>
 <text class="sub" x="1038" y="546">claim ↔ exact source span</text>
 <text class="sub" x="1038" y="560">counter-evidence / caveats</text>
-
 <rect class="node" x="274" y="520" width="180" height="104" rx="12"/>
 <rect class="chip" x="290" y="536" width="66" height="18" rx="9" fill="#F4EFC9"/>
 <text class="chiptext" x="323" y="548" text-anchor="middle">ARTIFACT</text>
 <text class="title" x="290" y="580">研究报告</text>
 <text class="sub" x="290" y="602">memo / citations / run log</text>
 <text class="sub" x="290" y="616">follow-up ready</text>
-<text class="subtitle" x="40" y="700">预算控制的是搜索、模型调用、上下文和运行时间；研究结论必须通过证据门禁。</text>
+<text class="subtitle" x="40" y="700">预算控制搜索、模型调用、上下文和运行时间；研究结论必须通过证据门禁。</text>
 </svg>
