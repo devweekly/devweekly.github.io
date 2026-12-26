@@ -120,3 +120,11 @@ Supervisor 负责分配任务、检查输出格式、处理冲突并形成报告
 首期只需要业务入口完成身份、输入、权限、来源和预算预检查，再由 Deep Agents Supervisor 安排研究步骤。预检查结果应进入 Run Record；Supervisor 的计划和工具执行记录进入运行追踪。两者不是两套 Router。
 
 现阶段没有独立 Router 服务，也没有自动路由准确率数据。只有真实运行中出现可重复的错误分派，并且通过修改输入校验、Skill 或工具描述仍无法解决时，才考虑增加程序化规则或固定 LangGraph 流程。
+
+## 实施资料
+
+- [任务分派规则](./production-playbook/routing-policy.md)
+- [Supervisor 指令](./production-playbook/prompts/supervisor.md)
+- [Skills 目录](./production-playbook/skills/README.md)
+- [报告验证用例](./production-playbook/report-validation-cases.md)
+- [生产落地 Checklist](./IMPLEMENTATION-CHECKLIST.md)
