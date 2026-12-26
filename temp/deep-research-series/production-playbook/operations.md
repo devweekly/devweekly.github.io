@@ -2,17 +2,19 @@
 
 ## 1. 运行分层
 
-| 层 | 采用能力 | 业务责任 |
-|---|---|---|
-| Agent Harness | LangChain Deep Agents | Supervisor、Skills、Subagents、工具调用 |
-| Runtime | LangGraph | 状态、Checkpoint、中断、恢复 |
-| 模型 | LangChain Model Integrations | 选择经批准的模型和参数 |
-| 工具接入 | LangChain Tools / MCP | 检索、读取、查询、计算和来源权限 |
-| 运行观察 | LangSmith | Trace、调用量、延迟、错误和成本 |
-| 文件与数据 | S3 + DuckDB | 原始资料、数据快照、财务计算和报告工件 |
-| 业务交付 | Markdown / HTML / JSON / CSV | 报告、数据表、来源清单和审阅记录 |
+| 层 | POC 基线 | 是否必选 | 业务责任 |
+|---|---|---|---|
+| Agent Runtime | LangChain Deep Agents | **必选** | Supervisor、Skills、Subagents、工具调用和上下文管理 |
+| 结构化数据源 | Snowflake | **必选** | 财务事实、指标定义、期间和来源追溯字段 |
+| Snowflake 接入 | Deep Agents 内的参数化 Tool | 必需薄适配 | 固定查询、最小权限和 As-of 条件；不要求独立 MCP / API 服务 |
+| 模型 | Deep Agents 兼容模型 | 运行时需要，供应商可选 | 语言理解和研究组织；不作为事实来源 |
+| 报告输出 | Markdown / JSON | 最小 POC 需要 | 直接交付可复核结果，不要求额外内容管理系统 |
+| 对象存储 | 企业现有存储 / S3 | 可选 | 保存大文件、快照和历史工件 |
+| 辅助分析 | DuckDB / Parquet | 可选 | 只有 Snowflake 与确定性代码无法经济满足需求时才引入 |
+| 工具协议 | MCP / 内部 API | 可选 | 有跨进程、跨团队复用需求时再增加 |
+| 可观测性 | 现有应用日志 / LangSmith | LangSmith 可选 | Trace、调试和成本归因 |
 
-不要再自建已经由框架提供的 Agent Loop、Subagent、Checkpoint 或任务状态服务。业务侧只补足真实需要的来源控制、财务语义和审批规则。
+不要再自建已经由 Deep Agents 提供的 Agent Loop、Subagent 或通用任务状态服务。POC 先完成 Snowflake + Deep Agents 的端到端闭环；其他平台能力按实际问题引入。
 
 ## 2. Deep Agents 部署方式
 
@@ -58,7 +60,7 @@ Snowflake 是必选数据源，但不能把数据库连接交给模型自由使�
 
 Financial Data Query 由 Deep Agents Tool 内的查询函数实现；当部署环境需要独立服务时才拆出服务进程。输入仅接受经过 Schema 校验的参数：`issuer_ids`、`metric_ids`、`period_start`、`period_end`、`as_of_instant`、`source_policy_version`，以及可选的 `segment_ids`。禁止接收 SQL 片段、表名、列名或任意表达式。
 
-服务端必须依次执行：
+Snowflake Tool 执行时必须依次完成：
 1. 从已认证会话取得 user / tenant / dataset 权限，不接受 Agent 自报身份；
 2. 校验 issuer、metric、期间是否在授权范围；
 3. 校验 source_policy_version 是否为该任务批准的版本；
