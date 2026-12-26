@@ -6,7 +6,7 @@
 
 ## 输入
 
-- Issuer / Ticker / CIK：
+- 主要读者 / 决策时点：\n- 需要支持的判断：\n- 当前观点 / 待验证假设：\n- 判断基准（公司指引 / 历史 / 同行 / 获准的一致预期 / 无）：\n- Issuer / Ticker / CIK：
 - Fiscal Period：
 - As-of Date：
 - 关注指标：Revenue、Gross Profit、Gross Margin、Operating Income、Cash Flow 等
@@ -33,7 +33,7 @@
 | 2 | filings-research | 获取 Filing、Earnings Release、Presentation 和相关文本 | 来源清单、原文定位 |
 | 3 | financial-metrics-review | 核对指标、单位、币种、期间、GAAP / Non-GAAP | 指标表、计算记录 |
 | 4 | 基准与预期差 | 对照公司指引、历史趋势、同行或获准的一致预期；说明基准缺失 | 基准表、预期差 |
-| 5 | 管理层表述比较 | 与上一可比期间比较重点经营表述 | 表述变化摘要 |
+| 5 | 指引与表述变化 | 对比上一期间管理层指引、业绩会 Q&A 和本期实际结果；说明变化方向但不把沉默当作立场变化 | 指引变化表、Management Commentary Delta |
 | 6 | 驱动与替代解释审查 | 解释关键变化的驱动链，检查竞争性解释、证据权重和反向证据 | 驱动桥、Debate Map、审阅意见 |
 | 7 | Supervisor 汇总 | 形成结论、失效信号、限制、资料缺口和待核实事项 | Earnings Memo / 跟踪清单 |
 
@@ -48,9 +48,9 @@
 
 ## 最终交付
 
-- Executive Summary；
+- 一页式决策简报（核心判断、相对基准的变化、最强反方解释、置信度和观察信号）；\n- Executive Summary；
 - Key Financial Metrics（包含期间、单位、币种、basis 和来源）；
-- Management Commentary Delta；
+- Management Commentary Delta（含指引、Q&A 和实际结果对照）；\n- Thesis Delta（原有观点被增强、削弱、推翻或证据不足）；
 - Supported / Partially Supported / Contradicted / Unverified Claims；
 - Counter Evidence；
 - Unresolved Questions；
@@ -58,7 +58,7 @@
 
 ## 完成条件
 
-- 必需文件和期间已覆盖；
+- 检索开始前已写明读者、决策时点、原有观点和 3–5 个关键不确定性；\n- 必需文件和期间已覆盖；
 - 主要指标可以复算；
 - 核心结论已有证据或明确标记待核实；
 - 每个重要 Claim 都能回到来源版本和原文定位，计算 Claim 有完整 Metric Trace；
