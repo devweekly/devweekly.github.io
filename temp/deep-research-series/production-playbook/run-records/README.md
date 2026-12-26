@@ -1,9 +1,9 @@
 # 首批报告运行记录
 
-| Run ID | 对应报告 | 执行方式 | 当前结果 |
+| Run ID | 对应报告 | 执行方式 | 运行 / 报告 / 验收状态 |
 |---|---|---|---|
-| RUN-ER-01-2026-12-26-MANUAL | [ER-01 Microsoft FY2026 Q1](../reports/ER-01-microsoft-fy2026-q1.md) | 人工按 Recipe 核对公开来源和计算 | SOURCE_VERIFIED_DRAFT；待分析师签核 |
-| RUN-PC-01-2026-12-26-MANUAL | [PC-01 三家公司 Q3 2025 比较](../reports/PC-01-cloud-hyperscalers-q3-2025.md) | 人工按 Recipe 核对公开来源和计算 | SOURCE_VERIFIED_DRAFT；待分析师签核 |
+| RUN-ER-01-2026-12-26-MANUAL | [ER-01 Microsoft FY2026 Q1](../reports/ER-01-microsoft-fy2026-q1.md) | 人工按 Recipe 核对公开来源和计算 | COMPLETED / DRAFT / BLOCKED；MANUAL_SOURCE_VERIFIED |
+| RUN-PC-01-2026-12-26-MANUAL | [PC-01 三家公司 Q3 2025 比较](../reports/PC-01-cloud-hyperscalers-q3-2025.md) | 人工按 Recipe 核对公开来源和计算 | COMPLETED / DRAFT / BLOCKED；MANUAL_SOURCE_VERIFIED |
 
 ## 本轮实际完成
 
@@ -28,4 +28,4 @@
 
 ## 运行分类说明
 
-`SOURCE_VERIFIED_DRAFT` 是首批人工来源核验草稿的执行分类，不是 Run Status，也不是报告审批状态。它表示人工读取官方资料并复算了关键数字，但没有通过正式 Agent Pipeline、数据快照和分析师签核。运行状态、报告状态和执行分类必须分开记录。
+`MANUAL_SOURCE_VERIFIED` 是首批人工来源核验草稿的执行分类，不是 Run Status，也不是报告生命周期或验收结果。它表示人工读取官方资料并复算了关键数字，但没有通过正式 Agent Pipeline、数据快照和分析师签核。运行状态、报告状态、验收结果和执行分类必须分开记录。
