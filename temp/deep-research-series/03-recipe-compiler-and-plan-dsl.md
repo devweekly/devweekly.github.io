@@ -1,15 +1,15 @@
 ---
-title: "Deep Research 方法与 POC 系列 03：Recipe 与可审阅 Research Plan"
+title: "Deep Research 生产落地系列 03：Recipe 与可重复业务流程"
 date: 2026-12-26
 description: "把可组合 Method Recipe 编译成有依赖、可校验、可增量重规划的执行 DAG。"
 tags: [Deep Research, Recipe Compiler, DAG, TypeScript]
 ---
 
-# Deep Research 方法与 POC 系列 03：Recipe 与可审阅 Research Plan
+# Recipe 与可重复业务流程
 
-> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+> 当前实施口径：当前用可审阅的 Markdown Recipe 表达业务流程，不开发通用 DSL 或 Compiler。只有实际流程出现严格依赖、复杂审批或无法稳定恢复的步骤时，才评估显式 LangGraph 工作流。
 
-## 1. 为什么需要 Compiler
+## 1. 为什么需要可审阅的业务流程
 
 Router 选择的是研究方法组合；Registry 描述的是方法能力；它们都还不是执行计划。
 
@@ -338,7 +338,7 @@ function validatePlan(plan: ResearchPlan): CompileError[] {
 
 ## Deep Agents 落地方式：Recipe 模板，不开发 DSL / Compiler
 
-前文的 DSL、DAG 和编译校验可作为复杂工作流的设计参考，但不属于当前 POC 的开发任务。
+前文的 DSL、DAG 和编译校验可作为复杂工作流的设计参考，但不属于当前生产路线 的开发任务。
 
 第一阶段用可审阅的 Markdown Recipe 描述：目标、范围、前置条件、步骤、输入、输出、依赖、必需证据、预算提示和完成条件。Supervisor 根据 Recipe 形成计划；需要时使用 Deep Agents 的任务规划能力记录待办和进度。
 
