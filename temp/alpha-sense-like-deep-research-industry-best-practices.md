@@ -552,6 +552,25 @@ Evidence 需要保存原文版本、URL、来源类型、作者/主体、发布�
 6. 可导出的 Markdown、DOCX、PDF；需要工作簿或演示稿时再由独立生成流程输出 XLSX / PPTX。
 7. Continue in Chat：后续追问必须引用原 Run / Report Version；修改范围时新建报告修订，不覆盖原始结果。
 
+
+### 2.13 Research Method Portfolio 与 Task Router（完整独立目录）
+
+**前面的 2.1–2.12 主要描述研究请求和产品控制 Options；它们还不足以决定系统到底应该怎样研究。** 必须进一步建立正交的 Method Portfolio，把“任务类型、研究方法、检索策略、分析算子、执行拓扑和停止策略”分开管理，再通过 Task Router 为每个 Track 组合出 Method Recipe。
+
+完整的 Task Archetype、Workflow Method、Retrieval Method、Analysis Operator、Execution Topology、金融 Recipe、路由矩阵和 ResearchMethodSpec 已独立整理：
+
+**[金融 Deep Research：方法 Options、任务路由与执行策略目录](./alpha-sense-like-deep-research-method-options-and-routing.md)**
+
+其中已补充：
+- 20 类 Task Archetype：事实查询、封闭语料问答、财务计算、跨期趋势、多实体比较、广泛发现、穷尽枚举、多跳调查、事件追踪、假设验证、驱动分析、预测、估值、尽调、监管研究、监控更新、问题发现、回测、数据核对和工件生成。
+- 18 类 Decomposition / Workflow Method：顺序链、Router、并行 Fan-out、Map-Reduce、动态 Orchestrator、DAG、层级拆解、Multi-hop、Evaluator-Optimizer、竞争假设、Red-Team、多路径验证、人机协同、Programmatic-first 和增量工作流等。
+- 20 类 Retrieval Method：精确检索、关键词、语义、Hybrid、来源原生搜索、域名限定、Broad-to-Narrow、Query Expansion、引用链、多跳、Snowball、穷尽搜索、来源多样性、时间版本、知识图谱、结构化数据、私有连接器、多模态和增量检索。
+- 20 多种 Analysis Operator：事实抽取、实体解析、文档差异、事件时间线、财务报表、指标、方差分解、同行标准化、预测、估值、假设、因果驱动、风险、反方证据和催化剂。
+- 14 种 Execution Topology，以及多种金融研究 Recipe。
+- Task Router 的两阶段设计、路由特征、动态改路由触发器、停止策略、ResearchMethodSpec 和 POC 评估集。
+
+**结论：现有 Options 不足以单独支撑任务路由。** 它们适合作为 Research Request Options；新增 Method Portfolio 才回答具体任务如何研究。两个目录应保持独立、通过版本化 Schema 组合，而不是把所有东西塞入一个巨型 Options 对象。
+
 ## 3. 可直接用于 API 的 ResearchRunSpec
 
 建议把 UI Options 固化成一份版本化、可校验的 ResearchRunSpec。模型只能建议修改研究计划，服务端验证通过后才能更新 RunSpec。
@@ -1365,9 +1384,31 @@ Steering Command 必须由服务端执行权限、来源许可和预算校验。
 
 ---
 
+
+### 11.7 2026 最新 Research Runtime / Method Routing 实践与评估
+
+- [OpenAI Responses API — Multi-agent](https://developers.openai.com/api/docs/guides/responses-multi-agent)：独立有界任务、Root/Subagent、消息、等待、中断和并发控制；当前为 Beta。
+- [OpenAI Responses API — Background Mode](https://developers.openai.com/api/docs/guides/background)：长时间 Agent Run 的异步执行。
+- [OpenAI Responses API — Web Search](https://developers.openai.com/api/docs/guides/tools-web-search)：精确查询、多来源搜索、搜索上下文和长期研究。
+- [Google Gemini Deep Research Agent](https://docs.cloud.google.com/gemini/platform/agents/google/deep-research)：托管研究 Agent、MCP、Google Search、企业 Web Grounding 和 Vertex AI Search。
+- [Google Use Gemini Deep Research Agent](https://docs.cloud.google.com/gemini/platform/agents/use-deep-research)：异步交互、流式事件恢复、工具配置。
+- [Anthropic Managed Agents — Multiagent Orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration)：隔离线程、Predefined / Inline Agent 与 Dynamic Workflow。
+- [LangGraph Overview](https://docs.langchain.com/oss/python/langgraph/overview)：State Graph、Durable Execution、Streaming、Interrupt 和 HITL。
+- [FinanceHarness Repository](https://github.com/Yijia-Xiao/FinanceHarness)：金融研究 Tool Catalog、Skill 按需加载、引用链式结果和不同分析模式。
+- [FinanceHarness Paper](https://arxiv.org/abs/2607.27853)：金融专用 Research Harness、工具和 Point-in-Time 研究评估。
+- [DeepSearchQA](https://arxiv.org/abs/2601.20975)：广泛搜索完整性、实体去重和停止条件。
+- [FinSearchComp — ICLR 2026](https://proceedings.iclr.cc/paper_files/paper/2026/hash/4d42358702dff82e1436550a05ade260-Abstract-Conference.html)：时间敏感数据、历史检索和复杂金融调查。
+- [Deep FinResearch Bench](https://arxiv.org/abs/2604.21006)：定性严谨性、定量预测/估值和 Claim 可核验性。
+- [FinDeepForecast](https://arxiv.org/abs/2601.05039)：企业与宏观预测的持续评估。
+- [DRBench Enterprise](https://arxiv.org/abs/2510.00172)：公网、企业私有数据和跨来源综合的研究评估。
+- [SoK: Agentic RAG](https://arxiv.org/abs/2603.07379)：Agentic Retrieval 的架构分类、成本和可靠性风险。
+
+这些资料已经在独立的 Method Options 目录中转化为 Task Router、Method Registry、Coverage / Stop Policy、Point-in-Time、Forecast Evaluation 和 Provider Adapter 设计。模型名称、Beta 接口、并发上限和预算均应在实际部署时从服务端能力清单读取，不能在业务 Schema 中永久硬编码。
+
+
 ## 12. 最终架构决策
 
-**把 Deep Research 做成一个可选择方法论、可规划、可分工、可审计、可恢复、可评估的 Research Runtime。**
+**把 Deep Research 做成一个可选择方法论、可规划、可分工、可审计、可恢复、可评估的 Research Runtime；Research Runtime 统一，但 Task Archetype、Research Method、Retrieval Policy、Analysis Operator 和 Execution Topology 必须可组合、可路由。**
 
 关键接口应该稳定在：
 
@@ -1383,4 +1424,4 @@ Steering Command 必须由服务端执行权限、来源许可和预算校验。
 
 **不要复制 Anthropic 或 Google 的某一个 Agent Prompt，也不要把 OpenAI Deep Research 当成一个模型调用接口。真正值得融合的是：OpenAI 的用户可控研究闭环；Google 的有预算并行研究、部分结果、停滞任务处理和 Unresolved 报告纪律；Anthropic Enterprise Search 的检索策略、Finance 的确定性分析与核对方法、Financial Services 的专业工作流和权限隔离；以及跨流程的 Trace、Evals、Checkpoint 和人工审批。**
 
-这才是适合 S3 + DuckDB + OpenAI 构建的长期金融研究系统基础。
+具体的 Method Portfolio 和动态 Task Router 见 [方法 Options 与任务路由目录](./alpha-sense-like-deep-research-method-options-and-routing.md)。这才是适合 S3 + DuckDB + OpenAI 构建的长期金融研究系统基础。
