@@ -28,20 +28,9 @@ tags: [Deep Research, Finance, Research Operations, Earnings, Peer Comparison]
 
 ## 2. 首批：Earnings Review
 
-适用于分析一家公司的季度或年度业绩。
+适用于分析一家公司的季度或年度业绩。具体输入、执行步骤、交付物和完成条件只在 [Earnings Review Recipe](./production-playbook/recipes/earnings-review.md) 维护，本节不重复列出步骤，避免两套流程逐渐不一致。
 
-工作内容：
-1. 取得指定期间的 Filing、业绩公告和公司演示材料；
-2. 核对收入、营业利润、利润率、现金流和分部指标；
-3. 区分公司披露值、分析师计算值和公司自定义 KPI；
-4. 比较本期、上一可比期间和去年同期的管理层表述；
-5. 记录一次性项目、重述、会计口径和业务范围变化；
-6. 将重要结论关联到原文和计算记录；
-7. 交分析师核对并由负责人批准。
-
-交付物是业绩摘要、指标表、经营变化、风险和待核实事项，不是只生成一篇没有来源链接的长文。
-
-详细步骤：[Earnings Review Recipe](./production-playbook/recipes/earnings-review.md)。
+该流程除财务数字和管理层表述核验外，还要根据任务需要建立判断基准、解释关键驱动、检查替代解释，并给出可观察的后续信号。判断质量门槛以 [质量验收标准](./production-playbook/acceptance.md) 为准。
 
 ## 3. 首批：Peer Comparison
 
