@@ -22,9 +22,9 @@ tags: [Finance, Earnings Review, Microsoft, Cloud, AI Infrastructure]
 | 数据快照 | 未建立正式 S3 / Parquet 快照；本报告使用下列固定文件版本 |
 | 方法字典 | 首期金融指标字典；具体字段见本文 |
 | 报告状态 | Draft for analyst review |
-| 生产链状态 | 未通过 Deep Agents / DuckDB 正式应用链运行；待分析师核验和签字 |
+| 生产链状态 | 尚未通过必选的 Deep Agents + Snowflake POC 运行；待分析师核验和签字 |
 
-> 本报告是一份按既定 Recipe 执行的来源核验报告草稿。资料来自官方披露，数字和计算已独立复算；但本次没有连接项目的 Deep Agents、MCP、S3、DuckDB 或 LangSmith 生产环境，也没有业务分析师签核。因此不能将它记为生产系统验收通过。本文的 Fact ID、Evidence ID 和 Metric Trace ID 是报告内的追溯编号，不代表已写入正式数据表。
+> 本报告是一份按既定 Recipe 执行的来源核验报告草稿。资料来自官方披露，数字和计算已独立复算；但本次没有连接项目的 Deep Agents Runtime 和 Snowflake 数据源；MCP、S3、DuckDB、LangSmith 均为可选且本轮未使用，也没有业务分析师签核。因此不能将它记为生产系统验收通过。本文的 Fact ID、Evidence ID 和 Metric Trace ID 是报告内的追溯编号，不代表已写入正式数据表。
 
 ## 1. 执行摘要
 
