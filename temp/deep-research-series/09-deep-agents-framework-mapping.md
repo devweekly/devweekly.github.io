@@ -62,15 +62,16 @@ tags: [Deep Research, Deep Agents, LangChain, LangGraph, Production]
 
 ## 5. 生产架构图
 
-- [业务交付流程](./diagrams/business-delivery-flow.html) · [SVG](./diagrams/business-delivery-flow.svg)
-- [Deep Agents 分工](./diagrams/deep-agents-team.html) · [SVG](./diagrams/deep-agents-team.svg)
-- [资料与证据链](./diagrams/evidence-data-chain.html) · [SVG](./diagrams/evidence-data-chain.svg)
-- [生产质量门禁](./diagrams/production-quality-gates.html) · [SVG](./diagrams/production-quality-gates.svg)
+[打开八张图的图册](./diagrams/README.md)
 
-详细部署与运行边界见：
-- [业务落地手册](./production-playbook/README.md)
-- [生产运行与岗位职责](./production-playbook/operations.md)
-- [上线计划](./production-playbook/rollout-plan.md)
+- **业务交付流程**：从用户需求到报告交付的岗位分工 — [HTML](./diagrams/business-delivery-flow.html) · [SVG](./diagrams/business-delivery-flow.svg)
+- **Deep Agents 分工**：Supervisor、Skills、Subagents、Tools 和运行服务 — [HTML](./diagrams/deep-agents-team.html) · [SVG](./diagrams/deep-agents-team.svg)
+- **资料与证据链**：原始来源、文件归档、财务计算和报告引用 — [HTML](./diagrams/evidence-data-chain.html) · [SVG](./diagrams/evidence-data-chain.svg)
+- **生产质量门禁**：权限、As-of、数字、引用和人工审批 — [HTML](./diagrams/production-quality-gates.html) · [SVG](./diagrams/production-quality-gates.svg)
+- **部署与安全边界**：企业入口、Agent 服务、数据区和外部服务 — [HTML](./diagrams/deployment-security-boundaries.html) · [SVG](./diagrams/deployment-security-boundaries.svg)
+- **任务生命周期**：任务状态、人工介入、部分交付与失败恢复 — [HTML](./diagrams/task-lifecycle.html) · [SVG](./diagrams/task-lifecycle.svg)
+- **人工审核闭环**：报告核对、退回修改、版本保存与发布 — [HTML](./diagrams/human-review-loop.html) · [SVG](./diagrams/human-review-loop.svg)
+- **业务上线路线**：从单一流程到团队使用及规模扩展 — [HTML](./diagrams/business-rollout-roadmap.html) · [SVG](./diagrams/business-rollout-roadmap.svg)
 
 ## 6. 不应交给 Agent 自己决定的事情
 
