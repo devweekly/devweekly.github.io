@@ -11,12 +11,18 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 
 不建设新的 Agent 框架。主框架采用 **LangChain Deep Agents**，利用其 Supervisor、Skills、Subagents、工具调用和上下文管理；底层运行能力使用 LangGraph；运行追踪和质量分析使用 LangSmith。
 
-## 业务架构
+## 业务架构图
 
-- [业务交付流程图](../diagrams/business-delivery-flow.html) · [SVG](../diagrams/business-delivery-flow.svg)
-- [Deep Agents 分工架构图](../diagrams/deep-agents-team.html) · [SVG](../diagrams/deep-agents-team.svg)
-- [资料与证据数据链](../diagrams/evidence-data-chain.html) · [SVG](../diagrams/evidence-data-chain.svg)
-- [生产质量门禁图](../diagrams/production-quality-gates.html) · [SVG](../diagrams/production-quality-gates.svg)
+[打开八张图的图册](../diagrams/README.md)
+
+- **业务交付流程**：从用户需求到报告交付的岗位分工 — [HTML](../diagrams/business-delivery-flow.html) · [SVG](../diagrams/business-delivery-flow.svg)
+- **Deep Agents 分工**：Supervisor、Skills、Subagents、Tools 和运行服务 — [HTML](../diagrams/deep-agents-team.html) · [SVG](../diagrams/deep-agents-team.svg)
+- **资料与证据链**：原始来源、文件归档、财务计算和报告引用 — [HTML](../diagrams/evidence-data-chain.html) · [SVG](../diagrams/evidence-data-chain.svg)
+- **生产质量门禁**：权限、As-of、数字、引用和人工审批 — [HTML](../diagrams/production-quality-gates.html) · [SVG](../diagrams/production-quality-gates.svg)
+- **部署与安全边界**：企业入口、Agent 服务、数据区和外部服务 — [HTML](../diagrams/deployment-security-boundaries.html) · [SVG](../diagrams/deployment-security-boundaries.svg)
+- **任务生命周期**：任务状态、人工介入、部分交付与失败恢复 — [HTML](../diagrams/task-lifecycle.html) · [SVG](../diagrams/task-lifecycle.svg)
+- **人工审核闭环**：报告核对、退回修改、版本保存与发布 — [HTML](../diagrams/human-review-loop.html) · [SVG](../diagrams/human-review-loop.svg)
+- **业务上线路线**：从单一流程到团队使用及规模扩展 — [HTML](../diagrams/business-rollout-roadmap.html) · [SVG](../diagrams/business-rollout-roadmap.svg)
 
 ## 业务材料
 
