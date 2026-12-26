@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Financial Data Query Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "issuer_ids",
+    "metric_ids",
+    "as_of_instant",
+    "source_policy_version",
+    "data_snapshot_id"
+  ],
+  "properties": {
+    "issuer_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "metric_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "segment_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "as_of_instant": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data_snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
