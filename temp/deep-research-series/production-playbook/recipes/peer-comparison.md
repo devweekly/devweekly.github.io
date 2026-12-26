@@ -1,6 +1,6 @@
 # Recipe：Peer Comparison
 
-## 目标
+## 业务目标
 
 对多家公司在相同或可解释的可比期间内进行财务和经营主题比较，避免将不同披露口径强行合并。
 
@@ -13,27 +13,27 @@
 - Required Metrics：
 - Qualitative Topics：
 - Source Policy：
-- Output Format：
+- Output Format / 报告读者：
 
-## 研究步骤
+## 工作步骤
 
-| 步骤 | 工作 | 方法 / Skill | 交付物 |
+| 步骤 | 工作 | 负责能力 | 交付 |
 |---|---|---|---|
-| 1 | 确认公司主体、期间和可比范围 | Scope Preflight | Peer Scope |
-| 2 | 分公司并行收集原始披露 | primary_source_research / filings-research | Per-company Source Pack |
-| 3 | 分公司核对共同指标 | financial_metric_validation | Per-company Metric Table |
-| 4 | 比较财年、分部、币种、GAAP / Non-GAAP 和定义差异 | peer_comparability_review | Comparability Matrix |
-| 5 | 比较经营主题和管理层表述 | management_commentary_delta | Disclosure Comparison |
-| 6 | 独立审查异常数字和重大结论 | claim_challenge | Conflict / Gap Report |
-| 7 | Supervisor 汇总 | Synthesis | Peer Research Memo |
+| 1 | 确认公司主体、期间和可比范围 | 范围检查 | 比较范围 |
+| 2 | 分公司收集原始披露 | filings-research | 公司来源包 |
+| 3 | 分公司核对共同指标 | financial-metrics-review | 公司指标表 |
+| 4 | 比较财年、分部、币种、GAAP / Non-GAAP 和定义差异 | 可比性检查 | 口径矩阵 |
+| 5 | 比较经营主题和管理层表述 | 管理层表述比较 | 披露变化对比 |
+| 6 | 独立审查异常数字和重大结论 | evidence-and-contradiction-review | 冲突和缺口清单 |
+| 7 | Supervisor 汇总 | 结果整合 | Peer Research Memo |
 
-## Fan-out / Fan-in 规则
+## 并行处理规则
 
-只有每家公司输入资料和预期输出边界清晰时，才按公司 Fan-out。每个 Worker 只对自己负责的公司输出 Source Pack、Metric Table、Claim List 和缺口。Fan-in 不能把不可比数据强行归一化；Supervisor 必须保留口径差异和未知项。
+只有每家公司输入资料和预期输出边界清晰时，才按公司并行处理。每个 Worker 只对自己负责的公司输出来源包、指标表、关键结论和资料缺口。
 
-若公司数量很少或依赖关系很强，使用 Sequential 流程可能更稳定；不应默认三家公司就必须启动三个 Subagents。
+汇总时不能把不可比数据强行归一化；Supervisor 必须保留口径差异和未知项。若公司数量很少或资料之间存在强依赖，按顺序处理通常更稳定；不应默认每家公司都必须启动一个 Subagent。
 
-## 输出
+## 最终交付
 
 - Peer Overview；
 - Common Metric Matrix；
@@ -44,10 +44,11 @@
 - Missing / Not Disclosed Items；
 - Sources and Calculation Traces。
 
-## 停止条件
+## 完成条件
 
 - 所有目标公司完成必需指标查询；
 - 每个比较项有来源或缺失原因；
 - 所有不可比项明确标注；
 - 主要异常和冲突已审查；
-- 没有因追求表格完整而伪造缺失数据。
+- 没有为了补齐表格而伪造缺失数据；
+- 业务负责人确认结论和使用限制。
