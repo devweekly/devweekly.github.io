@@ -11,6 +11,8 @@ tags: [AI, Finance, Deep Research, Agents, Anthropic, OpenAI, AWS, DuckDB, Archi
 > 目标：为 S3 + DuckDB + OpenAI API 的 AlphaSense-like 金融洞察平台设计完整的 Deep Research 能力。  
 > 本文中的研究深度、预算与并发数字属于 POC 初始配置建议，不代表 AlphaSense、Anthropic 或 OpenAI 的内部参数。
 
+> **方法与实现专题系列：** [Deep Research 方法与实现系列总索引](./deep-research-series/README.md)。本篇保留总体架构和基础 Options；具体 Method Registry、Task Router、Recipe Compiler、Runtime Executor、金融 Recipe、Evals 和 Provider Adapter 在系列文章中分别展开。
+
 ## 0. 结论：Deep Research 不是“更长的 RAG”
 
 普通 RAG 的主流程是 Query → Retrieve → Generate。Deep Research 要处理的是开放、跨来源、跨时间、需要财务计算和观点验证的问题：研究系统必须识别未知问题、提出并检验假设、选择不同来源、执行结构化计算、寻找矛盾证据，并判断何时应该停止。
