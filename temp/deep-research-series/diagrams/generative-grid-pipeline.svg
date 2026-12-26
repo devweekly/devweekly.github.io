@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="generative-grid-pipeline-root" width="1640" height="720" viewBox="0 0 1640 720" role="img" aria-labelledby="generative-grid-pipeline-title generative-grid-pipeline-desc">
+<title id="generative-grid-pipeline-title">Generative Grid：批量矩阵处理架构</title><desc id="generative-grid-pipeline-desc">展示固定文档集和问题模板如何生成批量任务，经文档解析、受控模型处理、缓存、质量检查后形成可筛选的结果矩阵。</desc>
+<defs>
+<filter id="generative-grid-pipeline-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+<marker id="generative-grid-pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="generative-grid-pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="generative-grid-pipeline-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+
+<style>
+#generative-grid-pipeline-root{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+#generative-grid-pipeline-root .lane{fill:#F1EDE4;stroke:none}
+#generative-grid-pipeline-root .boundary{fill:none;stroke:#A99B8C;stroke-width:1.2;stroke-dasharray:6 5}
+#generative-grid-pipeline-root .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+#generative-grid-pipeline-root .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#generative-grid-pipeline-shadow)}
+#generative-grid-pipeline-root .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#generative-grid-pipeline-shadow)}
+#generative-grid-pipeline-root .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+#generative-grid-pipeline-root .title{font-family:'Noto Sans SC',sans-serif;font-size:16px;font-weight:600;fill:#221C17}
+#generative-grid-pipeline-root .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+#generative-grid-pipeline-root .chip{stroke:none}
+#generative-grid-pipeline-root .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+#generative-grid-pipeline-root .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#generative-grid-pipeline-arrow)}
+#generative-grid-pipeline-root .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#generative-grid-pipeline-arrow-accent)}
+#generative-grid-pipeline-root .async{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#generative-grid-pipeline-arrow-link)}
+#generative-grid-pipeline-root .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+#generative-grid-pipeline-root .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+</style>
+</defs><rect width="100%" height="100%" fill="#F9F6EF"/>
+<text class="heading" x="48" y="56">Generative Grid：固定文档 × 问题矩阵的批量处理</text>
+<rect class="lane" x="40" y="116" width="320" height="500" rx="14"/>
+<rect class="lane" x="384" y="116" width="440" height="500" rx="14"/>
+<rect class="lane" x="848" y="116" width="360" height="500" rx="14"/>
+<rect class="lane" x="1232" y="116" width="368" height="500" rx="14"/>
+<text class="lane-label" x="60" y="144">输入</text>
+<text class="lane-label" x="404" y="144">任务编排与批处理</text>
+<text class="lane-label" x="868" y="144">缓存与质量</text>
+<text class="lane-label" x="1252" y="144">结果使用</text>
+<path class="arrow" d="M272 232 H424"/>
+<path class="arrow" d="M272 424 H424"/>
+<path class="arrow" d="M624 232 H704 Q712 232 712 240 V340"/>
+<path class="arrow" d="M624 424 H704 Q712 424 712 416 V404"/>
+<path class="arrow" d="M824 372 H888"/>
+<path class="arrow" d="M1088 372 H1248"/>
+<path class="arrow-accent" d="M1336 416 V488"/>
+<path class="async" d="M1248 532 H1168 Q1160 532 1160 524 V452 H1088"/>
+<g><rect class="store" x="64" y="192" width="208" height="80" rx="12"/><rect class="chip" x="80" y="204" width="85" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="122.5" y="216" text-anchor="middle">DOCUMENTS</text><text class="title" x="80" y="245">文档集合</text><text class="sub" x="80" y="262">版本 · 来源 · 权限</text></g>
+<g><rect class="#node" x="64" y="384" width="208" height="80" rx="12"/><rect class="chip" x="80" y="396" width="85" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="122.5" y="408" text-anchor="middle">QUESTIONS</text><text class="title" x="80" y="437">问题与字段模板</text><text class="sub" x="80" y="454">问题 · 输出 Schema</text></g>
+<g><rect class="#node" x="424" y="192" width="200" height="80" rx="12"/><rect class="chip" x="440" y="204" width="64" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="472" y="216" text-anchor="middle">PARSER</text><text class="title" x="440" y="245">文档解析与切分</text><text class="sub" x="440" y="262">表格 · 段落 · 页码</text></g>
+<g><rect class="focal" x="424" y="384" width="200" height="80" rx="12"/><rect class="chip" x="440" y="396" width="56" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="468" y="408" text-anchor="middle">JOBS</text><text class="title" x="440" y="437">Grid Job Manager</text><text class="sub" x="440" y="454">按文档 × 问题生成任务</text></g>
+<g><rect class="#node" x="624" y="336" width="200" height="88" rx="12"/><rect class="chip" x="640" y="348" width="57" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="668.5" y="360" text-anchor="middle">BATCH</text><text class="title" x="640" y="389">批量模型处理</text><text class="sub" x="640" y="406">受控并发 · 结构化输出</text></g>
+<g><rect class="store" x="888" y="332" width="200" height="80" rx="12"/><rect class="chip" x="904" y="344" width="57" height="18" rx="9" fill="#F4EFC9"/><text class="chiptext" x="932.5" y="356" text-anchor="middle">CACHE</text><text class="title" x="904" y="385">结果缓存与状态</text><text class="sub" x="904" y="402">文档版本 · 问题版本 · 模型</text></g>
+<g><rect class="#node" x="1248" y="332" width="200" height="88" rx="12"/><rect class="chip" x="1264" y="344" width="71" height="18" rx="9" fill="#F0DDEB"/><text class="chiptext" x="1299.5" y="356" text-anchor="middle">QUALITY</text><text class="title" x="1264" y="385">质量检查</text><text class="sub" x="1264" y="402">Schema · 完整性 · 抽样</text></g>
+<g><rect class="focal" x="1248" y="500" width="200" height="80" rx="12"/><rect class="chip" x="1264" y="512" width="56" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="1292" y="524" text-anchor="middle">GRID</text><text class="title" x="1264" y="553">Grid 结果表</text><text class="sub" x="1264" y="570">筛选 · 导出 · 审核</text></g>
+<text class="note" x="64" y="672">每个单元格是有版本的批处理任务，不是一个长期运行的 Agent。失败只重跑对应单元格；输入、问题、提示词或模型版本变化时再刷新受影响结果。</text>
+</svg>
