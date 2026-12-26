@@ -21,7 +21,7 @@ tags: [Finance, Peer Comparison, Cloud, AI Infrastructure, Microsoft, Amazon, Al
 | 来源范围 | 三家公司官方 Investor Relations、SEC 10-Q、Alphabet Q3 8-K |
 | 数据快照 | 未建立正式 S3 / Parquet 快照 |
 | 报告状态 | Draft for analyst review |
-| 生产链状态 | 未通过 Deep Agents / DuckDB 正式应用链运行；待分析师核验和签字 |
+| 生产链状态 | 尚未通过必选的 Deep Agents + Snowflake POC 运行；待分析师核验和签字 |
 
 > 三家公司本季度期末均为 2025-09-30，比较期间一致。但云业务分部的定义并不一致，尤其 Microsoft 同时披露 Microsoft Cloud 公司 KPI 和更宽的 Intelligent Cloud 报告分部。本报告不把不同口径强行合并或排名。本文 Fact ID、Evidence ID 和 Metric Trace ID 是报告内追溯编号，并非已经入库的业务数据 ID。
 
@@ -230,7 +230,7 @@ Microsoft 还披露：
 | 特殊费用和折旧调整 | 已分别标识 Amazon FTC / severance / useful-life change 与 Alphabet EC fine |
 | As-of | 所列来源的首次公开时间均早于截止日 |
 | 行业供需结论 | 未作出供需缺口判断；缺少外部供给与利用率数据 |
-| LangSmith Trace / DuckDB Snapshot / S3 | 未生成 |
+| Deep Agents / Snowflake 数据版本 | 未生成；LangSmith / S3 为可选组件且未接入 |
 | 分析师节省时间、报告成本 | 未测量 |
 | 交付状态 | Draft for analyst review；不是生产验收 PASS |
 
