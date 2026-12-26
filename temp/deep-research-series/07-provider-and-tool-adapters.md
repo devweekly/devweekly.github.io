@@ -1,13 +1,13 @@
 ---
-title: "Deep Research 方法与 POC 系列 07：Deep Agents 模型与工具集成策略"
+title: "Deep Research 生产落地系列 07：模型与工具接入策略"
 date: 2026-12-26
 description: "说明 Deep Agents 如何通过 LangChain 和 MCP 接入模型、检索、文件与金融计算工具。"
 tags: [Deep Research, Provider Adapter, OpenAI, Google, Anthropic, MCP]
 ---
 
-# Deep Research 方法与 POC 系列 07：Deep Agents 模型与工具集成策略
+# 模型与工具接入策略
 
-> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+> 当前实施口径：当前以 Deep Agents 为 Agent Harness，模型通过 LangChain 集成接入，数据工具优先通过现成 Tools / MCP 接入。不为每家模型供应商单独建设一套 Agent Runtime Adapter。
 
 ## 1. 业务方法不能绑定某个 Provider
 
@@ -172,7 +172,7 @@ LangGraph 的 Persistence 将短期线程状态 Checkpointer 与跨线程 Store 
 - S3：原文、Evidence、Checkpoint、Trace 和 Report；
 - DuckDB：金融分析和 Parquet 查询。
 
-这不是要一开始搭完所有组件；POC 可以从单个 Executor + 持久化存储开始，但接口要支持以后扩展。
+这不是要一开始搭完所有组件；内部业务试用 可以从单个 Executor + 持久化存储开始，但接口要支持以后扩展。
 
 ## 9. Tool Adapter 的安全合同
 
@@ -208,18 +208,18 @@ Provider 不以“模型排行”作为唯一标准；必须在自建 Task Gold 
 
 ## 当前框架决策：Deep Agents 是基础 Harness，不是普通 Provider Adapter
 
-本系列 POC 已选定 LangChain Deep Agents SDK 作为主要 Agent Harness。原文的 Agent Runtime Adapter / Provider 能力矩阵保留为平台演进参考，但不应把 Deep Agents 仅当作 OpenAI、Gemini 或 Anthropic 旁边的一个可选供应商。
+本系列首期业务落地 已选定 LangChain Deep Agents SDK 作为主要 Agent Harness。原文的 Agent Runtime Adapter / Provider 能力矩阵保留为平台演进参考，但不应把 Deep Agents 仅当作 OpenAI、Gemini 或 Anthropic 旁边的一个可选供应商。
 
 当前分层应为：
 - Deep Agents：Agent Loop、Supervisor、Skills、Subagents、Middleware 和文件系统上下文；
 - LangGraph：底层状态、Checkpoint、Interrupt、Streaming 和执行恢复；
-- LangChain Model Integrations：接入所选模型；POC 先固定一个主要模型，暂不建设多模型抽象平台；
+- LangChain Model Integrations：接入所选模型；首期先固定一个主要模型，暂不建设多模型抽象平台；
 - Tools / MCP：接入检索、S3 文件、DuckDB 计算和证据读取；
 - LangSmith：Trace 与 Evaluation。
 
 因此，OpenAI / Anthropic / Google 在当前设计中首先是模型和工具生态的接入选项，不需要每家都实现一套 Agent Runtime Adapter。只有当不同托管式 Deep Research 服务确实作为独立研究 Worker 使用，并通过同一对照实验显示价值时，才考虑为其设计适配层。
 
-Deep Agents 官方同时提供自托管 SDK 与 Managed Agents；本 POC 优先用 SDK 验证能力和数据路径，Managed Agents 作为后续部署选择。参考：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customization](https://docs.langchain.com/oss/javascript/deepagents/customization)。
+Deep Agents 官方同时提供自托管 SDK 与 Managed Agents；本 内部业务试用 优先用 SDK 验证能力和数据路径，Managed Agents 作为后续部署选择。参考：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customization](https://docs.langchain.com/oss/javascript/deepagents/customization)。
 
 ## 参考
 
