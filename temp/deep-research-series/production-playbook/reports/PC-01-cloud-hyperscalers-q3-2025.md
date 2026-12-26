@@ -19,7 +19,7 @@ tags: [Finance, Peer Comparison, Cloud, AI Infrastructure, Microsoft, Amazon, Al
 | As-of | 2025-11-01 23:59:59 America/New_York |
 | 运行编号 | RUN-PC-01-2026-12-26-MANUAL |
 | 来源范围 | 三家公司官方 Investor Relations、SEC 10-Q、Alphabet Q3 8-K |
-| 数据快照 | 未建立正式 S3 / Parquet 快照 |
+| 数据快照 | 未建立 Snowflake 数据版本 / Snapshot；对象存储归档为可选 |
 | 报告状态 | Draft for analyst review |
 | 生产链状态 | 尚未通过必选的 Deep Agents + Snowflake POC 运行；待分析师核验和签字 |
 
@@ -198,7 +198,7 @@ Microsoft 还披露：
 | S5 | Alphabet Q3 2025 Earnings Release，8-K Exhibit | 2025-10-29（8-K received 16:02:10） | 2026-12-26T04:03:26Z | 8-K Exhibit；未计算 SHA-256 | 截至 2025-09-30 的季度 | [Alphabet 8-K Exhibit](https://d18rn0p25nwr6d.cloudfront.net/CIK-0001652044/0a2dacfc-84b9-4ca4-b759-7c5ffa143414.html) |
 | S6 | Alphabet Form 10-Q，Accession 0001652044-25-000091 | Accepted：2025-10-29 21:55:01；Filing Date：2025-10-30 | 2026-12-26T04:03:26Z | Accession 已记录；未计算 SHA-256 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm) |
 
-所有来源在 2025-11-01 的 As-of 截止前已公开。检索时间为 2026-12-26；本报告依据来源首次公开时间还原历史可用资料。原始字节未保存，SHA-256 和 S3 归档 URI 未建立；正式数据接入时必须补齐。
+所有来源在 2025-11-01 的 As-of 截止前已公开。检索时间为 2026-12-26；本报告依据来源首次公开时间还原历史可用资料。原始字节和 SHA-256 未保存；对象存储归档为可选增强。当前未连接必选 Snowflake 数据源，因此尚未生成正式数据版本 / Snapshot。
 
 ### 主要证据定位
 
