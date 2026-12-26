@@ -60,7 +60,12 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 
 ## 实施进度
 
-[生产落地 Checklist](./IMPLEMENTATION-CHECKLIST.md) 是唯一进度入口。当前已完成架构决策、业务方法、Skills、Recipes、岗位职责、业务验收标准和四张架构图；剩余工作集中在真实数据接入、实际业务任务运行、成本与质量记录、团队验收和正式上线门禁。
+[生产落地 Checklist](./IMPLEMENTATION-CHECKLIST.md) 是唯一进度入口。当前已整理总体生产架构、业务方法、Skills、Recipes、岗位职责、业务验收标准和八张架构图；剩余工作集中在真实数据接入、实际业务任务运行、成本与质量记录、团队验收和正式上线门禁。
+
+## 架构决策
+
+- [ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness](./decisions/ADR-001-deep-agents-as-primary-harness.md)
+- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](./decisions/ADR-002-no-custom-runtime-or-compiler.md)
 
 ## 业务实施原则
 
