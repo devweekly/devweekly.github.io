@@ -78,10 +78,10 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 09 Deep Agents Framework Mapping：已建立框架能力、研究架构和 POC 取舍专题文章。
 - [x] 已补充 ADR-001：采用 Deep Agents 作为主要 Harness。
 - [x] 已补充 ADR-002：POC 阶段不自建 Runtime / Registry 服务 / Recipe Compiler。
-- [ ] 更新总体架构 SVG / HTML，确保图中不再暗示当前要自研 Runtime。
+- [x] 更新总体架构 SVG / HTML，现已明确 Deep Agents Harness、LangGraph Runtime、数据平面和 LangSmith。
 - [ ] 对照所有文章检查框架名称、概念和完成状态，消除相互矛盾的描述。
 
-## 4. 轻量 POC：只验证关键假设
+- [x] 已建立 POC 实验矩阵、金融研究评分 Rubric 和 Scenario Scope 模板。\n\n## 4. 轻量 POC：只验证关键假设
 
 ### POC-0：数据与任务准备
 
