@@ -23,7 +23,7 @@ tags: [Finance, Peer Comparison, Cloud, AI Infrastructure, Microsoft, Amazon, Al
 | 报告状态 | Draft for analyst review |
 | 生产链状态 | 未通过 Deep Agents / DuckDB 正式应用链运行；待分析师核验和签字 |
 
-> 三家公司本季度期末均为 2025-09-30，比较期间一致。但云业务分部的定义并不一致，尤其 Microsoft 同时披露 Microsoft Cloud 公司 KPI 和更宽的 Intelligent Cloud 报告分部。本报告不把不同口径强行合并或排名。
+> 三家公司本季度期末均为 2025-09-30，比较期间一致。但云业务分部的定义并不一致，尤其 Microsoft 同时披露 Microsoft Cloud 公司 KPI 和更宽的 Intelligent Cloud 报告分部。本报告不把不同口径强行合并或排名。本文 Fact ID、Evidence ID 和 Metric Trace ID 是报告内追溯编号，并非已经入库的业务数据 ID。
 
 ## 1. 执行摘要
 
@@ -185,16 +185,16 @@ Microsoft 还披露：
 
 ## 10. 来源清单
 
-| Source Document ID | 文件 | 公开 / 接收时间 | 报告期 | URL |
-|---|---|---|---|---|
-| S1 | Microsoft FY2026 Q1 Earnings Release | 2025-10-29 | 截至 2025-09-30 的季度 | [Microsoft Investor Relations](https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q1/press-release-webcast) |
-| S2 | Microsoft Form 10-Q，Accession 0001193125-25-256321 | SEC Accepted：2025-10-29 16:10:48；Filing Date：2025-10-29 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm) |
-| S3 | Amazon Q3 2025 Earnings Release | 2025-10-30 | 截至 2025-09-30 的季度 | [Amazon Investor Relations](https://ir.aboutamazon.com/news-release/news-release-details/2025/Amazon-com-Announces-Third-Quarter-Results/default.aspx) |
-| S4 | Amazon Form 10-Q，Accession 0001018724-25-000123 | SEC Accepted：2025-10-30 18:18:21；Filing Date：2025-10-31 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/1018724/000101872425000123/amzn-20250930.htm) |
-| S5 | Alphabet Q3 2025 Earnings Release，8-K Exhibit | 2025-10-29（SEC 8-K received 16:02:10） | 截至 2025-09-30 的季度 | [Alphabet 8-K Exhibit](https://d18rn0p25nwr6d.cloudfront.net/CIK-0001652044/0a2dacfc-84b9-4ca4-b759-7c5ffa143414.html) |
-| S6 | Alphabet Form 10-Q，Accession 0001652044-25-000091 | SEC Accepted：2025-10-29 21:55:01；Filing Date：2025-10-30 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm) |
+| Source Document ID | 文件 | 首次公开 / SEC 接收时间 | 本次重新读取 | 版本 / Hash | 报告期 | URL |
+|---|---|---|---|---|---|---|
+| S1 | Microsoft FY2026 Q1 Earnings Release | 2025-10-29（网页只显示日期） | 2026-12-26T04:03:26Z | IR 页面；未计算 SHA-256 | 截至 2025-09-30 的季度 | [Microsoft Investor Relations](https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q1/press-release-webcast) |
+| S2 | Microsoft Form 10-Q，Accession 0001193125-25-256321 | Accepted：2025-10-29 16:10:48；Filing Date：2025-10-29 | 2026-12-26T04:03:26Z | Accession 已记录；未计算 SHA-256 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm) |
+| S3 | Amazon Q3 2025 Earnings Release | 2025-10-30（网页只显示日期） | 2026-12-26T04:03:26Z | IR 页面；未计算 SHA-256 | 截至 2025-09-30 的季度 | [Amazon Investor Relations](https://ir.aboutamazon.com/news-release/news-release-details/2025/Amazon-com-Announces-Third-Quarter-Results/default.aspx) |
+| S4 | Amazon Form 10-Q，Accession 0001018724-25-000123 | Accepted：2025-10-30 18:18:21；Filing Date：2025-10-31 | 2026-12-26T04:03:26Z | Accession 已记录；未计算 SHA-256 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/1018724/000101872425000123/amzn-20250930.htm) |
+| S5 | Alphabet Q3 2025 Earnings Release，8-K Exhibit | 2025-10-29（8-K received 16:02:10） | 2026-12-26T04:03:26Z | 8-K Exhibit；未计算 SHA-256 | 截至 2025-09-30 的季度 | [Alphabet 8-K Exhibit](https://d18rn0p25nwr6d.cloudfront.net/CIK-0001652044/0a2dacfc-84b9-4ca4-b759-7c5ffa143414.html) |
+| S6 | Alphabet Form 10-Q，Accession 0001652044-25-000091 | Accepted：2025-10-29 21:55:01；Filing Date：2025-10-30 | 2026-12-26T04:03:26Z | Accession 已记录；未计算 SHA-256 | 截至 2025-09-30 的季度 | [SEC Form 10-Q](https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm) |
 
-所有来源在 2025-11-01 的 As-of 截止前已公开。检索时间为 2026-12-26；本报告依据来源首次公开时间还原历史可用资料。
+所有来源在 2025-11-01 的 As-of 截止前已公开。检索时间为 2026-12-26；本报告依据来源首次公开时间还原历史可用资料。原始字节未保存，SHA-256 和 S3 归档 URI 未建立；正式数据接入时必须补齐。
 
 ### 主要证据定位
 
