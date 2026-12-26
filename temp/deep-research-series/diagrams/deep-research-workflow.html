@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Deep Research 工作流 · 金融 Research Workbench</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--paper:#F9F6EF;--ink:#221C17;--muted:#65584D;--soft:#75695F}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans SC',sans-serif}main{max-width:1640px;margin:0 auto;padding:32px 24px 24px}header{margin:0 16px 18px}.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;color:var(--soft);font-weight:600}h1{font-size:27px;font-weight:600;line-height:1.4;margin:10px 0 6px}header p{font-size:14px;line-height:1.8;color:var(--muted);margin:0}.diagram-container{width:100%;overflow-x:auto}.diagram-container svg{display:block;width:100%;min-width:1640px;height:auto}footer{padding:14px 16px 0;font-size:12px;color:var(--soft);line-height:1.7}@media print{body{background:#fff}main{max-width:none;padding:0}.diagram-container{overflow:visible}.diagram-container svg{min-width:0}}
+</style></head><body><main><header><div class="eyebrow">FINANCIAL RESEARCH / PRODUCTION DESIGN</div><h1>Deep Research 工作流</h1><p>适用于开放式公司、行业和主题研究；研究步骤由当前资料缺口决定。</p></header><div class="diagram-container"><svg xmlns="http://www.w3.org/2000/svg" id="deep-research-workflow-root" width="1640" height="760" viewBox="0 0 1640 760" role="img" aria-labelledby="deep-research-workflow-title deep-research-workflow-desc">
+<title id="deep-research-workflow-title">Deep Research：开放式研究工作流</title><desc id="deep-research-workflow-desc">展示 Supervisor 根据用户问题协调披露检索、财务核验、证据整理和独立审查，最终由分析师审核交付。</desc>
+<defs>
+<filter id="deep-research-workflow-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+<marker id="deep-research-workflow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+<marker id="deep-research-workflow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+<marker id="deep-research-workflow-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+
+<style>
+#deep-research-workflow-root{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+#deep-research-workflow-root .lane{fill:#F1EDE4;stroke:none}
+#deep-research-workflow-root .boundary{fill:none;stroke:#A99B8C;stroke-width:1.2;stroke-dasharray:6 5}
+#deep-research-workflow-root .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+#deep-research-workflow-root .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#deep-research-workflow-shadow)}
+#deep-research-workflow-root .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#deep-research-workflow-shadow)}
+#deep-research-workflow-root .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+#deep-research-workflow-root .title{font-family:'Noto Sans SC',sans-serif;font-size:16px;font-weight:600;fill:#221C17}
+#deep-research-workflow-root .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+#deep-research-workflow-root .chip{stroke:none}
+#deep-research-workflow-root .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+#deep-research-workflow-root .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-research-workflow-arrow)}
+#deep-research-workflow-root .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-research-workflow-arrow-accent)}
+#deep-research-workflow-root .async{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#deep-research-workflow-arrow-link)}
+#deep-research-workflow-root .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+#deep-research-workflow-root .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+</style>
+</defs><rect width="100%" height="100%" fill="#F9F6EF"/>
+<text class="heading" x="48" y="56">开放式研究：按证据缺口推进，不按固定步骤堆 Agent</text>
+<rect class="lane" x="40" y="112" width="1560" height="156" rx="12"/>
+<rect class="lane" x="40" y="300" width="1560" height="184" rx="12"/>
+<rect class="lane" x="40" y="516" width="1560" height="144" rx="12"/>
+<text class="lane-label" x="60" y="138">请求与任务分派</text>
+<text class="lane-label" x="60" y="326">检索、计算与证据</text>
+<text class="lane-label" x="60" y="542">复核与交付</text>
+<path class="arrow" d="M240 204 H304"/>
+<path class="arrow-accent" d="M504 204 H560"/>
+<path class="arrow" d="M664 252 V284 Q664 292 656 292 H424 Q416 292 416 300 V360"/>
+<path class="arrow" d="M720 252 V360"/>
+<path class="arrow" d="M520 400 H840 Q848 400 848 408 V420 H880"/>
+<path class="arrow" d="M792 420 H840 Q848 420 848 412 V420 H880"/>
+<path class="arrow" d="M1080 400 H1120"/>
+<path class="arrow-accent" d="M1220 448 V560"/>
+<g><rect class="node" x="64" y="164" width="176" height="80" rx="12"/><rect class="chip" x="80" y="176" width="71" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="115.5" y="188" text-anchor="middle">REQUEST</text><text class="title" x="80" y="217">业务问题</text><text class="sub" x="80" y="234">主体 · 期间 · 重点</text></g>
+<g><rect class="#node" x="304" y="164" width="200" height="80" rx="12"/><rect class="chip" x="320" y="176" width="85" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="362.5" y="188" text-anchor="middle">PREFLIGHT</text><text class="title" x="320" y="217">范围与权限检查</text><text class="sub" x="320" y="234">As-of · 来源 · 预算</text></g>
+<g><rect class="focal" x="560" y="164" width="208" height="88" rx="12"/><rect class="chip" x="576" y="176" width="92" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="622" y="188" text-anchor="middle">SUPERVISOR</text><text class="title" x="576" y="217">Deep Agents Supervisor</text><text class="sub" x="576" y="234">选择方法 · 安排任务</text></g>
+<g><rect class="#node" x="320" y="360" width="200" height="80" rx="12"/><rect class="chip" x="336" y="372" width="71" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="371.5" y="384" text-anchor="middle">FILINGS</text><text class="title" x="336" y="413">披露资料检索</text><text class="sub" x="336" y="430">SEC · 公司 IR · 原文</text></g>
+<g><rect class="#node" x="584" y="380" width="208" height="80" rx="12"/><rect class="chip" x="600" y="392" width="71" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="635.5" y="404" text-anchor="middle">FINANCE</text><text class="title" x="600" y="433">财务数据核验</text><text class="sub" x="600" y="450">DuckDB · 公式 · 期间</text></g>
+<g><rect class="store" x="880" y="360" width="200" height="80" rx="12"/><rect class="chip" x="896" y="372" width="78" height="18" rx="9" fill="#F4EFC9"/><text class="chiptext" x="935" y="384" text-anchor="middle">EVIDENCE</text><text class="title" x="896" y="413">Evidence / Claim</text><text class="sub" x="896" y="430">来源定位 · 计算记录</text></g>
+<g><rect class="#node" x="1120" y="360" width="200" height="88" rx="12"/><rect class="chip" x="1136" y="372" width="64" height="18" rx="9" fill="#F0DDEB"/><text class="chiptext" x="1168" y="384" text-anchor="middle">REVIEW</text><text class="title" x="1136" y="413">独立结论审查</text><text class="sub" x="1136" y="430">反向证据 · 口径差异</text></g>
+<g><rect class="focal" x="1120" y="560" width="300" height="80" rx="12"/><rect class="chip" x="1136" y="572" width="71" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="1171.5" y="584" text-anchor="middle">DELIVER</text><text class="title" x="1136" y="613">分析师审核与报告交付</text><text class="sub" x="1136" y="630">修改 · 批准 · 归档</text></g>
+<text class="note" x="64" y="712">研究范围会随证据缺口调整；关键财务数字必须由确定性工具复核。证据不足时缩小结论范围，不用更长的模型输出掩盖缺口。</text>
+</svg></div><footer>Subagents 只处理可独立验收的任务；复杂研究最终仍需业务人员审核。</footer></main></body></html>
