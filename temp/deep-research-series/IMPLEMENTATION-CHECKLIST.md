@@ -33,7 +33,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 建立 Supervisor 工作指令和 Subagent 角色说明。
 - [x] 建立业务运行与岗位职责说明。
 - [x] 建立报告交付质量标准和运营指标。
-- [x] 建立研究任务说明与一页决策简报模板，明确研究前的问题输入和研究后的判断交付。\n- [x] 基于 PC-01 / ER-01 编写 DB-01 一页判断简报样例；仍待目标分析师评审。
+- [x] 建立研究任务说明与一页决策简报模板，明确研究前的问题输入和研究后的判断交付。
+- [x] 基于 PC-01 / ER-01 编写 DB-01 一页判断简报样例；仍待目标分析师评审。
 - [x] 建立历史任务盲评流程和六项研究判断评分维度；实际盲评尚未执行。
 - [x] 将首期目标用户收窄为云与 AI 基础设施上市公司研究分析师，决策场景为财报发布后的观点更新。
 - [x] 建立金融研究数据与证据契约（Source Document、Financial Fact、Metric Trace、Evidence、Claim、Run）。
