@@ -62,13 +62,13 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 |---|---|---|
 | 01 | [研究方法与 Skills](./01-method-registry-and-skill-catalog.md) | 如何维护可复用的研究方法，而不是堆长 Prompt？ |
 | 02 | [任务分派与 Supervisor](./02-task-router.md) | 什么时候直接完成，什么时候委派专业 Agent？ |
-| 03 | [Recipe 与业务流程](./03-recipe-compiler-and-plan-dsl.md) | 如何将财报分析和同行比较变成可重复的流程？ |
-| 04 | [Deep Agents 运行与持久化](./04-runtime-executor-and-durable-state.md) | 哪些能力框架已经提供，哪些是业务系统需要负责的？ |
-| 05 | [金融研究 Recipe Library](./05-financial-research-recipe-library.md) | 财报、同行、主题和估值任务如何复用方法？ |
-| 06 | [业务质量验收与运营指标](./06-production-quality-and-operations.md) | 如何确保报告可信，并证明它节省了业务时间？ |
-| 07 | [模型与工具接入](./07-provider-and-tool-adapters.md) | 如何接入模型、MCP、SEC、公司 IR、S3 和 DuckDB？ |
-| 08 | [金融研究业务上线方案](./08-financial-research-production-playbook.md) | 如何从单一流程逐步进入团队和正式生产使用？ |
-| 09 | [Deep Agents 生产架构与职责边界](./09-deep-agents-framework-mapping.md) | 如何划分框架能力、金融业务规则和平台责任？ |
+| 03 | [把研究步骤写成可重复的 Recipe](./03-recipe-compiler-and-plan-dsl.md) | 每一步留下什么结果，遇到什么情况要停下来？ |
+| 04 | [运行状态、断点恢复与资料归档](./04-runtime-executor-and-durable-state.md) | 失败后怎样恢复，怎样避免覆盖旧资料？ |
+| 05 | [金融研究任务目录与优先顺序](./05-financial-research-recipe-library.md) | 哪些流程现在有操作说明，哪些只是候选？ |
+| 06 | [怎样衡量一份研究报告是否真的有用](./06-production-quality-and-operations.md) | 怎样测量准确性、人工时间和总成本？ |
+| 07 | [模型、数据源和工具怎样接入](./07-provider-and-tool-adapters.md) | 工具要返回什么字段，权限和失败如何处理？ |
+| 08 | [从首份报告到团队使用](./08-financial-research-production-playbook.md) | 每个阶段要交付什么，达到什么条件才能继续？ |
+| 09 | [Deep Agents 与业务系统的职责边界](./09-deep-agents-framework-mapping.md) | 哪些事情框架能做，哪些必须由业务系统保证？ |
 
 ## 实施进度
 
