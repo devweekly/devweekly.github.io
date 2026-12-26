@@ -1,6 +1,6 @@
 # 首批业务场景：财务指标参考数据
 
-> 本表为业务工作流的初始数据锚点，便于验证报告结构和计算口径。正式交付前，每个数值仍需由指定 SEC Filing / 公司财报表格再次核对，并登记页码或表格位置。
+> **状态：候选参考快照，尚未完成逐项来源核验，不是生产数据集，也不是正确答案集。** 本表仅用于说明首期业务报告涉及哪些字段。正式使用前，每个数值必须关联 source_document_id、source_version、source_location_id、原始 Fact ID 和 Metric Trace；在核验完成前，不得将其标记为 REPORTED / VERIFIED，不得用它计算正式报告的准确率。
 
 ## Microsoft
 
@@ -40,6 +40,8 @@ Alphabet Q3 经营表现受到 $3.5B EC fine 影响；来源在 Google Services 
 - 单季度现金 CapEx = 当前累计 PPE Purchases - 上一个期间累计 PPE Purchases（需使用相同公司定义和财报字段）。
 
 ## 正式业务使用前必须核对
+
+> 本节全部核验事项尚未完成时，本表整体状态保持 UNVERIFIED。不能因为数值看起来合理或其他来源出现相同数值，就跳过原始来源定位。
 
 - Microsoft FY2025 Q4 的季度分部数据和全年累计字段；
 - 三家公司同口径现金 PPE purchases；
