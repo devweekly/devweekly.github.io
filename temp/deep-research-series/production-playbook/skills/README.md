@@ -1,20 +1,27 @@
-# Deep Agents 金融研究 Skills（首期业务流程 草案）
+# Deep Agents 金融研究 Skills
 
-本目录提供三项第一轮金融研究 Skills，可直接作为 Deep Agents Skill Sources 的文档材料。它们只包含研究指令和输出约定，不包含业务脚本，也不实现 Tool。
+本目录维护当前业务流程使用的 Skills。Skills 的作用是让 Deep Agents 按团队认可的步骤完成重复工作；实际数据访问、计算和权限由 Tool / MCP 服务负责。
 
-## Skills
+## 已配置的 Skills
 
-1. [filings-research](./filings-research/SKILL.md)：查找、阅读和整理公司财报、公告与管理层披露。
-2. [financial-metrics-review](./financial-metrics-review/SKILL.md)：通过只读金融数据工具核对指标、期间、单位和计算口径。
-3. [evidence-and-contradiction-review](./evidence-and-contradiction-review/SKILL.md)：检查 Claims 与原始 Evidence 的支持关系、冲突和未解决问题。
+| Skill | 业务职责 | 典型用途 |
+|---|---|---|
+| [filings-research](./filings-research/SKILL.md) | 查找、读取和定位公司原始披露 | 财报、公告、电话会、管理层表述 |
+| [financial-metrics-review](./financial-metrics-review/SKILL.md) | 核对指标定义、期间、单位和计算 | 财务指标、季度变化、现金流和分部数据 |
+| [evidence-and-contradiction-review](./evidence-and-contradiction-review/SKILL.md) | 检查重要结论、来源支持和反向证据 | 正式报告发布前复核 |
 
-## 使用原则
+## 使用方式
 
-- Skill 负责说明“如何研究”；Tool / MCP 负责执行真实查询、读取和计算。
-- 不要在 Skill 中写入会变化的公司数字或事实。
-- 不要让 Skill 代替权限、来源许可或 As-of 检查。
-- 不同 Skill 的职责应尽量不重叠。
-- 首期业务流程 运行后，根据 Trace 和人工评估删改 Skills，而不是一开始扩展成几十项。
-- 初始版本只用于实验；通过实测和审阅后才考虑稳定化。
+- Supervisor 根据任务选择需要的 Skills；不要求每次加载所有 Skills。
+- Skill 说明工作方法和输出格式，不储存易变化的财务数字。
+- Tool / MCP 负责真实数据查询、文件读取和计算。
+- 权限、来源许可、As-of 和只读约束必须在工具或数据服务端执行。
+- 多个 Skills 的职责尽量不重叠；重复内容应提取成共享参考资料。
+- Skills 修改由业务流程负责人提出，记录版本、变更原因和影响范围。
+- 影响财务数字、引用或审批要求的修改，必须通过真实业务报告复核后再发布。
+
+## 新增 Skill 的条件
+
+只有当某项工作重复出现、输入输出明确、能够被业务验收且维护成本低于重复操作时，才新增 Skill。临时步骤优先留在对应 Recipe 中。
 
 参考：[Deep Agents Skills 官方文档](https://docs.langchain.com/oss/javascript/deepagents/skills)。
