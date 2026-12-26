@@ -140,7 +140,7 @@
 | FAILED | 无法继续且无可交付结果 | Runtime 在不可恢复错误后设置 | 不可变终态；新尝试创建新 run_id |
 | CANCELLED | 用户或授权管理员取消 | API / Runtime | 不可变终态 |
 
-`NEEDS_REVIEW` 只能由明确的人工审批 / 输入中断触发；LangGraph interrupt 发生后写入 `interrupt_ref`。人工恢复后先记录审批结果，再由 Runtime 将状态迁回 `RUNNING`。预算服务端触顶时停止新增非关键调用并设置 `PARTIAL`；不能由模型自行宣布预算已用尽。状态变更必须追加到 `status_history`，不覆盖历史。
+`NEEDS_REVIEW` 只能由明确的人工审批 / 输入中断触发；Deep Agents 发出中断后写入 `interrupt_ref`。若底层使用 LangGraph interrupt，其节点 / ID 属于 Runtime 内部实现细节。人工恢复后先记录审批结果，再由 Runtime 将状态迁回 `RUNNING`。预算服务端触顶时停止新增非关键调用并设置 `PARTIAL`；不能由模型自行宣布预算已用尽。状态变更必须追加到 `status_history`，不覆盖历史。
 
 运行状态、报告生命周期和验收结果使用不同字段，不能混为一个状态：
 
@@ -174,7 +174,7 @@ Claim + Evidence / Metric Trace
         └── Analyst Review / Approval
 ```
 
-LangSmith Trace 记录运行过程，不代替 Source Document、Evidence 或 Metric Trace。
+LangSmith Trace（如启用）记录运行过程，不代替 Source Document、Evidence 或 Metric Trace。
 
 ## 5. 最低数据质量规则
 
