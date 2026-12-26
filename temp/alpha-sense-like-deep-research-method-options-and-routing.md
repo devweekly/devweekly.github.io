@@ -538,7 +538,7 @@ Anthropic 公开的 Research 架构同样采用 Lead + Parallel Subagents，但�
 | 条件 | 首选方法 | 备选 / 升级 |
 |---|---|---|
 | 单一事实 + 已知来源 | W01 + R01 / R05 | 来源冲突时 R13 + Source Reconciliation |
-| 固定问题 + 结构化财务数据 | W02 + W15 | 口径不一致时 W19 Reconciliation |
+| 固定问题 + 结构化财务数据 | W02 + W15 | 口径不一致时切换到 T19 / Source Reconciliation Operator |
 | 大量相似文件 | W06 + R04 / R18 | 发现跨文件依赖时 W07 |
 | 多实体且子问题独立 | W04 + W06 | 发现动态关系时 W05 |
 | 问题领域不熟悉、范围未知 | R07 + W05 | 建立 Scope 后转到具体方法 |
@@ -552,7 +552,6 @@ Anthropic 公开的 Research 架构同样采用 Lead + Parallel Subagents，但�
 | 来源或许可不满足 | 降级到授权来源 / Partial | 必需来源缺失则暂停 |
 | Agent/Worker 能力不支持 | Orchestrator 直接执行子任务 | 不应因无 Subagent 工具导致任务失败 |
 
-> 注：表格中的 W19 只是概念占位，Source Reconciliation 在 Part II 的 Analysis Operators 中定义；实现时应使用独立的 Reconciliation Operator ID，不应把其误认为 W 系列 Workflow ID。
 
 ## 10. Router Scoring：什么时候升级方法
 
