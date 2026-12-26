@@ -82,7 +82,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 为 SEC / IR / Transcript 来源建立 source_document 与 source_location 样例记录。
 - [ ] 明确 SEC accepted_at 与实际公开可获得时间的映射规则；无法判断时标记 TIME_UNCERTAIN。
 - [ ] 建立包含原始版本和后续重述版本的 point-in-time 数据快照。
-- [ ] 配置 Deep Agents Skills、Supervisor 指令和首批只读 Tools / MCP。
+- [ ] 配置 Deep Agents Skills、Supervisor 指令和 Snowflake 只读 Tool；MCP 仅在跨进程复用时选用。
 - [ ] 如需要更细粒度的 Agent Trace，再配置 LangSmith；否则先使用现有应用日志。
 - [ ] 固定 As-of 检查、来源 allowlist、工具权限和预算上限，并按 as-of-and-period-rules.md 执行时间过滤。
 - [ ] 核验 Microsoft / Amazon / Alphabet 首期指标到官方 Filing / XBRL / IR 字段的映射，登记 metric_id 和 definition_version。
@@ -91,7 +91,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 逐项核验 financial-data-baseline.md 中 2025 Q1 / Q2 候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；未核验前保持未验证状态。
 - [x] 完成 S1–S6 首批来源到表格 / 行 / 列 / 指标的人工字段映射，并提供 JSON 种子样例（仅映射准备，不等于已摄取）。
 - [x] 建立 Financial Data Query 输入 Schema（引用统一数据契约）和 Node.js 内置测试 POC；16 项合成夹具测试已通过，不等于生产接入。
-- [x] 明确 Run 状态迁移、LangGraph interrupt 映射、预算触顶后的 PARTIAL 状态。
+- [x] 明确 Run 状态迁移和中断 / 恢复语义；具体持久化后端按部署需要决定，不把独立 LangGraph 层作为 POC 前置条件。
 - [x] 明确报告写入幂等键、expected_version 乐观锁和 run_id 工件目录。
 - [x] 完成 Source / Fact / Evidence / Claim / Run 全量 JSON Schema，并将其指定为唯一机器字段来源；生产 Tool / ETL 集成校验仍待实施。
 - [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
