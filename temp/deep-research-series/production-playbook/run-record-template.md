@@ -5,6 +5,7 @@
 - Run ID：
 - Report ID / Version：
 - Run Status（QUEUED / RUNNING / NEEDS_REVIEW / PARTIAL / COMPLETED / FAILED / CANCELLED）：
+- Execution Classification（如 MANUAL_SOURCE_VERIFIED / AGENT_PIPELINE）：
 - Status History：
 - Interrupt Reference：
 - Idempotency Key：
