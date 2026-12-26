@@ -9,7 +9,7 @@ tags: [Deep Research, Deep Agents, LangGraph, Finance, Architecture]
 
 ## 1. Deep Agents 负责组织研究，不负责保证研究正确
 
-采用 LangChain Deep Agents，是为了使用现成的 Supervisor、Skills、Subagents、工具调用和上下文管理能力，不再从零写一套 Agent 循环。
+LangChain Deep Agents 是本 POC 唯一指定且必须使用的 Agent Runtime，负责 Supervisor、Skills、Subagents、工具调用和上下文管理；不另选 Agent Runtime，也不从零写一套 Agent 循环。Snowflake 是必选数据源。
 
 但框架不会替企业决定哪些来源可以使用，也不会自动证明财务数字、引用或业务结论正确。研究质量取决于原始数据、指标定义、工具检查和人工审阅。
 
@@ -21,13 +21,13 @@ tags: [Deep Research, Deep Agents, LangGraph, Finance, Architecture]
 | 重复操作说明 | Deep Agents Skills | 维护方法、指标口径和业务负责人 |
 | 独立子任务 | Deep Agents Subagents | 决定是否值得委派、检查输出和冲突 |
 | 工具调用 | LangChain Tools / MCP | 服务端身份、ACL、许可、As-of 和只读限制 |
-| 运行状态 | LangGraph State / Checkpointer | 业务 Run Manifest、报告版本和恢复政策 |
-| 运行观察 | LangSmith Trace | 原始来源档案、数字复核和业务验收 |
-| 文件与数据访问 | 框架工具接口 | S3 / DuckDB / Parquet 的存储、版本和访问控制 |
+| 运行状态 | Deep Agents Runtime 自身提供的运行能力 | 业务 Run Manifest、报告版本和恢复政策；底层 LangGraph 不作为独立选型 |
+| 运行观察 | 现有应用日志；LangSmith 可选 | 原始来源档案、数字复核和业务验收 |
+| 文件与数据访问 | Deep Agents Tool + Snowflake 连接 | Snowflake 数据授权、来源版本、As-of 和查询边界；S3 / DuckDB / Parquet 可选 |
 | 结构化结果 | 模型结构化输出和工具 Schema | 数据类型、单位、公式、外键和业务规则校验 |
 | 人工介入 | Interrupt / 审批集成 | 谁能批准、批准什么、如何留档和撤回 |
 
-不要把框架接口存在，误解为业务能力已经完成。例如可以调用 DuckDB，不代表公司指标已经正确建模；可以保存 Checkpoint，也不代表正式报告和证据已经归档。
+不要把框架接口存在，误解为业务能力已经完成。例如可以调用 Snowflake，不代表公司指标已经正确建模；可以保存运行状态，也不代表正式报告和证据已经归档。
 
 ## 3. 三个容易混淆的边界
 
@@ -41,7 +41,7 @@ Trace 显示模型和工具做过什么。Evidence 说明某个报告结论由�
 
 ### Skill 和框架文件权限都不等于企业数据权限
 
-Skill 可以告诉 Agent 只使用 SEC 和公司 IR。Deep Agents 也提供虚拟文件系统的路径读写规则，但这些规则只约束框架自己的文件工具，不能自动约束 MCP Server、DuckDB 查询、第三方 API 或外部沙箱。真正阻止未授权读取的必须是 Tool / MCP Server、数据服务或云端 IAM；不能依靠 Prompt 或 Agent 内部文件权限替代。
+Skill 可以告诉 Agent 只使用 SEC 和公司 IR。Deep Agents 也提供虚拟文件系统的路径读写规则，但这些规则只约束框架自己的文件工具，不能自动约束 Snowflake 查询、第三方 API 或外部沙箱。真正阻止未授权读取的必须是 Snowflake 授权对象、最小权限连接身份和 Tool 执行边界；不能依靠 Prompt 或 Agent 内部文件权限替代。
 
 参考：[Deep Agents Overview：Filesystem permissions](https://docs.langchain.com/oss/javascript/deepagents/overview)。
 
