@@ -92,7 +92,7 @@ evaluation 读取标准化的 Route / Plan / Run / Evidence / Cost 记录
 
 ## B1. 工程骨架
 
-- [ ] P0-01 建立隔离的 TypeScript POC 工程目录和最小 package 配置。
+- [~] P0-01 建立隔离的 TypeScript POC 工程目录和最小 package 配置。已提交 package.json / tsconfig.json；依赖安装尚未成功，完整验收未通过。
   - 验收：可以安装依赖、typecheck、运行测试；命令简单；没有无关依赖。
 - [ ] P0-02 固定运行环境、模块规范、格式检查和测试约定。
   - 验收：本地和 CI 使用相同 Node / TypeScript 配置；失败时退出码非零。
@@ -103,11 +103,11 @@ evaluation 读取标准化的 Route / Plan / Run / Evidence / Cost 记录
 
 ## B2. 领域模型与 Zod 合同
 
-- [ ] P0-05 定义 ResearchRequest / Actor / SourcePolicy Schema。
+- [~] P0-05 定义 ResearchRequest / Actor / SourcePolicy Schema。ResearchRequest 和 Budget Schema 已落地；Actor / SourcePolicy 细化及真实 Zod 验证待完成。
   - 验收：实体、As-of、币种、范围、证据要求、预算和自主级别有明确结构与约束。
 - [ ] P0-06 定义 TaskProfile / TaskFeatureVector Schema。
   - 验收：任务类型、依赖深度、检索空间、时效性、并行性、风险和预算均可表达。
-- [ ] P0-07 定义 MethodManifest / Capability / ToolRequirement Schema。
+- [~] P0-07 定义 MethodManifest / Capability / ToolRequirement Schema。MethodManifest 与 CapabilityRequirement 已落地；ToolRequirement 和运行时校验待完成。
   - 验收：每个方法具有稳定 ID、版本、适用条件、排除条件、输入输出引用、权限、预算、质量和失败策略。
 - [ ] P0-08 定义 Recipe / RouteProposal / RouteDecision Schema。
   - 验收：Proposal 与被批准的 Decision 区分；选择理由、拒绝备选项、假设、置信度和降级方案可追溯。
@@ -128,7 +128,7 @@ evaluation 读取标准化的 Route / Plan / Run / Evidence / Cost 记录
   - 验收：核心模块只依赖接口，不直接 import OpenAI / Google / Anthropic SDK。
 - [ ] P0-15 增加架构边界测试。
   - 验收：自动检测 Runtime 不依赖具体 Provider；Router 不直接执行工具；Method 不持有 Run 状态。
-- [ ] P0-16 建立 Mock Provider、Mock Tool 和固定测试 Fixture。
+- [~] P0-16 建立 Mock Provider、Mock Tool 和固定测试 Fixture。已加入 Mock Method Fixture 与 6 条测试；Mock Provider / Tool 及测试执行待完成。
   - 验收：不依赖网络、API Key 或真实供应商，即可跑通核心模块测试。
 
 **P0 完成门槛：** 类型检查、单元测试和架构边界测试通过；领域合同稳定；尚未注册的方法 / 工具不能进入执行链。
@@ -137,16 +137,16 @@ evaluation 读取标准化的 Route / Plan / Run / Evidence / Cost 记录
 
 **目标：** 让方法从文档中的概念变成可查询、可校验、可版本化的机器可读条目。
 
-- [ ] P1-01 实现 Method Registry：注册、查找、过滤、校验和生命周期管理。
+- [~] P1-01 实现 Method Registry：已实现基础注册、查找、过滤和 Manifest Zod 校验；完整生命周期 / Capability / Policy 解析待完成。
 - [ ] P1-02 实现 Skill / Tool / Method / Recipe / Plan / Run 的实体边界，避免概念混用。
-- [ ] P1-03 实现不可变 Registry Snapshot、版本号和内容 Hash。
+- [~] P1-03 实现不可变 Registry Snapshot、版本号和内容 Hash。基础 Snapshot / SHA-256 / 深冻结已实现；测试待真实依赖环境验证。
 - [ ] P1-04 实现 Method 输入输出 Schema 引用和运行时校验。
 - [ ] P1-05 实现能力、权限、License、Provider 和 Tool 依赖解析。
 - [ ] P1-06 实现预算、并发、超时、重试、取消和失败处理声明。
 - [ ] P1-07 实现 Method 版本兼容、弃用和迁移检查。
 - [ ] P1-08 实现 Progressive Disclosure：先发现摘要，再按需载入完整说明。
 - [ ] P1-09 建立第一批 8–12 个可运行基础 Method，而不是一次性实现整个目录。
-- [ ] P1-10 建立 Registry 测试：重复 ID、缺失工具、无效 Schema、权限不足、弃用版本均能被拒绝。
+- [~] P1-10 建立 Registry 测试：已编写重复 ID、无效 Manifest、Snapshot 顺序稳定性和不可变性测试；缺失能力 / 权限 / 弃用版本用例及实际执行待完成。
 - [ ] P1-11 建立 Method 执行记录与 Registry Snapshot 绑定。
 - [ ] P1-12 输出 Registry 清单和可审计变更记录。
 
@@ -356,8 +356,8 @@ evaluation 读取标准化的 Route / Plan / Run / Evidence / Cost 记录
 | 阶段 | 范围 | 状态 | 完成标准 |
 |---|---|---|---|
 | 设计基线 | A | [x] | 系列文档和总体边界已建立 |
-| P0 | B | [ ] | 工程骨架、领域 Schema、模块边界和 Mock 测试 |
-| P1 | C | [ ] | Registry 可运行并能拒绝非法 Method |
+| P0 | B | [~] | 工程与基础 Schema 已起步；依赖安装和完整验证未完成 |
+| P1 | C | [~] | Registry 基础实现已写入；测试未运行 |
 | P2 | D | [ ] | Router V1 可解释、可校验、可回放 |
 | P3 | E | [ ] | Compiler 可输出不可变、合法的 DAG Plan |
 | P4 | F | [ ] | Executor 可持久化执行、恢复和预算控制 |
@@ -369,11 +369,28 @@ evaluation 读取标准化的 Route / Plan / Run / Evidence / Cost 记录
 
 ## 当前执行队列
 
-1. [ ] P0-01：建立 TypeScript POC 工程目录。
-2. [ ] P0-05：先定义核心 Domain Schema。
-3. [ ] P0-07：定义 Method Manifest / Capability 合同。
-4. [ ] P0-13：落地模块边界和依赖方向。
-5. [ ] P0-16：建立 Mock Provider / Tool 与第一组合同测试。
+1. [~] P0-01：TypeScript POC 工程目录已建立；npm 安装在当前执行环境超时，完整依赖安装和验证未完成。
+2. [~] P0-05：ResearchRequest / Budget 等基础 Zod Schema 已写入，待真实依赖安装后执行测试并补齐 Actor / SourcePolicy。
+3. [~] P0-07：MethodManifest / CapabilityRequirement Schema 已写入，待补充 ToolRequirement 和能力校验。
+4. [ ] P0-13：落地完整模块边界和依赖方向。
+5. [~] P0-16：Mock Method Fixture 与测试已写入，Mock Provider / Tool 和测试执行待完成。
+
+## 本轮已提交的实现文件
+
+- poc/package.json、poc/tsconfig.json、poc/README.md
+- poc/src/domain/schemas.ts：基础 ResearchRequest、Budget、MethodManifest、RouteDecision、ResearchPlan、Run / Node State、RunEvent Schema。
+- poc/src/registry/method-registry.ts：注册、查询、过滤、去重、版本选择、不可变 Snapshot 和 SHA-256 Hash。
+- poc/src/testing/mock-manifests.ts、poc/test/registry.test.ts：财务趋势 Method Fixture 和 6 条测试。
+
+验证记录：使用临时类型声明桩执行 TypeScript 静态语法检查通过；这不等于真实 Zod 类型检查或运行时测试。当前环境 npm install 超时，因此未将测试标记为通过。
+
+## 变更记录
+
+| 日期 | 任务 | 结果 | 验证 / Commit |
+|---|---|---|---|
+| 2026-12-26 | 建立本 Checklist | 已提交 | 24b31a797faf4f43dc4843914c301e4f8cdafa75 |
+| 2026-12-26 | POC 工程、基础 Schema、Method Registry 和测试骨架 | 已提交；验证未完成 | d98aff04c16f25c07034b40c7a9619fc93d1314f |
+
 
 ## 变更记录
 
