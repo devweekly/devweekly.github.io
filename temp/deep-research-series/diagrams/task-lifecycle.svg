@@ -41,8 +41,8 @@
 <path class="arrow" d="M1112 236 H1160"/>
 <path class="arrow" d="M800 284 V360 H680 Q672 360 672 352 V244 Q672 236 664 236"/>
 <path class="arrow" d=""/>
-<path class="arrow" d="M576 284 V476 H936"/>
-<path class="arrow" d="M616 284 V600 H1160"/>
+<path class="arrow" d="M576 284 V468 Q576 476 584 476 H936"/>
+<path class="arrow" d="M616 284 V592 Q616 600 624 600 H1160"/>
 <path class="async" d=""/>
 <circle cx="68" cy="236" r="7" fill="#221C17"/>
 <circle cx="1540" cy="236" r="9" fill="none" stroke="#8B5A2B" stroke-width="2"/><circle cx="1540" cy="236" r="5" fill="#8B5A2B"/>
