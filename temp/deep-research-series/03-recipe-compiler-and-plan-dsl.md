@@ -7,6 +7,8 @@ tags: [Deep Research, Recipe Compiler, DAG, TypeScript]
 
 # Deep Research 实现系列 03：Recipe Compiler 与 ResearchPlan DSL
 
+> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+
 ## 1. 为什么需要 Compiler
 
 Router 选择的是研究方法组合；Registry 描述的是方法能力；它们都还不是执行计划。
@@ -333,6 +335,16 @@ function validatePlan(plan: ResearchPlan): CompileError[] {
 - 运行时修改原 Plan，不保留差异。
 - 把 DAG 节点当作 Agent；很多节点应直接用 SQL 或程序执行。
 - 只检查有没有环，不检查 Schema、权限、许可和预算。
+
+## Deep Agents 落地方式：Recipe 模板，不开发 DSL / Compiler
+
+前文的 DSL、DAG 和编译校验可作为复杂工作流的设计参考，但不属于当前 POC 的开发任务。
+
+第一阶段用可审阅的 Markdown Recipe 描述：目标、范围、前置条件、步骤、输入、输出、依赖、必需证据、预算提示和完成条件。Supervisor 根据 Recipe 形成计划；需要时使用 Deep Agents 的任务规划能力记录待办和进度。
+
+对并行步骤，只要用一张流程图或依赖表表达清楚即可。Deep Agents Subagents 可处理独立子任务；Fan-in 由 Supervisor 根据统一输出合同整合。不要为了“有 DAG”而实现通用编译器。
+
+只有当实验发现动态计划不稳定、步骤必须严格确定、强依赖需要程序化保证，才进一步评估显式 LangGraph Graph。LangChain 将 Deep Agents 定位为较高层 Harness，将 LangGraph 定位为需要细粒度控制时使用的低层 Runtime。参考：[Frameworks and Harnesses](https://docs.langchain.com/oss/javascript/concepts/products)。
 
 ## 参考
 
