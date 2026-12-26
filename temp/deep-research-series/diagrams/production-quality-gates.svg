@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="production-quality-gates-root" width="1440" height="780" viewBox="0 0 1440 780" role="img" aria-labelledby="production-quality-gates-title production-quality-gates-desc">
+<title id="production-quality-gates-title">金融研究生产质量门禁</title>
+<desc id="production-quality-gates-desc">展示业务请求经过授权、受控工具、财务和证据核验、人工审批后再交付，并对未通过项保留部分结果与原因。</desc>
+<defs>
+  <filter id="production-quality-gates-shadow" x="-12%" y="-12%" width="124%" height="140%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#221C17" flood-opacity=".10"/></filter>
+  <marker id="production-quality-gates-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#65584D"/></marker>
+  <marker id="production-quality-gates-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  <marker id="production-quality-gates-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#8B5A2B"/></marker>
+  
+<style>
+##production-quality-gates-root#{font-family:'Noto Sans SC','Microsoft YaHei',sans-serif}
+##production-quality-gates-root# .lane{fill:#F1EDE4;stroke:none}
+##production-quality-gates-root# .lane-line{stroke:#CFC5B8;stroke-width:1}
+##production-quality-gates-root# .lane-label{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;fill:#75695F;font-weight:600}
+##production-quality-gates-root# .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#production-quality-gates-shadow#)}
+##production-quality-gates-root# .focal{fill:rgba(139,90,43,.12);stroke:#8B5A2B;stroke-width:1.5;filter:url(#production-quality-gates-shadow#)}
+##production-quality-gates-root# .store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+##production-quality-gates-root# .title{font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:600;fill:#221C17}
+##production-quality-gates-root# .sub{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:11px;fill:#65584D}
+##production-quality-gates-root# .chip{stroke:none}
+##production-quality-gates-root# .chiptext{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;font-weight:600;fill:#221C17}
+##production-quality-gates-root# .arrow{fill:none;stroke:#65584D;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow#)}
+##production-quality-gates-root# .arrow-accent{fill:none;stroke:#8B5A2B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow-accent#)}
+##production-quality-gates-root# .arrow-link{fill:none;stroke:#8B5A2B;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;marker-end:url(#production-quality-gates-arrow-link#)}
+##production-quality-gates-root# .heading{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:600;fill:#221C17}
+##production-quality-gates-root# .note{font-family:'Noto Sans SC',sans-serif;font-size:12px;fill:#75695F}
+##production-quality-gates-root# .decision{fill:#F5E7D4;stroke:#8B5A2B;stroke-width:1.4;filter:url(#production-quality-gates-shadow#)}
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#F9F6EF"/>
+
+<text class="heading" x="48" y="56">生产使用中的质量与风险控制</text>
+<rect class="lane" x="40" y="112" width="1360" height="168" rx="12"/>
+<rect class="lane" x="40" y="300" width="1360" height="192" rx="12"/>
+<rect class="lane" x="40" y="512" width="1360" height="176" rx="12"/>
+<text class="lane-label" x="64" y="140">入口与授权</text>
+<text class="lane-label" x="64" y="328">执行与复核</text>
+<text class="lane-label" x="64" y="540">交付结果</text>
+<path class="arrow" d="M248 216 H304"/>
+<path class="arrow" d="M504 216 H560"/>
+<path class="arrow" d="M760 216 V396 H800"/>
+<path class="arrow" d="M1000 396 H1032"/>
+<path class="arrow-accent" d="M1168 396 H1216"/>
+<path class="arrow" d="M1300 452 V580 H1144"/>
+<path class="arrow" d="M1100 580 H1008 Q1000 580 1000 572 V452"/>
+<path class="async" d="M1300 344 V216 H1360"/>
+<g><rect class="node" x="64" y="176" width="184" height="80" rx="12"/>
+<rect class="chip" x="80" y="188" width="71" height="18" rx="9" fill="#DCE5F4"/>
+<text class="chiptext" x="115.5" y="200" text-anchor="middle">REQUEST</text>
+<text class="title" x="80" y="231">业务请求</text>
+<text class="sub" x="80" y="252">主体 · 期间 · 目标</text></g>
+<g><rect class="node" x="304" y="176" width="200" height="80" rx="12"/>
+<rect class="chip" x="320" y="188" width="64" height="18" rx="9" fill="#F0DDEB"/>
+<text class="chiptext" x="352" y="200" text-anchor="middle">POLICY</text>
+<text class="title" x="320" y="231">访问策略检查</text>
+<text class="sub" x="320" y="252">身份 · 来源许可 · As-of</text></g>
+<g><rect class="node" x="560" y="176" width="200" height="80" rx="12"/>
+<rect class="chip" x="576" y="188" width="57" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="604.5" y="200" text-anchor="middle">TOOLS</text>
+<text class="title" x="576" y="231">受控工具调用</text>
+<text class="sub" x="576" y="252">只读 · 预算 · 范围</text></g>
+<g><rect class="node" x="800" y="356" width="200" height="80" rx="12"/>
+<rect class="chip" x="816" y="368" width="64" height="18" rx="9" fill="#D8EEE8"/>
+<text class="chiptext" x="848" y="380" text-anchor="middle">VERIFY</text>
+<text class="title" x="816" y="411">财务与证据核验</text>
+<text class="sub" x="816" y="432">公式 · 引用 · 反证</text></g>
+<path class="decision" d="M1100 356 L1168 404 L1100 452 L1032 404 Z"/>
+<text class="title" x="1100" y="400" text-anchor="middle" font-size="15">通过？</text>
+<text class="sub" x="1100" y="420" text-anchor="middle">关键项完整</text>
+<g><rect class="focal" x="1216" y="356" width="168" height="96" rx="12"/>
+<rect class="chip" x="1232" y="368" width="78" height="18" rx="9" fill="#F5E7D4"/>
+<text class="chiptext" x="1271" y="380" text-anchor="middle">APPROVAL</text>
+<text class="title" x="1232" y="411">人工审批</text>
+<text class="sub" x="1232" y="432">重大结论 · 发布</text></g>
+<g><rect class="node" x="1008" y="548" width="200" height="80" rx="12"/>
+<rect class="chip" x="1024" y="560" width="57" height="18" rx="9" fill="#F4EFC9"/>
+<text class="chiptext" x="1052.5" y="572" text-anchor="middle">READY</text>
+<text class="title" x="1024" y="603">可交付报告</text>
+<text class="sub" x="1024" y="624">数据 · 证据 · 限制</text></g>
+<g><rect class="node" x="64" y="548" width="200" height="80" rx="12"/>
+<rect class="chip" x="80" y="560" width="56" height="18" rx="9" fill="#F0DDEB"/>
+<text class="chiptext" x="108" y="572" text-anchor="middle">HOLD</text>
+<text class="title" x="80" y="603">部分结果 / 退回</text>
+<text class="sub" x="80" y="624">补资料 · 修正范围</text></g>
+<path class="arrow" d="M1032 404 H264 Q256 404 256 412 V548"/>
+<text class="note" x="64" y="740">失败不等于“没有结果”：缺少关键证据、来源不可用、权限不足或预算耗尽时，明确标记原因并交付可用部分，禁止把未知写成事实。</text>
+
+</svg>
