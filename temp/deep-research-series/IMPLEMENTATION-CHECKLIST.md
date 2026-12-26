@@ -102,10 +102,10 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 
 ### POC-2：Skills / Progressive Disclosure
 
-- [ ] 制作少量 Skill：财报资料研究、财务指标核对、证据审查。
+- [x] 已建立 3 项 Markdown Skill 草案：财报资料研究、财务指标核对、证据与矛盾审查；Deep Agents 实际加载和效果比较待 POC。
 - [ ] 对比“长 System Prompt 一次性塞入全部规则”与“按任务加载 Skills”。
 - [ ] 观察上下文长度、工具选择、任务完成率、引用质量和维护成本。
-- [ ] 明确哪些内容属于 Skill，哪些必须是只读 Tool，哪些只是参考资料。
+- [x] 已在 Skill 草案与 POC 文档中区分 Skill 指令、只读 Tool / MCP 和参考资料。
 
 ### POC-3：Subagent / Workflow 对比
 
