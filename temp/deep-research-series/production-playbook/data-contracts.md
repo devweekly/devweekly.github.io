@@ -122,7 +122,7 @@
 - 输入 document IDs / versions 和 data_snapshot_id；
 - model provider / model ID、Skills 版本、Tools 配置；
 - Agent / LangSmith trace 引用；
-- 输出报告版本、审批状态、idempotency_key 和 content_sha256；
+- 输出报告版本、report_status、acceptance_status、idempotency_key 和 content_sha256；
 - 成本、耗时、重试、失败和人工修改记录；
 - 写入版本控制字段 expected_version / updated_at，供乐观锁检查。
 
