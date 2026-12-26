@@ -28,6 +28,10 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 - **Deep Research 工作流**：开放式研究任务的动态检索、计算、审查和交付 — [HTML](../diagrams/deep-research-workflow.html) · [SVG](../diagrams/deep-research-workflow.svg)
 - **Generative Grid 批量处理**：固定文档 × 问题矩阵、缓存和单元格重跑 — [HTML](../diagrams/generative-grid-pipeline.html) · [SVG](../diagrams/generative-grid-pipeline.svg)
 
+## 工作流选型
+
+[Deep Research 与 Generative Grid：两类金融研究业务的生产架构](../../alpha-sense-like-deep-research-and-generative-grid-production-design.md) 说明开放式研究和固定文档矩阵的区别。两者共用来源、财务数据、权限和证据服务，但不使用同一种执行方式。
+
 ## 业务材料
 
 | 内容 | 用途 |
