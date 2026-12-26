@@ -1,0 +1,1154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Financial Research Data Contract",
+  "description": "Canonical machine-readable contracts for source, fact, evidence, claim, run, report and parameterized query records.",
+  "$defs": {
+    "SourceDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "canonical_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "public_available_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "public_available_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "public_available_time_precision": {
+          "enum": [
+            "second",
+            "minute",
+            "date",
+            "unknown"
+          ]
+        },
+        "accepted_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "period_start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "period_end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "raw_uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_status": {
+          "enum": [
+            "approved",
+            "limited",
+            "prohibited",
+            "unknown"
+          ]
+        },
+        "allowed_use": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "supersedes_document_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ingestion_status": {
+          "enum": [
+            "pending",
+            "downloaded",
+            "parsed",
+            "validated",
+            "failed"
+          ]
+        }
+      },
+      "required": [
+        "source_document_id",
+        "title",
+        "document_type",
+        "canonical_url",
+        "public_available_time_precision",
+        "retrieved_at",
+        "source_version",
+        "content_sha256",
+        "raw_uri",
+        "license_status",
+        "allowed_use",
+        "ingestion_status"
+      ]
+    },
+    "SourceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_location_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator_type": {
+          "enum": [
+            "page",
+            "section",
+            "table",
+            "row",
+            "paragraph",
+            "xbrl_fact",
+            "text_span"
+          ]
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "row": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text_start": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "text_end": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "xbrl_context_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fact_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "excerpt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "excerpt_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "source_location_id",
+        "source_document_id",
+        "source_version",
+        "locator_type"
+      ]
+    },
+    "FinancialFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "concept_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period_type": {
+          "enum": [
+            "instant",
+            "duration"
+          ]
+        },
+        "period_start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "fiscal_year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "fiscal_period": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dimensions": {
+          "type": "object"
+        },
+        "accounting_basis": {
+          "enum": [
+            "reported",
+            "GAAP",
+            "non-GAAP",
+            "company_defined",
+            "estimated",
+            "other"
+          ]
+        },
+        "source_document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_location_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public_available_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "public_available_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "filed_or_published_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fact_status": {
+          "enum": [
+            "reported",
+            "restated",
+            "reclassified",
+            "estimated",
+            "derived"
+          ]
+        }
+      },
+      "required": [
+        "fact_id",
+        "issuer_id",
+        "concept_id",
+        "value",
+        "unit",
+        "period_type",
+        "period_end",
+        "accounting_basis",
+        "source_document_id",
+        "source_location_id",
+        "filed_or_published_version",
+        "fact_status"
+      ]
+    },
+    "MetricDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "numerator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "denominator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "formula": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "type": "object"
+        },
+        "period_semantics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "accounting_basis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "comparability_status": {
+          "enum": [
+            "comparable",
+            "compare_with_notes",
+            "not_comparable",
+            "company_defined"
+          ]
+        },
+        "definition_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "metric_id",
+        "name",
+        "description",
+        "scope",
+        "period_semantics",
+        "unit",
+        "comparability_status",
+        "definition_version",
+        "effective_from",
+        "owner"
+      ]
+    },
+    "MetricTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metric_trace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segment_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period_start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "input_fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "formula_or_query_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "formula_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_values": {
+          "type": "object"
+        },
+        "result": {
+          "type": "string",
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rounding_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of_instant": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validation_status": {
+          "enum": [
+            "verified",
+            "failed",
+            "pending",
+            "not_applicable"
+          ]
+        },
+        "validation_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "metric_trace_id",
+        "metric_id",
+        "definition_version",
+        "issuer_id",
+        "period_end",
+        "input_fact_ids",
+        "formula_or_query_id",
+        "formula_version",
+        "input_values",
+        "result",
+        "unit",
+        "rounding_rule",
+        "data_snapshot_id",
+        "as_of_instant",
+        "validation_status"
+      ]
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_location_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_type": {
+          "enum": [
+            "direct_fact",
+            "management_statement",
+            "context",
+            "counter_evidence",
+            "other"
+          ]
+        },
+        "excerpt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "public_available_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "public_available_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "relevance": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "caveats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "evidence_id",
+        "source_document_id",
+        "source_version",
+        "source_location_id",
+        "evidence_type",
+        "excerpt"
+      ]
+    },
+    "Claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_type": {
+          "enum": [
+            "reported_fact",
+            "calculated_fact",
+            "management_statement",
+            "analyst_inference",
+            "assumption"
+          ]
+        },
+        "claim_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "SUPPORTED",
+            "PARTIALLY_SUPPORTED",
+            "CONTRADICTED",
+            "UNVERIFIED",
+            "NOT_DISCLOSED",
+            "NOT_SEARCHED",
+            "SOURCE_UNAVAILABLE",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "risk_level": {
+          "enum": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        "reviewer_status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "rejected",
+            "needs_revision"
+          ]
+        }
+      },
+      "required": [
+        "claim_id",
+        "report_id",
+        "claim_type",
+        "claim_text",
+        "status",
+        "risk_level",
+        "reviewer_status"
+      ]
+    },
+    "ClaimEvidenceLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metric_trace_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relation": {
+          "enum": [
+            "supports",
+            "contradicts",
+            "qualifies"
+          ]
+        },
+        "review_status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "rejected"
+          ]
+        },
+        "reviewer_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "claim_id",
+        "relation",
+        "review_status"
+      ]
+    },
+    "RunStatusHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to_status": {
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "NEEDS_REVIEW",
+            "PARTIAL",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "changed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "to_status",
+        "changed_at",
+        "actor"
+      ]
+    },
+    "RunManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "user_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "object"
+        },
+        "issuer_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "period_start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "period_end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "status": {
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "NEEDS_REVIEW",
+            "PARTIAL",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "status_history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RunStatusHistory"
+          }
+        },
+        "interrupt_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as_of_instant": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric_dictionary_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_versions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "data_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skill_versions": {
+          "type": "object"
+        },
+        "tool_versions": {
+          "type": "object"
+        },
+        "langsmith_trace_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "approval_status": {
+          "enum": [
+            "Draft",
+            "In Review",
+            "PASS",
+            "PASS_WITH_ISSUES",
+            "FAIL",
+            "BLOCKED"
+          ]
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "expected_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cost": {
+          "type": "object"
+        },
+        "timing": {
+          "type": "object"
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failure_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "analyst_active_minutes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "system_elapsed_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "run_id",
+        "report_id",
+        "user_id",
+        "scope",
+        "issuer_ids",
+        "status",
+        "status_history",
+        "as_of_instant",
+        "source_policy_version",
+        "metric_dictionary_version",
+        "data_snapshot_id",
+        "model_provider",
+        "model_id",
+        "skill_versions",
+        "tool_versions",
+        "idempotency_key",
+        "updated_at"
+      ]
+    },
+    "ReportArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_status": {
+          "enum": [
+            "Draft",
+            "In Review",
+            "PASS",
+            "PASS_WITH_ISSUES",
+            "FAIL",
+            "BLOCKED"
+          ]
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "expected_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "report_id",
+        "run_id",
+        "version",
+        "uri",
+        "approval_status",
+        "idempotency_key",
+        "content_sha256",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "FinancialDataQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issuer_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "metric_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "segment_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "period_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "as_of_instant": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "issuer_ids",
+        "metric_ids",
+        "as_of_instant",
+        "source_policy_version",
+        "data_snapshot_id"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/SourceDocument"
+    },
+    {
+      "$ref": "#/$defs/SourceLocation"
+    },
+    {
+      "$ref": "#/$defs/FinancialFact"
+    },
+    {
+      "$ref": "#/$defs/MetricDefinition"
+    },
+    {
+      "$ref": "#/$defs/MetricTrace"
+    },
+    {
+      "$ref": "#/$defs/Evidence"
+    },
+    {
+      "$ref": "#/$defs/Claim"
+    },
+    {
+      "$ref": "#/$defs/ClaimEvidenceLink"
+    },
+    {
+      "$ref": "#/$defs/RunStatusHistory"
+    },
+    {
+      "$ref": "#/$defs/RunManifest"
+    },
+    {
+      "$ref": "#/$defs/ReportArtifact"
+    },
+    {
+      "$ref": "#/$defs/FinancialDataQuery"
+    }
+  ]
+}
