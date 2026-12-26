@@ -39,6 +39,10 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 建立 Deep Agents 分工图（HTML + SVG）。
 - [x] 建立资料与证据链图（HTML + SVG）。
 - [x] 建立生产质量门禁图（HTML + SVG）。
+- [x] 建立部署与安全边界图（HTML + SVG）。
+- [x] 建立业务任务生命周期图（HTML + SVG）。
+- [x] 建立人工审核闭环图（HTML + SVG）。
+- [x] 建立业务上线路线图（HTML + SVG）。
 - [x] 建立首期业务场景与交付要求。
 - [x] 建立来源登记表和财务数据参考表。
 - [ ] 完成所有图的浏览器视觉检查、SVG XML 检查和小屏布局检查。
