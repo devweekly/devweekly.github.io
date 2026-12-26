@@ -9,7 +9,7 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 
 本手册面向实际投研、财务分析和企业研究业务。目标是把用户问题转成**有来源、有计算依据、可审阅、可交付的业务报告**，并逐步进入团队日常工作流。
 
-总体架构见：[金融 Research Workbench：S3 + DuckDB + LangChain Deep Agents 生产架构](../../alpha-sense-like-financial-insights-production-architecture.md)。
+总体架构见：[金融 Research Workbench：Snowflake + Deep Agents 生产架构](../../alpha-sense-like-financial-insights-production-architecture.md)。
 
 不建设新的 Agent 框架。主框架采用 **LangChain Deep Agents**，利用其 Supervisor、Skills、Subagents、工具调用和上下文管理；底层运行能力使用 LangGraph；运行追踪和质量分析使用 LangSmith。
 
@@ -44,7 +44,7 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [上线计划](./rollout-plan.md) | 从内部试用到正式业务使用的阶段 |
 | [来源登记表](./source-register.md) | 原始来源、发布时间和使用约束 |
 | [Q3 来源与字段摄取映射](./ingestion-mapping-q3-2025.md) | S1–S6 到 Source Location、Financial Fact 和 Metric Trace 的字段映射 |
-| [机器可读映射样例](./fixtures/q3-2025-source-fact-map.json) | 可供 ETL / DuckDB 摄取开发使用的 JSON 种子样例，尚未入库 |
+| [机器可读映射样例](./fixtures/q3-2025-source-fact-map.json) | 可供 Snowflake 字段映射与摄取开发使用的 JSON 种子样例，尚未入库 |
 | [财务数据参考表](./financial-data-baseline.md) | Q3 部分数值已人工核验；Q1 / Q2 和正式数据入库仍待完成 |
 | [数据与证据契约](./data-contracts.md) | 定义 Source、Fact、Metric Trace、Evidence、Claim 和 Run 的字段及关系 |
 | [As-of 与期间语义](./as-of-and-period-rules.md) | 规定公开时间、重述、财年、YTD 和历史数据过滤 |
