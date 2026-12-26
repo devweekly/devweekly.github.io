@@ -166,7 +166,7 @@ Finance 插件中的 Variance Analysis、Reconciliation 和 Audit Support 提供
 | 进入任务 | 明确选择 Deep Research，区分快速搜索与深度研究 | 先判断问题是否复杂；窄问题不强行多 Agent | Intent Router 决定 Search、固定 Workflow、Generative Grid 或 Deep Research |
 | 需求澄清 | 询问目标、优先级和必要约束 | 只有确实存在歧义时才澄清；小歧义记录假设后继续 | Material Ambiguity Gate；只问会改变实体、期间、来源或结论的问题 |
 | 来源配置 | 可用上传文件、公开 Web、指定网站和已授权 App / 数据服务 | 给每条子任务限定来源范围和时间范围 | Source Policy + Source Registry + ACL / License Gate |
-| 计划 | 生成可由用户审阅、修改的 Proposed Plan | 对宽问题拆分 3–5 个不重叠子问题；慢速/高推理任务减少 Track | Plan Preview + 有界 DAG；展示 Track、证据要求、依赖和预算 |
+| 计划 | 生成可由用户审阅、修改的 Proposed Plan | 对宽问题拆分 3–5 个不重叠子问题；慢速/高推理任务通常控制在 2–3 个 Track | Plan Preview + 有界 DAG；展示 Track、证据要求、依赖和预算 |
 | 执行 | 实时查看研究进度与来源使用情况 | 并行 subagents，每个子任务设置最多约 8–12 次搜索或工具步骤的预算 | Worker Pool + 每 Track 搜索/工具/Token/时长预算；该数字是可调起点，不是硬编码 SLA |
 | 纠偏 | 运行中可中断、缩小范围、添加约束或调整来源 | 读取已返回的发现；重要缺口才做一次定向补查；取消拖延的 Worker | Pause / Resume / Steer / Cancel；checkpoint 保留，只重跑受影响分支 |
 | 证据 | 引用和来源链接供用户核验 | 优先一手来源；关键数字给精确引文或原始输出；预算用尽时返回部分已验证结果 | Claim Ledger + Evidence Span + Metric Trace；Partial Result 必须标明覆盖缺口 |
@@ -185,6 +185,7 @@ Finance 插件中的 Variance Analysis、Reconciliation 和 Audit Support 提供
 #### Google Skill 中值得落到 Worker Contract 的执行纪律
 
 - 先做一次轻量 Landscape Scan，确定主题边界、重要实体和可用来源，再拆分 Track；不要在没有问题地图时直接启动大量 Agent。
+- 如果运行环境没有可用的 subagent 能力，Orchestrator 应直接执行相同的 Search Track（可并行的来源请求仍可并行），不能把缺少 subagent 工具当成整个研究无法继续的理由。
 - 对宽问题采用 3–5 个互不重叠的 Track，例如 Financial Performance、Demand / Pricing、Competitive Position、Management / Guidance、Risks / Counter-Evidence。窄问题通常 1–2 个 Track 即可。
 - 每个 Worker 必须拿到独立的研究角度、期间、来源范围、预算和输出 Schema；不得只派发一句“研究这家公司”。
 - 要求 Worker 对重要数字返回来源原始输出或精确引用，并标注其验证方式；只返回没有来源定位的自然语言摘要不算完成。
@@ -1350,7 +1351,7 @@ Steering Command 必须由服务端执行权限、来源许可和预算校验。
 
 采用：研究模式入口、研究目标澄清、来源选择、可编辑计划、实时进度、运行中纠偏、引用报告、来源清单、活动历史、报告导出和后续对话。
 
-注意：产品页面描述的能力是 ChatGPT 产品体验，不代表 OpenAI API 会自动提供同样的完整交互层。S3 + DuckDB + Responses API 的 POC 需要自行实现 Plan Review、Run Event、Steering Command、报告版本和导出能力。Help Center 所述连接器能力受产品、账户、工作区、角色和数据提供方权限约束；研究调用使用可用的读取操作，不能假定所有已连接 App 都支持 Deep Research。
+注意：产品页面描述的能力是 ChatGPT 产品体验，不代表 OpenAI API 会自动提供同样的完整交互层。S3 + DuckDB + Responses API 的 POC 需要自行实现 Plan Review、Run Event、Steering Command、报告版本和导出能力。产品页中“30-minute reports”属于产品体验描述，不能直接转换成 POC 的延迟 SLA；本系统应以不同 Depth Preset 的实测预算和 P95 延迟定义服务目标。Help Center 所述连接器能力受产品、账户、工作区、角色和数据提供方权限约束；研究调用使用可用的读取操作，不能假定所有已连接 App 都支持 Deep Research。
 
 ### 11.6 Google Gemini DemoLab — Deep Research Skill
 
