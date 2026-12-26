@@ -32,7 +32,10 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 建立 Supervisor 任务分派规则。
 - [x] 建立 Supervisor 工作指令和 Subagent 角色说明。
 - [x] 建立业务运行与岗位职责说明。
-- [x] 建立报告交付质量标准和运营指标。\n- [x] 建立研究任务说明与一页决策简报模板，明确研究前的问题输入和研究后的判断交付。\n- [x] 建立历史任务盲评流程和六项研究判断评分维度；实际盲评尚未执行。\n- [x] 将首期目标用户收窄为云与 AI 基础设施上市公司研究分析师，决策场景为财报发布后的观点更新。
+- [x] 建立报告交付质量标准和运营指标。
+- [x] 建立研究任务说明与一页决策简报模板，明确研究前的问题输入和研究后的判断交付。
+- [x] 建立历史任务盲评流程和六项研究判断评分维度；实际盲评尚未执行。
+- [x] 将首期目标用户收窄为云与 AI 基础设施上市公司研究分析师，决策场景为财报发布后的观点更新。
 - [x] 建立金融研究数据与证据契约（Source Document、Financial Fact、Metric Trace、Evidence、Claim、Run）。
 - [x] 明确 As-of 的公开时间、入库时间、重述版本和财务期间语义。
 - [x] 建立首期金融指标字典和云业务同行可比边界。
@@ -82,13 +85,15 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 为上述 Q3 来源下载并归档原始文件，计算 SHA-256，写入 source_document / source_location 正式记录。
 - [ ] 逐项核验 financial-data-baseline.md 中 2025 Q1 / Q2 候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；未核验前保持未验证状态。
 - [x] 完成 S1–S6 首批来源到表格 / 行 / 列 / 指标的人工字段映射，并提供 JSON 种子样例（仅映射准备，不等于已摄取）。
-- [x] 建立统一 Financial Research Data JSON Schema，覆盖主体、来源、事实、指标、证据、Claim、Run 和报告对象。\n- [x] 建立 Financial Data Query 输入 Schema（引用统一数据契约）和 Node.js 内置测试 POC；13 项合成夹具测试已通过，不等于生产接入。
+- [x] 建立统一 Financial Research Data JSON Schema，覆盖主体、来源、事实、指标、证据、Claim、Run 和报告对象。
+- [x] 建立 Financial Data Query 输入 Schema（引用统一数据契约）和 Node.js 内置测试 POC；13 项合成夹具测试已通过，不等于生产接入。
 - [x] 明确 Run 状态迁移、LangGraph interrupt 映射、预算触顶后的 PARTIAL 状态。
 - [x] 明确报告写入幂等键、expected_version 乐观锁和 run_id 工件目录。
 - [x] 完成 Source / Fact / Evidence / Claim / Run 全量 JSON Schema，并将其指定为唯一机器字段来源；生产 Tool / ETL 集成校验仍待实施。
 - [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
 - [ ] 将 report-validation-cases.md 全部确定性用例转换为可运行夹具与断言；当前 POC 覆盖 12 项核心查询与期间规则，尚未覆盖完整用例集。
-- [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。\n- [ ] 选取 3–5 个固定 As-of 的历史任务，完成至少两位分析师参与的匿名盲评；记录关键问题召回、非共识洞察、无依据洞察和关键遗漏。
+- [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
+- [ ] 选取 3–5 个固定 As-of 的历史任务，完成至少两位分析师参与的匿名盲评；记录关键问题召回、非共识洞察、无依据洞察和关键遗漏。
 - [ ] 在 Deep Agents + 已批准 Tools / MCP + DuckDB 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件、数据快照和运行 Trace。
 - [ ] 在同一正式业务链中重跑 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，保留公司分部定义、不可比状态和数据快照。
 - [ ] 由覆盖 Microsoft 的分析师签核 ER-01，记录关键数字抽查和报告修改。
@@ -106,7 +111,8 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 记录报告返工原因和分析师修改时间。
 - [ ] 计算单份报告的模型、工具、数据和人工总成本。
 - [ ] 根据真实使用情况调整 Skills、Recipe 和路由规则。
-- [ ] 根据盲评结果修订 Recipe / Skill，并确认一页简报进入分析师真实工作流。\n- [ ] 由业务负责人签署首批流程验收；报告状态必须为 PASS 或经明确接受的 PASS_WITH_ISSUES。
+- [ ] 根据盲评结果修订 Recipe / Skill，并确认一页简报进入分析师真实工作流。
+- [ ] 由业务负责人签署首批流程验收；报告状态必须为 PASS 或经明确接受的 PASS_WITH_ISSUES。
 - [ ] 记录 ER-01 和 PC-01 的准确率、引用准确率、报告总成本、交付时长、人工修改时间和失败分类。
 - [ ] 若启用 Generative Grid，抽查单元格完成率、字段有效率、来源定位、缓存命中、重跑率和每千格成本。
 
