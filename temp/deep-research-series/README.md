@@ -91,7 +91,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 ## 架构决策
 
 - [ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness](./decisions/ADR-001-deep-agents-as-primary-harness.md)
-- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](./decisions/ADR-002-no-custom-runtime-or-compiler.md)
+- [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](./decisions/ADR-002-no-custom-runtime-or-compiler.md)\n- [ADR-003：Snowflake 数据源与 Deep Agents Runtime 是 POC 的两项必选技术](./decisions/ADR-003-required-snowflake-and-deep-agents.md)
 
 ## 审核与分析
 
