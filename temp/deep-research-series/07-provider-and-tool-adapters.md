@@ -7,6 +7,8 @@ tags: [Deep Research, Provider Adapter, OpenAI, Google, Anthropic, MCP]
 
 # Deep Research 实现系列 07：Provider 与 Tool Adapter
 
+> 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
+
 ## 1. 业务方法不能绑定某个 Provider
 
 Method Registry 定义“需要什么能力”；Provider Adapter 定义“当前服务商如何提供这种能力”。
@@ -203,6 +205,21 @@ LangGraph 的 Persistence 将短期线程状态 Checkpointer 与跨线程 Store 
 - Beta / Preview / GA 状态。
 
 Provider 不以“模型排行”作为唯一标准；必须在自建 Task Gold Set 上进行对照实验。
+
+## 当前框架决策：Deep Agents 是基础 Harness，不是普通 Provider Adapter
+
+本系列 POC 已选定 LangChain Deep Agents SDK 作为主要 Agent Harness。原文的 Agent Runtime Adapter / Provider 能力矩阵保留为平台演进参考，但不应把 Deep Agents 仅当作 OpenAI、Gemini 或 Anthropic 旁边的一个可选供应商。
+
+当前分层应为：
+- Deep Agents：Agent Loop、Supervisor、Skills、Subagents、Middleware 和文件系统上下文；
+- LangGraph：底层状态、Checkpoint、Interrupt、Streaming 和执行恢复；
+- LangChain Model Integrations：接入所选模型；POC 先固定一个主要模型，暂不建设多模型抽象平台；
+- Tools / MCP：接入检索、S3 文件、DuckDB 计算和证据读取；
+- LangSmith：Trace 与 Evaluation。
+
+因此，OpenAI / Anthropic / Google 在当前设计中首先是模型和工具生态的接入选项，不需要每家都实现一套 Agent Runtime Adapter。只有当不同托管式 Deep Research 服务确实作为独立研究 Worker 使用，并通过同一对照实验显示价值时，才考虑为其设计适配层。
+
+Deep Agents 官方同时提供自托管 SDK 与 Managed Agents；本 POC 优先用 SDK 验证能力和数据路径，Managed Agents 作为后续部署选择。参考：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)、[Customization](https://docs.langchain.com/oss/javascript/deepagents/customization)。
 
 ## 参考
 
