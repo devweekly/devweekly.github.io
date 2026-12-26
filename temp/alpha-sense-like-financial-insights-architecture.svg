@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="alpha-sense-like-financial-insights-architecture-root" viewBox="0 0 1280 720" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">S3、DuckDB 与 OpenAI 的金融研究洞察 POC 架构</title>
+  <desc id="diagram-desc">外部金融资料进入 AWS S3 数据湖，由 DuckDB 提供金融指标计算和混合检索，Research Agent 通过 OpenAI API 执行研究规划、工具调用、证据校验与洞察生成，最后进入研究工作台和监控。</desc>
+  <defs>
+    <marker id="alpha-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#65584D"/></marker>
+    <filter id="alpha-shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#221C17" flood-opacity="0.08"/></filter>
+    <style>
+      #alpha-sense-like-financial-insights-architecture-root{font-family:'IBM Plex Mono','Noto Sans SC',monospace}
+      #alpha-sense-like-financial-insights-architecture-root .zone{fill:#F1EDE4;fill-opacity:.52;stroke:#CFC5B8;stroke-width:1;stroke-dasharray:5 4}
+      #alpha-sense-like-financial-insights-architecture-root .zone-label{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.16em;fill:#75695F}
+      #alpha-sense-like-financial-insights-architecture-root .node{fill:#FFFEFA;stroke:#CFC5B8;stroke-width:1;filter:url(#alpha-shadow)}
+      #alpha-sense-like-financial-insights-architecture-root .node-store{fill:#F1EDE4;stroke:#A99B8C;stroke-width:1}
+      #alpha-sense-like-financial-insights-architecture-root .node-focal{fill:#F8EFE4;stroke:#8B5A2B;stroke-width:1.5}
+      #alpha-sense-like-financial-insights-architecture-root .node-title{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:15px;font-weight:600;fill:#221C17}
+      #alpha-sense-like-financial-insights-architecture-root .node-title-small{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:13px;font-weight:600;fill:#221C17}
+      #alpha-sense-like-financial-insights-architecture-root .node-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;fill:#65584D}
+      #alpha-sense-like-financial-insights-architecture-root .chip{stroke:none}
+      #alpha-sense-like-financial-insights-architecture-root .chip-text{font-family:'IBM Plex Mono',monospace;font-size:8px;font-weight:600;letter-spacing:.08em;fill:#221C17}
+      #alpha-sense-like-financial-insights-architecture-root .arrow{fill:none;stroke:#65584D;stroke-width:1.35;stroke-linecap:round;marker-end:url(#alpha-arrow)}
+      #alpha-sense-like-financial-insights-architecture-root .arrow-secondary{fill:none;stroke:#75695F;stroke-width:1.1;stroke-dasharray:4 3;stroke-linecap:round;marker-end:url(#alpha-arrow)}
+      #alpha-sense-like-financial-insights-architecture-root .page-title{font-family:'IBM Plex Mono','Noto Sans SC',monospace;font-size:27px;font-weight:500;fill:#221C17}
+      #alpha-sense-like-financial-insights-architecture-root .page-sub{font-family:'Noto Sans SC',sans-serif;font-size:13px;fill:#65584D}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1280" height="720" fill="#F9F6EF"/>
+  <text x="40" y="55" class="page-title">金融研究洞察平台 · POC 架构</text>
+  <text x="40" y="84" class="page-sub">S3 保存可追溯语料，DuckDB 负责可验证计算，OpenAI Agent 负责研究与综合</text>
+  <rect class="zone" x="28" y="132" width="230" height="540" rx="12"/>
+  <rect class="zone" x="278" y="132" width="682" height="540" rx="12"/>
+  <rect class="zone" x="980" y="132" width="268" height="540" rx="12"/>
+  <text class="zone-label" x="48" y="158">SOURCE DOMAIN</text>
+  <text class="zone-label" x="298" y="158">CUSTOMER AWS ACCOUNT</text>
+  <text class="zone-label" x="1000" y="158">MODEL TRUST BOUNDARY</text>
+  <!-- Connectors are orthogonal and sit behind the nodes. -->
+  <path class="arrow" d="M230 386 H312"/>
+  <path class="arrow" d="M417 438 V480"/>
+  <path class="arrow" d="M522 551 H588"/>
+  <path class="arrow" d="M730 412 V480"/>
+  <path class="arrow-secondary" d="M780 480 V412"/>
+  <path class="arrow" d="M730 246 V300"/>
+  <path class="arrow-secondary" d="M780 300 V246"/>
+  <path class="arrow" d="M922 344 H1010"/>
+  <path class="arrow-secondary" d="M1010 368 H922"/>
+  <rect class="node" x="56" y="318" width="174" height="136" rx="12"/>
+  <rect class="chip" x="72" y="334" width="76" height="18" rx="9" fill="#DCE5F4"/>
+  <text class="chip-text" x="110" y="346" text-anchor="middle">SOURCES</text>
+  <text class="node-title" x="72" y="379">金融资料</text>
+  <text class="node-sub" x="72" y="405">SEC / EDGAR</text>
+  <text class="node-sub" x="72" y="421">Issuer IR / Press</text>
+  <text class="node-sub" x="72" y="437">Licensed / Internal</text>
+  <rect class="node" x="312" y="334" width="210" height="104" rx="12"/>
+  <rect class="chip" x="328" y="348" width="86" height="18" rx="9" fill="#D8EEE8"/>
+  <text class="chip-text" x="371" y="360" text-anchor="middle">INGESTION</text>
+  <text class="node-title" x="328" y="391">采集与解析</text>
+  <text class="node-sub" x="328" y="412">EventBridge / SQS</text>
+  <text class="node-sub" x="328" y="427">Lambda / Fargate · SHA-256</text>
+  <rect class="node-store" x="312" y="480" width="210" height="142" rx="12"/>
+  <rect class="chip" x="328" y="496" width="54" height="18" rx="9" fill="#F5E7D4"/>
+  <text class="chip-text" x="355" y="508" text-anchor="middle">LAKE</text>
+  <text class="node-title" x="328" y="541">S3 Data Lake</text>
+  <text class="node-sub" x="328" y="566">raw / bronze / silver / gold</text>
+  <text class="node-sub" x="328" y="584">versioned originals</text>
+  <text class="node-sub" x="328" y="602">JSON + Parquet + source spans</text>
+  <rect class="node" x="588" y="480" width="334" height="142" rx="12"/>
+  <rect class="chip" x="604" y="496" width="82" height="18" rx="9" fill="#DCE5F4"/>
+  <text class="chip-text" x="645" y="508" text-anchor="middle">ANALYTICS</text>
+  <text class="node-title-small" x="604" y="541">DuckDB Research Engine</text>
+  <text class="node-sub" x="604" y="566">approved metrics / semantic views / SQL</text>
+  <text class="node-sub" x="604" y="584">FTS · BM25 + bounded vector retrieval</text>
+  <text class="node-sub" x="604" y="602">peer comparison · deltas · time series</text>
+  <rect class="node" x="588" y="162" width="334" height="84" rx="12"/>
+  <rect class="chip" x="604" y="176" width="82" height="18" rx="9" fill="#F4EFC9"/>
+  <text class="chip-text" x="645" y="188" text-anchor="middle">WORKSPACE</text>
+  <text class="node-title-small" x="604" y="219">Research Workbench</text>
+  <text class="node-sub" x="604" y="237">Q&amp;A · Smart Summary · Grid · Watchlist</text>
+  <rect class="node-focal" x="588" y="300" width="334" height="112" rx="12" filter="url(#alpha-shadow)"/>
+  <rect class="chip" x="604" y="314" width="92" height="18" rx="9" fill="#F5E7D4"/>
+  <text class="chip-text" x="650" y="326" text-anchor="middle">ORCHESTRATOR</text>
+  <text class="node-title" x="604" y="359">Research Agent</text>
+  <text class="node-sub" x="604" y="383">plan → tools → verify</text>
+  <text class="node-sub" x="604" y="399">evidence graph · citation checks · synthesis</text>
+  <rect class="node" x="1010" y="300" width="208" height="112" rx="12"/>
+  <rect class="chip" x="1026" y="314" width="70" height="18" rx="9" fill="#F0DDEB"/>
+  <text class="chip-text" x="1061" y="326" text-anchor="middle">MODEL API</text>
+  <text class="node-title-small" x="1026" y="359">OpenAI API</text>
+  <text class="node-sub" x="1026" y="383">Responses + function tools</text>
+  <text class="node-sub" x="1026" y="399">embeddings · JSON schema · Batch</text>
+  <text class="node-sub" x="269" y="377" text-anchor="middle">ingest</text>
+  <text class="node-sub" x="548" y="542" text-anchor="middle">Parquet</text>
+  <text class="node-sub" x="750" y="459" text-anchor="middle">query</text>
+  <text class="node-sub" x="798" y="459" text-anchor="middle">result</text>
+  <text class="node-sub" x="750" y="276" text-anchor="middle">question</text>
+  <text class="node-sub" x="798" y="276" text-anchor="middle">answer</text>
+  <text class="node-sub" x="966" y="337" text-anchor="middle">prompt</text>
+  <text class="node-sub" x="966" y="389" text-anchor="middle">tool / output</text>
+  <text class="page-sub" x="40" y="700">关键原则：模型接收检索片段与计算结果，不接管原始语料，也不替代确定性财务计算。</text>
+</svg>
