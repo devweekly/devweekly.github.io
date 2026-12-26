@@ -1,11 +1,11 @@
 ---
-title: "Deep Research 实现系列 05：金融研究 Recipe Library"
+title: "Deep Research 方法与 POC 系列 05：金融研究 Recipe Library 与 Skills"
 date: 2026-12-26
 description: "将 Earnings、Peer、Thesis、Valuation、Forecast、Credit、Event 和 Supply Chain 等金融研究任务具体化为可编译的 Recipe。"
 tags: [Deep Research, Finance, Earnings, Valuation, Forecasting]
 ---
 
-# Deep Research 实现系列 05：金融研究 Recipe Library
+# Deep Research 方法与 POC 系列 05：金融研究 Recipe Library 与 Skills
 
 > 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
 
