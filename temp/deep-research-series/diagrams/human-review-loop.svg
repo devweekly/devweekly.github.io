@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" id="human-review-loop-root" width="1640" height="720" viewBox="0 0 1640 720" role="img" aria-labelledby="human-review-loop-title human-review-loop-desc">
 <title id="human-review-loop-title">报告审核与修订闭环</title><desc id="human-review-loop-desc">展示 Agent 生成草稿、数字和引用核对、独立审查、分析师审批、版本保存及发布的流程。</desc>
 <defs>
@@ -40,7 +41,7 @@
 <path class="arrow" d="M784 204 H848 V368 H912"/>
 <path class="arrow-accent" d="M1096 368 H1160"/>
 <path class="arrow" d="M1256 408 V528 H1080"/>
-<path class="arrow" d="M880 528 H832 V244 H784"/>
+<path class="arrow" d="M1160 368 H1128 Q1120 368 1120 376 V596 H568 Q560 596 560 588 V528 H584"/>
 <path class="arrow" d="M1360 368 V528 H1408"/>
 <g><rect class="node" x="64" y="164" width="192" height="80" rx="12"/><rect class="chip" x="80" y="176" width="57" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="108.5" y="188" text-anchor="middle">DRAFT</text><text class="title" x="80" y="217">生成报告草稿</text><text class="sub" x="80" y="234">摘要 · 指标 · 引用</text></g>
 <g><rect class="node" x="320" y="164" width="200" height="80" rx="12"/><rect class="chip" x="336" y="176" width="57" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="364.5" y="188" text-anchor="middle">CHECK</text><text class="title" x="336" y="217">财务与来源核对</text><text class="sub" x="336" y="234">公式 · 原文位置</text></g>
