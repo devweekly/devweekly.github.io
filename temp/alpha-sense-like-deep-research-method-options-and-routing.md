@@ -14,6 +14,8 @@ tags: [AI, Deep Research, Finance, Agents, Research Methods, Routing, OpenAI, Go
 
 ---
 
+> **系列文章总索引：** [Deep Research 方法与实现系列](./deep-research-series/README.md)。本篇保留完整 Options / Method Catalog；Registry、Router、Compiler、Executor、金融 Recipe 和 Evals 分别拆到专题文章深入说明。
+
 ## 0. 核心结论：Research Runtime 统一，Research Method 不统一
 
 Research Runtime 负责状态、预算、权限、Checkpoint、事件、审批、Trace、结果版本和恢复；它不应规定所有问题必须走同一条方法流程。
