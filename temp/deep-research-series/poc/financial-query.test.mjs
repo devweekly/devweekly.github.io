@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {validateQuery, executeQuery, calculateDiscreteQuarter} from "./financial-query.mjs";
 
-const context = {allowedIssuerIds:["MSFT"], allowedSnapshotIds:["snap-1"]};
+const context = {allowedIssuerIds:["MSFT"], allowedMetricIds:["revenue"], allowedSnapshotIds:["snap-1"], allowedSourcePolicyVersions:["policy-1"]};
 const query = {issuer_ids:["MSFT"], metric_ids:["revenue"], as_of_instant:"2025-11-01T23:59:59-04:00", source_policy_version:"policy-1", data_snapshot_id:"snap-1"};
 const facts = [
  {fact_id:"f1",issuer_id:"MSFT",metric_id:"revenue",public_available_at:"2025-10-29T16:00:00-04:00",source_policy_version:"policy-1",data_snapshot_id:"snap-1",value:77673},
@@ -12,6 +12,7 @@ const facts = [
 ];
 
 test("拒绝任意 SQL",()=>assert.throws(()=>validateQuery({...query,sql:"select * from facts"},context),/ARBITRARY_SQL_FORBIDDEN/));
+test("拒绝未定义参数字段",()=>assert.throws(()=>validateQuery({...query,unexpected:"value"},context),/UNKNOWN_FIELD/));
 test("缺少 As-of 时拒绝",()=>{const q={...query};delete q.as_of_instant;assert.throws(()=>validateQuery(q,context),/MISSING_AS_OF_INSTANT/);});
 test("无效 As-of 拒绝",()=>assert.throws(()=>validateQuery({...query,as_of_instant:"yesterday"},context),/INVALID_AS_OF/));
 test("未授权主体拒绝",()=>assert.throws(()=>validateQuery({...query,issuer_ids:["AMZN"]},context),/NOT_AUTHORIZED/));
