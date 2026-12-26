@@ -19,7 +19,7 @@
 | 部署方式 | 适用情况 | 企业侧要承担 / 核验的事项 |
 |---|---|---|
 | LangSmith Managed Agents | 希望由服务托管 Agent Server、运行环境和调度能力 | 数据处理条款、部署区域、网络访问、工具连接、日志保留、费用和供应商审查 |
-| Deep Agents SDK / Agent Server 自行托管 | Agent 必须运行在企业云账户或私有网络，需要自定义 IAM、S3 / DuckDB 和内部服务连接 | 服务部署、运行扩缩容、Checkpointer / Store、密钥轮换、版本升级、故障恢复 |
+| Deep Agents SDK / Agent Server 自行托管 | Agent 必须运行在企业云账户或私有网络，需要自定义身份、Snowflake 和内部服务连接 | 服务部署、运行扩缩容、Checkpointer / Store、密钥轮换、版本升级、故障恢复 |
 
 两种方式采用同一套 Skills、Tools、来源规则和业务审批。正式上线前必须由平台、安全和业务负责人共同确认部署方式，不能只根据开发便利性决定。
 
@@ -54,9 +54,9 @@
 
 ### 4.1 As-of 与 ACL 的唯一执行点
 
-DuckDB 本身不提供可依赖的行级安全边界。只读权限只能阻止写入，不能阻止 Agent 通过任意 SELECT 绕过 As-of 条件或读取未授权数据。因此，Agent 不得提交自由 SQL，也不得直接连接生产 DuckDB 文件。
+Snowflake 是必选数据源，但不能把数据库连接交给模型自由使用。Agent 不得提交自由 SQL，也不得获取可自行查询整个账户的凭据。POC 通过 Deep Agents 内的 Snowflake Tool 暴露固定业务查询；Tool 使用最小权限角色，仅访问批准的数据库对象 / 视图。As-of 条件在固定查询中执行。Snowflake Row Access Policy 可作为加强控制的可选能力（该功能要求 Enterprise Edition 或更高版本），不把它写成所有 POC 环境的硬性前提。
 
-Financial Data Query 由服务端实现，输入仅接受经过 Schema 校验的参数：`issuer_ids`、`metric_ids`、`period_start`、`period_end`、`as_of_instant`、`source_policy_version`，以及可选的 `segment_ids`。禁止接收 SQL 片段、表名、列名或任意表达式。
+Financial Data Query 由 Deep Agents Tool 内的查询函数实现；当部署环境需要独立服务时才拆出服务进程。输入仅接受经过 Schema 校验的参数：`issuer_ids`、`metric_ids`、`period_start`、`period_end`、`as_of_instant`、`source_policy_version`，以及可选的 `segment_ids`。禁止接收 SQL 片段、表名、列名或任意表达式。
 
 服务端必须依次执行：
 1. 从已认证会话取得 user / tenant / dataset 权限，不接受 Agent 自报身份；
@@ -67,9 +67,9 @@ Financial Data Query 由服务端实现，输入仅接受经过 Schema 校验的
 6. 返回结果时附带 `data_snapshot_id`、`as_of_instant`、实际使用的 Fact IDs、来源版本及过滤策略版本；
 7. 对拒绝、空结果、时间不确定和工具错误返回不同状态，不得用空数组混淆。
 
-唯一执行点是 Financial Data Query 服务端；Prompt、Skill 和 Agent 文件权限只是辅助约束，不能作为安全边界。若采用每次运行物化快照的方案，Agent 只能查询与该 Run 绑定的快照，不能自行选择其他快照。
+唯一查询入口是受控 Snowflake Tool；Prompt、Skill 和 Agent 文件权限只是辅助约束，不能作为安全边界。是否另建 Financial Data Query 服务、是否物化快照、是否使用 Row Access Policy，均由部署和数据治理需求决定；不能因此把额外基础设施变成 POC 的先决条件。
 
-**验收要求：** AUTH-01、TIME-02、TIME-05 和 QUERY-01/02 必须证明：缺少 As-of 参数会被拒绝；指定未授权 issuer 会被拒绝；任意 SQL 输入会在 Schema 层拒绝；同一参数在固定快照上返回可复现结果。
+**验收要求：** AUTH-01、TIME-02、TIME-05 和 QUERY-01/02 必须证明：缺少 As-of 参数会被拒绝；指定未授权 issuer 会被拒绝；任意 SQL 输入会在 Schema 层拒绝；同一参数在同一 Snowflake 数据版本 / 快照标识下返回可复现结果。
 
 ## 5. 来源与时间控制
 
