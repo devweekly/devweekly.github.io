@@ -225,6 +225,8 @@ DuckDB 不适合作为高并发的 Runtime 状态写入协调器；Run / Track �
 
 ## Deep Agents 落地方式：先用 Catalog 和 Skills，不开发 Registry 服务
 
+POC 现有材料：[Method Catalog](./poc/method-catalog.md) · [Skill 样例](./poc/skills/README.md)。
+
 本节是当前 POC 的实施口径。前文的 Registry Entry / Snapshot 是长期治理模型，不意味着第一阶段要实现独立 Registry 服务。
 
 - **Method Catalog**：先用 Markdown 表格维护稳定的方法 ID、用途、适用条件、输入输出、证据要求、失败模式。
