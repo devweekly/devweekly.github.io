@@ -20,8 +20,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 明确不自建通用 Agent Runtime、Scheduler、Registry 服务或 Recipe Compiler。
 - [x] 建立 ADR-001：采用 Deep Agents 作为主要 Harness。
 - [x] 建立 ADR-002：优先复用框架能力，不重复建设通用基础设施。
-- [x] 将原有生产架构拆分为业务交付、Agent 分工、数据证据和质量门禁四张图。
-- [x] 建立总体生产架构文档，明确业务范围、技术分层、数据架构和安全边界。
+- [x] 将原有生产架构拆分为业务交付、Agent 分工、数据证据和质量门禁等十张图。
 - [x] 明确用业务交付质量、分析师节省时间、返工率和单份报告成本衡量成效。
 
 ## B. 业务方法与工作资料
@@ -70,7 +69,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 核验托管服务的数据处理、部署区域和网络连接，或核验自托管的 Checkpointer、Store、密钥、扩缩容和故障恢复责任。
 - [ ] 确认 SEC / 公司 IR / 电话会资料的访问方式和许可边界，并为每类来源确定可核验的 public_available_at。
 - [ ] 确认 S3 原始文件存储、版本、Hash、加密和保留周期；原始文件与更正版本不可覆盖。
-- [ ] 确认 DuckDB / Parquet 财务数据的更新和只读查询方式，并按 data-contracts.md 落地字段。
+- [ ] 确认 DuckDB / Parquet 财务数据的更新方式；Agent 只调用服务端参数化查询，不直接提交任意 SQL；按 data-contracts.md 落地字段。
 - [ ] 为 SEC / IR / Transcript 来源建立 source_document 与 source_location 样例记录。
 - [ ] 明确 SEC accepted_at 与实际公开可获得时间的映射规则；无法判断时标记 TIME_UNCERTAIN。
 - [ ] 建立包含原始版本和后续重述版本的 point-in-time 数据快照。
@@ -81,8 +80,10 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 对 ER-01 / PC-01 涉及的 2025-09-30 季度核心数字进行人工来源核验和独立计算，报告内保留来源与计算轨迹。
 - [ ] 为上述 Q3 来源下载并归档原始文件，计算 SHA-256，写入 source_document / source_location 正式记录。
 - [ ] 逐项核验 financial-data-baseline.md 中 2025 Q1 / Q2 候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；未核验前保持未验证状态。
-- [x] 完成 S1–S6 首批来源到表格 / 行 / 列 / 指标的人工字段映射，并提供 JSON 种子样例（仅映射准备，不等于已摄取）。\n- [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
-- [ ] 执行 report-validation-cases.md 中全部 TIME、PERIOD、DATA、EVID、METRIC 用例。
+- [x] 完成 S1–S6 首批来源到表格 / 行 / 列 / 指标的人工字段映射，并提供 JSON 种子样例（仅映射准备，不等于已摄取）。
+- [x] 建立 Financial Data Query 参数 Schema 和 Node.js 内置测试 POC；目前为合成夹具，不等于生产接入。
+- [ ] 将 ER-01 / PC-01 报告中的报告级编号替换为正式数据层生成的 Fact / Evidence / Metric Trace ID，并建立 data_snapshot_id。
+- [ ] 执行 report-validation-cases.md 中全部 TIME、PERIOD、DATA、EVID、METRIC、AUTH、QUERY、RUN 用例；POC 已覆盖部分核心负面场景。
 - [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
 - [ ] 在 Deep Agents + 已批准 Tools / MCP + DuckDB 的正式业务链中重跑 ER-01，生成 source_document / source_location / fact / metric_trace 工件、数据快照和运行 Trace。
 - [ ] 在同一正式业务链中重跑 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，保留公司分部定义、不可比状态和数据快照。
@@ -108,9 +109,9 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 ## F. 正式上线与日常运营
 
 - [ ] 接入企业身份和团队权限。
-- [ ] 在 Tool / MCP / 数据层实施 ACL、来源许可和只读限制。
+- [ ] 在 Tool / MCP / 数据层实施 ACL、来源许可、参数化查询和 As-of 过滤；禁止 Agent 任意 SQL。
 - [ ] 建立密钥、日志、文件和数据访问的安全配置。
-- [ ] 建立预算、并发、超时、有限重试和告警。
+- [ ] 建立服务端预算计数、并发保护、超时、有限重试、幂等键和乐观锁，并发冲突需可审计。
 - [ ] 验证中断后恢复、部分结果交付和失败原因显示。
 - [ ] 建立报告审阅、修改、批准和发布流程。
 - [ ] 建立月度质量、成本、节省时间和返工率报表。
