@@ -751,6 +751,30 @@
         "claim_id",
         "relation",
         "review_status"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "evidence_id"
+          ],
+          "properties": {
+            "evidence_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "required": [
+            "metric_trace_id"
+          ],
+          "properties": {
+            "metric_trace_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
       ]
     },
     "RunStatusHistory": {
@@ -1126,6 +1150,72 @@
         "source_policy_version",
         "data_snapshot_id"
       ]
+    },
+    "Issuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "issuer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legal_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tickers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cik": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exchange": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "jurisdiction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entity_type": {
+          "enum": [
+            "corporation",
+            "fund",
+            "government",
+            "other"
+          ]
+        }
+      },
+      "required": [
+        "issuer_id",
+        "legal_name",
+        "display_name",
+        "tickers",
+        "aliases",
+        "entity_type"
+      ]
     }
   },
   "oneOf": [
@@ -1164,6 +1254,9 @@
     },
     {
       "$ref": "#/$defs/FinancialDataQuery"
+    },
+    {
+      "$ref": "#/$defs/Issuer"
     }
   ]
 }
