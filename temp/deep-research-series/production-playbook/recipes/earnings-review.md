@@ -6,7 +6,11 @@
 
 ## 输入
 
-- 主要读者 / 决策时点：\n- 需要支持的判断：\n- 当前观点 / 待验证假设：\n- 判断基准（公司指引 / 历史 / 同行 / 获准的一致预期 / 无）：\n- Issuer / Ticker / CIK：
+- 主要读者 / 决策时点：
+- 需要支持的判断：
+- 当前观点 / 待验证假设：
+- 判断基准（公司指引 / 历史 / 同行 / 获准的一致预期 / 无）：
+- Issuer / Ticker / CIK：
 - Fiscal Period：
 - As-of Date：
 - 关注指标：Revenue、Gross Profit、Gross Margin、Operating Income、Cash Flow 等
@@ -48,9 +52,11 @@
 
 ## 最终交付
 
-- 一页式决策简报（核心判断、相对基准的变化、最强反方解释、置信度和观察信号）；\n- Executive Summary；
+- 一页式决策简报（核心判断、相对基准的变化、最强反方解释、置信度和观察信号）；
+- Executive Summary；
 - Key Financial Metrics（包含期间、单位、币种、basis 和来源）；
-- Management Commentary Delta（含指引、Q&A 和实际结果对照）；\n- Thesis Delta（原有观点被增强、削弱、推翻或证据不足）；
+- Management Commentary Delta（含指引、Q&A 和实际结果对照）；
+- Thesis Delta（原有观点被增强、削弱、推翻或证据不足）；
 - Supported / Partially Supported / Contradicted / Unverified Claims；
 - Counter Evidence；
 - Unresolved Questions；
@@ -58,7 +64,8 @@
 
 ## 完成条件
 
-- 检索开始前已写明读者、决策时点、原有观点和 3–5 个关键不确定性；\n- 必需文件和期间已覆盖；
+- 检索开始前已写明读者、决策时点、原有观点和 3–5 个关键不确定性；
+- 必需文件和期间已覆盖；
 - 主要指标可以复算；
 - 核心结论已有证据或明确标记待核实；
 - 每个重要 Claim 都能回到来源版本和原文定位，计算 Claim 有完整 Metric Trace；
