@@ -240,7 +240,7 @@ Supervisor 负责：
 | 财务计算 | DuckDB 只读查询 | 更多指标和数据集 |
 | 引用与证据 | 原文位置、Claim 关联 | 报告差异和历史追踪 |
 | Generative Search | 面向指定公司和期间的自然语言检索 | 跨主题发现 |
-| Generative Grid | 先用固定模板生成公司 × 问题表 | 大批量文档、多维度处理 |
+| Generative Grid | 后续阶段：先选择固定字段和小批量文档集 | 大批量文档、多维度处理 |
 | Monitoring | 先支持人工触发更新 | 定期增量更新和事件通知 |
 | Valuation / Forecast | 仅核对输入与确定性公式 | 经业务批准后扩展模型 |
 | 报告审批 | 人工审核和版本保存 | 接入企业工作流 |
@@ -313,6 +313,7 @@ Supervisor 负责：
 - [生产业务手册](./deep-research-series/production-playbook/README.md)
 - [生产落地 Checklist](./deep-research-series/IMPLEMENTATION-CHECKLIST.md)
 - [Deep Agents 生产架构与职责边界](./deep-research-series/09-deep-agents-framework-mapping.md)
+- [Deep Research 与 Generative Grid 双工作流设计](./alpha-sense-like-deep-research-and-generative-grid-production-design.md)
 - [官方 Deep Agents 文档](https://docs.langchain.com/oss/javascript/deepagents/overview)
 - [LangGraph Checkpointers](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)
 - [LangSmith Tracing](https://docs.smith.langchain.com/observability)
