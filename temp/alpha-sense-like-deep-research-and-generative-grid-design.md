@@ -18,6 +18,8 @@ tags: [AI, Finance, AlphaSense, Deep Research, Generative Grid, AWS, DuckDB, Ope
 
 - **Deep Research 方法实现系列：** [总索引](./deep-research-series/README.md)，深入 Method Registry、Task Router、Recipe Compiler、Runtime Executor 和评估体系。
 
+- **Deep Research 方法实现系列：** [总索引](./deep-research-series/README.md)，深入 Method Registry、Task Router、Recipe Compiler、Runtime Executor 和评估体系。
+
 上一份 POC 设计把 Deep Research 和 Generative Grid 作为两个重点能力。它们都可能大量调用模型，但计算形态根本不同：
 
 - **Deep Research 是动态研究任务**：用户给一个开放式问题，Agent 先规划研究问题，再根据当前证据决定下一步搜索、计算、对比或寻找反证。任务路径不固定，停止条件也不固定。
