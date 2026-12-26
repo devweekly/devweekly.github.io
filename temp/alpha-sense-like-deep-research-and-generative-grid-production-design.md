@@ -37,7 +37,7 @@ tags: [Finance, Deep Research, Generative Grid, Deep Agents, Production, Archite
 - **Report / Grid Artifacts**：报告、结果矩阵、审核记录和版本。
 - **Observability**：调用、成本、耗时、失败和人工修改记录。
 
-这些能力是业务共享的，不需要为 Deep Research 和 Grid 各自维护两套数据和权限服务。
+这些能力是业务共享的，不需要为 Deep Research 和 Grid 各自维护两套数据和权限服务。两类流程共用同一套 [数据与证据契约](./deep-research-series/production-playbook/data-contracts.md)、[As-of 与期间语义](./deep-research-series/production-playbook/as-of-and-period-rules.md) 和 [金融指标字典](./deep-research-series/production-playbook/metric-dictionary.md)，避免同一来源、Fact 或 Claim 在两种流程中出现不同定义。
 
 ## 3. Deep Research：开放式研究工作流
 
@@ -174,4 +174,8 @@ Deep Agents 可用于：
 - [金融 Deep Research 生产落地系列](./deep-research-series/README.md)
 - [生产业务手册](./deep-research-series/production-playbook/README.md)
 - [业务质量验收标准](./deep-research-series/production-playbook/acceptance.md)
+- [数据与证据契约](./deep-research-series/production-playbook/data-contracts.md)
+- [As-of 与期间语义](./deep-research-series/production-playbook/as-of-and-period-rules.md)
+- [金融指标字典](./deep-research-series/production-playbook/metric-dictionary.md)
+- [报告验证用例](./deep-research-series/production-playbook/report-validation-cases.md)
 - [生产架构图册](./deep-research-series/diagrams/README.md)
