@@ -38,6 +38,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 明确 As-of 的公开时间、入库时间、重述版本和财务期间语义。
 - [x] 建立首期金融指标字典和云业务同行可比边界。
 - [x] 建立确定性数据验证用例及 Earnings Review / Peer Comparison 验收方案。
+- [x] 建立统一研究报告模板，包含 Claim、Evidence、Metric Trace、来源版本、限制和审批字段。
 - [x] 建立从内部试用到正式使用的分阶段上线计划。
 
 ## C. 架构图与文档
@@ -77,6 +78,7 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 核验 Microsoft / Amazon / Alphabet 首期指标到官方 Filing / XBRL / IR 字段的映射，登记 metric_id 和 definition_version。
 - [ ] 逐项补齐 financial-data-baseline.md 中候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；核验前保持未验证状态。
 - [ ] 执行 report-validation-cases.md 中全部 TIME、PERIOD、DATA、EVID、METRIC 用例。
+- [ ] 将研究报告模板与首批使用团队的报告要求核对，并确认必填章节。
 - [ ] 运行 ER-01：完整 Earnings Review，从范围输入、检索、数字核验到人工签核。
 - [ ] 运行 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，完成分部口径和不可比项审查。
 - [ ] 选择一项重复频率高、问题模板固定的业务，评估是否适合 Generative Grid。
