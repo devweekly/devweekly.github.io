@@ -12,6 +12,8 @@
 | 任务生命周期 | 任务状态、人工介入、部分交付与失败恢复 | [打开](./task-lifecycle.html) | [查看](./task-lifecycle.svg) |
 | 人工审核闭环 | 报告核对、退回修改、版本保存与发布 | [打开](./human-review-loop.html) | [查看](./human-review-loop.svg) |
 | 业务上线路线 | 从单一流程到团队使用及规模扩展 | [打开](./business-rollout-roadmap.html) | [查看](./business-rollout-roadmap.svg) |
+| Deep Research 工作流 | 开放式研究问题的动态检索、计算和审核 | [打开](./deep-research-workflow.html) | [查看](./deep-research-workflow.svg) |
+| Generative Grid 批量处理 | 固定文档 × 问题矩阵、缓存和单元格重跑 | [打开](./generative-grid-pipeline.html) | [查看](./generative-grid-pipeline.svg) |
 
 ## 阅读顺序
 
