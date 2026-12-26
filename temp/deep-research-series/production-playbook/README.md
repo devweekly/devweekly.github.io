@@ -49,6 +49,8 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [金融指标字典](./metric-dictionary.md) | 统一指标定义、公司 KPI 和同行可比边界 |
 | [报告验证用例](./report-validation-cases.md) | 可重复执行的确定性数据检查和两类真实报告验收 |
 | [研究报告模板](./report-template.md) | 统一摘要、指标、Claim、Evidence、限制和审批记录 |
+| [首批真实报告](./reports/README.md) | ER-01 Microsoft FY2026 Q1 与 PC-01 三家公司 Q3 2025 比较 |
+| [运行记录](./run-records/README.md) | 区分人工来源核验与正式应用链运行 |
 | [运行记录模板](./run-record-template.md) | 记录每次业务任务的数据快照、成本、耗时和问题 |
 
 ## 架构决策
