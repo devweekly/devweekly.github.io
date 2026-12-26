@@ -60,6 +60,9 @@
 
 ## 结果
 
-- 运行结果：SOURCE_VERIFIED_DRAFT。
+- 运行状态：COMPLETED（本次人工来源核验工作已完成）。
+- 执行分类：MANUAL_SOURCE_VERIFIED。
+- 报告状态：DRAFT（待分析师审核）。
+- 验收结果：BLOCKED，正式应用运行和业务签核尚未完成。
 - 生产验收结果：BLOCKED，待实际应用运行和业务签核。
 - 未解决事项：见报告 U-01 至 U-06。
