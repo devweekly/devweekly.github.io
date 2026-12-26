@@ -81,6 +81,8 @@ Deep Agents 的运行方式需要在企业部署评审时单独确定。当前�
 
 ## 4. 数据架构：原始资料、业务事实和报告分开保存
 
+数据对象的完整字段定义以 [金融研究数据与证据契约](./deep-research-series/production-playbook/data-contracts.md) 为准；时间过滤和期间计算以 [As-of 与财务期间语义](./deep-research-series/production-playbook/as-of-and-period-rules.md) 为准；指标定义和同行可比边界以 [金融指标字典](./deep-research-series/production-playbook/metric-dictionary.md) 为准。本节的表格只呈现架构层级，不替代这些契约。
+
 ### 4.1 S3：原始文件和交付工件
 
 建议按数据生命周期组织：
@@ -120,7 +122,7 @@ s3://<research-bucket>/
 - license / usage status；
 - 访问级别和保留策略。
 
-原始文件不可被 Agent 覆盖。标准化文件和报告使用新版本写入，不能覆盖历史输入。
+原始文件不可被 Agent 覆盖。标准化文件和报告使用新版本写入，不能覆盖历史输入。每个文件版本必须记录 public_available_at、retrieved_at、内容 Hash、许可状态和 supersedes 关系；仅有网页 URL 不足以还原某次历史运行。
 
 ### 4.2 DuckDB：业务查询和确定性计算
 
@@ -131,13 +133,15 @@ DuckDB 首期负责本地或受控查询进程中的只读分析；结构化数�
 | 对象 | 主要字段 | 用途 |
 |---|---|---|
 | company | entity_id、ticker、CIK、name、aliases | 统一公司主体 |
-| filing | document_id、entity_id、form、published_at、period_end、source_uri | 财报和公告索引 |
-| financial_fact | entity_id、metric_id、period、value、unit、currency、basis、source_fact_id | 标准化财务事实 |
-| metric_definition | metric_id、definition、formula、scope、comparability_notes | 指标口径 |
-| source_location | source_id、page、section、table、paragraph、text_span | 原文定位 |
-| claim | claim_id、report_id、claim_type、text、status | 报告中的关键结论 |
-| claim_evidence | claim_id、source_location_id、relation、review_status | Claim 与证据关系 |
-| run_manifest | run_id、user_id、scope、as_of、model、skills、tool_config、status | 运行记录 |
+| source_document | source_document_id、issuer_id、document_type、public_available_at、accepted_at、retrieved_at、source_version、content_sha256、license_status | 原始文件及其可用时间、版本和许可 |
+| source_location | source_location_id、source_document_id、source_version、page / section / table / paragraph / XBRL locator | 稳定原文定位 |
+| financial_fact | fact_id、entity_id、concept_id、period、dimensions、value、unit、currency、basis、source_location_id | 原始财务事实 |
+| metric_definition | metric_id、definition_version、formula、scope、period_semantics、comparability_status | 指标口径 |
+| metric_trace | metric_trace_id、metric_id、input_fact_ids、formula / query、result、data_snapshot_id、as_of_instant | 可复算计算轨迹 |
+| evidence | evidence_id、source_document_id、source_location_id、evidence_type、excerpt | 结论支持或反向证据 |
+| claim | claim_id、report_id、claim_type、text、status、risk_level | 报告中的关键结论 |
+| claim_evidence | claim_id、evidence_id / metric_trace_id、relation、review_status | Claim 与证据 / 计算结果关系 |
+| run_manifest | run_id、user_id、scope、as_of_instant、source_policy_version、metric_dictionary_version、data_snapshot_id、model、skills、status | 可还原的运行记录 |
 | report_artifact | report_id、run_id、version、uri、approval_status | 报告版本和审批 |
 
 财务数据必须保留原始单位、币种、期间和口径。标准化数据不能替代公司原始披露。
@@ -150,7 +154,7 @@ DuckDB 首期负责本地或受控查询进程中的只读分析；结构化数�
 Quarter_t = YTD_t - YTD_{t-1}
 ]
 
-计算时要确认同一公司、同一财年、同一字段口径和相同币种。跨财年不能直接用上年累计数相减。
+计算时要确认同一公司、同一财年、同一字段口径和相同币种。跨财年不能直接用上年累计数相减。对于季度差分、重述和 As-of 版本选择，按 [As-of 与财务期间语义](./deep-research-series/production-playbook/as-of-and-period-rules.md) 执行。
 
 ## 5. 检索：精确查找与主题发现分开
 
@@ -221,14 +225,14 @@ Supervisor 负责：
 
 每个重要 Claim 至少关联：
 - 来源文件及版本；
-- 发布日期和适用期间；
+- 首次公开时间（public_available_at）和适用期间；
 - 页码、章节、表格或段落；
 - 原文摘录或准确定位；
 - 相关财务 Fact / Metric Trace；
 - 复核状态；
 - 反向证据和适用限制。
 
-**不要把 LangSmith Trace 当成 Evidence。** Trace 记录 Agent 做了什么；Evidence 记录业务结论由什么原始资料支持。
+**不要把 LangSmith Trace 当成 Evidence。** Trace 记录 Agent 做了什么；Evidence 记录业务结论由什么原始资料支持。Claim、Evidence、Source Location 和 Metric Trace 的稳定 ID 与关联字段，统一遵循 [数据与证据契约](./deep-research-series/production-playbook/data-contracts.md)。
 
 ## 8. 产品能力分层
 
@@ -305,13 +309,17 @@ Supervisor 负责：
 - 单份报告的总成本是否可接受；
 - 业务负责人是否愿意把流程纳入日常工作。
 
-具体指标和检查门槛见 [生产业务验收说明](./deep-research-series/production-playbook/acceptance.md)。
+具体指标和检查门槛见 [生产业务验收说明](./deep-research-series/production-playbook/acceptance.md)；可重复验证场景见 [报告验证用例](./deep-research-series/production-playbook/report-validation-cases.md)。
 
 ## 13. 相关实施资料
 
 - [金融 Deep Research 生产落地系列](./deep-research-series/README.md)
 - [生产业务手册](./deep-research-series/production-playbook/README.md)
 - [生产落地 Checklist](./deep-research-series/IMPLEMENTATION-CHECKLIST.md)
+- [数据与证据契约](./deep-research-series/production-playbook/data-contracts.md)
+- [As-of 与期间语义](./deep-research-series/production-playbook/as-of-and-period-rules.md)
+- [金融指标字典](./deep-research-series/production-playbook/metric-dictionary.md)
+- [报告验证用例](./deep-research-series/production-playbook/report-validation-cases.md)
 - [Deep Agents 生产架构与职责边界](./deep-research-series/09-deep-agents-framework-mapping.md)
 - [Deep Research 与 Generative Grid 双工作流设计](./alpha-sense-like-deep-research-and-generative-grid-production-design.md)
 - [官方 Deep Agents 文档](https://docs.langchain.com/oss/javascript/deepagents/overview)

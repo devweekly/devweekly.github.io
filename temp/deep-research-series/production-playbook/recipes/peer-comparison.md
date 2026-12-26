@@ -15,6 +15,17 @@
 - Source Policy：
 - Output Format / 报告读者：
 
+## 报告格式
+
+交付使用[研究报告模板](../report-template.md)，其中必须填写同行指标矩阵和口径差异表；不可比项目不能为了补齐表格而强行排名。
+
+## 开始前的必读规则
+
+- 财务事实和证据关联使用 [数据契约](../data-contracts.md)。
+- 历史截止时间和财季对齐使用 [As-of 与期间语义](../as-of-and-period-rules.md)。
+- 所有指标先映射到 [金融指标字典](../metric-dictionary.md)；未完成定义核对的字段保留公司原始名称。
+- 验证步骤执行 [报告验证用例](../report-validation-cases.md) 中的 DATA、PERIOD、PEER 和 EVID 用例。
+
 ## 工作步骤
 
 | 步骤 | 工作 | 负责能力 | 交付 |
@@ -48,7 +59,9 @@
 
 - 所有目标公司完成必需指标查询；
 - 每个比较项有来源或缺失原因；
-- 所有不可比项明确标注；
+- 所有不可比项明确标注，不能因表格需要完整而强行排名；
+- 同比和财季比较保留真实 period_start / period_end 与 fiscal_period；
+- 每个比较值都有原始 Fact 或 Metric Trace；
 - 主要异常和冲突已审查；
 - 没有为了补齐表格而伪造缺失数据；
 - 业务负责人确认结论和使用限制。

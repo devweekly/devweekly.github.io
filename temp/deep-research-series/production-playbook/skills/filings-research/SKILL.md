@@ -45,20 +45,24 @@ description: Research public company filings, earnings releases, investor presen
 
 ## Evidence 输出格式
 
-每条 Evidence 至少包含：
+字段定义遵循 [金融研究数据与证据契约](../../data-contracts.md)。每条 Evidence 至少包含：
 
 - evidence_id（业务编号即可）；
 - issuer；
 - document_title；
 - source_type；
-- source_url 或文件路径；
-- publication_date；
-- fiscal_period；
-- section / page / paragraph / text span；
+- source_document_id、source_version、source_url 或 raw_uri；
+- public_available_at（首次公开时间）、accepted_at（如有）、retrieved_at；
+- fiscal_period、period_start、period_end；
+- source_location_id，以及 section / PDF page / table / paragraph / text span 的准确定位；
 - short_quote 或准确摘录；
 - relevance_to_question；
 - evidence_type：reported_fact / management_statement / guidance / risk_disclosure；
-- caveats。
+- license_status / allowed_use；
+- caveats；
+- 对应来源版本的 content_sha256（如可取得）。
+
+只有来源版本和原文定位均可回读时，Evidence 才能交给 Supervisor 作为关键 Claim 的支持材料。
 
 ## 必须区分的状态
 
@@ -68,7 +72,7 @@ description: Research public company filings, earnings releases, investor presen
 - source_unavailable：来源当前无法读取；
 - out_of_scope：该文件或事实不在用户范围内。
 
-不要把 not_searched 或 source_unavailable 写成 not_disclosed。
+不要把 not_searched 或 source_unavailable 写成 not_disclosed。公开时间不确定时使用 TIME_UNCERTAIN，并停止将其作为 As-of 内的确定事实。
 
 ## 输出给 Supervisor
 

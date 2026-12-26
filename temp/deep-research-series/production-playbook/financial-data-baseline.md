@@ -1,6 +1,6 @@
 # 首批业务场景：财务指标参考数据
 
-> 本表为业务工作流的初始数据锚点，便于验证报告结构和计算口径。正式交付前，每个数值仍需由指定 SEC Filing / 公司财报表格再次核对，并登记页码或表格位置。
+> **状态：混合参考表，不是生产数据集。** Microsoft / Amazon / Alphabet 截至 2025-09-30 的部分 Q3 数据已在 [ER-01](./reports/ER-01-microsoft-fy2026-q1.md) 和 [PC-01](./reports/PC-01-cloud-hyperscalers-q3-2025.md) 中回到官方披露核对；2025 Q1 / Q2 的整表数据、来源文件原始字节、Hash、S3 归档和正式 Fact / Metric Trace 入库仍未完成。未在报告中明确列出的数据仍为候选值，不得当成生产数据或评测答案集。
 
 ## Microsoft
 
@@ -18,7 +18,7 @@
 | 2025 Q2 | $167.7B | $30.9B | +17.5% | $10.160B | $19.2B |
 | 2025 Q3 | $180.2B | $33.0B | +20% | $11.434B | $17.4B |
 
-Amazon Q3 公司披露的特殊费用包括 $2.5B FTC settlement 与 $1.8B estimated severance。公司另披露不含这些费用的 operating income 口径为 $21.7B。正式报告须同时保留 GAAP reported 值与公司解释口径。
+Amazon Q3 公司披露的特殊费用包括约 $2.5B FTC settlement 与约 $1.8B estimated severance。两项费用按披露约数机械相加后加回 reported operating income，可得到约 $21.7B 的算术参考值；但不能把它写成 Amazon 在该 10-Q 中单独披露的正式 Non-GAAP operating income。正式报告应保留 $17.422B GAAP reported 值，并分别说明费用的性质和分部影响。
 
 ## Alphabet
 
@@ -40,6 +40,8 @@ Alphabet Q3 经营表现受到 $3.5B EC fine 影响；来源在 Google Services 
 - 单季度现金 CapEx = 当前累计 PPE Purchases - 上一个期间累计 PPE Purchases（需使用相同公司定义和财报字段）。
 
 ## 正式业务使用前必须核对
+
+> 本节事项未全部完成前，本参考表不能整体标记为 VERIFIED。Q3 个别数字的来源核验不代表 Q1 / Q2、全部定义映射和正式数据归档均已完成。不能因为数值看起来合理或其他来源出现相同数值，就跳过原始来源定位。
 
 - Microsoft FY2025 Q4 的季度分部数据和全年累计字段；
 - 三家公司同口径现金 PPE purchases；

@@ -1,10 +1,10 @@
 # 金融研究 Subagents：职责和交付要求
 
-Subagents 用于承担边界清晰、可独立验收的工作。是否启用由 Supervisor 根据任务规模和依赖关系决定；简单查询不需要多个 Agent。
+下表是可委派工作的职责说明，不代表系统必须常驻三个 Agent。首期可以由一个 Supervisor 调用工具完成全部步骤；只有任务彼此独立、输入输出清晰且并行能缩短交付时，才启动 Subagent。
 
 ## 通用职责约束
 
-每个 Subagent 只能处理委派任务，不得扩展用户授权的公司、期间、主题或来源范围。必须遵守相同的 As-of、来源许可、工具权限和预算要求。
+每个 Subagent 只能处理委派任务，不得扩展用户授权的公司、期间、主题或来源范围。必须遵守相同的 As-of、来源许可、工具权限和预算要求。其来源记录必须包含 source_document_id、source_version、public_available_at 和 source_location_id；不能只返回自然语言摘要。
 
 统一交付内容：
 - Task / Issuer / Period；

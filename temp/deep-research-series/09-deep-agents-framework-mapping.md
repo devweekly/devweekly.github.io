@@ -1,96 +1,89 @@
 ---
-title: "Deep Research 生产落地系列 09：Deep Agents 生产架构与职责边界"
+title: "Deep Research 生产落地系列 09：Deep Agents 与业务系统的职责边界"
 date: 2026-12-26
-description: "明确 Deep Agents、LangGraph、模型、业务数据和人工审批在金融研究系统中的职责边界。"
-tags: [Deep Research, Deep Agents, LangChain, LangGraph, Production]
+description: "把框架负责的任务组织与企业必须自己承担的数据、权限、财务和审批责任分开。"
+tags: [Deep Research, Deep Agents, LangGraph, Finance, Architecture]
 ---
 
-# Deep Agents 生产架构与职责边界
+# Deep Agents 与业务系统的职责边界
 
-## 1. 为什么采用 Deep Agents
+## 1. Deep Agents 负责组织研究，不负责保证研究正确
 
-金融研究任务通常需要读取多份文件、调用外部工具、分阶段完成分析，并保留中间结果。LangChain Deep Agents 提供 Supervisor、Skills、Subagents、文件系统和上下文管理等能力，适合作为这类业务的 Agent Harness。
+采用 LangChain Deep Agents，是为了使用现成的 Supervisor、Skills、Subagents、工具调用和上下文管理能力，不再从零写一套 Agent 循环。
 
-首期不从零开发 Agent Loop，不重复实现框架已经提供的任务组织和运行能力。
+但框架不会替企业决定哪些来源可以使用，也不会自动证明财务数字、引用或业务结论正确。研究质量取决于原始数据、指标定义、工具检查和人工审阅。
 
-## 2. 各层分别负责什么
+## 2. 框架提供什么，业务系统还必须做什么
 
-| 层 | 采用方案 | 主要责任 |
+| 工作 | 可以利用的现成能力 | 仍需业务系统负责 |
 |---|---|---|
-| Agent Harness | LangChain Deep Agents | Supervisor、Skills、Subagents、工具调用 |
-| Agent Runtime | LangGraph | State、Checkpoint、Interrupt、恢复 |
-| 模型接入 | LangChain Model Integrations | 模型调用和结构化输出 |
-| 外部工具 | LangChain Tools / MCP | 搜索、文件读取、财务数据查询 |
-| 原始资料 | S3 或受控文档存储 | 原文、版本、发布日期和许可 |
-| 财务数据 | DuckDB / Parquet | 标准化指标和确定性计算 |
-| 运行管理 | LangSmith | Trace、耗时、工具错误和成本 |
-| 业务治理 | 企业身份、权限和审批流程 | 访问控制、报告签核和审计 |
+| 组织任务 | Deep Agents Supervisor | 用户范围、任务预算、停止条件 |
+| 重复操作说明 | Deep Agents Skills | 维护方法、指标口径和业务负责人 |
+| 独立子任务 | Deep Agents Subagents | 决定是否值得委派、检查输出和冲突 |
+| 工具调用 | LangChain Tools / MCP | 服务端身份、ACL、许可、As-of 和只读限制 |
+| 运行状态 | LangGraph State / Checkpointer | 业务 Run Manifest、报告版本和恢复政策 |
+| 运行观察 | LangSmith Trace | 原始来源档案、数字复核和业务验收 |
+| 文件与数据访问 | 框架工具接口 | S3 / DuckDB / Parquet 的存储、版本和访问控制 |
+| 结构化结果 | 模型结构化输出和工具 Schema | 数据类型、单位、公式、外键和业务规则校验 |
+| 人工介入 | Interrupt / 审批集成 | 谁能批准、批准什么、如何留档和撤回 |
 
-## 3. Deep Agents 在业务流程中的位置
+不要把框架接口存在，误解为业务能力已经完成。例如可以调用 DuckDB，不代表公司指标已经正确建模；可以保存 Checkpoint，也不代表正式报告和证据已经归档。
 
-### Supervisor
+## 3. 三个容易混淆的边界
 
-负责理解任务、安排步骤、选择 Skills、决定是否委派 Subagents，并整合结果。它不应该自己决定数据访问权限，也不负责审批正式报告。
+### Checkpoint 不等于业务档案
 
-### Skills
+Checkpoint 用来继续一次被中断的运行。正式来源、财务事实、Evidence、Claim、报告和审批记录必须另外保存，并且有稳定 ID 和版本。
 
-保存反复使用的业务方法。例如财报资料检索、指标核验和结论审查。Skills 按需加载，便于团队维护和持续改进。
+### Trace 不等于 Evidence
 
-### Subagents
+Trace 显示模型和工具做过什么。Evidence 说明某个报告结论由哪一份原始文件、哪个版本、哪个段落支持。Trace 中出现了某个 URL，不代表引用有效。
 
-承担边界清楚、可独立验收的任务。例如分别收集多家公司披露或进行独立反方审查。简单问题不应使用多个 Agent。
+### Skill 和框架文件权限都不等于企业数据权限
 
-### Tools / MCP
+Skill 可以告诉 Agent 只使用 SEC 和公司 IR。Deep Agents 也提供虚拟文件系统的路径读写规则，但这些规则只约束框架自己的文件工具，不能自动约束 MCP Server、DuckDB 查询、第三方 API 或外部沙箱。真正阻止未授权读取的必须是 Tool / MCP Server、数据服务或云端 IAM；不能依靠 Prompt 或 Agent 内部文件权限替代。
 
-真正访问 SEC、公司 IR、文件存储和财务数据库。工具必须由服务端执行权限与 As-of 检查。
+参考：[Deep Agents Overview：Filesystem permissions](https://docs.langchain.com/oss/javascript/deepagents/overview)。
 
-### LangGraph
+## 4. 当前选型和部署责任
 
-提供底层状态与恢复能力。业务应用仍需单独保存原始资料、财务数据、Evidence 和最终报告。
+首期采用：
+- LangChain Deep Agents：组织研究步骤；
+- LangGraph：提供运行状态、中断和恢复；
+- LangChain Model Integrations：连接经批准的模型；
+- Tools / MCP：读取来源和执行查询；
+- S3 / 企业文档存储：保存原始文件、快照和报告；
+- DuckDB / Parquet：保存和查询标准化财务事实；
+- LangSmith：观察运行调用、费用和错误。
 
-## 4. 当前五项设计如何落地
+托管运行和自托管是部署选择，不改变以上业务责任。选择之前必须检查数据处理条款、部署区域、内部网络连接、工具访问方式和运维责任。具体决策见 [ADR-001](./decisions/ADR-001-deep-agents-as-primary-harness.md)。
 
-| 原先规划的模块 | 当前生产做法 |
-|---|---|
-| Method Registry | Markdown 业务方法目录 + Deep Agents Skills |
-| Task Router | 确定性预检查 + Deep Agents Supervisor |
-| Recipe Compiler | 可审阅的 Markdown Recipe |
-| Runtime Executor | Deep Agents + LangGraph |
-| 运行质量评估 | LangSmith 运行追踪 + 业务质量验收指标 |
+## 5. 什么时候才写定制代码
 
-保留的是职责和业务规则，不是为每一项都建立独立微服务。
+按以下顺序解决问题：
 
-## 5. 生产架构图
+1. 先检查业务步骤和报告要求是否写清楚；
+2. 再修改 Skill、Recipe 或 Supervisor 指令；
+3. 如果缺少数据操作，再增加一个边界明确的只读 Tool / MCP；
+4. 如果必须固定审批顺序、失败分支或恢复路径，再使用 LangGraph 编排；
+5. 只有反复遇到同一类缺口且影响质量、成本或时效时，才考虑独立服务。
 
-[打开八张图的图册](./diagrams/README.md)
+每个定制组件都必须有业务负责人、输入输出、权限范围、失败处理和运营成本。没有这些信息，不应仅为了“架构完整”而添加组件。
 
-- **业务交付流程**：从用户需求到报告交付的岗位分工 — [HTML](./diagrams/business-delivery-flow.html) · [SVG](./diagrams/business-delivery-flow.svg)
-- **Deep Agents 分工**：Supervisor、Skills、Subagents、Tools 和运行服务 — [HTML](./diagrams/deep-agents-team.html) · [SVG](./diagrams/deep-agents-team.svg)
-- **资料与证据链**：原始来源、文件归档、财务计算和报告引用 — [HTML](./diagrams/evidence-data-chain.html) · [SVG](./diagrams/evidence-data-chain.svg)
-- **生产质量门禁**：权限、As-of、数字、引用和人工审批 — [HTML](./diagrams/production-quality-gates.html) · [SVG](./diagrams/production-quality-gates.svg)
-- **部署与安全边界**：企业入口、Agent 服务、数据区和外部服务 — [HTML](./diagrams/deployment-security-boundaries.html) · [SVG](./diagrams/deployment-security-boundaries.svg)
-- **任务生命周期**：任务状态、人工介入、部分交付与失败恢复 — [HTML](./diagrams/task-lifecycle.html) · [SVG](./diagrams/task-lifecycle.svg)
-- **人工审核闭环**：报告核对、退回修改、版本保存与发布 — [HTML](./diagrams/human-review-loop.html) · [SVG](./diagrams/human-review-loop.svg)
-- **业务上线路线**：从单一流程到团队使用及规模扩展 — [HTML](./diagrams/business-rollout-roadmap.html) · [SVG](./diagrams/business-rollout-roadmap.svg)
+## 6. 版本升级和回归
 
-## 6. 不应交给 Agent 自己决定的事情
+框架、模型和工具升级可能改变工具调用、结构化输出或恢复行为。每次升级至少检查：
+- Supervisor 是否仍按原有范围执行；
+- Skills 是否能正确读取；
+- 工具参数和返回字段是否兼容；
+- Checkpoint 恢复是否仍然有效；
+- 数据权限和 As-of 检查没有被绕过；
+- 同一组验证用例的报告结果没有引入 Critical 错误。
 
-- 用户和团队能访问哪些数据；
-- 某个来源是否符合授权和许可；
-- 历史 As-of 查询应排除哪些资料；
-- 财务数字和公式是否正确；
-- 正式报告能否对外发布；
-- 是否可以执行交易、发邮件或修改外部系统。
+版本号、配置和回归结果写入运行记录。没有通过关键验证，不升级正式使用环境。
 
-这些控制必须由身份系统、数据服务、确定性计算工具和人工审批执行。
-
-## 7. 何时才需要定制开发
-
-只有当实际业务出现明确缺口时才定制：
-- 现有工具无法执行企业权限规则；
-- 有固定的审批和流程顺序无法由配置满足；
-- 需要复杂并发、恢复或任务取消；
-- 需要与现有数据仓库或文档系统集成；
-- 运营指标显示当前方案无法达到时效或成本要求。
-
-优先通过现成工具、配置、Skill 和 LangGraph 工作流解决。不要仅为了架构看起来完整而增加服务。
+参考：
+- [Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview)
+- [Deep Agents Skills](https://docs.langchain.com/oss/javascript/deepagents/skills)
+- [LangGraph Checkpointers](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)
+- [LangSmith Tracing](https://docs.smith.langchain.com/observability)

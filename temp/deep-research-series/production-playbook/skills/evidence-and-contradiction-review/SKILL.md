@@ -9,6 +9,8 @@ description: Audit research claims against source evidence and calculation trace
 
 检查报告中的每条重要 Claim 是否由可定位的 Evidence 或确定性 Metric Trace 支持，并主动寻找反证、来源冲突和口径差异。你的职责是审查，不是替研究者把不完整证据补成确定结论。
 
+Evidence、Claim、Claim-Evidence Link 和 Metric Trace 字段遵循 [金融研究数据与证据契约](../../data-contracts.md)。
+
 ## 输入
 
 - Research Question 与明确 Scope；
@@ -32,13 +34,15 @@ description: Audit research claims against source evidence and calculation trace
 ## 审查步骤
 
 1. 将 Claim 拆成单一、可核验的陈述，避免一句话包含多个未经验证的事实。
-2. 检查 Evidence ID 和 Metric Trace ID 是否真实存在。
-3. 检查来源是否在用户许可范围内、发布时间是否符合 As-of。
+2. 检查 Evidence ID、source_document_id、source_version、source_location_id 和 Metric Trace ID 是否真实存在并可回读。
+3. 检查来源是否在用户许可范围内；使用 public_available_at 判断 As-of，不能用 retrieved_at 替代。
 4. 检查摘录是否足以支持 Claim，是否被断章取义。
 5. 查找反向证据、后续更正、重述和其他口径。
 6. 检查引用是否来自独立来源；转载同一公告不等于独立交叉验证。
 7. 检查公司主体、分部、期间、单位、币种和指标定义。
 8. 对关键 Claim 标记支持状态，记录审查理由和未解决的问题。
+9. 每条关联必须注明 supports、contradicts 或 qualifies；检查反向证据不能只靠主 Agent 摘要。
+10. 发现来源版本变化、重述或解析定位失效时，将关联 Claim 退回 UNVERIFIED，重新核验后再恢复状态。
 
 ## Claim 状态
 

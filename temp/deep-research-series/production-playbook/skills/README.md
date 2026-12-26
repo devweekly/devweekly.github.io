@@ -10,6 +10,15 @@
 | [financial-metrics-review](./financial-metrics-review/SKILL.md) | 核对指标定义、期间、单位和计算 | 财务指标、季度变化、现金流和分部数据 |
 | [evidence-and-contradiction-review](./evidence-and-contradiction-review/SKILL.md) | 检查重要结论、来源支持和反向证据 | 正式报告发布前复核 |
 
+## 共享业务契约
+
+三个 Skills 使用同一套业务数据语义，不应各自发明字段或状态：
+
+- [数据与证据契约](../data-contracts.md)：Source、Fact、Metric Trace、Evidence、Claim 和 Run。
+- [As-of 与期间语义](../as-of-and-period-rules.md)：公开时间、历史版本、财年和 YTD 处理。
+- [金融指标字典](../metric-dictionary.md)：指标 ID、公式、公司 KPI 和可比状态。
+- [报告验证用例](../report-validation-cases.md)：Skill 修改后必须覆盖的确定性业务场景。
+
 ## 使用方式
 
 - Supervisor 根据任务选择需要的 Skills；不要求每次加载所有 Skills。
