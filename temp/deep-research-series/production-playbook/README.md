@@ -43,7 +43,7 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [质量验收标准](./acceptance.md) | 报告质量、准确率、可追溯性和业务价值 |
 | [上线计划](./rollout-plan.md) | 从内部试用到正式业务使用的阶段 |
 | [来源登记表](./source-register.md) | 原始来源、发布时间和使用约束 |
-| [财务数据参考表](./financial-data-baseline.md) | 首个业务场景的候选数据锚点；未核验前不可作为生产事实 |
+| [财务数据参考表](./financial-data-baseline.md) | Q3 部分数值已人工核验；Q1 / Q2 和正式数据入库仍待完成 |
 | [数据与证据契约](./data-contracts.md) | 定义 Source、Fact、Metric Trace、Evidence、Claim 和 Run 的字段及关系 |
 | [As-of 与期间语义](./as-of-and-period-rules.md) | 规定公开时间、重述、财年、YTD 和历史数据过滤 |
 | [金融指标字典](./metric-dictionary.md) | 统一指标定义、公司 KPI 和同行可比边界 |
