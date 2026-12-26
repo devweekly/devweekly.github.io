@@ -34,7 +34,6 @@
 - metric_dictionary_version：
 - as_of_instant / timezone：
 - data_snapshot_id：
-- source_policy_version：
 - query_schema_version：
 - source_document_ids / versions：
 - 数据来源版本：
