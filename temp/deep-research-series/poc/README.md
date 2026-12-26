@@ -12,7 +12,7 @@
 node --test temp/deep-research-series/poc/*.test.mjs
 ```
 
-当前包含 13 项查询与期间规则测试，以及机器可读 Schema 结构检查。测试数据是合成夹具，不是公司财务数据。通过只说明样例代码和 Schema 结构符合这些基本规则，不等于生产系统安全认证。
+当前包含 16 项查询与期间规则测试，以及机器可读 Schema 结构检查。财务差分使用 BigInt 定点十进制运算，不把金额转为 JavaScript 二进制浮点数。测试数据是合成夹具，不是公司财务数据。通过只说明样例代码和 Schema 结构符合这些基本规则，不等于生产系统安全认证。
 
 ## 当前覆盖
 
@@ -21,7 +21,7 @@ node --test temp/deep-research-series/poc/*.test.mjs
 - 通过服务端上下文检查主体、指标、来源策略和快照权限；
 - 只返回 As-of 前公开且属于固定快照的记录；
 - public_available_at 未知时拒绝确定性纳入；
-- instant 事实不允许作为 YTD 差分输入；
+- instant 事实不允许作为 YTD 差分输入；\n- YTD 差分按 Decimal 字符串做精确运算。
 - 口径、维度不一致或缺失数值时拒绝差分。
 
 ## 生产接入前仍需完成
