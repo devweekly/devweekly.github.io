@@ -86,6 +86,7 @@ tags: [Deep Research, Deep Agents, Checklist, Research, POC]
 - [x] 已建立 3 项 Deep Agents Skill 草案（filings-research / financial-metrics-review / evidence-and-contradiction-review）。
 - [x] 已建立 Earnings Review 与 Peer Comparison 两个 Recipe。
 - [x] 已建立 Deep Agents Supervisor Routing Policy。
+- [x] 已建立 Supervisor 基础 Prompt 和三个 Subagent 角色 Prompt 草案。
 
 ## 4. 轻量 POC：只验证关键假设
 
