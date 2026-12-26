@@ -1,11 +1,11 @@
 ---
-title: "Deep Research 实现系列 06：Router Evals 与金融研究基准"
+title: "Deep Research 方法与 POC 系列 06：Research Evals 与金融研究基准"
 date: 2026-12-26
-description: "评估任务路由、方法选择、检索覆盖、停止策略、金融数值和报告可信度，避免以流畅度代替研究质量。"
+description: "使用 LangSmith Trace、Dataset 和轻量金融 Rubric 比较不同研究配置的质量、成本和复杂度。"
 tags: [Deep Research, Evals, FinanceGym, Benchmark, Evaluation]
 ---
 
-# Deep Research 实现系列 06：Router Evals 与金融研究基准
+# Deep Research 方法与 POC 系列 06：Research Evals 与金融研究基准
 
 > 当前范围声明：本文保留完整架构设计作为方法论参考；当前 POC 采用 LangChain Deep Agents，不以实现生产级自研基础设施为目标。
 
