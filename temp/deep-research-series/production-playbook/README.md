@@ -42,7 +42,9 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [运行控制与岗位职责](./operations.md) | 权限、来源、预算、人工审批和日常运营 |
 | [质量验收标准](./acceptance.md) | 报告质量、准确率、可追溯性和业务价值 |
 | [上线计划](./rollout-plan.md) | 从内部试用到正式业务使用的阶段 |
-| [来源登记表](./source-register.md) | 原始来源、发布时间和使用约束 |\n| [Q3 来源与字段摄取映射](./ingestion-mapping-q3-2025.md) | S1–S6 到 Source Location、Financial Fact 和 Metric Trace 的字段映射 |\n| [机器可读映射样例](./fixtures/q3-2025-source-fact-map.json) | 可供 ETL / DuckDB 摄取开发使用的 JSON 种子样例，尚未入库 |
+| [来源登记表](./source-register.md) | 原始来源、发布时间和使用约束 |
+| [Q3 来源与字段摄取映射](./ingestion-mapping-q3-2025.md) | S1–S6 到 Source Location、Financial Fact 和 Metric Trace 的字段映射 |
+| [机器可读映射样例](./fixtures/q3-2025-source-fact-map.json) | 可供 ETL / DuckDB 摄取开发使用的 JSON 种子样例，尚未入库 |
 | [财务数据参考表](./financial-data-baseline.md) | Q3 部分数值已人工核验；Q1 / Q2 和正式数据入库仍待完成 |
 | [数据与证据契约](./data-contracts.md) | 定义 Source、Fact、Metric Trace、Evidence、Claim 和 Run 的字段及关系 |
 | [As-of 与期间语义](./as-of-and-period-rules.md) | 规定公开时间、重述、财年、YTD 和历史数据过滤 |
@@ -53,7 +55,11 @@ tags: [Deep Research, Deep Agents, Finance, Production, Business]
 | [运行记录](./run-records/README.md) | 区分人工来源核验与正式应用链运行 |
 | [运行记录模板](./run-record-template.md) | 记录每次业务任务的数据快照、成本、耗时和问题 |
 
-## 最小可运行 POC\n\n[Financial Data Query POC](../poc/README.md)：包含查询输入 Schema 和 Node.js 内置测试。当前仅为合成数据规则验证，不是生产 DuckDB 接入。\n\n## 架构决策
+## 最小可运行 POC
+
+[Financial Data Query POC](../poc/README.md)：包含查询输入 Schema 和 Node.js 内置测试。当前仅为合成数据规则验证，不是生产 DuckDB 接入。
+
+## 架构决策
 
 - [ADR-001：采用 LangChain Deep Agents 作为主要 Agent Harness](../decisions/ADR-001-deep-agents-as-primary-harness.md)
 - [ADR-002：优先复用 Deep Agents，不重复建设通用执行平台](../decisions/ADR-002-no-custom-runtime-or-compiler.md)
