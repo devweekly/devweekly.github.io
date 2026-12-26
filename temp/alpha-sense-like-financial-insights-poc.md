@@ -294,27 +294,31 @@ Embedding 可使用 OpenAI Embeddings API，将 chunk 向量化后与文档元�
 
 DuckDB 的运行部署也有边界：POC 采用单写入者的索引/数据构建流程。不要让多个 ECS/Fargate 进程同时写同一个共享 DuckDB 数据库文件。查询 Worker 可以使用自己的实例读取 S3 Parquet，或使用构建完成的只读快照；共享写入和高并发需求出现后，再升级存储与查询服务。
 
-## 6. Research Agent：把一次问答变成可验证的研究过程
+## 6. Research Agent：使用 Deep Agents 作为研究 Harness
 
-OpenAI Responses API 支持多轮响应和 Function Calling，可用来实现 Agent 的工具调用循环。新项目建议从 Responses API 开始，而不是为 Agentic 工作流建立在旧的 Chat Completions 接口上。[Responses API](https://developers.openai.com/api/reference/responses/overview) · [Function Calling](https://developers.openai.com/api/docs/guides/function-calling)
+当前 POC 使用 LangChain Deep Agents 负责 Agent Harness，而不是直接从 OpenAI Responses API 手写一个工具调用循环。Deep Agents 提供 Supervisor / Agent Loop、Skills、Subagents、虚拟文件系统、上下文管理和可扩展 Middleware；其底层运行时使用 LangGraph。
 
-### 6.1 一个 Agent 足以开始
+如果选择 OpenAI 作为模型提供方，则通过 LangChain 的模型集成接入；后续也可以对照测试其他支持 Tool Calling 的模型。模型提供方不负责定义金融研究工作流，也不替代 Deep Agents 的委派、上下文管理和运行能力。
 
-POC 不需要一开始就做多个 Agent。一个 Research Agent 可以先负责：
+参考：[Deep Agents Overview](https://docs.langchain.com/oss/javascript/deepagents/overview) · [Deep Agents Customization](https://docs.langchain.com/oss/javascript/deepagents/customization) · [OpenAI Model Integration](https://docs.langchain.com/oss/javascript/integrations/chat/openai)
+
+### 6.1 一个 Supervisor 足以开始
+
+POC 不需要一开始就做多个专业 Agent。先用一个 Deep Agents Supervisor 负责：
 
 1. 识别研究意图：公司研究、主题研究、同行比较、财报变化、指标查询或监控。
-2. 解析实体和范围：公司、行业、时间窗口、文件类型和问题边界。
-3. 产生研究计划：列出需要回答的子问题、需要的事实和可验证证据。
-4. 选择工具：决定何时检索文档、何时计算财务数据、何时比较披露。
+2. 整理实体和范围：公司、行业、时间窗口、文件类型和问题边界。
+3. 产生研究计划：列出子问题、需要的事实和可验证证据。
+4. 选择 Skills 与工具：决定何时检索文档、何时计算财务数据、何时比较披露。
 5. 多轮调查：根据工具结果调整关键词、扩大或缩小范围、查找反例。
 6. 验证证据：检查引用、数字、期间、单位、币种和来源是否一致。
 7. 组织输出：给出结论、证据、限制条件和下一步研究问题。
 
-这借鉴了 Snowflake CoWork 的规划 + 工具调用机制，也借鉴 AlphaSense Generative Search / Deep Research 的研究计划和跨来源综合方式；但在小规模 POC 中先保持一个 Orchestrator，等评估证明并行专家 Agent 有收益后，再增加专门的 Financial Analyst、Disclosure Analyst 或 Industry Analyst。
+先建立 Single Agent Baseline。只有评估证明并行专家 Agent 有收益后，再增加 Financial Analyst、Disclosure Analyst 或 Skeptical Reviewer 等 Subagents。Subagent 的职责是处理边界明确的独立子任务，不是为了增加 Agent 数量。
 
 ### 6.2 工具合同
 
-建议第一版只开放这些工具：
+建议第一版只开放这些只读工具：
 
 | Tool | 输入 | 输出 |
 |---|---|---|
@@ -325,28 +329,27 @@ POC 不需要一开始就做多个 Agent。一个 Research Agent 可以先负责
 | compare_peers | issuer 列表、指标、期间 | 可比较的指标矩阵和缺失原因 |
 | compare_disclosures | 公司、topic、两个时间窗口 | 逐段变化、相反证据和引用 |
 | run_document_grid | 文档集合、问题模板 | 每个单元格的结构化回答和证据 |
-| create_watchlist | 公司/主题、频率、规则 | 经用户确认的监控配置 |
 
-工具应该返回证据引用，不要返回一段无法验证的自由文本。例如 query_metric 应返回 value、unit、period、basis、source_fact_id 和 evidence_id，由服务端生成 SQL trace ID。
+创建 Watchlist、发送邮件、发布报告等有副作用的工具不进入第一轮 POC。工具应返回可追溯的 Evidence ID 和数据定位，不要返回无法验证的自由文本。例如 query_metric 应返回 value、unit、period、basis、source_fact_id 和 query trace ID，由数据层生成计算轨迹。
 
 ### 6.3 研究计划示例
 
 用户问：“过去一年半，半导体设备行业的需求趋势是否正在转弱？比较 A、B、C 三家公司。”
 
-Agent 可以将问题拆解为：
+Supervisor 可以将问题拆解为：
 
 - 找到三家公司最近六个季度的收入、订单或 backlog 指标（如果披露且定义可比）。
 - 查询三家公司对客户需求、订单节奏、库存和交付周期的管理层表述。
 - 对同一公司的季度间措辞进行比较，识别强化、弱化或新出现的风险信号。
 - 查找供应链、客户资本开支和行业周期相关的相反证据。
-- 区分“披露数据已经下滑”“管理层语气更谨慎”和“Agent 推断行业可能转弱”三个不同层级。
-- 给出公司间差异、结论置信度、证据日期与未能验证的部分。
+- 区分“披露数据已经下滑”“管理层语气更谨慎”和“研究员推断行业可能转弱”三个不同层级。
+- 给出公司间差异、证据日期与未能验证的部分。
 
-Agent 通过几轮 search_documents、query_metric 和 compare_disclosures 完成任务。它不需要也不应该把几十份完整财报直接拼进 Prompt。
+Supervisor 可以先顺序使用 search_documents、query_metric 和 compare_disclosures。只有公司之间确实可以独立研究时，才将子任务委派给 Subagents。
 
 ### 6.4 强制结构化输出
 
-最终结果使用 JSON Schema / Structured Outputs 约束，例如：
+最终结果使用 JSON Schema / Structured Output 约束，例如：
 
 ~~~json
 {
@@ -373,8 +376,7 @@ Agent 通过几轮 search_documents、query_metric 和 compare_disclosures 完�
 }
 ~~~
 
-claim_type 应区分 reported_fact、calculated_fact、management_statement 和 analyst_inference。Structured Outputs 可以约束 JSON 形状，但不会自动证明业务结论正确；应用仍必须处理 refusal、未完成响应、API 错误，并额外执行业务规则校验。[OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
-
+claim_type 应区分 reported_fact、calculated_fact、management_statement 和 analyst_inference。Structured Output 约束的是输出结构，不会自动证明业务结论正确；仍需执行业务规则、来源和数值验证。
 ## 7. 证据链：最重要的质量门禁
 
 每一条具体数字和重要事实都必须能够追溯。建议最小 Evidence 对象如下：
@@ -493,11 +495,11 @@ Monitoring 的 POC 逻辑可以很直接：
 
 ## 9. OpenAI API 的使用策略
 
-建议把 OpenAI API 的用途分成三类：
+OpenAI 在当前 POC 中是可选的模型与数据 API 提供方，不负责充当 Agent Harness。相关能力使用方式如下：
 
 | API 能力 | 使用位置 | 设计原则 |
 |---|---|---|
-| Responses + Function Calling | 在线研究 Agent | 模型提出工具调用，业务服务端执行并返回结果 |
+| Deep Agents + LangChain Model Integration | 在线研究 Agent | Deep Agents 管理 Agent Loop / 委派；模型只提供推理与 Tool Calling 能力 |
 | Embeddings | 新文档入库和查询向量化 | 与 chunk/version/model ID 绑定 |
 | Structured Outputs | Findings、Grid 单元格、摘要和监控事件 | Schema 校验后再进行领域验证 |
 | Batch API | 大批量 Embedding、标签、摘要和回归评估 | 只用于不要求实时返回的任务 |
