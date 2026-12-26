@@ -37,19 +37,20 @@
 <text class="lane-label" x="1252" y="144">结果使用</text>
 <path class="arrow" d="M272 232 H424"/>
 <path class="arrow" d="M272 424 H424"/>
-<path class="arrow" d="M624 232 H704 Q712 232 712 240 V340"/>
-<path class="arrow" d="M624 424 H704 Q712 424 712 416 V404"/>
-<path class="arrow" d="M824 372 H888"/>
-<path class="arrow" d="M1088 372 H1248"/>
-<path class="arrow-accent" d="M1336 416 V488"/>
-<path class="async" d="M1248 532 H1168 Q1160 532 1160 524 V452 H1088"/>
+<path class="arrow" d="M624 232 H632 Q640 232 640 240 V328 Q640 336 648 336"/>
+<path class="arrow" d="M624 424 H632 Q640 424 640 416 V408"/>
+<path class="arrow" d="M840 380 H920"/>
+<path class="arrow" d="M1120 372 H1200"/>
+<path class="arrow-accent" d="M1400 376 H1420"/>
+<path class="async" d="M1300 420 V492 Q1300 500 1292 500 H1260"/>
 <g><rect class="store" x="64" y="192" width="208" height="80" rx="12"/><rect class="chip" x="80" y="204" width="85" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="122.5" y="216" text-anchor="middle">DOCUMENTS</text><text class="title" x="80" y="245">文档集合</text><text class="sub" x="80" y="262">版本 · 来源 · 权限</text></g>
-<g><rect class="#node" x="64" y="384" width="208" height="80" rx="12"/><rect class="chip" x="80" y="396" width="85" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="122.5" y="408" text-anchor="middle">QUESTIONS</text><text class="title" x="80" y="437">问题与字段模板</text><text class="sub" x="80" y="454">问题 · 输出 Schema</text></g>
-<g><rect class="#node" x="424" y="192" width="200" height="80" rx="12"/><rect class="chip" x="440" y="204" width="64" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="472" y="216" text-anchor="middle">PARSER</text><text class="title" x="440" y="245">文档解析与切分</text><text class="sub" x="440" y="262">表格 · 段落 · 页码</text></g>
+<g><rect class="node" x="64" y="384" width="208" height="80" rx="12"/><rect class="chip" x="80" y="396" width="85" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="122.5" y="408" text-anchor="middle">QUESTIONS</text><text class="title" x="80" y="437">问题与字段模板</text><text class="sub" x="80" y="454">问题 · 输出 Schema</text></g>
+<g><rect class="node" x="424" y="192" width="200" height="80" rx="12"/><rect class="chip" x="440" y="204" width="64" height="18" rx="9" fill="#DCE5F4"/><text class="chiptext" x="472" y="216" text-anchor="middle">PARSER</text><text class="title" x="440" y="245">文档解析与切分</text><text class="sub" x="440" y="262">表格 · 段落 · 页码</text></g>
 <g><rect class="focal" x="424" y="384" width="200" height="80" rx="12"/><rect class="chip" x="440" y="396" width="56" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="468" y="408" text-anchor="middle">JOBS</text><text class="title" x="440" y="437">Grid Job Manager</text><text class="sub" x="440" y="454">按文档 × 问题生成任务</text></g>
-<g><rect class="#node" x="624" y="336" width="200" height="88" rx="12"/><rect class="chip" x="640" y="348" width="57" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="668.5" y="360" text-anchor="middle">BATCH</text><text class="title" x="640" y="389">批量模型处理</text><text class="sub" x="640" y="406">受控并发 · 结构化输出</text></g>
-<g><rect class="store" x="888" y="332" width="200" height="80" rx="12"/><rect class="chip" x="904" y="344" width="57" height="18" rx="9" fill="#F4EFC9"/><text class="chiptext" x="932.5" y="356" text-anchor="middle">CACHE</text><text class="title" x="904" y="385">结果缓存与状态</text><text class="sub" x="904" y="402">文档版本 · 问题版本 · 模型</text></g>
-<g><rect class="#node" x="1248" y="332" width="200" height="88" rx="12"/><rect class="chip" x="1264" y="344" width="71" height="18" rx="9" fill="#F0DDEB"/><text class="chiptext" x="1299.5" y="356" text-anchor="middle">QUALITY</text><text class="title" x="1264" y="385">质量检查</text><text class="sub" x="1264" y="402">Schema · 完整性 · 抽样</text></g>
-<g><rect class="focal" x="1248" y="500" width="200" height="80" rx="12"/><rect class="chip" x="1264" y="512" width="56" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="1292" y="524" text-anchor="middle">GRID</text><text class="title" x="1264" y="553">Grid 结果表</text><text class="sub" x="1264" y="570">筛选 · 导出 · 审核</text></g>
+<g><rect class="node" x="640" y="336" width="200" height="88" rx="12"/><rect class="chip" x="640" y="348" width="57" height="18" rx="9" fill="#D8EEE8"/><text class="chiptext" x="668.5" y="360" text-anchor="middle">BATCH</text><text class="title" x="640" y="389">批量模型处理</text><text class="sub" x="640" y="406">受控并发 · 结构化输出</text></g>
+<g><rect class="store" x="920" y="332" width="200" height="80" rx="12"/><rect class="chip" x="904" y="344" width="57" height="18" rx="9" fill="#F4EFC9"/><text class="chiptext" x="932.5" y="356" text-anchor="middle">CACHE</text><text class="title" x="904" y="385">结果缓存与状态</text><text class="sub" x="904" y="402">文档版本 · 问题版本 · 模型</text></g>
+<g><rect class="node" x="1200" y="332" width="200" height="88" rx="12"/><rect class="chip" x="1264" y="344" width="71" height="18" rx="9" fill="#F0DDEB"/><text class="chiptext" x="1299.5" y="356" text-anchor="middle">QUALITY</text><text class="title" x="1264" y="385">质量检查</text><text class="sub" x="1264" y="402">Schema · 完整性 · 抽样</text></g>
+<g><rect class="focal" x="1420" y="332" width="160" height="80" rx="12"/><rect class="chip" x="1264" y="512" width="56" height="18" rx="9" fill="#F5E7D4"/><text class="chiptext" x="1292" y="524" text-anchor="middle">GRID</text><text class="title" x="1264" y="553">Grid 结果表</text><text class="sub" x="1264" y="570">筛选 · 导出 · 审核</text></g>
 <text class="note" x="64" y="672">每个单元格是有版本的批处理任务，不是一个长期运行的 Agent。失败只重跑对应单元格；输入、问题、提示词或模型版本变化时再刷新受影响结果。</text>
+<g><rect class="node" x="1160" y="500" width="200" height="80" rx="12"/><rect class="chip" x="1176" y="512" width="64" height="18" rx="9" fill="#F0DDEB"/><text class="chiptext" x="1208" y="524" text-anchor="middle">REVIEW</text><text class="title" x="1176" y="553">异常单元格审查</text><text class="sub" x="1176" y="570">补证据 · 指定重跑</text></g>
 </svg>
