@@ -50,7 +50,7 @@ tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 - [质量验收与运营指标](./production-playbook/acceptance.md)
 - [从内部试用到正式上线](./production-playbook/rollout-plan.md)
 - [官方来源登记表](./production-playbook/source-register.md)
-- [财务数据参考表（候选数据，待核验）](./production-playbook/financial-data-baseline.md)
+- [财务数据参考表（Q3 部分已核验，Q1 / Q2 待核验）](./production-playbook/financial-data-baseline.md)
 - [金融研究数据与证据契约](./production-playbook/data-contracts.md)
 - [As-of 与财务期间语义](./production-playbook/as-of-and-period-rules.md)
 - [金融指标字典与同行可比规则](./production-playbook/metric-dictionary.md)
