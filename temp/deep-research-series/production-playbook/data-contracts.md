@@ -182,4 +182,4 @@ LangSmith Trace 记录运行过程，不代替 Source Document、Evidence 或 Me
 
 当前阶段把这些契约用于 S3 文件元数据、Parquet 表、DuckDB 查询、Evidence / Claim 工件和报告模板。不要仅为这些字段创建独立微服务，也不要提前建设通用 Schema Registry。只有出现跨团队共享、版本兼容或多数据源治理的真实问题后，再评估集中式注册服务。
 
-机器可读查询输入 Schema 见 [POC query-tool.schema.json](../poc/query-tool.schema.json)；它目前只覆盖 Financial Data Query 入参，不宣称覆盖全部业务对象。正式接入时，工具实现必须以 Schema 为校验依据。相关规则见：[As-of 与期间语义](./as-of-and-period-rules.md)、[金融指标字典](./metric-dictionary.md)、[报告验证用例](./report-validation-cases.md)。
+Financial Data Query 的机器可读输入 Schema 见 [POC query-tool.schema.json](../poc/query-tool.schema.json)。目前它只覆盖查询工具入参；Source / Fact / Run 等对象的完整机器 Schema 尚未完成，不能把散文契约视为已自动校验。正式接入前应补齐统一 Schema，并让工具与数据校验直接引用。相关规则见：[As-of 与期间语义](./as-of-and-period-rules.md)、[金融指标字典](./metric-dictionary.md)、[报告验证用例](./report-validation-cases.md)。
