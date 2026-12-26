@@ -14,6 +14,13 @@
 - 来源范围与许可：
 - 输出格式 / 报告读者：
 
+## 开始前的必读规则
+
+- 财务事实、Evidence 和 Metric Trace 使用 [数据契约](../data-contracts.md)。
+- 时间过滤、季度差分和重述处理使用 [As-of 与期间语义](../as-of-and-period-rules.md)。
+- 指标定义和计算范围使用 [金融指标字典](../metric-dictionary.md)。
+- 验证步骤执行 [报告验证用例](../report-validation-cases.md) 中的 TIME、PERIOD、DATA、EVID 和 METRIC 用例。
+
 ## 工作步骤
 
 | 顺序 | 负责能力 | 动作 | 交付 |
@@ -49,6 +56,8 @@
 - 必需文件和期间已覆盖；
 - 主要指标可以复算；
 - 核心结论已有证据或明确标记待核实；
+- 每个重要 Claim 都能回到来源版本和原文定位，计算 Claim 有完整 Metric Trace；
+- 所有使用中的来源均通过 public_available_at As-of 检查；
 - 重要反向证据已经检查；
 - 来源缺口、许可限制和口径差异已经说明；
 - 业务负责人完成必要审核。
