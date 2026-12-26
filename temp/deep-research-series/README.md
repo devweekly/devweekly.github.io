@@ -1,73 +1,69 @@
 ---
-title: "Deep Research 方法与 POC 系列：总索引"
+title: "金融 Deep Research 生产落地系列"
 date: 2026-12-26
-description: "以 LangChain Deep Agents 为基础框架，研究金融 Deep Research 的架构、方法、Skills、路由、研究流程与评估，并通过轻量 POC 验证。"
-tags: [AI, Deep Research, Deep Agents, Finance, Architecture, Series]
+description: "以 LangChain Deep Agents 为核心，将金融研究能力建设成可在投研和企业分析团队实际使用的业务流程。"
+tags: [AI, Deep Research, Deep Agents, Finance, Production, Architecture]
 ---
 
-# Deep Research 方法与 POC 系列：总索引
+# 金融 Deep Research 生产落地系列
 
-本系列承接 [金融 Deep Research：完整 Options、研究方法论与业界最佳实践](../alpha-sense-like-deep-research-industry-best-practices.md) 和 [金融 Deep Research：方法 Options、任务路由与执行策略目录](../alpha-sense-like-deep-research-method-options-and-routing.md)，但当前实施路线已明确收敛为：**以 LangChain Deep Agents 为主要 Agent 框架，重点做架构研究、方法论文章和轻量 POC，不开发生产级通用 Runtime。**
+本系列面向实际业务使用：让投研、财务和战略团队更快完成披露资料收集、财务指标核对、同行对比、经营变化分析和报告交付。
 
-**总 Checklist：** [IMPLEMENTATION-CHECKLIST.md](./IMPLEMENTATION-CHECKLIST.md)（文件名沿用，内容已改为研究与 POC 跟踪，不代表软件工程任务清单）。
+**核心决策：采用 LangChain Deep Agents 作为 Agent Harness；不从零开发 Agent 框架。** 用 Skills 维护专业方法，Supervisor 选择执行步骤，Subagents 处理边界清晰的并行工作，Tools / MCP 提供真实数据和确定性计算，业务负责人保留重要结论的审核权。
 
-**POC 工作区：** [poc/README.md](./poc/README.md)。已有 [Method Catalog](./poc/method-catalog.md)、[Routing Policy](./poc/routing-policy.md)、[Supervisor Prompt](./poc/prompts/supervisor.md)、[Subagent 角色 Prompt](./poc/prompts/subagent-roles.md)、[Skills 样例](./poc/skills/README.md)、[Earnings Review Recipe](./poc/recipes/earnings-review.md)、[Peer Comparison Recipe](./poc/recipes/peer-comparison.md)、[实验矩阵](./poc/experiment-matrix.md)、[评分 Rubric](./poc/evaluation-rubric.md) 和 [Scenario 模板](./poc/research-scope-template.md)；实际运行结果待后续实验填写。架构决策见 [ADR-001](./decisions/ADR-001-deep-agents-as-primary-harness.md) 与 [ADR-002](./decisions/ADR-002-no-custom-runtime-or-compiler-for-poc.md)。
+## 生产架构图
 
-## 当前架构决策
+四张图按业务交付、Agent 分工、数据证据和质量门禁拆分，避免一张图过度拥挤。
 
-**Deep Agents 提供 Agent Harness；Research Method 是策略目录；Task Router 是选择方法的决策职责。**
+| 图 | 说明 | HTML | SVG |
+|---|---|---|---|
+| 业务交付流程 | 从业务请求到报告交付的岗位分工 | [打开](./diagrams/business-delivery-flow.html) | [查看](./diagrams/business-delivery-flow.svg) |
+| Deep Agents 分工 | Supervisor、Skills、Subagents、Tools 与运行服务 | [打开](./diagrams/deep-agents-team.html) | [查看](./diagrams/deep-agents-team.svg) |
+| 资料与证据链 | 原始资料、S3、DuckDB、Evidence 和报告的关系 | [打开](./diagrams/evidence-data-chain.html) | [查看](./diagrams/evidence-data-chain.svg) |
+| 生产质量门禁 | 权限、来源、数字、证据和人工审批 | [打开](./diagrams/production-quality-gates.html) | [查看](./diagrams/production-quality-gates.svg) |
 
-- Deep Agents 提供 Agent Loop、Skills、Subagents、虚拟文件系统、上下文管理和人工审批等已有能力。
-- LangGraph 是 Deep Agents 底层的运行时，负责 State、Checkpoint、Streaming、Interrupt 等能力。
-- Research Method 描述如何完成研究子任务；Skill 是将方法、指令、参考资料和工具使用说明打包为按需加载的能力。
-- Task Router 由确定性预路由与 Deep Agents Supervisor 配合完成，不另建通用路由服务。
-- Recipe 是可阅读、可审阅、可版本化的研究流程模板；POC 阶段不开发通用 DSL / DAG Compiler。
-- 金融证据、财务指标、As-of 和来源许可仍属于业务方法与数据工具的责任，不能交给 Agent Memory 或模型自由判断。
-- LangSmith 负责 Trace 与 Evaluation；S3 / DuckDB 负责研究资料和确定性数据分析，不替代 Agent Runtime。
+## 业务落地手册
 
-**当前架构图：** [SVG](../deep-research-industry-architecture.svg) · [HTML 交互/浏览版](../deep-research-industry-architecture.html)。
+[打开完整业务落地手册](./production-playbook/README.md)
+
+重点内容：
+- [首期业务场景](./production-playbook/business-case.md)
+- [研究方法目录](./production-playbook/method-catalog.md)
+- [任务分派规则](./production-playbook/routing-policy.md)
+- [生产运行与岗位职责](./production-playbook/operations.md)
+- [质量验收与运营指标](./production-playbook/acceptance.md)
+- [从内部试用到正式上线](./production-playbook/rollout-plan.md)
+- [官方来源登记表](./production-playbook/source-register.md)
+- [财务数据参考表](./production-playbook/financial-data-baseline.md)
 
 ## 系列文章
 
-| 顺序 | 文章 | 解决的问题 | 主要交付 |
-|---|---|---|---|
-| 00 | [总索引](./README.md) | 系列如何阅读与跟踪 | 架构边界、任务路线 |
-| 01 | [Method Catalog 与 Deep Agents Skills](./01-method-registry-and-skill-catalog.md) | 如何把研究方法组织成可发现、可复用的 Skills？ | Method / Skill / Tool / Recipe 边界 |
-| 02 | [Task Router 与 Supervisor](./02-task-router.md) | 如何选择研究策略并解释为什么？ | 规则预路由、Supervisor、决策记录 |
-| 03 | [Recipe 与 Research Plan](./03-recipe-compiler-and-plan-dsl.md) | 如何表达研究步骤、依赖和停止条件？ | Recipe 模板、可审阅计划、轻量校验 |
-| 04 | [Deep Agents Runtime 与持久化](./04-runtime-executor-and-durable-state.md) | 哪些执行能力由框架提供，哪些属于业务侧？ | Harness / LangGraph 映射、持久化边界 |
-| 05 | [金融研究 Recipe Library](./05-financial-research-recipe-library.md) | 不同金融研究任务如何拆解？ | Earnings、Peer、Thesis、Valuation 等研究模板 |
-| 06 | [Research Evals 与金融研究基准](./06-router-evals-and-benchmarking.md) | 如何用相同任务和预算验证研究方法？ | LangSmith 实验设计、Rubric、指标 |
-| 07 | [模型与工具集成策略](./07-provider-and-tool-adapters.md) | Deep Agents 如何接入模型、MCP 和数据工具？ | LangChain / MCP 接入与替换边界 |
-| 08 | [金融研究轻量 POC 方案](./08-financial-research-lightweight-poc.md) | 如何用最少实验验证整套架构？ | POC 场景、对照组、数据、评分 |
-| 09 | [Deep Agents 框架与研究架构映射](./09-deep-agents-framework-mapping.md) | 为什么选 Deep Agents，如何映射原有五层设计？ | 框架能力矩阵、架构图、取舍 |
+| 顺序 | 文章 | 业务问题 |
+|---|---|---|
+| 01 | [研究方法与 Skills](./01-method-registry-and-skill-catalog.md) | 如何维护可复用的研究方法，而不是堆长 Prompt？ |
+| 02 | [任务分派与 Supervisor](./02-task-router.md) | 什么时候直接完成，什么时候委派专业 Agent？ |
+| 03 | [Recipe 与业务流程](./03-recipe-compiler-and-plan-dsl.md) | 如何将财报分析和同行比较变成可重复的流程？ |
+| 04 | [Deep Agents 运行与持久化](./04-runtime-executor-and-durable-state.md) | 哪些能力框架已经提供，哪些是业务系统需要负责的？ |
+| 05 | [金融研究 Recipe Library](./05-financial-research-recipe-library.md) | 财报、同行、主题和估值任务如何复用方法？ |
+| 06 | [业务质量验收与运营指标](./06-production-quality-and-operations.md) | 如何确保报告可信，并证明它节省了业务时间？ |
+| 07 | [模型与工具接入](./07-provider-and-tool-adapters.md) | 如何接入模型、MCP、SEC、公司 IR、S3 和 DuckDB？ |
+| 08 | [金融研究业务上线方案](./08-financial-research-production-playbook.md) | 如何从单一流程逐步进入团队和正式生产使用？ |
+| 09 | [Deep Agents 生产架构与职责边界](./09-deep-agents-framework-mapping.md) | 如何划分框架能力、金融业务规则和平台责任？ |
 
-## 推荐阅读路径
+## 实施进度
 
-- 先理解框架：09 → 01 → 02 → 03 → 04。
-- 先看金融研究方法：05 → 01 → 02 → 03。
-- 设计和执行 POC：08 → 06，再回到 02 / 05 更新方法。
-- 深入了解数据和模型接入：07 → 04。
+[生产落地 Checklist](./IMPLEMENTATION-CHECKLIST.md) 是唯一进度入口。当前已完成架构决策、业务方法、Skills、Recipes、岗位职责、业务验收标准和四张架构图；剩余工作集中在真实数据接入、实际业务任务运行、成本与质量记录、团队验收和正式上线门禁。
 
-## POC 顺序
+## 业务实施原则
 
-1. 固定一个小型金融研究问题、公司集合、期间、As-of 和来源。
-2. 建立 Single Deep Agent Baseline。
-3. 加入 2–3 个 Skills，比较 Skill 渐进加载与长 Prompt。
-4. 对比固定 Subagents、动态委派与单 Agent。
-5. 用 DuckDB 核对关键数值、用原始文件核对 Claim 与引用。
-6. 用 LangSmith Trace 和小型 Rubric 比较质量、成本、时延与失败类型。
-7. 根据证据更新 Skills、Recipe 和 Router Rules。
+1. 先解决一个真实且高频的业务问题，再扩大任务范围。
+2. 数字、期间、口径和来源准确是第一优先级。
+3. 确定性计算交给 SQL / DuckDB，不让模型猜数字。
+4. Skills 维护稳定的业务步骤；Tools / MCP 执行真实查询。
+5. 只有真正独立的工作才委派 Subagents。
+6. 报告必须允许业务人员核对、修改和审批。
+7. 上线价值以节省时间、减少返工、提高来源覆盖和降低单份报告成本衡量。
 
-## 不在当前范围内
+## 旧资料说明
 
-本系列现阶段不实现自研通用 Method Registry 服务、Task Router 服务、Recipe DSL / Compiler、Scheduler、Event Store、分布式 Budget Controller、Provider Adapter 平台和完整生产 UI。上述设计可以作为未来扩展参考，但只有轻量 POC 证明存在真实缺口时才考虑新增复杂度。
-
-## 设计资料
-
-- [总体设计与基础 Options](../alpha-sense-like-deep-research-industry-best-practices.md)
-- [方法选项与路由总目录](../alpha-sense-like-deep-research-method-options-and-routing.md)
-- [Deep Agents 官方概览（JavaScript）](https://docs.langchain.com/oss/javascript/deepagents/overview)
-- [Deep Agents 自定义与 Middleware](https://docs.langchain.com/oss/javascript/deepagents/customization)
-- [LangGraph Checkpointers（JavaScript）](https://docs.langchain.com/oss/javascript/langgraph/checkpointers)
-- [LangSmith Evaluation Types](https://docs.langchain.com/langsmith/evaluation-types)
+此前 POC 目录中的材料已转入当前业务落地手册的表达体系；旧路径仅为历史链接兼容入口。此前的 TypeScript 工程蓝图、公共金融基准集和研究对比方案不再是当前项目主线。
