@@ -25,10 +25,21 @@ node --test temp/deep-research-series/poc/*.test.mjs
 - YTD 差分按 Decimal 字符串做精确运算。
 - 口径、维度不一致或缺失数值时拒绝差分。
 
-## 生产接入前仍需完成
+## POC 必须完成的集成路径
 
-1. 使用可信认证会话生成授权上下文，不接受 Agent 自报身份；
-2. 使用 JSON Schema validator 校验 Tool 输入 / 输出，并将 Financial Data Query 映射到固定 DuckDB 参数化 SQL 或物化快照；
-3. 在服务端执行来源 allowlist、ACL、As-of、版本和数据集过滤；
-4. 增加 DuckDB 集成测试、并发测试、权限负面测试和完整 report-validation-cases 用例；
-5. 对接 Deep Agents Tool，记录 data_snapshot_id、LangSmith Trace、审计日志和 Run 状态。
+1. **Deep Agents Runtime**：用 Deep Agents SDK 创建真实 Agent；不另选 Agent Runtime。
+2. **Snowflake 数据源**：配置最小权限只读连接，确认数据库、Schema、批准 View 和数据版本。
+3. **Snowflake Tool**：在 Deep Agents 中注册 `financial_data_query` Tool，只接收 Schema 定义的业务参数，并执行固定参数化查询；不暴露任意 SQL。MCP 和独立查询微服务不是必需条件。
+4. **安全与时间语义**：从可信运行上下文取得身份 / 角色范围；查询强制执行 `as_of_instant`、来源策略、期间和主体过滤。Snowflake RBAC / 授权 View 为基础；Row Access Policy 可按 Edition 与治理需要选用。
+5. **端到端验收**：由真实 Snowflake 返回数据，经 Deep Agents 完成一条 Earnings Review 或 Peer Comparison 流程，并检查 Fact / Evidence / Metric Trace 回链。
+
+## 可选组件（不作为 POC 启动条件）
+
+- S3 或其他对象存储：大文件、网页快照、报告版本归档；
+- DuckDB / Parquet：本地分析、额外数据格式或缓存；
+- MCP / 独立 Financial Data Query 服务：跨进程、跨团队复用工具时再采用；
+- LangSmith：更细粒度的 Trace、调试和成本归因；
+- BM25 / Embedding / 向量数据库：关键词检索无法满足召回需求时再采用；
+- 独立 LangGraph 工作流、Scheduler、Event Store：Deep Agents 自身能力不够且有真实场景时再评估。
+
+一个兼容的模型服务是 Agent 执行时的运行配置，但模型供应商不固定，也不构成额外的数据平台选型。
