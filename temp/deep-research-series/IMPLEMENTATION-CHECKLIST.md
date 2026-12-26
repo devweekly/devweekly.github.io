@@ -34,6 +34,10 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [x] 建立 Supervisor 工作指令和 Subagent 角色说明。
 - [x] 建立业务运行与岗位职责说明。
 - [x] 建立报告交付质量标准和运营指标。
+- [x] 建立金融研究数据与证据契约（Source Document、Financial Fact、Metric Trace、Evidence、Claim、Run）。
+- [x] 明确 As-of 的公开时间、入库时间、重述版本和财务期间语义。
+- [x] 建立首期金融指标字典和云业务同行可比边界。
+- [x] 建立确定性数据验证用例及 Earnings Review / Peer Comparison 验收方案。
 - [x] 建立从内部试用到正式使用的分阶段上线计划。
 
 ## C. 架构图与文档
@@ -61,27 +65,35 @@ tags: [Deep Research, Deep Agents, Production, Checklist, Finance]
 - [ ] 确认实际模型供应商、模型版本、数据处理条款和费用账户。
 - [ ] 在 LangSmith Managed Agents 与 Deep Agents SDK / Agent Server 自行托管之间做出部署选择。
 - [ ] 核验托管服务的数据处理、部署区域和网络连接，或核验自托管的 Checkpointer、Store、密钥、扩缩容和故障恢复责任。
-- [ ] 确认 SEC / 公司 IR / 电话会资料的访问方式和许可边界。
-- [ ] 确认 S3 原始文件存储、版本、Hash、加密和保留周期。
-- [ ] 确认 DuckDB / Parquet 财务数据的更新和只读查询方式。
+- [ ] 确认 SEC / 公司 IR / 电话会资料的访问方式和许可边界，并为每类来源确定可核验的 public_available_at。
+- [ ] 确认 S3 原始文件存储、版本、Hash、加密和保留周期；原始文件与更正版本不可覆盖。
+- [ ] 确认 DuckDB / Parquet 财务数据的更新和只读查询方式，并按 data-contracts.md 落地字段。
+- [ ] 为 SEC / IR / Transcript 来源建立 source_document 与 source_location 样例记录。
+- [ ] 明确 SEC accepted_at 与实际公开可获得时间的映射规则；无法判断时标记 TIME_UNCERTAIN。
+- [ ] 建立包含原始版本和后续重述版本的 point-in-time 数据快照。
 - [ ] 配置 Deep Agents Skills、Supervisor 指令和首批只读 Tools / MCP。
 - [ ] 确认 LangSmith 项目、访问权限、Trace 保留和成本查看责任。
-- [ ] 固定 As-of 检查、来源 allowlist、工具权限和预算上限。
-- [ ] 运行首份完整业务报告：从问题输入、来源检索、数字核验到人工审核。
+- [ ] 固定 As-of 检查、来源 allowlist、工具权限和预算上限，并按 as-of-and-period-rules.md 执行时间过滤。
+- [ ] 核验 Microsoft / Amazon / Alphabet 首期指标到官方 Filing / XBRL / IR 字段的映射，登记 metric_id 和 definition_version。
+- [ ] 逐项补齐 financial-data-baseline.md 中候选数值的原始来源、Fact ID、Source Location 和 Metric Trace；核验前保持未验证状态。
+- [ ] 执行 report-validation-cases.md 中全部 TIME、PERIOD、DATA、EVID、METRIC 用例。
+- [ ] 运行 ER-01：完整 Earnings Review，从范围输入、检索、数字核验到人工签核。
+- [ ] 运行 PC-01：Microsoft / Amazon / Alphabet Peer Comparison，完成分部口径和不可比项审查。
 - [ ] 选择一项重复频率高、问题模板固定的业务，评估是否适合 Generative Grid。
 - [ ] 若采用 Grid，确认文档版本、问题版本、输出 Schema、缓存键和单元格重跑规则。
 
 ## E. 质量与业务验收
 
-- [ ] 由业务分析师逐项核对报告中的关键数字。
-- [ ] 抽查所有重要 Claim 的原始引用位置。
+- [ ] 由业务分析师逐项核对报告中的关键数字，并将结果与 input_fact_ids / Metric Trace 对照。
+- [ ] 抽查所有重要 Claim 的原始引用位置，Critical Claim 必须全部核验。
 - [ ] 核查期间、币种、单位、GAAP / Non-GAAP 和分部口径。
-- [ ] 核查 As-of 之后信息没有进入报告。
-- [ ] 检查反向证据、来源冲突和未披露项目。
+- [ ] 核查 As-of 之后信息没有进入报告；至少覆盖截止后披露、截止后重述和截止后抓取的负面场景。
+- [ ] 检查反向证据、来源冲突和未披露项目，并确认 Claim-Evidence 关联真实存在。
 - [ ] 记录报告返工原因和分析师修改时间。
 - [ ] 计算单份报告的模型、工具、数据和人工总成本。
 - [ ] 根据真实使用情况调整 Skills、Recipe 和路由规则。
-- [ ] 由业务负责人签署首批流程验收。
+- [ ] 由业务负责人签署首批流程验收；报告状态必须为 PASS 或经明确接受的 PASS_WITH_ISSUES。
+- [ ] 记录 ER-01 和 PC-01 的准确率、引用准确率、报告总成本、交付时长、人工修改时间和失败分类。
 - [ ] 若启用 Generative Grid，抽查单元格完成率、字段有效率、来源定位、缓存命中、重跑率和每千格成本。
 
 ## F. 正式上线与日常运营
